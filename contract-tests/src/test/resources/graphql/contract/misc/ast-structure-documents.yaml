@@ -1,0 +1,9 @@
+deep-copy-retains-executable-and-type-definitions-schema: |
+  query Hero($id: VarType) {
+    hero(id: $id) { id ...DroidFields ... on User { name } ... on Comment { body author { name } } }
+    han: hero(id: "1001") { name }
+    luke: hero(ids: ["1001"]) { name }
+  }
+  fragment DroidFields on Droid { primaryFunction }
+  type User { name: [String!] height(units: String = "cms"): Int }
+document-looks-up-its-first-and-named-operations-query: 'query foo { field } query bar { field } type Query { a: String }'

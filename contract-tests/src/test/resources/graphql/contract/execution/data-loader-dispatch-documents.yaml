@@ -1,0 +1,19 @@
+loader-sdl: 'type Query { first: String second: String } type Mutation { first: String second: String }'
+nested-sdl: |
+  type Query { nodes: [Node] }
+  type Node { child: Child }
+  type Child { name: String }
+exhausted-dispatch-batches-every-loader-invocation-before-fetching-finishes-query: '{ first }'
+exhausted-dispatch-batches-every-loader-invocation-before-fetching-finishes-query-2: '{ first second }'
+exhausted-dispatch-reinitializes-for-every-serial-mutation-field-query: mutation { first second }
+exhausted-dispatch-waits-for-the-completion-of-an-asynchronous-list-to-queue-its-children-schema: 'type Query { nodes: [Node] } type Node { name: String
+  }'
+exhausted-dispatch-waits-for-the-completion-of-an-asynchronous-list-to-queue-its-children-query: '{ nodes { name } }'
+exhausted-dispatch-drains-every-key-queued-concurrently-schema: 'type Query { first: String value(key: String!): String }'
+exhausted-dispatch-drains-every-key-queued-concurrently-query: '{ '
+exhausted-dispatch-drains-every-key-queued-concurrently-query-2: ' }'
+per-level-dispatch-processes-a-ready-level-only-once-query: '{ nodes { child { name } } }'
+per-level-dispatch-completes-its-bookkeeping-when-a-completion-callback-throws-schema: 'type Query { node: Node name: String } type Node { name: String
+  }'
+per-level-dispatch-completes-its-bookkeeping-when-a-completion-callback-throws-query: '{ node { name } }'
+per-level-dispatch-completes-its-bookkeeping-when-a-completion-callback-throws-query-2: '{ name }'

@@ -1,0 +1,8 @@
+prints-schema-elements-schema: scalar Int
+prints-schema-elements-schema-2: scalar Float
+prints-schema-elements-schema-3: scalar String
+prints-schema-elements-schema-4: scalar Boolean
+prints-schema-elements-schema-5: scalar ID
+with-ast-comments-schema: ' scalar Asteroid comment 1'
+star-wars-schema: {ref: /starWarsSchemaExtended.graphqls}
+standard-introspection-query: {ref: introspection-query-documents.yaml#reference-query}

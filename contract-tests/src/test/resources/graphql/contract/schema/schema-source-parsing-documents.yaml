@@ -1,0 +1,10 @@
+schema-numeric-limit-reports-source-and-locale-schema: |
+  type Query { f: String }
+schema-numeric-limit-reports-source-and-locale-schema-2: |-
+  input Filter {
+    amount: Int = 
+explicit-and-default-parser-options-control-ignored-character-capture-schema: |2
+
+       type X    {
+     s : String
+   }

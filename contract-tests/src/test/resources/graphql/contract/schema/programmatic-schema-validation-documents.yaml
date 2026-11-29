@@ -1,0 +1,24 @@
+rejects-invalid-singleton-coercion-for-an-sdl-directive-list-argument-schema: |
+  directive @test(value: [String]) on FIELD_DEFINITION
+  type Query { test: String @test(value: 123) }
+visibility-transformation-cannot-remove-a-required-transitive-interface-relationship-schema: |
+  type Query { item: Item }
+  interface Parent { id: ID! }
+  interface Child implements Parent { id: ID! }
+  type Item implements Child & Parent { id: ID! }
+reports-each-repeated-use-of-a-non-repeatable-directive-schema: |
+  directive @directiveA on FIELD_DEFINITION | ENUM_VALUE | INPUT_FIELD_DEFINITION
+  directive @directiveOK on FIELD_DEFINITION | ENUM_VALUE | INPUT_FIELD_DEFINITION
+  interface InterfaceType1 { fieldA: String @directiveA @directiveA }
+  type Query implements InterfaceType1 { fieldA: String fieldC: String @directiveA @directiveA }
+  extend type Query { fieldB: Int fieldD: Int @directiveA @directiveA fieldE: Int @directiveA @directiveOK }
+  enum EnumType { enumA @directiveA @directiveA enumB @directiveA @directiveOK }
+  input InputType { inputFieldA: String @directiveA @directiveA inputFieldB: String @directiveA @directiveOK }
+list-input-cycles-schema: |
+  input Example { self: [Example!]! value: String }
+  type Query { example(example: Example): String }
+list-input-cycles-schema-2: |
+  input Foo { bar: Bar! }
+  input Bar { baz: Baz! }
+  input Baz { foos: [Foo!]! }
+  type Query { foo(foo: Foo): String }

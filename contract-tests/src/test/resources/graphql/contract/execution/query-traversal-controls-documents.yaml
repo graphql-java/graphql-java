@@ -1,0 +1,22 @@
+tree: |
+  type Query { foo: Foo bar: String }
+  type Foo { subFoo: String }
+visits-a-selected-fragment-with-either-variable-representation-query: '{ ...F1 } fragment F1 on Query { foo { subFoo } }'
+preserves-null-initial-and-intermediate-accumulator-values-schema: 'type Query { first: String second: String }'
+preserves-null-initial-and-intermediate-accumulator-values-query: '{ first second }'
+reducer-receives-each-field-and-the-previous-accumulator-query: '{ foo { subFoo } bar }'
+root-fields-schema: 'type Query { foo: Foo } type Foo { subFoo: SubFoo } type SubFoo { id: String }'
+root-fields-schema-2: |
+  type Query { root: SomeInterface }
+  interface SomeInterface { hello: String }
+  type Hello implements SomeInterface { hello: String }
+root-fields-schema-3: 'type Query { root: SomeUnion } union SomeUnion = A | B type A { a: String } type B { b: String }'
+root-fields-query: '{ foo { subFoo { id } } }'
+root-fields-query-2: '{ root { hello } }'
+root-fields-query-3: '{ root { __typename } }'
+configured-visitor-can-abort-traversal-below-a-field-query: '{ foo { subFoo } }'
+traversal-of-an-object-literal-on-a-custom-scalar-visits-its-field-schema: 'scalar JSON type Query { field(arg: JSON): String }'
+traversal-of-an-object-literal-on-a-custom-scalar-visits-its-field-query: '{ field(arg: {a: "x", b: "y"}) }'
+controls-whether-traversal-coerces-field-arguments-schema: 'input Test { x: String! } type Query { value: String } type Mutation { testInput(input: Test!):
+  String }'
+controls-whether-traversal-coerces-field-arguments-query: 'mutation M($test: Test!) { testInput(input: $test) }'

@@ -1,0 +1,274 @@
+literal-input-types: |
+  input Person { hello: String }
+  input RequiredPerson { hello: String! }
+  input DefaultPerson { hello: String! = "default" }
+  input PickOne @oneOf { f1: String f2: String }
+  enum Planet { PLUTO }
+recursive-input-query: 'query($v: Recursive) { echo(arg: $v) }'
+argument-coercion-types: |
+  input Person { name: String id: Int }
+  input Inner { subKey: Boolean }
+  input Shape { intKey: Int stringKey: String subObject: Inner }
+  input LiteralDefaults { intKey: Int! = 3 stringKey: String = "defaultString" }
+  input VariableDefaults { intKey: Int stringKey: String = "defaultString" }
+  input RequiredField { intKey: Int requiredField: String! }
+  input RequiredName { name: String! }
+  input Defaulted { inputField: String }
+  input OptionalInput { name: String inputField: String }
+  input Selection @oneOf { a: String b: Int }
+  input Envelope { oneOfField: Selection }
+  enum Choice { PLUTO MARS A_TEST VALUE_TEST }
+accepted-literal-reaches-the-fetcher-with-expected-value-query: '{ '
+accepted-literal-reaches-the-fetcher-with-expected-value-query-2: ' }'
+validates-variable-types-at-the-argument-position-query: 'query($input: %s) { f(arg: $input) }'
+input-field-default-applies-to-omitted-variable-query: '{a: $v}'
+nullable-variable-without-non-null-default-is-rejected-at-required-position-query: 'query($v: %s) { f(arg: [$v]) }'
+coercion-error-uses-response-alias-and-propagates-through-non-null-result-query: '($v: String = "x") { alias: f(arg: [$v]) }'
+serializes-data-fetcher-values-query: '{ echo }'
+reports-serialization-error-at-the-response-alias-query: '{ alias: echo sibling }'
+reports-an-error-when-a-string-argument-is-not-a-numeric-result-schema: 'type Query { convert(input: String): '
+reports-an-error-when-a-string-argument-is-not-a-numeric-result-query: '{ convert(input: "foobar") }'
+light-fetcher-preserves-omission-and-nulls-in-literal-arguments-schema: |
+  type Query { foo(bar: %s): Int }
+  input Bar { someKey: String otherKey: String list: [String] }
+supplied-null-and-operation-defaults-override-schema-defaults-schema: |
+  type Query { first(deleted: Boolean = true): String second(deleted: Boolean = true): String }
+supplied-null-and-operation-defaults-override-schema-defaults-query: 'query($deleted: Boolean = false) { first(deleted: $deleted) }'
+supplied-null-and-operation-defaults-override-schema-defaults-query-2: |
+  query($deleted: Boolean = false) { first second(deleted: $deleted) }
+supplied-null-and-operation-defaults-override-schema-defaults-query-3: '{ first(deleted: false) second }'
+merges-defaults-from-argument-and-input-field-definitions-schema: |
+  type Query { f(arg: Arg! = %s): String }
+  input Arg { foo: String = "bar" %s }
+merges-defaults-from-argument-and-input-field-definitions-query: '{ f }'
+supplies-defaults-for-omitted-non-null-arguments-and-input-fields-schema: |
+  input Locale { country: String! = "CA" language: String! = "en" }
+  type Query { name(characterNumber: Int! = 2, locale: Locale! = {country: "US" language: "en"}): String }
+preserves-omission-and-explicit-null-in-input-object-argument-schema: |
+  type Query { placeholder: String }
+  type Mutation { mutate(inputArg: ExampleInputObject): String }
+  input ExampleInputObject { a: String b: Int! }
+preserves-explicit-null-literal-in-arguments-schema: |
+  type Query { list(arg: [String]): Int scalar(arg: String): Int complex(arg: ComplexInputObject): Int }
+  input ComplexInputObject { a: String b: Int! }
+preserves-explicit-null-literal-in-arguments-query: '(arg: '
+preserves-explicit-null-literal-in-arguments-query-2: ) }
+applies-default-list-of-objects-during-variable-coercion-schema: |
+  input Kitchen { pantry: String }
+  input ListSnacksInput {
+      kitchen: [Kitchen!]! = [{pantry: "Cheezels"}]
+      snackType: String = "healthy"
+      startPageToken: String
+  }
+  type Snacks { name: String }
+  type Query { listSnacks(input: ListSnacksInput!): [Snacks!]! }
+applies-default-list-of-objects-during-variable-coercion-query: 'query($input: ListSnacksInput!) { listSnacks(input: $input) { name } }'
+enum-values-provider-coerces-explicit-and-default-arguments-schema: |
+  enum SomeEnum { TWO THREE }
+  input Input { e: SomeEnum! }
+  type Query {
+      field(e: SomeEnum = TWO): Int!
+      wrappedArgField(e: [SomeEnum!]! = [TWO, THREE]): Int!
+      inputField(i: Input = {e: THREE}): Int!
+  }
+invalid-scalar-still-fails-coercion-with-an-interceptor-query: 'query ($value: Boolean, $text: String) { f(booleanArg: $value, stringArg: $text) }'
+valid-one-of-variable-allows-either-choice-and-rejects-both-query: 'query ($value: Selection) { echo(arg: $value) }'
+enum-literal-uses-the-mapped-java-value-query: '{ echo(arg: PLUTO, other: MARS) }'
+normalized-directive-variables-enforce-depth-when-requested-during-execution-schema: |
+  directive @inspect(arg: Recursive) on FIELD
+  input Recursive { next: Recursive }
+  type Query { echo: Boolean }
+normalized-directive-variables-enforce-depth-when-requested-during-execution-query: 'query ($v: Recursive) { echo @inspect(arg: $v) }'
+custom-scalar-input-is-opaque-to-the-depth-limit-schema: 'scalar Opaque type Query { echo(arg: Opaque): Boolean! }'
+custom-scalar-input-is-opaque-to-the-depth-limit-query: 'query($v: Opaque) { echo(arg: $v) }'
+variable-type-and-defaults-determine-whether-its-position-is-valid-schema: 'type Query { f(arg: '
+variable-type-and-defaults-determine-whether-its-position-is-valid-schema-2: '): String! }'
+variable-type-and-defaults-determine-whether-its-position-is-valid-query: 'query Test($v: '
+variable-type-and-defaults-determine-whether-its-position-is-valid-query-2: ') { f(arg: $v) }'
+legacy-programmatic-default-makes-an-empty-input-literal-valid-query: '{ f(arg: {}) }'
+required-input-fields-are-checked-in-literals-and-variables-schema: |
+  type Query { a: String b: Int! }
+  type Mutation { mutate(inputArg: ExampleInputObject): Query }
+  input ExampleInputObject { a: String b: Int! }
+variable-input-errors-retain-the-original-coercion-message-and-location-schema: |
+  input BarInput { baz: String! boom: Int }
+  type Query { bar(input: BarInput!): Node version: Int }
+  type Node { id: String }
+  type Mutation { updatePerson(input: PersonInput!): Boolean }
+  input PersonInput { name: String position: PositionType hilarious: Boolean laughsPerMinute: Float }
+  enum PositionType { MANAGER DEVELOPER }
+one-of-rejects-multiple-or-null-choices-and-resolves-one-valid-choice-schema: |
+  type Query { f(arg: OneOf): [KV] }
+  type KV { key: String value: String }
+  input OneOf @oneOf { a: String b: Int }
+one-of-validation-applies-before-fetching-and-when-coercing-singleton-lists-schema: |
+  input OneOf @oneOf { a: Int b: Int }
+  type Outer { inner(oneof: OneOf!): Boolean }
+  type Query { outer: Outer q(oneofs: [OneOf]): Boolean }
+accepts-nullable-input-fields-despite-an-outer-argument-default-query: 'query Items($limit: Int, $offset: Int) { items(pagination: {limit: $limit, offset:
+  $offset}) }'
+an-outer-argument-default-does-not-default-its-required-input-fields-schema: |
+  type Query { items(pagination: Pagination = {limit: 1, offset: 1}): [String] }
+  input Pagination { limit: Int! offset: Int! }
+variables-do-not-hide-required-and-unknown-argument-errors-schema: |
+  type Query { User(username: String!): User }
+  type User { id: Int username: String email: String }
+variables-do-not-hide-required-and-unknown-argument-errors-query: |
+  query myTwoBestFriends($friendOne: String!, $friendTwo: String!) {
+      friendOne: User(username: $friendOne) { id username email }
+      friendTwo: User(username: $friendTwo) { id username email }
+  }
+custom-literal-coercion-preserves-validation-message-and-extensions-schema: |
+  scalar CustomScalar
+  type Query { field(arg1: CustomScalar, arg2: CustomScalar): String }
+custom-literal-coercion-preserves-validation-message-and-extensions-query: 'query($v1: CustomScalar) { field(arg1: $v1, arg2: "bang") }'
+validated-defaults-survive-stricter-request-and-jvm-input-limits-query: '{ __type(name: "Query") { fields { args { defaultValue } } } }'
+validated-defaults-survive-stricter-request-and-jvm-input-limits-query-2: '{next : {next : {}}}'
+omitted-input-field-default-does-not-consume-the-supplied-value-depth-query: 'query($v: Holder) { echo(arg: $v) }'
+invalid-null-input-examples-query: '{ a: "abc" }'
+invalid-null-input-examples-query-2: '{ a: "abc", b: null }'
+invalid-null-input-examples-query-3: '{ b: $var }'
+variable-input-validation-errors-query: 'query Bar($input: BarInput!) {bar(input: $input) {id}}'
+variable-input-validation-errors-query-2: 'query NPEDueToMissingVariable($isTrue: Boolean!) { version @include(if: $isTrue) }'
+variable-input-validation-errors-query-3: |2-
+
+              mutation UpdatePerson($input: PersonInput!) { updatePerson(input: $input) }
+one-of-validation-outcomes-query: 'query q($var: OneOf) { f(arg: $var) { key value } }'
+one-of-validation-outcomes-query-2: 'query q { f(arg: {a: "abc"}) { key value } }'
+one-of-validation-outcomes-query-3: 'query q { f(arg: {b: 123}) { key value } }'
+one-of-validation-outcomes-query-4: 'query q { f(arg: {a: "abc", b: 123}) { key value } }'
+one-of-validation-regressions-query: 'query ($oneof: OneOf!) { outer { inner(oneof: $oneof) } }'
+one-of-validation-regressions-query-2: '{ q(oneofs: {a: null}) }'
+one-of-validation-regressions-query-3: 'query ($oneofs: [OneOf] = [{a: null}]) { q(oneofs: $oneofs) }'
+pagination-schemas-schema: |
+  type Query { items(pagination: Pagination = {limit: 10, offset: 0}): [String] }
+  input Pagination { limit: Int offset: Int }
+required-input-positions-query: '{items: [$v]}'
+object-defaults-query: '{foo: "brewery"}'
+object-defaults-query-2: '{foo: null}'
+object-defaults-query-3: '{field1: "F1ValOverride"}'
+object-defaults-query-4: '{field1: "F1ValOverride" field5: "F5Val"}'
+nullable-input-object-values-query: 'mutation { mutate(inputArg: {a: "abc", b: 123}) }'
+nullable-input-object-values-query-2: 'mutation { mutate(inputArg: {a: null, b: 1}) }'
+nullable-input-object-values-query-3: 'mutation($var: Int!) { mutate(inputArg: {b: $var}) }'
+nullable-input-object-values-query-4: 'mutation($var: String) { mutate(inputArg: {a: $var, b: 1}) }'
+nullable-input-object-values-query-5: 'mutation($var: ExampleInputObject) { mutate(inputArg: $var) }'
+resolved-argument-examples-query: 'query ($variable: Person) { echo(arg: $variable) }'
+resolved-argument-examples-query-2: 'query ($variable: [String]) { echo(arg: $variable) }'
+resolved-argument-examples-query-3: 'query ($variable: Choice) { echo(arg: $variable) }'
+resolved-argument-examples-query-4: 'query ($variable: VariableDefaults) { echo(arg: $variable) }'
+resolved-argument-examples-query-5: 'query ($foo: String, $bar: String) { echo(arg: {name: $foo, inputField: $bar}) }'
+resolved-argument-examples-query-6: 'query ($var: Selection) { echo(arg: $var) }'
+resolved-argument-examples-query-7: 'query ($var: Defaulted) { echo(arg: $var) }'
+resolved-argument-examples-query-8: '{intKey: 1, stringKey: "world", subObject: {subKey: true}}'
+resolved-argument-examples-query-9: '{intKey: 1, stringKey: "world"}'
+resolved-argument-examples-query-10: '{intKey: 1}'
+resolved-argument-examples-query-11: 'query ($foo: String = "defaultValueForFoo", $bar: String = "defaultValueForBar") { echo(arg: {inputField: $foo, name:
+  $bar}) }'
+resolved-argument-examples-query-12: '{b: 123}'
+resolved-argument-examples-query-13: '{a: "abc"}'
+resolved-argument-examples-query-14: 'query ($var: String!) { echo(arg: {a: $var}) }'
+resolved-argument-examples-query-15: 'query ($var: Selection) { echo(arg: [{a: "abc"}, $var]) }'
+rejected-argument-examples-query: 'query ($variable: RequiredField) { echo(arg: $variable) }'
+rejected-argument-examples-query-2: '{a: "abc", b: 123}'
+rejected-argument-examples-query-3: '{a: null, b: 123}'
+rejected-argument-examples-query-4: 'query ($var: String) { echo(arg: {a: $var, b: 123}) }'
+rejected-argument-examples-query-5: '{a: "abc", b: null}'
+rejected-argument-examples-query-6: '{a: null, b: null}'
+rejected-argument-examples-query-7: 'query ($a: String!, $v: Int) { echo(arg: {a: $a, b: $v}) }'
+rejected-argument-examples-query-8: '{oneOfField: '
+rejected-argument-examples-query-9: '{oneOfField: {a: null, b: 123}}'
+rejected-argument-examples-query-10: 'query ($var: String) { echo(arg: {oneOfField: {a: $var, b: 123}}) }'
+rejected-argument-examples-query-11: '{oneOfField: {a: "abc", b: null}}'
+rejected-argument-examples-query-12: '{oneOfField: {a: null, b: null}}'
+rejected-argument-examples-query-13: 'query ($a: String!, $v: Int) { echo(arg: {oneOfField: {a: $a, b: $v}}) }'
+rejected-argument-examples-query-14: 'query ($var: String!) { echo(arg: {oneOfField: {a: $var}}) }'
+rejected-argument-examples-query-15: 'query ($var: String!) { echo(arg: [{a: "abc"}, {a: $var}]) }'
+rejected-argument-examples-query-16: 'query ($var: Selection!) { echo(arg: [{a: "abc"}, $var]) }'
+null-argument-examples-query: 'query ($var: String = "default") { alias: echo(arg: '
+null-argument-examples-query-2: '{ alias: echo(arg: {oneOfField: {a: null}}) }'
+null-argument-examples-query-3: '{ alias: echo(arg: {a: null}) }'
+null-argument-examples-query-4: '{ alias: echo(arg: [{a: "abc"}, {a: null}]) }'
+null-argument-examples-query-5: '{name: $var}) }'
+transforming-interceptor-graph-ql-schema: |
+  type Query { f(inputArg: InputArg, stringArg: String, booleanArg: Boolean): String }
+  input InputArg { stringArg: String booleanArg: Boolean }
+resolved-argument-graph-ql-schema: 'type Query { echo(arg: '
+variable-graph-ql-schema: |
+  type Query { f(arg: %s): String }
+  input Person { name: String id: Int }
+  input Required { required: String! }
+  input WithDefault { count: Int label: String = "default" }
+  input PickOne @oneOf { a: String b: String }
+  input Envelope { choice: PickOne }
+  enum Choice { VALUE }
+variable-request-query: 'query Get($input: %s) { f(arg: $input) }'
+nullability-request-query: 'query($v: %s) { f(arg: %s) good }'
+nullability-graph-ql-schema: |
+  input RequiredInput { a: String! }
+  input DefaultInput { a: String! = "d" }
+  input NullableInput { a: String }
+  input ListInput { items: [String!] }
+  type Query { f(arg: %1$s): %2$s good: String! }
+  type Mutation { f(arg: %1$s): %2$s }
+scalar-graph-ql-schema: 'type Query { echo(input: %1$s): %1$s sibling: String! }'
+scalar-literal-request-query: '{ echo(input: '
+scalar-variable-request-query: 'query($value: %s) { echo(input: $value) }'
+interceptor-graph-ql-schema: 'type Query { echo(arg: %1$s!): %1$s! }'
+intercepted-input-query: 'query($input: %s!) { echo(arg: $input) }'
+recursive-input-graph-ql-schema: 'input Recursive { next: '
+recursive-input-graph-ql-schema-2: ' } type Query { echo(arg: Recursive): Boolean! }'
+required-input-field-mutation: 'mutation Change%s { mutate(inputArg: %s) { a } }'
+enum-literal-uses-the-mapped-java-value-field-arguments: 'Choice, other: Choice'
+variables-do-not-hide-required-and-unknown-argument-errors-argument: 'username: $friendOne'
+variables-do-not-hide-required-and-unknown-argument-errors-argument-2: 'user1: $friendOne'
+invalid-null-input-examples-variable: '($var: ExampleInputObject)'
+invalid-null-input-examples-variable-2: '($var: Int!)'
+invalid-null-input-examples-variable-3: $var
+valid-literals-selection: 'f(arg: "string")'
+valid-literals-selection-2: 'f(arg: null)'
+valid-literals-selection-3: 'f(arg: true)'
+valid-literals-selection-4: 'f(arg: ["hello"])'
+valid-literals-selection-5: 'f(arg: PLUTO)'
+valid-literals-selection-6: 'f(arg: {hello: "world"})'
+valid-literals-selection-7: 'f(arg: {})'
+valid-literals-selection-8: 'f(arg: {f1: "v1"})'
+invalid-literals-selection: 'f(arg: [true])'
+invalid-literals-selection-2: 'f(arg: "MARS")'
+invalid-literals-selection-3: 'f(arg: MARS)'
+invalid-literals-selection-4: 'f(arg: {hello: false})'
+invalid-literals-selection-5: 'f(arg: {f1: "v1", f2: "v2"})'
+required-input-positions-argument-value: '[$v]'
+required-input-positions-argument-value-2: '[[$v]]'
+omission-cases-selection: 'foo(bar: null)'
+omission-cases-selection-2: 'foo(bar: {someKey: "value"})'
+omission-cases-selection-3: 'foo(bar: {someKey: "value", otherKey: null})'
+omission-cases-selection-4: 'foo(bar: {})'
+omission-cases-selection-5: 'foo(bar: {list: null})'
+omission-cases-selection-6: 'foo(bar: {list: [null]})'
+object-defaults-default: '{}'
+object-defaults-default-2: 'field1: String = "F1V" field2: String = "F2V"'
+object-defaults-default-3: 'field1: String = "F1V" field2: String = "F2V" field3: String = null field4: String field5: String'
+required-attribute-defaults-selection: 'name(characterNumber: 3)'
+required-attribute-defaults-selection-2: 'name(locale: {})'
+required-attribute-defaults-selection-3: 'name(locale: {language: "fr"})'
+enum-cases-selection: 'field(e: THREE)'
+enum-cases-selection-2: 'wrappedArgField(e: [TWO, TWO, THREE])'
+enum-cases-selection-3: 'inputField(i: {e: TWO})'
+resolved-argument-examples-argument: 'Defaulted = {inputField: "hello"}'
+resolved-argument-examples-argument-2: '[true, false]'
+resolved-argument-examples-argument-3: '"world"'
+resolved-argument-examples-argument-4: '[{a: "abc"}]'
+rejected-argument-examples-argument: '[{a: "abc"}, {a: "xyz", b: 789}]'
+rejected-argument-examples-argument-2: String! = "defaultValueForFoo"
+rejected-argument-examples-argument-3: '[String!] = ["defaultValueForFoo"]'
+null-argument-examples-argument: $var) }
+null-argument-examples-argument-2: '[$var]) }'
+variable-argument-query-template: 'query ($variable: %s) { echo(arg: $variable) }'
+literal-argument-query-template: '{ echo(arg: %s) }'
+rejected-variable-query-template: 'query ($var: %s) { echo(arg: $var) }'
+variable-type-and-defaults-determine-whether-its-position-is-valid-schema-template: |
+  type Query { f(arg: %s): String! }
+interceptor-nested-variables-query: 'query ($booleanArg: Boolean, $stringArg: String, $inputArg: InputArg) { f(booleanArg: $booleanArg, stringArg: $stringArg,
+  inputArg: $inputArg) }'
+interceptor-top-level-variables-query: 'query ($booleanArg: Boolean, $stringArg: String) { f(booleanArg: $booleanArg, stringArg: $stringArg) }'

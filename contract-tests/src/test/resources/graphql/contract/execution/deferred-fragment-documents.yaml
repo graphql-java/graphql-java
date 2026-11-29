@@ -1,0 +1,8 @@
+schema: |
+  type Query { node: Node }
+  type Node { visible: String first: String second: String third: String required: String! }
+request-query: '{ path: node { visible ... @defer(label: "my-label") { '
+request-query-2: ' } } }'
+publishes-the-captured-deferred-field-in-alabeled-payload-selection: 'field: first'
+publishes-deferred-field-calls-together-after-every-field-resolves-selection: 'field1: first field2: second field3: third'
+null-for-anon-null-field-nulls-the-whole-deferred-payload-selection: 'required field1: first'

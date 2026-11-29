@@ -1,0 +1,17 @@
+schema-schema: |
+  schema { query: SomeType }
+  type SomeType {
+    fieldZ: String
+    fieldX(password: String, accountBalance: Float, avatar: Avatar, favouriteThings: [String],
+           likesIceCream: Boolean, argToAVariable: String, anotherArg: Int): String
+    fieldY: Nested
+    unnamedQuery: String
+    withFields: String
+  }
+  type Nested { innerFieldA: String innerFieldB: String innerFieldC: String }
+  input Avatar { name: String url: String }
+schema-schema-2: 'type Query { allIssues(arg1: String, arg2: Int): Issue } type Issue { id: ID }'
+schema-argument-definition: 'requiredTerm: String'
+schema-argument-definition-2: 'requiredTerm: String!'
+schema-argument-definition-3: 'requiredFilter: FilterInput'
+schema-argument-definition-4: 'requiredFilter: FilterInput!'

@@ -1,0 +1,1147 @@
+cases:
+  - id: 2855
+    description: StarWars schema
+    parses:
+      - printed: |
+          enum Episode {
+            NEWHOPE
+            EMPIRE
+            JEDI
+          }
+
+          interface Character {
+            id: String!
+            name: String
+            friends: [Character]
+            appearsIn: [Episode]
+          }
+
+          type Human implements Character {
+            id: String!
+            name: String
+            friends: [Character]
+            appearsIn: [Episode]
+            homePlanet: String
+          }
+
+          type Droid implements Character {
+            id: String!
+            name: String
+            friends: [Character]
+            appearsIn: [Episode]
+            primaryFunction: String
+          }
+        nodes:
+          - Document SourceLocation{line=2, column=1} []
+          - EnumTypeDefinition SourceLocation{line=2, column=1} []
+          - EnumValueDefinition SourceLocation{line=2, column=16} []
+          - EnumValueDefinition SourceLocation{line=2, column=25} []
+          - EnumValueDefinition SourceLocation{line=2, column=33} []
+          - InterfaceTypeDefinition SourceLocation{line=4, column=1} []
+          - FieldDefinition SourceLocation{line=5, column=5} []
+          - NonNullType SourceLocation{line=5, column=9} []
+          - TypeName SourceLocation{line=5, column=9} []
+          - FieldDefinition SourceLocation{line=6, column=5} []
+          - TypeName SourceLocation{line=6, column=11} []
+          - FieldDefinition SourceLocation{line=7, column=5} []
+          - ListType SourceLocation{line=7, column=14} []
+          - TypeName SourceLocation{line=7, column=15} []
+          - FieldDefinition SourceLocation{line=8, column=5} []
+          - ListType SourceLocation{line=8, column=16} []
+          - TypeName SourceLocation{line=8, column=17} []
+          - ObjectTypeDefinition SourceLocation{line=11, column=1} []
+          - TypeName SourceLocation{line=11, column=23} []
+          - FieldDefinition SourceLocation{line=12, column=5} []
+          - NonNullType SourceLocation{line=12, column=9} []
+          - TypeName SourceLocation{line=12, column=9} []
+          - FieldDefinition SourceLocation{line=13, column=5} []
+          - TypeName SourceLocation{line=13, column=11} []
+          - FieldDefinition SourceLocation{line=14, column=5} []
+          - ListType SourceLocation{line=14, column=14} []
+          - TypeName SourceLocation{line=14, column=15} []
+          - FieldDefinition SourceLocation{line=15, column=5} []
+          - ListType SourceLocation{line=15, column=16} []
+          - TypeName SourceLocation{line=15, column=17} []
+          - FieldDefinition SourceLocation{line=16, column=5} []
+          - TypeName SourceLocation{line=16, column=17} []
+          - ObjectTypeDefinition SourceLocation{line=19, column=1} []
+          - TypeName SourceLocation{line=19, column=23} []
+          - FieldDefinition SourceLocation{line=20, column=5} []
+          - NonNullType SourceLocation{line=20, column=9} []
+          - TypeName SourceLocation{line=20, column=9} []
+          - FieldDefinition SourceLocation{line=21, column=5} []
+          - TypeName SourceLocation{line=21, column=11} []
+          - FieldDefinition SourceLocation{line=22, column=5} []
+          - ListType SourceLocation{line=22, column=14} []
+          - TypeName SourceLocation{line=22, column=15} []
+          - FieldDefinition SourceLocation{line=23, column=5} []
+          - ListType SourceLocation{line=23, column=16} []
+          - TypeName SourceLocation{line=23, column=17} []
+          - FieldDefinition SourceLocation{line=24, column=5} []
+          - TypeName SourceLocation{line=24, column=22} []
+        sdl: |2
+
+          enum Episode { NEWHOPE, EMPIRE, JEDI }
+
+          interface Character {
+              id: String!,
+              name: String,
+              friends: [Character],
+              appearsIn: [Episode],
+          }
+
+          type Human implements Character {
+              id: String!,
+              name: String,
+              friends: [Character],
+              appearsIn: [Episode],
+              homePlanet: String,
+          }
+
+          type Droid implements Character {
+              id: String!,
+              name: String,
+              friends: [Character],
+              appearsIn: [Episode],
+              primaryFunction: String,
+          }
+  - id: 2856
+    description: interface schema
+    parses:
+      - printed: |
+          interface InterfaceName @interfaceDirective(argName1: $varName, argName2: true) {
+            fieldName(arg1: SomeType = {one : 1} @argDirective(a1: $v1)): [Elm] @fieldDirective(cool: true)
+          }
+        nodes:
+          - Document SourceLocation{line=2, column=1} []
+          - InterfaceTypeDefinition SourceLocation{line=2, column=1} []
+          - FieldDefinition SourceLocation{line=3, column=1} []
+          - ListType SourceLocation{line=3, column=56} []
+          - TypeName SourceLocation{line=3, column=57} []
+          - InputValueDefinition SourceLocation{line=3, column=11} []
+          - TypeName SourceLocation{line=3, column=16} []
+          - ObjectValue SourceLocation{line=3, column=25} []
+          - ObjectField null []
+          - IntValue SourceLocation{line=3, column=30} []
+          - Directive SourceLocation{line=3, column=33} []
+          - Argument SourceLocation{line=3, column=47} []
+          - VariableReference SourceLocation{line=3, column=50} []
+          - Directive SourceLocation{line=3, column=62} []
+          - Argument SourceLocation{line=3, column=78} []
+          - BooleanValue SourceLocation{line=3, column=83} []
+          - Directive SourceLocation{line=2, column=25} []
+          - Argument SourceLocation{line=2, column=45} []
+          - VariableReference SourceLocation{line=2, column=54} []
+          - Argument SourceLocation{line=2, column=63} []
+          - BooleanValue SourceLocation{line=2, column=72} []
+        sdl: |2
+
+          interface InterfaceName @interfaceDirective(argName1:$varName argName2:true) {
+          fieldName(arg1:SomeType={one:1} @argDirective(a1:$v1)):[Elm] @fieldDirective(cool:true)
+          }
+  - id: 2857
+    description: enum schema
+    parses:
+      - printed: |
+          enum EnumName @enumDirective(a1: $v1) {
+            ONE @first
+            TWO @second
+          }
+        nodes:
+          - Document SourceLocation{line=2, column=1} []
+          - EnumTypeDefinition SourceLocation{line=2, column=1} []
+          - EnumValueDefinition SourceLocation{line=3, column=1} []
+          - Directive SourceLocation{line=3, column=5} []
+          - EnumValueDefinition SourceLocation{line=4, column=1} []
+          - Directive SourceLocation{line=4, column=5} []
+          - Directive SourceLocation{line=2, column=15} []
+          - Argument SourceLocation{line=2, column=30} []
+          - VariableReference SourceLocation{line=2, column=33} []
+        sdl: |2
+
+          enum EnumName @enumDirective(a1:$v1) {
+          ONE @first,
+          TWO @second,
+          }
+  - id: 2858
+    description: object schema
+    parses:
+      - printed: |
+          type TypeName implements Impl1 & Impl2 @typeDirective(a1: $v1) {
+            one: Number
+            two: Number @second
+            cmd(arg1: [Number] = [1], arg2: String @secondArg(cool: true)): Function
+          }
+        nodes:
+          - Document SourceLocation{line=2, column=1} []
+          - ObjectTypeDefinition SourceLocation{line=2, column=1} []
+          - TypeName SourceLocation{line=2, column=26} []
+          - TypeName SourceLocation{line=2, column=34} []
+          - Directive SourceLocation{line=2, column=40} []
+          - Argument SourceLocation{line=2, column=55} []
+          - VariableReference SourceLocation{line=2, column=58} []
+          - FieldDefinition SourceLocation{line=3, column=1} []
+          - TypeName SourceLocation{line=3, column=6} []
+          - FieldDefinition SourceLocation{line=4, column=1} []
+          - TypeName SourceLocation{line=4, column=6} []
+          - Directive SourceLocation{line=4, column=13} []
+          - FieldDefinition SourceLocation{line=5, column=1} []
+          - TypeName SourceLocation{line=5, column=59} []
+          - InputValueDefinition SourceLocation{line=5, column=5} []
+          - ListType SourceLocation{line=5, column=10} []
+          - TypeName SourceLocation{line=5, column=11} []
+          - ArrayValue SourceLocation{line=5, column=19} []
+          - IntValue SourceLocation{line=5, column=20} []
+          - InputValueDefinition SourceLocation{line=5, column=23} []
+          - TypeName SourceLocation{line=5, column=28} []
+          - Directive SourceLocation{line=5, column=35} []
+          - Argument SourceLocation{line=5, column=46} []
+          - BooleanValue SourceLocation{line=5, column=51} []
+        sdl: |2
+
+          type TypeName implements Impl1 & Impl2 @typeDirective(a1:$v1) {
+          one: Number
+          two: Number @second
+          cmd(arg1:[Number]=[1] arg2:String @secondArg(cool:true)): Function
+          }
+  - id: 2859
+    description: scalar schema
+    parses:
+      - printed: |
+          scalar ScalarName @scalarDirective(a1: $v1)
+
+          scalar other
+        nodes:
+          - Document SourceLocation{line=2, column=1} []
+          - ScalarTypeDefinition SourceLocation{line=2, column=1} []
+          - Directive SourceLocation{line=2, column=19} []
+          - Argument SourceLocation{line=2, column=36} []
+          - VariableReference SourceLocation{line=2, column=39} []
+          - ScalarTypeDefinition SourceLocation{line=3, column=1} []
+        sdl: |2
+
+          scalar ScalarName @scalarDirective(a1:$v1)
+          scalar other
+  - id: 2860
+    description: union schema
+    parses:
+      - printed: |
+          union UnionName @d1 @d2 = Type1 | Type2
+        nodes:
+          - Document SourceLocation{line=2, column=1} []
+          - UnionTypeDefinition SourceLocation{line=2, column=1} []
+          - Directive SourceLocation{line=2, column=17} []
+          - Directive SourceLocation{line=2, column=21} []
+          - TypeName SourceLocation{line=2, column=27} []
+          - TypeName SourceLocation{line=2, column=35} []
+        sdl: |2
+
+          union UnionName @d1 @d2 = Type1 | Type2
+  - id: 2861
+    description: input object schema
+    parses:
+      - printed: |
+          input InputName @d1 @d2 {
+            one: Number
+            two: Number = 1 @two
+            three: [Number] @three
+          }
+        nodes:
+          - Document SourceLocation{line=2, column=1} []
+          - InputObjectTypeDefinition SourceLocation{line=2, column=1} []
+          - Directive SourceLocation{line=2, column=17} []
+          - Directive SourceLocation{line=2, column=21} []
+          - InputValueDefinition SourceLocation{line=3, column=1} []
+          - TypeName SourceLocation{line=3, column=6} []
+          - InputValueDefinition SourceLocation{line=4, column=1} []
+          - TypeName SourceLocation{line=4, column=6} []
+          - IntValue SourceLocation{line=4, column=15} []
+          - Directive SourceLocation{line=4, column=17} []
+          - InputValueDefinition SourceLocation{line=5, column=1} []
+          - ListType SourceLocation{line=5, column=8} []
+          - TypeName SourceLocation{line=5, column=9} []
+          - Directive SourceLocation{line=5, column=17} []
+        sdl: |2
+
+          input InputName @d1 @d2 {
+          one: Number
+          two: Number = 1 @two
+          three: [Number] @three
+          }
+  - id: 2862
+    description: toplevel schema
+    parses:
+      - printed: |
+          schema @d1 @d2 {
+            query: OpType1
+            mutation: OpType2
+            subscription: OpType3
+          }
+        nodes:
+          - Document SourceLocation{line=2, column=1} []
+          - SchemaDefinition SourceLocation{line=2, column=1} []
+          - Directive SourceLocation{line=2, column=8} []
+          - Directive SourceLocation{line=2, column=12} []
+          - OperationTypeDefinition SourceLocation{line=3, column=5} []
+          - TypeName SourceLocation{line=3, column=12} []
+          - OperationTypeDefinition SourceLocation{line=4, column=5} []
+          - TypeName SourceLocation{line=4, column=15} []
+          - OperationTypeDefinition SourceLocation{line=5, column=5} []
+          - TypeName SourceLocation{line=5, column=19} []
+        sdl: |2
+
+          schema @d1 @d2 {
+              query: OpType1
+              mutation: OpType2
+              subscription: OpType3
+          }
+  - id: 2863
+    description: schema definition can have a description
+    parses:
+      - printed: |
+          "Schema description"
+          schema {
+            query: OpType1
+          }
+        nodes:
+          - Document SourceLocation{line=2, column=1} []
+          - SchemaDefinition SourceLocation{line=2, column=1} []
+          - OperationTypeDefinition SourceLocation{line=4, column=5} []
+          - TypeName SourceLocation{line=4, column=12} []
+        sdl: |2
+
+          "Schema description"
+          schema {
+              query: OpType1
+          }
+  - id: 2864
+    description: schema root operation type mapping cannot have a description
+    parses:
+      - problem: true
+        message: Invalid syntax with offending token '"Query root operation mapping"' at line 3 column 5
+        location: SourceLocation{line=3, column=5}
+        preview: |2
+
+          schema {
+              "Query root operation mapping"
+              query: Query
+          }
+        offending: '"Query root operation mapping"'
+        sdl: |2
+
+          schema {
+              "Query root operation mapping"
+              query: Query
+          }
+  - id: 2865
+    description: schema extension root operation type mapping cannot have a description
+    parses:
+      - problem: true
+        message: Invalid syntax with offending token '"Query root operation mapping"' at line 3 column 5
+        location: SourceLocation{line=3, column=5}
+        preview: |2
+
+          extend schema {
+              "Query root operation mapping"
+              query: Query
+          }
+        offending: '"Query root operation mapping"'
+        sdl: |2
+
+          extend schema {
+              "Query root operation mapping"
+              query: Query
+          }
+  - id: 2866
+    description: extend schema
+    parses:
+      - printed: |
+          extend type ExtendType implements Impl3 @extendDirective(a1: $v1) {
+            one: Int
+            two: Int @second
+            withArgs(arg1: [Number] = [1], arg2: String @secondArg(cool: true)): Function
+          }
+        nodes:
+          - Document SourceLocation{line=2, column=1} []
+          - ObjectTypeExtensionDefinition SourceLocation{line=2, column=1} []
+          - TypeName SourceLocation{line=2, column=35} []
+          - Directive SourceLocation{line=2, column=41} []
+          - Argument SourceLocation{line=2, column=58} []
+          - VariableReference SourceLocation{line=2, column=61} []
+          - FieldDefinition SourceLocation{line=3, column=1} []
+          - TypeName SourceLocation{line=3, column=6} []
+          - FieldDefinition SourceLocation{line=4, column=1} []
+          - TypeName SourceLocation{line=4, column=6} []
+          - Directive SourceLocation{line=4, column=10} []
+          - FieldDefinition SourceLocation{line=5, column=1} []
+          - TypeName SourceLocation{line=5, column=64} []
+          - InputValueDefinition SourceLocation{line=5, column=10} []
+          - ListType SourceLocation{line=5, column=15} []
+          - TypeName SourceLocation{line=5, column=16} []
+          - ArrayValue SourceLocation{line=5, column=24} []
+          - IntValue SourceLocation{line=5, column=25} []
+          - InputValueDefinition SourceLocation{line=5, column=28} []
+          - TypeName SourceLocation{line=5, column=33} []
+          - Directive SourceLocation{line=5, column=40} []
+          - Argument SourceLocation{line=5, column=51} []
+          - BooleanValue SourceLocation{line=5, column=56} []
+        sdl: |2
+
+          extend type ExtendType implements Impl3 @extendDirective(a1:$v1) {
+          one: Int
+          two: Int @second
+          withArgs(arg1:[Number]=[1] arg2:String @secondArg(cool:true)): Function
+          }
+  - id: 2867
+    description: directive definition schema
+    parses:
+      - printed: |
+          directive @DirectiveName(arg1: String, arg2: Int = 23) on FIELD | QUERY
+        nodes:
+          - Document SourceLocation{line=2, column=1} []
+          - DirectiveDefinition SourceLocation{line=2, column=1} []
+          - InputValueDefinition SourceLocation{line=2, column=26} []
+          - TypeName SourceLocation{line=2, column=31} []
+          - InputValueDefinition SourceLocation{line=2, column=38} []
+          - TypeName SourceLocation{line=2, column=43} []
+          - IntValue SourceLocation{line=2, column=47} []
+          - DirectiveLocation SourceLocation{line=2, column=54} []
+          - DirectiveLocation SourceLocation{line=2, column=62} []
+        sdl: |2
+
+          directive @DirectiveName(arg1:String arg2:Int=23) on FIELD | QUERY
+  - id: 2868
+    description: repeatable directive definition schema
+    parses:
+      - printed: |
+          directive @DirectiveName(arg1: String, arg2: Int = 23) repeatable on FIELD | QUERY
+        nodes:
+          - Document SourceLocation{line=2, column=1} []
+          - DirectiveDefinition SourceLocation{line=2, column=1} []
+          - InputValueDefinition SourceLocation{line=2, column=26} []
+          - TypeName SourceLocation{line=2, column=31} []
+          - InputValueDefinition SourceLocation{line=2, column=38} []
+          - TypeName SourceLocation{line=2, column=43} []
+          - IntValue SourceLocation{line=2, column=47} []
+          - DirectiveLocation SourceLocation{line=2, column=65} []
+          - DirectiveLocation SourceLocation{line=2, column=73} []
+        sdl: |2
+
+          directive @DirectiveName(arg1:String arg2:Int=23) repeatable on FIELD | QUERY
+  - id: 2869
+    description: comment support on definitions
+    parses:
+      - printed: |
+          schema {
+            query: Query
+            mutation: Mutation
+          }
+
+          type Query {
+            hero(episode: Episode): Character
+            droid(id: ID!): Droid
+          }
+
+          enum Episode {
+            NEWHOPE
+            EMPIRE
+            JEDI
+          }
+
+          interface Character {
+            id: String!
+            name: String
+            friends: [Character]
+            appearsIn: [Episode]
+          }
+
+          union Humanoid = Human | Droid
+
+          type Mutation {
+            shoot(id: String!, with: Gun): Query
+          }
+
+          input Gun {
+            name: String
+            caliber: Int
+          }
+        nodes:
+          - Document SourceLocation{line=5, column=1} [schema comment 1 SourceLocation{line=4, column=0},        schema comment 2 with leading spaces SourceLocation{line=5,
+            column=0}]
+          - SchemaDefinition SourceLocation{line=5, column=1} [schema comment 1 SourceLocation{line=4, column=0},        schema comment 2 with leading spaces
+            SourceLocation{line=5, column=0}]
+          - OperationTypeDefinition SourceLocation{line=7, column=5} [ schema operation comment query SourceLocation{line=7, column=4}]
+          - TypeName SourceLocation{line=7, column=12} []
+          - OperationTypeDefinition SourceLocation{line=9, column=5} [ schema operation comment mutation SourceLocation{line=9, column=4}]
+          - TypeName SourceLocation{line=9, column=15} []
+          - ObjectTypeDefinition SourceLocation{line=14, column=1} [ type query comment 1 SourceLocation{line=13, column=0},  type query comment 2 SourceLocation{line=14,
+            column=0}]
+          - FieldDefinition SourceLocation{line=16, column=5} [ query field 'hero' comment SourceLocation{line=16, column=4}]
+          - TypeName SourceLocation{line=16, column=29} []
+          - InputValueDefinition SourceLocation{line=16, column=10} []
+          - TypeName SourceLocation{line=16, column=19} []
+          - FieldDefinition SourceLocation{line=18, column=5} [ query field 'droid' comment SourceLocation{line=18, column=4}]
+          - TypeName SourceLocation{line=18, column=21} []
+          - InputValueDefinition SourceLocation{line=18, column=11} []
+          - NonNullType SourceLocation{line=18, column=15} []
+          - TypeName SourceLocation{line=18, column=15} []
+          - EnumTypeDefinition SourceLocation{line=25, column=1} [ enum Episode comment 1 SourceLocation{line=24, column=0},  enum Episode comment 2 SourceLocation{line=25,
+            column=0}]
+          - EnumValueDefinition SourceLocation{line=25, column=16} []
+          - EnumValueDefinition SourceLocation{line=25, column=25} []
+          - EnumValueDefinition SourceLocation{line=25, column=33} []
+          - InterfaceTypeDefinition SourceLocation{line=29, column=1} [ interface Character comment 1 SourceLocation{line=28, column=0},  interface Character
+            comment 2 SourceLocation{line=29, column=0}]
+          - FieldDefinition SourceLocation{line=30, column=5} []
+          - NonNullType SourceLocation{line=30, column=9} []
+          - TypeName SourceLocation{line=30, column=9} []
+          - FieldDefinition SourceLocation{line=31, column=5} []
+          - TypeName SourceLocation{line=31, column=11} []
+          - FieldDefinition SourceLocation{line=32, column=5} []
+          - ListType SourceLocation{line=32, column=14} []
+          - TypeName SourceLocation{line=32, column=15} []
+          - FieldDefinition SourceLocation{line=33, column=5} []
+          - ListType SourceLocation{line=33, column=16} []
+          - TypeName SourceLocation{line=33, column=17} []
+          - UnionTypeDefinition SourceLocation{line=37, column=1} [ union type Humanoid comment 1 SourceLocation{line=37, column=0}]
+          - TypeName SourceLocation{line=37, column=18} []
+          - TypeName SourceLocation{line=37, column=26} []
+          - ObjectTypeDefinition SourceLocation{line=39, column=1} []
+          - FieldDefinition SourceLocation{line=40, column=5} []
+          - TypeName SourceLocation{line=45, column=8} []
+          - InputValueDefinition SourceLocation{line=42, column=9} [ arg 'id' SourceLocation{line=42, column=8}]
+          - NonNullType SourceLocation{line=42, column=13} []
+          - TypeName SourceLocation{line=42, column=13} []
+          - InputValueDefinition SourceLocation{line=44, column=9} [ arg 'with' SourceLocation{line=44, column=8}]
+          - TypeName SourceLocation{line=44, column=16} []
+          - InputObjectTypeDefinition SourceLocation{line=49, column=1} [ input type Gun comment 1 SourceLocation{line=49, column=0}]
+          - InputValueDefinition SourceLocation{line=51, column=5} [ gun 'name' input value comment SourceLocation{line=51, column=4}]
+          - TypeName SourceLocation{line=51, column=12} []
+          - InputValueDefinition SourceLocation{line=53, column=5} [ gun 'caliber' input value comment SourceLocation{line=53, column=4}]
+          - TypeName SourceLocation{line=53, column=15} []
+        sdl: |2+
+
+
+          #schema comment 1
+          #       schema comment 2 with leading spaces
+          schema {
+              # schema operation comment query
+              query: Query
+              # schema operation comment mutation
+              mutation: Mutation
+          }
+
+          # type query comment 1
+          # type query comment 2
+          type Query {
+              # query field 'hero' comment
+              hero(episode: Episode): Character
+              # query field 'droid' comment
+              droid(id: ID!): Droid
+              
+              #comment after fields that doesnt count for anything
+          }
+
+          # enum Episode comment 1
+          # enum Episode comment 2
+          enum Episode { NEWHOPE, EMPIRE, JEDI }
+
+          # interface Character comment 1
+          # interface Character comment 2
+          interface Character {
+              id: String!,
+              name: String,
+              friends: [Character],
+              appearsIn: [Episode],
+          }
+
+          # union type Humanoid comment 1
+          union Humanoid = Human | Droid
+
+          type Mutation {
+              shoot (
+                  # arg 'id'
+                  id: String!
+                  # arg 'with'
+                  with : Gun
+              ): Query
+          }
+
+          # input type Gun comment 1
+          input Gun {
+              # gun 'name' input value comment
+              name : String
+              # gun 'caliber' input value comment
+              caliber : Int
+          }
+           
+
+          # down here just hanging out wont be counted as anything
+
+  - id: 2870
+    description: comments on field arguments
+    parses:
+      - printed: |
+          type QueryType {
+            hero(episode: Episode, foo: String = "bar"): Character
+          }
+        nodes:
+          - Document SourceLocation{line=2, column=9} []
+          - ObjectTypeDefinition SourceLocation{line=2, column=9} []
+          - FieldDefinition SourceLocation{line=3, column=11} []
+          - TypeName SourceLocation{line=8, column=14} []
+          - InputValueDefinition SourceLocation{line=5, column=15} [comment about episode SourceLocation{line=5, column=14}]
+          - TypeName SourceLocation{line=5, column=24} []
+          - InputValueDefinition SourceLocation{line=7, column=15} [ second SourceLocation{line=7, column=14}]
+          - TypeName SourceLocation{line=7, column=20} []
+          - StringValue SourceLocation{line=7, column=29} []
+        sdl: |2
+
+                  type QueryType {
+                    hero(
+                        #comment about episode
+                        episode: Episode
+                        # second
+                        foo: String = "bar"
+                    ): Character
+                  }
+  - id: 2871
+    description: empty type definition
+    parses:
+      - printed: |
+          type EmptyType
+
+          extend type EmptyType {
+            hero: String
+          }
+        nodes:
+          - Document SourceLocation{line=2, column=9} []
+          - ObjectTypeDefinition SourceLocation{line=2, column=9} []
+          - ObjectTypeExtensionDefinition SourceLocation{line=4, column=9} []
+          - FieldDefinition SourceLocation{line=5, column=13} []
+          - TypeName SourceLocation{line=5, column=20} []
+        sdl: |2
+
+                  type EmptyType
+                  
+                  extend type EmptyType {
+                      hero : String
+                  }
+  - id: 2872
+    description: empty type definition with body
+    parses:
+      - printed: |
+          type EmptyType
+
+          extend type EmptyType {
+            hero: String
+          }
+        nodes:
+          - Document SourceLocation{line=2, column=9} []
+          - ObjectTypeDefinition SourceLocation{line=2, column=9} []
+          - ObjectTypeExtensionDefinition SourceLocation{line=6, column=9} []
+          - FieldDefinition SourceLocation{line=7, column=13} []
+          - TypeName SourceLocation{line=7, column=20} []
+        sdl: |2
+
+                  type EmptyType {
+                  
+                  }
+                  
+                  extend type EmptyType {
+                      hero : String
+                  }
+  - id: 2873
+    description: type implements can have & character for extra names
+    parses:
+      - printed: |
+          interface Bar {
+            bar: String
+          }
+
+          interface Baz {
+            baz: String
+          }
+
+          type Foo implements Bar & Baz {
+            bar: String
+            baz: String
+          }
+        nodes:
+          - Document SourceLocation{line=2, column=9} []
+          - InterfaceTypeDefinition SourceLocation{line=2, column=9} []
+          - FieldDefinition SourceLocation{line=3, column=13} []
+          - TypeName SourceLocation{line=3, column=19} []
+          - InterfaceTypeDefinition SourceLocation{line=6, column=9} []
+          - FieldDefinition SourceLocation{line=7, column=13} []
+          - TypeName SourceLocation{line=7, column=19} []
+          - ObjectTypeDefinition SourceLocation{line=10, column=9} []
+          - TypeName SourceLocation{line=10, column=29} []
+          - TypeName SourceLocation{line=10, column=35} []
+          - FieldDefinition SourceLocation{line=11, column=13} []
+          - TypeName SourceLocation{line=11, column=19} []
+          - FieldDefinition SourceLocation{line=12, column=13} []
+          - TypeName SourceLocation{line=12, column=19} []
+        sdl: |2
+
+                  interface Bar {
+                      bar : String
+                  }
+
+                  interface Baz {
+                      baz : String
+                  }
+                  
+                  type Foo implements Bar & Baz {
+                      bar : String
+                      baz : String
+                  }
+  - id: 2874
+    description: object type extensions
+    parses:
+      - printed: |
+          type Query {
+            bar: String
+          }
+
+          extend type Query @directiveOnly
+
+          extend type Query @directive {
+            field: String
+          }
+        nodes:
+          - Document SourceLocation{line=3, column=9} []
+          - ObjectTypeDefinition SourceLocation{line=3, column=9} []
+          - FieldDefinition SourceLocation{line=4, column=13} []
+          - TypeName SourceLocation{line=4, column=19} []
+          - ObjectTypeExtensionDefinition SourceLocation{line=7, column=9} []
+          - Directive SourceLocation{line=7, column=27} []
+          - ObjectTypeExtensionDefinition SourceLocation{line=9, column=9} []
+          - Directive SourceLocation{line=9, column=27} []
+          - FieldDefinition SourceLocation{line=10, column=13} []
+          - TypeName SourceLocation{line=10, column=21} []
+        sdl: |2-
+
+
+                  type Query {
+                      bar : String
+                  }
+                  
+                  extend type Query @directiveOnly
+
+                  extend type Query @directive {
+                      field : String
+                  }
+
+                  
+  - id: 2875
+    description: interface type extensions
+    parses:
+      - printed: |
+          interface Bar {
+            bar: String
+          }
+
+          extend interface Bar @directiveOnly
+
+          extend interface Bar @directive {
+            iField: String
+          }
+        nodes:
+          - Document SourceLocation{line=3, column=9} []
+          - InterfaceTypeDefinition SourceLocation{line=3, column=9} []
+          - FieldDefinition SourceLocation{line=4, column=13} []
+          - TypeName SourceLocation{line=4, column=19} []
+          - InterfaceTypeExtensionDefinition SourceLocation{line=7, column=9} []
+          - Directive SourceLocation{line=7, column=30} []
+          - InterfaceTypeExtensionDefinition SourceLocation{line=9, column=9} []
+          - FieldDefinition SourceLocation{line=10, column=11} []
+          - TypeName SourceLocation{line=10, column=20} []
+          - Directive SourceLocation{line=9, column=30} []
+        sdl: |2-
+
+                  
+                  interface Bar {
+                      bar : String
+                  }
+
+                  extend interface Bar @directiveOnly
+                  
+                  extend interface Bar @directive {
+                    iField : String
+                  }
+                  
+                  
+  - id: 2876
+    description: union type extensions
+    parses:
+      - printed: |
+          union FooBar = Foo | Bar
+
+          extend union FooBar @directiveOnly = 
+
+          extend union FooBar @directive = Baz | Buzz
+        nodes:
+          - Document SourceLocation{line=3, column=9} []
+          - UnionTypeDefinition SourceLocation{line=3, column=9} []
+          - TypeName SourceLocation{line=3, column=24} []
+          - TypeName SourceLocation{line=3, column=30} []
+          - UnionTypeExtensionDefinition SourceLocation{line=5, column=9} []
+          - Directive SourceLocation{line=5, column=29} []
+          - UnionTypeExtensionDefinition SourceLocation{line=7, column=9} []
+          - Directive SourceLocation{line=7, column=29} []
+          - TypeName SourceLocation{line=8, column=15} []
+          - TypeName SourceLocation{line=9, column=15} []
+        sdl: |2-
+
+
+                  union FooBar = Foo | Bar
+
+                  extend union FooBar @directiveOnly
+
+                  extend union FooBar @directive =
+                      | Baz 
+                      | Buzz
+                  
+                  
+                  
+  - id: 2877
+    description: enum type extensions
+    parses:
+      - printed: |
+          enum Numb {
+            A
+            B
+            C
+          }
+
+          extend enum Numb @directiveOnly 
+
+          extend enum Numb @directive {
+            E
+            F
+          }
+        nodes:
+          - Document SourceLocation{line=3, column=9} []
+          - EnumTypeDefinition SourceLocation{line=3, column=9} []
+          - EnumValueDefinition SourceLocation{line=4, column=13} []
+          - EnumValueDefinition SourceLocation{line=4, column=16} []
+          - EnumValueDefinition SourceLocation{line=4, column=19} []
+          - EnumTypeExtensionDefinition SourceLocation{line=7, column=9} []
+          - Directive SourceLocation{line=7, column=26} []
+          - EnumTypeExtensionDefinition SourceLocation{line=9, column=9} []
+          - EnumValueDefinition SourceLocation{line=10, column=13} []
+          - EnumValueDefinition SourceLocation{line=10, column=15} []
+          - Directive SourceLocation{line=9, column=26} []
+        sdl: |2-
+
+
+                  enum Numb {
+                      A, B, C
+                  }
+                  
+                  extend enum Numb @directiveOnly
+                  
+                  extend enum Numb @directive {
+                      E,F
+                  }
+                  
+                  
+                  
+  - id: 2878
+    description: scalar type extensions
+    parses:
+      - printed: |
+          scalar Scales
+
+          extend scalar Scales @directiveOnly
+
+          extend scalar Scales @directive
+        nodes:
+          - Document SourceLocation{line=3, column=9} []
+          - ScalarTypeDefinition SourceLocation{line=3, column=9} []
+          - ScalarTypeExtensionDefinition SourceLocation{line=5, column=9} []
+          - Directive SourceLocation{line=5, column=30} []
+          - ScalarTypeExtensionDefinition SourceLocation{line=7, column=9} []
+          - Directive SourceLocation{line=7, column=30} []
+        sdl: |2-
+
+
+                  scalar Scales
+                  
+                  extend scalar Scales @directiveOnly 
+                  
+                  extend scalar Scales @directive
+                  
+                  
+  - id: 2879
+    description: input object type extensions
+    parses:
+      - printed: |
+          input Puter {
+            field: String
+          }
+
+          extend input Puter @directiveOnly
+
+          extend input Puter @directive {
+            inputField: String
+          }
+        nodes:
+          - Document SourceLocation{line=3, column=9} []
+          - InputObjectTypeDefinition SourceLocation{line=3, column=9} []
+          - InputValueDefinition SourceLocation{line=4, column=13} []
+          - TypeName SourceLocation{line=4, column=21} []
+          - InputObjectTypeExtensionDefinition SourceLocation{line=7, column=9} []
+          - Directive SourceLocation{line=7, column=28} []
+          - InputObjectTypeExtensionDefinition SourceLocation{line=9, column=9} []
+          - Directive SourceLocation{line=9, column=28} []
+          - InputValueDefinition SourceLocation{line=10, column=13} []
+          - TypeName SourceLocation{line=10, column=26} []
+        sdl: |2-
+
+
+                  input Puter {
+                      field : String
+                  }
+                  
+                  extend input Puter @directiveOnly
+                  
+                  extend input Puter @directive {
+                      inputField : String
+                  }
+                      
+                  
+  - id: 2880
+    description: source name is available when specified
+    parses:
+      - printed: |
+          type Query {
+            hello: String
+          }
+        nodes:
+          - Document SourceLocation{line=1, column=1} []
+          - ObjectTypeDefinition SourceLocation{line=1, column=1} []
+          - FieldDefinition SourceLocation{line=1, column=14} []
+          - TypeName SourceLocation{line=1, column=21} []
+        sdl: 'type Query { hello: String }'
+      - sourceName: named.graphql
+        printed: |
+          type Query {
+            hello: String
+          }
+        nodes:
+          - Document SourceLocation{line=1, column=1, sourceName=named.graphql} []
+          - ObjectTypeDefinition SourceLocation{line=1, column=1, sourceName=named.graphql} []
+          - FieldDefinition SourceLocation{line=1, column=14, sourceName=named.graphql} []
+          - TypeName SourceLocation{line=1, column=21, sourceName=named.graphql} []
+        sdl: 'type Query { hello: String }'
+  - id: 2881
+    description: able to allow special names for field names
+    parses:
+      - static: true
+        printed: |
+          type Query {
+            true: String
+            fragment: String
+            false: String
+            on: String
+            null: String
+          }
+        nodes:
+          - Document SourceLocation{line=2, column=9} []
+          - ObjectTypeDefinition SourceLocation{line=2, column=9} []
+          - FieldDefinition SourceLocation{line=3, column=11} []
+          - TypeName SourceLocation{line=3, column=17} []
+          - FieldDefinition SourceLocation{line=4, column=11} []
+          - TypeName SourceLocation{line=4, column=21} []
+          - FieldDefinition SourceLocation{line=5, column=11} []
+          - TypeName SourceLocation{line=5, column=18} []
+          - FieldDefinition SourceLocation{line=6, column=11} []
+          - TypeName SourceLocation{line=6, column=15} []
+          - FieldDefinition SourceLocation{line=7, column=11} []
+          - TypeName SourceLocation{line=7, column=17} []
+        sdl: |2-
+
+                  type Query {
+                    true: String
+                    fragment: String
+                    false: String
+                    on: String
+                    null: String
+                  }
+              
+  - id: 2882
+    description: parse description with emoji characters
+    parses:
+      - static: true
+        printed: |
+          enum ReactionContent {
+            """
+            Represents the 😕 emoji.
+            """
+            someValue
+          }
+        nodes:
+          - Document SourceLocation{line=2, column=9} []
+          - EnumTypeDefinition SourceLocation{line=2, column=9} []
+          - EnumValueDefinition SourceLocation{line=3, column=15} []
+        sdl: |2-
+
+                  enum ReactionContent {
+                        """
+                        Represents the 😕 emoji.
+                        """
+                        someValue
+                  }
+              
+  - id: 2883
+    description: union with two types and leading pipe
+    parses:
+      - printed: |
+          union UnionName @d1 @d2 = Type1 | Type2
+        nodes:
+          - Document SourceLocation{line=2, column=1} []
+          - UnionTypeDefinition SourceLocation{line=2, column=1} []
+          - Directive SourceLocation{line=2, column=17} []
+          - Directive SourceLocation{line=2, column=21} []
+          - TypeName SourceLocation{line=2, column=29} []
+          - TypeName SourceLocation{line=2, column=37} []
+        sdl: |2
+
+          union UnionName @d1 @d2 = | Type1 | Type2
+  - id: 2884
+    description: union with leading pipe
+    parses:
+      - printed: |
+          union UnionName @d1 @d2 = Type1
+        nodes:
+          - Document SourceLocation{line=2, column=1} []
+          - UnionTypeDefinition SourceLocation{line=2, column=1} []
+          - Directive SourceLocation{line=2, column=17} []
+          - Directive SourceLocation{line=2, column=21} []
+          - TypeName SourceLocation{line=2, column=29} []
+        sdl: |2
+
+          union UnionName @d1 @d2 = | Type1
+  - id: 2885
+    description: union fails with double leading pipe
+    parses:
+      - problem: true
+        message: Invalid syntax with offending token '|' at line 2 column 28
+        location: SourceLocation{line=2, column=28}
+        preview: |2
+
+          union UnionName @d1 @d2 = || Type1 | Type2
+        offending: '|'
+        sdl: |2
+
+          union UnionName @d1 @d2 = || Type1 | Type2
+  - id: 2886
+    description: union fails with double inner pipe
+    parses:
+      - problem: true
+        message: Invalid syntax with offending token '|' at line 2 column 34
+        location: SourceLocation{line=2, column=34}
+        preview: |2
+
+          union UnionName @d1 @d2 = Type1 || Type2
+        offending: '|'
+        sdl: |2
+
+          union UnionName @d1 @d2 = Type1 || Type2
+  - id: 2887
+    description: union fails with trailing pipe
+    parses:
+      - problem: true
+        message: Invalid syntax with offending token '<EOF>' at line 3 column 1
+        location: SourceLocation{line=3, column=1}
+        preview: |2
+
+          union UnionName @d1 @d2 = Type1 | Type2 |
+        offending: <EOF>
+        sdl: |2
+
+          union UnionName @d1 @d2 = Type1 | Type2 |
+  - id: 2888
+    description: directive with two locations and leading pipe
+    parses:
+      - printed: |
+          directive @myDirective on OBJECT | INTERFACE
+        nodes:
+          - Document SourceLocation{line=2, column=1} []
+          - DirectiveDefinition SourceLocation{line=2, column=1} []
+          - DirectiveLocation SourceLocation{line=3, column=5} []
+          - DirectiveLocation SourceLocation{line=4, column=5} []
+        sdl: |2
+
+          directive @myDirective on
+            | OBJECT
+            | INTERFACE
+  - id: 2889
+    description: directive with leading pipe
+    parses:
+      - printed: |
+          directive @myDirective on OBJECT
+        nodes:
+          - Document SourceLocation{line=2, column=1} []
+          - DirectiveDefinition SourceLocation{line=2, column=1} []
+          - DirectiveLocation SourceLocation{line=3, column=5} []
+        sdl: |2
+
+          directive @myDirective on
+            | OBJECT
+  - id: 2890
+    description: directive with leading pipe INLINE
+    parses:
+      - printed: |
+          directive @myDirective on OBJECT
+        nodes:
+          - Document SourceLocation{line=2, column=1} []
+          - DirectiveDefinition SourceLocation{line=2, column=1} []
+          - DirectiveLocation SourceLocation{line=2, column=29} []
+        sdl: |2
+
+          directive @myDirective on | OBJECT
+  - id: 2891
+    description: directive fails with double leading pipe
+    parses:
+      - problem: true
+        message: Invalid syntax with offending token '|' at line 2 column 28
+        location: SourceLocation{line=2, column=28}
+        preview: |2
+
+          directive @myDirective on || OBJECT | INTERFACE
+        offending: '|'
+        sdl: |2
+
+          directive @myDirective on || OBJECT | INTERFACE
+  - id: 2892
+    description: directive fails with double inner pipe between locations
+    parses:
+      - problem: true
+        message: Invalid syntax with offending token '|' at line 2 column 35
+        location: SourceLocation{line=2, column=35}
+        preview: |2
+
+          directive @myDirective on OBJECT || INTERFACE
+        offending: '|'
+        sdl: |2
+
+          directive @myDirective on OBJECT || INTERFACE
+  - id: 2893
+    description: directive fails with trailing pipe
+    parses:
+      - problem: true
+        message: Invalid syntax with offending token '<EOF>' at line 5 column 1
+        location: SourceLocation{line=5, column=1}
+        preview: |
+          directive @myDirective on
+            OBJECT
+            | INTERFACE |
+        offending: <EOF>
+        sdl: |2
+
+          directive @myDirective on
+            OBJECT
+            | INTERFACE |

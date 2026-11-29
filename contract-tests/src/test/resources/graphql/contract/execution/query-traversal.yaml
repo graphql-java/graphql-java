@@ -1,0 +1,1203 @@
+cases:
+  - id: 785
+    visits:
+      - method: visitPreOrder
+        query: |
+          {
+            foo {
+              subFoo
+            }
+            bar
+          }
+        events:
+          - field|foo|Foo|Query|||{}|ENTER|{foo{subFoo}bar}~{foo{subFoo}bar}|Query
+          - field|subFoo|String|Foo|foo|foo{subFoo}|{}|ENTER|{subFoo}~foo{subFoo}~{foo{subFoo}bar}~{foo{subFoo}bar}|Foo
+          - field|bar|String|Query|||{}|ENTER|{foo{subFoo}bar}~{foo{subFoo}bar}|Query
+        schema: {ref: shared-documents.yaml#query-traversal-1-schema}
+  - id: 786
+    visits:
+      - method: visitPostOrder
+        query: |
+          {
+            foo {
+              subFoo
+            }
+            bar
+          }
+        events:
+          - field|subFoo|String|Foo|foo|foo{subFoo}|{}|LEAVE|{subFoo}~foo{subFoo}~{foo{subFoo}bar}~{foo{subFoo}bar}|Foo
+          - field|foo|Foo|Query|||{}|LEAVE|{foo{subFoo}bar}~{foo{subFoo}bar}|Query
+          - field|bar|String|Query|||{}|LEAVE|{foo{subFoo}bar}~{foo{subFoo}bar}|Query
+        schema: {ref: shared-documents.yaml#query-traversal-1-schema}
+  - id: 787
+    visits:
+      - method: visitPreOrder
+        query: |
+          {
+            foo(complexArg: {name : "Ted", moreComplex : [{height : 100, weight : 200}]}, simpleArg: "Hi") {
+              subFoo
+            }
+            bar
+          }
+        events:
+          - field|foo|Foo|Query|||{complexArg={moreComplex=[{height=100, weight=200}], name=Ted}, simpleArg=Hi}|ENTER|{foo(complexArg:{name:"Ted",moreComplex:[{height:100,weight:200}]},simpleArg:"Hi"){subFoo}bar}~{foo(complexArg:{name:"Ted",moreComplex:[{height:100,weight:200}]},simpleArg:"Hi"){subFoo}bar}|Query
+          - argument|foo|complexArg|Complex|{moreComplex=[{height=100, weight=200}], name=Ted}
+          - input|foo|complexArg|complexArg|Complex|{name:"Ted",moreComplex:[{height:100,weight:200}]}
+          - input|foo|complexArg|name|String|"Ted"
+          - input|foo|complexArg|moreComplex|[MoreComplex]|[{height:100,weight:200}]
+          - input|foo|complexArg|moreComplex|[MoreComplex]|{height:100,weight:200}
+          - input|foo|complexArg|height|Int|100
+          - input|foo|complexArg|weight|Int|200
+          - argument|foo|simpleArg|String|Hi
+          - input|foo|simpleArg|simpleArg|String|"Hi"
+          - field|subFoo|String|Foo|foo|foo(complexArg:{name:"Ted",moreComplex:[{height:100,weight:200}]},simpleArg:"Hi"){subFoo}|{}|ENTER|{subFoo}~foo(complexArg:{name:"Ted",moreComplex:[{height:100,weight:200}]},simpleArg:"Hi"){subFoo}~{foo(complexArg:{name:"Ted",moreComplex:[{height:100,weight:200}]},simpleArg:"Hi"){subFoo}bar}~{foo(complexArg:{name:"Ted",moreComplex:[{height:100,weight:200}]},simpleArg:"Hi"){subFoo}bar}|Foo
+          - field|bar|String|Query|||{}|ENTER|{foo(complexArg:{name:"Ted",moreComplex:[{height:100,weight:200}]},simpleArg:"Hi"){subFoo}bar}~{foo(complexArg:{name:"Ted",moreComplex:[{height:100,weight:200}]},simpleArg:"Hi"){subFoo}bar}|Query
+        schema: {ref: shared-documents.yaml#query-traversal-2-schema}
+      - method: visitPostOrder
+        query: |
+          {
+            foo(complexArg: {name : "Ted", moreComplex : [{height : 100, weight : 200}]}, simpleArg: "Hi") {
+              subFoo
+            }
+            bar
+          }
+        events:
+          - input|foo|complexArg|name|String|"Ted"
+          - input|foo|complexArg|height|Int|100
+          - input|foo|complexArg|weight|Int|200
+          - input|foo|complexArg|moreComplex|[MoreComplex]|{height:100,weight:200}
+          - input|foo|complexArg|moreComplex|[MoreComplex]|[{height:100,weight:200}]
+          - input|foo|complexArg|complexArg|Complex|{name:"Ted",moreComplex:[{height:100,weight:200}]}
+          - argument|foo|complexArg|Complex|{moreComplex=[{height=100, weight=200}], name=Ted}
+          - input|foo|simpleArg|simpleArg|String|"Hi"
+          - argument|foo|simpleArg|String|Hi
+          - field|subFoo|String|Foo|foo|foo(complexArg:{name:"Ted",moreComplex:[{height:100,weight:200}]},simpleArg:"Hi"){subFoo}|{}|LEAVE|{subFoo}~foo(complexArg:{name:"Ted",moreComplex:[{height:100,weight:200}]},simpleArg:"Hi"){subFoo}~{foo(complexArg:{name:"Ted",moreComplex:[{height:100,weight:200}]},simpleArg:"Hi"){subFoo}bar}~{foo(complexArg:{name:"Ted",moreComplex:[{height:100,weight:200}]},simpleArg:"Hi"){subFoo}bar}|Foo
+          - field|foo|Foo|Query|||{complexArg={moreComplex=[{height=100, weight=200}], name=Ted}, simpleArg=Hi}|LEAVE|{foo(complexArg:{name:"Ted",moreComplex:[{height:100,weight:200}]},simpleArg:"Hi"){subFoo}bar}~{foo(complexArg:{name:"Ted",moreComplex:[{height:100,weight:200}]},simpleArg:"Hi"){subFoo}bar}|Query
+          - field|bar|String|Query|||{}|LEAVE|{foo(complexArg:{name:"Ted",moreComplex:[{height:100,weight:200}]},simpleArg:"Hi"){subFoo}bar}~{foo(complexArg:{name:"Ted",moreComplex:[{height:100,weight:200}]},simpleArg:"Hi"){subFoo}bar}|Query
+        schema: {ref: shared-documents.yaml#query-traversal-2-schema}
+  - id: 788
+    visits:
+      - method: visitPreOrder
+        query: |
+          {
+            ... on Query {
+              ... on Query {
+                foo {
+                  subFoo
+                }
+              }
+              ... on Query {
+                foo {
+                  subFoo
+                }
+              }
+            }
+          }
+        events:
+          - inline|...on Query{...on Query{foo{subFoo}}...on Query{foo{subFoo}}}
+          - inline|...on Query{foo{subFoo}}
+          - field|foo|Foo|Query||...on Query{foo{subFoo}}|{}|ENTER|{foo{subFoo}}~...on Query{foo{subFoo}}~{...on Query{foo{subFoo}}...on Query{foo{subFoo}}}~...on
+            Query{...on Query{foo{subFoo}}...on Query{foo{subFoo}}}~{...on Query{...on Query{foo{subFoo}}...on Query{foo{subFoo}}}}~{...on Query{...on Query{foo{subFoo}}...on
+            Query{foo{subFoo}}}}|Query
+          - field|subFoo|String|Foo|foo|foo{subFoo}|{}|ENTER|{subFoo}~foo{subFoo}~{foo{subFoo}}~...on Query{foo{subFoo}}~{...on Query{foo{subFoo}}...on
+            Query{foo{subFoo}}}~...on Query{...on Query{foo{subFoo}}...on Query{foo{subFoo}}}~{...on Query{...on Query{foo{subFoo}}...on Query{foo{subFoo}}}}~{...on
+            Query{...on Query{foo{subFoo}}...on Query{foo{subFoo}}}}|Foo
+          - inline|...on Query{foo{subFoo}}
+          - field|foo|Foo|Query||...on Query{foo{subFoo}}|{}|ENTER|{foo{subFoo}}~...on Query{foo{subFoo}}~{...on Query{foo{subFoo}}...on Query{foo{subFoo}}}~...on
+            Query{...on Query{foo{subFoo}}...on Query{foo{subFoo}}}~{...on Query{...on Query{foo{subFoo}}...on Query{foo{subFoo}}}}~{...on Query{...on Query{foo{subFoo}}...on
+            Query{foo{subFoo}}}}|Query
+          - field|subFoo|String|Foo|foo|foo{subFoo}|{}|ENTER|{subFoo}~foo{subFoo}~{foo{subFoo}}~...on Query{foo{subFoo}}~{...on Query{foo{subFoo}}...on
+            Query{foo{subFoo}}}~...on Query{...on Query{foo{subFoo}}...on Query{foo{subFoo}}}~{...on Query{...on Query{foo{subFoo}}...on Query{foo{subFoo}}}}~{...on
+            Query{...on Query{foo{subFoo}}...on Query{foo{subFoo}}}}|Foo
+        schema: {ref: shared-documents.yaml#query-traversal-1-schema}
+  - id: 789
+    visits:
+      - method: visitPostOrder
+        query: |
+          {
+            ... on Query @root {
+              ... on Query @left {
+                foo {
+                  subFoo
+                }
+              }
+              ... on Query @right {
+                foo {
+                  subFoo
+                }
+              }
+            }
+          }
+        events:
+          - field|subFoo|String|Foo|foo|foo{subFoo}|{}|LEAVE|{subFoo}~foo{subFoo}~{foo{subFoo}}~...on Query@left{foo{subFoo}}~{...on Query@left{foo{subFoo}}...on
+            Query@right{foo{subFoo}}}~...on Query@root{...on Query@left{foo{subFoo}}...on Query@right{foo{subFoo}}}~{...on Query@root{...on Query@left{foo{subFoo}}...on
+            Query@right{foo{subFoo}}}}~{...on Query@root{...on Query@left{foo{subFoo}}...on Query@right{foo{subFoo}}}}|Foo
+          - field|foo|Foo|Query||...on Query@left{foo{subFoo}}|{}|LEAVE|{foo{subFoo}}~...on Query@left{foo{subFoo}}~{...on Query@left{foo{subFoo}}...on
+            Query@right{foo{subFoo}}}~...on Query@root{...on Query@left{foo{subFoo}}...on Query@right{foo{subFoo}}}~{...on Query@root{...on Query@left{foo{subFoo}}...on
+            Query@right{foo{subFoo}}}}~{...on Query@root{...on Query@left{foo{subFoo}}...on Query@right{foo{subFoo}}}}|Query
+          - inline|...on Query@left{foo{subFoo}}
+          - field|subFoo|String|Foo|foo|foo{subFoo}|{}|LEAVE|{subFoo}~foo{subFoo}~{foo{subFoo}}~...on Query@right{foo{subFoo}}~{...on Query@left{foo{subFoo}}...on
+            Query@right{foo{subFoo}}}~...on Query@root{...on Query@left{foo{subFoo}}...on Query@right{foo{subFoo}}}~{...on Query@root{...on Query@left{foo{subFoo}}...on
+            Query@right{foo{subFoo}}}}~{...on Query@root{...on Query@left{foo{subFoo}}...on Query@right{foo{subFoo}}}}|Foo
+          - field|foo|Foo|Query||...on Query@right{foo{subFoo}}|{}|LEAVE|{foo{subFoo}}~...on Query@right{foo{subFoo}}~{...on Query@left{foo{subFoo}}...on
+            Query@right{foo{subFoo}}}~...on Query@root{...on Query@left{foo{subFoo}}...on Query@right{foo{subFoo}}}~{...on Query@root{...on Query@left{foo{subFoo}}...on
+            Query@right{foo{subFoo}}}}~{...on Query@root{...on Query@left{foo{subFoo}}...on Query@right{foo{subFoo}}}}|Query
+          - inline|...on Query@right{foo{subFoo}}
+          - inline|...on Query@root{...on Query@left{foo{subFoo}}...on Query@right{foo{subFoo}}}
+        schema: {ref: shared-documents.yaml#query-traversal-1-schema}
+  - id: 790
+    visits:
+      - method: visitPreOrder
+        query: |
+          {
+            ...F1
+          }
+
+          fragment F1 on Query {
+            ...F2
+            ...F3
+          }
+
+          fragment F2 on Query {
+            bar
+          }
+
+          fragment F3 on Query {
+            bar
+          }
+        events:
+          - spread|...F1
+          - fragment|fragment F1 on Query {...F2 ...F3}
+          - spread|...F2
+          - fragment|fragment F2 on Query {bar}
+          - field|bar|String|Query||fragment F2 on Query {bar}|{}|ENTER|{bar}~fragment F2 on Query {bar}~...F2~{...F2 ...F3}~fragment F1 on Query {...F2
+            ...F3}~...F1~{...F1}~{...F1}|Query
+          - spread|...F3
+          - fragment|fragment F3 on Query {bar}
+          - field|bar|String|Query||fragment F3 on Query {bar}|{}|ENTER|{bar}~fragment F3 on Query {bar}~...F3~{...F2 ...F3}~fragment F1 on Query {...F2
+            ...F3}~...F1~{...F1}~{...F1}|Query
+        schema: {ref: shared-documents.yaml#query-traversal-1-schema}
+  - id: 791
+    visits:
+      - method: visitPostOrder
+        query: |
+          {
+            ...F1
+          }
+
+          fragment F1 on Query {
+            ...F2
+            ...F3
+          }
+
+          fragment F2 on Query {
+            bar
+          }
+
+          fragment F3 on Query {
+            bar
+          }
+        events:
+          - field|bar|String|Query||fragment F2 on Query {bar}|{}|LEAVE|{bar}~fragment F2 on Query {bar}~...F2~{...F2 ...F3}~fragment F1 on Query {...F2
+            ...F3}~...F1~{...F1}~{...F1}|Query
+          - fragment|fragment F2 on Query {bar}
+          - spread|...F2
+          - field|bar|String|Query||fragment F3 on Query {bar}|{}|LEAVE|{bar}~fragment F3 on Query {bar}~...F3~{...F2 ...F3}~fragment F1 on Query {...F2
+            ...F3}~...F1~{...F1}~{...F1}|Query
+          - fragment|fragment F3 on Query {bar}
+          - spread|...F3
+          - fragment|fragment F1 on Query {...F2 ...F3}
+          - spread|...F1
+        schema: {ref: shared-documents.yaml#query-traversal-1-schema}
+  - id: 794
+    visits:
+      - method: visitPostOrder
+        query: |
+          mutation M {
+            bar
+            foo {
+              subFoo
+            }
+          }
+        events:
+          - field|bar|String|Mutation|||{}|LEAVE|{bar foo{subFoo}}~mutation M{bar foo{subFoo}}|Mutation
+          - field|subFoo|String|Foo|foo|foo{subFoo}|{}|LEAVE|{subFoo}~foo{subFoo}~{bar foo{subFoo}}~mutation M{bar foo{subFoo}}|Foo
+          - field|foo|Foo|Mutation|||{}|LEAVE|{bar foo{subFoo}}~mutation M{bar foo{subFoo}}|Mutation
+        schema: {ref: shared-documents.yaml#query-traversal-3-schema}
+  - id: 795
+    visits:
+      - method: visitPreOrder
+        query: |
+          mutation M {
+            bar
+            foo {
+              subFoo
+            }
+          }
+        events:
+          - field|bar|String|Mutation|||{}|ENTER|{bar foo{subFoo}}~mutation M{bar foo{subFoo}}|Mutation
+          - field|foo|Foo|Mutation|||{}|ENTER|{bar foo{subFoo}}~mutation M{bar foo{subFoo}}|Mutation
+          - field|subFoo|String|Foo|foo|foo{subFoo}|{}|ENTER|{subFoo}~foo{subFoo}~{bar foo{subFoo}}~mutation M{bar foo{subFoo}}|Foo
+        schema: {ref: shared-documents.yaml#query-traversal-3-schema}
+  - id: 796
+    visits:
+      - method: visitPostOrder
+        query: |
+          subscription S {
+            bar
+            foo {
+              subFoo
+            }
+          }
+        events:
+          - field|bar|String|Subscription|||{}|LEAVE|{bar foo{subFoo}}~subscription S{bar foo{subFoo}}|Subscription
+          - field|subFoo|String|Foo|foo|foo{subFoo}|{}|LEAVE|{subFoo}~foo{subFoo}~{bar foo{subFoo}}~subscription S{bar foo{subFoo}}|Foo
+          - field|foo|Foo|Subscription|||{}|LEAVE|{bar foo{subFoo}}~subscription S{bar foo{subFoo}}|Subscription
+        schema: {ref: shared-documents.yaml#query-traversal-4-schema}
+  - id: 797
+    visits:
+      - method: visitPreOrder
+        query: |
+          subscription S {
+            bar
+            foo {
+              subFoo
+            }
+          }
+        events:
+          - field|bar|String|Subscription|||{}|ENTER|{bar foo{subFoo}}~subscription S{bar foo{subFoo}}|Subscription
+          - field|foo|Foo|Subscription|||{}|ENTER|{bar foo{subFoo}}~subscription S{bar foo{subFoo}}|Subscription
+          - field|subFoo|String|Foo|foo|foo{subFoo}|{}|ENTER|{subFoo}~foo{subFoo}~{bar foo{subFoo}}~subscription S{bar foo{subFoo}}|Foo
+        schema: {ref: shared-documents.yaml#query-traversal-4-schema}
+  - id: 798
+    visits:
+      - method: visitPostOrder
+        query: |
+          query myQuery($myVar: String) {
+            foo(arg1: $myVar, arg2: true)
+          }
+        variables:
+          myVar: hello
+        events:
+          - input|foo|arg1|arg1|String|$myVar
+          - argument|foo|arg1|String|hello
+          - input|foo|arg2|arg2|Boolean|true
+          - argument|foo|arg2|Boolean|true
+          - field|foo|String|Query|||{arg1=hello, arg2=true}|LEAVE|{foo(arg1:$myVar,arg2:true)}~query myQuery($myVar:String){foo(arg1:$myVar,arg2:true)}|Query
+        schema: {ref: shared-documents.yaml#query-traversal-5-schema}
+  - id: 799
+    visits:
+      - method: visitPreOrder
+        query: |
+          query myQuery($myVar: String) {
+            foo(arg1: $myVar, arg2: true)
+          }
+        variables:
+          myVar: hello
+        events:
+          - field|foo|String|Query|||{arg1=hello, arg2=true}|ENTER|{foo(arg1:$myVar,arg2:true)}~query myQuery($myVar:String){foo(arg1:$myVar,arg2:true)}|Query
+          - argument|foo|arg1|String|hello
+          - input|foo|arg1|arg1|String|$myVar
+          - argument|foo|arg2|Boolean|true
+          - input|foo|arg2|arg2|Boolean|true
+        schema: {ref: shared-documents.yaml#query-traversal-5-schema}
+  - id: 800
+    visits:
+      - method: visitPostOrder
+        query: |
+          query myQuery($myVar: [String] = ["hello default"]) {
+            foo(arg1: $myVar)
+          }
+        variables:
+          myVar: hello
+        events:
+          - input|foo|arg1|arg1|[String]|$myVar
+          - argument|foo|arg1|[String]|[hello]
+          - field|foo|String|Query|||{arg1=[hello]}|LEAVE|{foo(arg1:$myVar)}~query myQuery($myVar:[String]=["hello default"]){foo(arg1:$myVar)}|Query
+        schema: {ref: shared-documents.yaml#query-traversal-6-schema}
+  - id: 801
+    visits:
+      - method: visitPreOrder
+        query: |
+          query myQuery($myVar: [String] = ["hello default"]) {
+            foo(arg1: $myVar)
+          }
+        variables:
+          myVar: hello
+        events:
+          - field|foo|String|Query|||{arg1=[hello]}|ENTER|{foo(arg1:$myVar)}~query myQuery($myVar:[String]=["hello default"]){foo(arg1:$myVar)}|Query
+          - argument|foo|arg1|[String]|[hello]
+          - input|foo|arg1|arg1|[String]|$myVar
+        schema: {ref: shared-documents.yaml#query-traversal-6-schema}
+  - id: 802
+    visits:
+      - method: visitPostOrder
+        query: |
+          query myQuery($myVar: [String] = ["hello default"]) {
+            foo(arg1: $myVar)
+          }
+        events:
+          - input|foo|arg1|arg1|[String]|$myVar
+          - argument|foo|arg1|[String]|[hello default]
+          - field|foo|String|Query|||{arg1=[hello default]}|LEAVE|{foo(arg1:$myVar)}~query myQuery($myVar:[String]=["hello default"]){foo(arg1:$myVar)}|Query
+        schema: {ref: shared-documents.yaml#query-traversal-6-schema}
+  - id: 803
+    visits:
+      - method: visitPreOrder
+        query: |
+          query myQuery($myVar: [String] = ["hello default"]) {
+            foo(arg1: $myVar)
+          }
+        events:
+          - field|foo|String|Query|||{arg1=[hello default]}|ENTER|{foo(arg1:$myVar)}~query myQuery($myVar:[String]=["hello default"]){foo(arg1:$myVar)}|Query
+          - argument|foo|arg1|[String]|[hello default]
+          - input|foo|arg1|arg1|[String]|$myVar
+        schema: {ref: shared-documents.yaml#query-traversal-6-schema}
+  - id: 804
+    visits:
+      - method: visitPostOrder
+        query: |
+          {
+            bar
+            foo {
+              subFoo
+            }
+          }
+        events:
+          - field|bar|String|Query|||{}|LEAVE|{bar foo{subFoo}}~{bar foo{subFoo}}|Query
+          - field|subFoo|String|Foo|foo|foo{subFoo}|{}|LEAVE|{subFoo}~foo{subFoo}~{bar foo{subFoo}}~{bar foo{subFoo}}|Foo
+          - field|foo|Foo|Query|||{}|LEAVE|{bar foo{subFoo}}~{bar foo{subFoo}}|Query
+        schema: {ref: shared-documents.yaml#query-traversal-1-schema}
+  - id: 805
+    visits:
+      - method: visitPreOrder
+        query: |
+          {
+            bar
+            foo {
+              subFoo
+            }
+          }
+        events:
+          - field|bar|String|Query|||{}|ENTER|{bar foo{subFoo}}~{bar foo{subFoo}}|Query
+          - field|foo|Foo|Query|||{}|ENTER|{bar foo{subFoo}}~{bar foo{subFoo}}|Query
+          - field|subFoo|String|Foo|foo|foo{subFoo}|{}|ENTER|{subFoo}~foo{subFoo}~{bar foo{subFoo}}~{bar foo{subFoo}}|Foo
+        schema: {ref: shared-documents.yaml#query-traversal-1-schema}
+  - id: 806
+    visits:
+      - method: visitPostOrder
+        query: |
+          {
+            bar
+            foo {
+              subFoo
+            }
+            foo2 {
+              subFoo
+            }
+            foo3 {
+              subFoo
+            }
+          }
+        events:
+          - field|bar|String|Query|||{}|LEAVE|{bar foo{subFoo}foo2{subFoo}foo3{subFoo}}~{bar foo{subFoo}foo2{subFoo}foo3{subFoo}}|Query
+          - field|subFoo|String|Foo!|foo|foo{subFoo}|{}|LEAVE|{subFoo}~foo{subFoo}~{bar foo{subFoo}foo2{subFoo}foo3{subFoo}}~{bar foo{subFoo}foo2{subFoo}foo3{subFoo}}|Foo
+          - field|foo|Foo!|Query|||{}|LEAVE|{bar foo{subFoo}foo2{subFoo}foo3{subFoo}}~{bar foo{subFoo}foo2{subFoo}foo3{subFoo}}|Query
+          - field|subFoo|String|[Foo]|foo2|foo2{subFoo}|{}|LEAVE|{subFoo}~foo2{subFoo}~{bar foo{subFoo}foo2{subFoo}foo3{subFoo}}~{bar foo{subFoo}foo2{subFoo}foo3{subFoo}}|Foo
+          - field|foo2|[Foo]|Query|||{}|LEAVE|{bar foo{subFoo}foo2{subFoo}foo3{subFoo}}~{bar foo{subFoo}foo2{subFoo}foo3{subFoo}}|Query
+          - field|subFoo|String|[Foo!]|foo3|foo3{subFoo}|{}|LEAVE|{subFoo}~foo3{subFoo}~{bar foo{subFoo}foo2{subFoo}foo3{subFoo}}~{bar foo{subFoo}foo2{subFoo}foo3{subFoo}}|Foo
+          - field|foo3|[Foo!]|Query|||{}|LEAVE|{bar foo{subFoo}foo2{subFoo}foo3{subFoo}}~{bar foo{subFoo}foo2{subFoo}foo3{subFoo}}|Query
+        schema: {ref: shared-documents.yaml#query-traversal-7-schema}
+  - id: 807
+    visits:
+      - method: visitPreOrder
+        query: |
+          {
+            bar
+            foo {
+              subFoo
+            }
+            foo2 {
+              subFoo
+            }
+            foo3 {
+              subFoo
+            }
+          }
+        events:
+          - field|bar|String|Query|||{}|ENTER|{bar foo{subFoo}foo2{subFoo}foo3{subFoo}}~{bar foo{subFoo}foo2{subFoo}foo3{subFoo}}|Query
+          - field|foo|Foo!|Query|||{}|ENTER|{bar foo{subFoo}foo2{subFoo}foo3{subFoo}}~{bar foo{subFoo}foo2{subFoo}foo3{subFoo}}|Query
+          - field|subFoo|String|Foo!|foo|foo{subFoo}|{}|ENTER|{subFoo}~foo{subFoo}~{bar foo{subFoo}foo2{subFoo}foo3{subFoo}}~{bar foo{subFoo}foo2{subFoo}foo3{subFoo}}|Foo
+          - field|foo2|[Foo]|Query|||{}|ENTER|{bar foo{subFoo}foo2{subFoo}foo3{subFoo}}~{bar foo{subFoo}foo2{subFoo}foo3{subFoo}}|Query
+          - field|subFoo|String|[Foo]|foo2|foo2{subFoo}|{}|ENTER|{subFoo}~foo2{subFoo}~{bar foo{subFoo}foo2{subFoo}foo3{subFoo}}~{bar foo{subFoo}foo2{subFoo}foo3{subFoo}}|Foo
+          - field|foo3|[Foo!]|Query|||{}|ENTER|{bar foo{subFoo}foo2{subFoo}foo3{subFoo}}~{bar foo{subFoo}foo2{subFoo}foo3{subFoo}}|Query
+          - field|subFoo|String|[Foo!]|foo3|foo3{subFoo}|{}|ENTER|{subFoo}~foo3{subFoo}~{bar foo{subFoo}foo2{subFoo}foo3{subFoo}}~{bar foo{subFoo}foo2{subFoo}foo3{subFoo}}|Foo
+        schema: {ref: shared-documents.yaml#query-traversal-7-schema}
+  - id: 808
+    visits:
+      - method: visitPostOrder
+        query: |
+          {
+            bar
+            ... on Query {
+              foo {
+                subFoo
+              }
+            }
+          }
+        events:
+          - field|bar|String|Query|||{}|LEAVE|{bar ...on Query{foo{subFoo}}}~{bar ...on Query{foo{subFoo}}}|Query
+          - field|subFoo|String|Foo|foo|foo{subFoo}|{}|LEAVE|{subFoo}~foo{subFoo}~{foo{subFoo}}~...on Query{foo{subFoo}}~{bar ...on Query{foo{subFoo}}}~{bar
+            ...on Query{foo{subFoo}}}|Foo
+          - field|foo|Foo|Query||...on Query{foo{subFoo}}|{}|LEAVE|{foo{subFoo}}~...on Query{foo{subFoo}}~{bar ...on Query{foo{subFoo}}}~{bar ...on Query{foo{subFoo}}}|Query
+          - inline|...on Query{foo{subFoo}}
+        schema: {ref: shared-documents.yaml#query-traversal-1-schema}
+  - id: 809
+    visits:
+      - method: visitPreOrder
+        query: |
+          {
+            bar
+            ... on Query {
+              foo {
+                subFoo
+              }
+            }
+          }
+        events:
+          - field|bar|String|Query|||{}|ENTER|{bar ...on Query{foo{subFoo}}}~{bar ...on Query{foo{subFoo}}}|Query
+          - inline|...on Query{foo{subFoo}}
+          - field|foo|Foo|Query||...on Query{foo{subFoo}}|{}|ENTER|{foo{subFoo}}~...on Query{foo{subFoo}}~{bar ...on Query{foo{subFoo}}}~{bar ...on Query{foo{subFoo}}}|Query
+          - field|subFoo|String|Foo|foo|foo{subFoo}|{}|ENTER|{subFoo}~foo{subFoo}~{foo{subFoo}}~...on Query{foo{subFoo}}~{bar ...on Query{foo{subFoo}}}~{bar
+            ...on Query{foo{subFoo}}}|Foo
+        schema: {ref: shared-documents.yaml#query-traversal-1-schema}
+  - id: 810
+    visits:
+      - method: visitPostOrder
+        query: |
+          {
+            bar
+            ... {
+              foo {
+                subFoo
+              }
+            }
+          }
+        events:
+          - field|bar|String|Query|||{}|LEAVE|{bar ...{foo{subFoo}}}~{bar ...{foo{subFoo}}}|Query
+          - field|subFoo|String|Foo|foo|foo{subFoo}|{}|LEAVE|{subFoo}~foo{subFoo}~{foo{subFoo}}~...{foo{subFoo}}~{bar ...{foo{subFoo}}}~{bar ...{foo{subFoo}}}|Foo
+          - field|foo|Foo|Query||...{foo{subFoo}}|{}|LEAVE|{foo{subFoo}}~...{foo{subFoo}}~{bar ...{foo{subFoo}}}~{bar ...{foo{subFoo}}}|Query
+          - inline|...{foo{subFoo}}
+        schema: {ref: shared-documents.yaml#query-traversal-1-schema}
+  - id: 811
+    visits:
+      - method: visitPreOrder
+        query: |
+          {
+            bar
+            ... {
+              foo {
+                subFoo
+              }
+            }
+          }
+        events:
+          - field|bar|String|Query|||{}|ENTER|{bar ...{foo{subFoo}}}~{bar ...{foo{subFoo}}}|Query
+          - inline|...{foo{subFoo}}
+          - field|foo|Foo|Query||...{foo{subFoo}}|{}|ENTER|{foo{subFoo}}~...{foo{subFoo}}~{bar ...{foo{subFoo}}}~{bar ...{foo{subFoo}}}|Query
+          - field|subFoo|String|Foo|foo|foo{subFoo}|{}|ENTER|{subFoo}~foo{subFoo}~{foo{subFoo}}~...{foo{subFoo}}~{bar ...{foo{subFoo}}}~{bar ...{foo{subFoo}}}|Foo
+        schema: {ref: shared-documents.yaml#query-traversal-1-schema}
+  - id: 812
+    visits:
+      - method: visitPostOrder
+        query: |
+          {
+            bar
+            ...Test
+          }
+
+          fragment Test on Query {
+            foo {
+              subFoo
+            }
+          }
+        events:
+          - field|bar|String|Query|||{}|LEAVE|{bar ...Test}~{bar ...Test}|Query
+          - field|subFoo|String|Foo|foo|foo{subFoo}|{}|LEAVE|{subFoo}~foo{subFoo}~{foo{subFoo}}~fragment Test on Query {foo{subFoo}}~...Test~{bar ...Test}~{bar
+            ...Test}|Foo
+          - field|foo|Foo|Query||fragment Test on Query {foo{subFoo}}|{}|LEAVE|{foo{subFoo}}~fragment Test on Query {foo{subFoo}}~...Test~{bar ...Test}~{bar
+            ...Test}|Query
+          - fragment|fragment Test on Query {foo{subFoo}}
+          - spread|...Test
+        schema: {ref: shared-documents.yaml#query-traversal-1-schema}
+  - id: 813
+    visits:
+      - method: visitPreOrder
+        query: |
+          {
+            bar
+            ...Test
+          }
+
+          fragment Test on Query {
+            foo {
+              subFoo
+            }
+          }
+        events:
+          - field|bar|String|Query|||{}|ENTER|{bar ...Test}~{bar ...Test}|Query
+          - spread|...Test
+          - fragment|fragment Test on Query {foo{subFoo}}
+          - field|foo|Foo|Query||fragment Test on Query {foo{subFoo}}|{}|ENTER|{foo{subFoo}}~fragment Test on Query {foo{subFoo}}~...Test~{bar ...Test}~{bar
+            ...Test}|Query
+          - field|subFoo|String|Foo|foo|foo{subFoo}|{}|ENTER|{subFoo}~foo{subFoo}~{foo{subFoo}}~fragment Test on Query {foo{subFoo}}~...Test~{bar ...Test}~{bar
+            ...Test}|Foo
+        schema: {ref: shared-documents.yaml#query-traversal-1-schema}
+  - id: 814
+    visits:
+      - method: visitPostOrder
+        query: |
+          {
+            bar
+            ...Test@skip(if: true)
+          }
+
+          fragment Test on Query {
+            foo {
+              subFoo
+            }
+          }
+        events:
+          - field|bar|String|Query|||{}|LEAVE|{bar ...Test@skip(if:true)}~{bar ...Test@skip(if:true)}|Query
+        schema: {ref: shared-documents.yaml#query-traversal-1-schema}
+  - id: 815
+    visits:
+      - method: visitPreOrder
+        query: |
+          {
+            bar
+            ...Test@skip(if: true)
+          }
+
+          fragment Test on Query {
+            foo {
+              subFoo
+            }
+          }
+        events:
+          - field|bar|String|Query|||{}|ENTER|{bar ...Test@skip(if:true)}~{bar ...Test@skip(if:true)}|Query
+        schema: {ref: shared-documents.yaml#query-traversal-1-schema}
+  - id: 816
+    visits:
+      - method: visitPostOrder
+        query: |
+          query MyQuery($variableFoo: Boolean) {
+            bar
+            ...Test@skip(if: $variableFoo)
+          }
+
+          fragment Test on Query {
+            foo {
+              subFoo
+            }
+          }
+        variables:
+          variableFoo: true
+        events:
+          - field|bar|String|Query|||{}|LEAVE|{bar ...Test@skip(if:$variableFoo)}~query MyQuery($variableFoo:Boolean){bar ...Test@skip(if:$variableFoo)}|Query
+        schema: {ref: shared-documents.yaml#query-traversal-1-schema}
+  - id: 817
+    visits:
+      - method: visitPreOrder
+        query: |
+          query MyQuery($variableFoo: Boolean) {
+            bar
+            ...Test@skip(if: $variableFoo)
+          }
+
+          fragment Test on Query {
+            foo {
+              subFoo
+            }
+          }
+        variables:
+          variableFoo: true
+        events:
+          - field|bar|String|Query|||{}|ENTER|{bar ...Test@skip(if:$variableFoo)}~query MyQuery($variableFoo:Boolean){bar ...Test@skip(if:$variableFoo)}|Query
+        schema: {ref: shared-documents.yaml#query-traversal-1-schema}
+  - id: 818
+    visits:
+      - method: visitPostOrder
+        query: |
+          query MyQuery($variableFoo: Boolean) {
+            bar
+            ...Test@include(if: $variableFoo)
+          }
+
+          fragment Test on Query {
+            bar
+            foo {
+              ...OnFoo1
+            }
+          }
+
+          fragment OnFoo1 on Foo1 {
+            string
+            subFoo {
+              ... on Foo2 {
+                otherString
+              }
+            }
+          }
+        variables:
+          variableFoo: true
+        events:
+          - field|bar|String|Query|||{}|LEAVE|{bar ...Test@include(if:$variableFoo)}~query MyQuery($variableFoo:Boolean){bar ...Test@include(if:$variableFoo)}|Query
+          - field|bar|String|Query||fragment Test on Query {bar foo{...OnFoo1}}|{}|LEAVE|{bar foo{...OnFoo1}}~fragment Test on Query {bar foo{...OnFoo1}}~...Test@include(if:$variableFoo)~{bar
+            ...Test@include(if:$variableFoo)}~query MyQuery($variableFoo:Boolean){bar ...Test@include(if:$variableFoo)}|Query
+          - field|string|String|Foo1|foo|fragment OnFoo1 on Foo1 {string subFoo{...on Foo2{otherString}}}|{}|LEAVE|{string subFoo{...on Foo2{otherString}}}~fragment
+            OnFoo1 on Foo1 {string subFoo{...on Foo2{otherString}}}~...OnFoo1~{...OnFoo1}~foo{...OnFoo1}~{bar foo{...OnFoo1}}~fragment Test on Query {bar
+            foo{...OnFoo1}}~...Test@include(if:$variableFoo)~{bar ...Test@include(if:$variableFoo)}~query MyQuery($variableFoo:Boolean){bar ...Test@include(if:$variableFoo)}|Foo1
+          - field|otherString|String|Foo2|subFoo|...on Foo2{otherString}|{}|LEAVE|{otherString}~...on Foo2{otherString}~{...on Foo2{otherString}}~subFoo{...on
+            Foo2{otherString}}~{string subFoo{...on Foo2{otherString}}}~fragment OnFoo1 on Foo1 {string subFoo{...on Foo2{otherString}}}~...OnFoo1~{...OnFoo1}~foo{...OnFoo1}~{bar
+            foo{...OnFoo1}}~fragment Test on Query {bar foo{...OnFoo1}}~...Test@include(if:$variableFoo)~{bar ...Test@include(if:$variableFoo)}~query MyQuery($variableFoo:Boolean){bar
+            ...Test@include(if:$variableFoo)}|Foo2
+          - inline|...on Foo2{otherString}
+          - field|subFoo|Foo2|Foo1|foo|fragment OnFoo1 on Foo1 {string subFoo{...on Foo2{otherString}}}|{}|LEAVE|{string subFoo{...on Foo2{otherString}}}~fragment
+            OnFoo1 on Foo1 {string subFoo{...on Foo2{otherString}}}~...OnFoo1~{...OnFoo1}~foo{...OnFoo1}~{bar foo{...OnFoo1}}~fragment Test on Query {bar
+            foo{...OnFoo1}}~...Test@include(if:$variableFoo)~{bar ...Test@include(if:$variableFoo)}~query MyQuery($variableFoo:Boolean){bar ...Test@include(if:$variableFoo)}|Foo1
+          - fragment|fragment OnFoo1 on Foo1 {string subFoo{...on Foo2{otherString}}}
+          - spread|...OnFoo1
+          - field|foo|Foo1|Query||fragment Test on Query {bar foo{...OnFoo1}}|{}|LEAVE|{bar foo{...OnFoo1}}~fragment Test on Query {bar foo{...OnFoo1}}~...Test@include(if:$variableFoo)~{bar
+            ...Test@include(if:$variableFoo)}~query MyQuery($variableFoo:Boolean){bar ...Test@include(if:$variableFoo)}|Query
+          - fragment|fragment Test on Query {bar foo{...OnFoo1}}
+          - spread|...Test@include(if:$variableFoo)
+        schema: {ref: shared-documents.yaml#query-traversal-8-schema}
+  - id: 819
+    visits:
+      - method: visitPreOrder
+        query: |
+          query MyQuery($variableFoo: Boolean) {
+            bar
+            ...Test@include(if: $variableFoo)
+          }
+
+          fragment Test on Query {
+            bar
+            foo {
+              ...OnFoo1
+            }
+          }
+
+          fragment OnFoo1 on Foo1 {
+            string
+            subFoo {
+              ... on Foo2 {
+                otherString
+              }
+            }
+          }
+        variables:
+          variableFoo: true
+        events:
+          - field|bar|String|Query|||{}|ENTER|{bar ...Test@include(if:$variableFoo)}~query MyQuery($variableFoo:Boolean){bar ...Test@include(if:$variableFoo)}|Query
+          - spread|...Test@include(if:$variableFoo)
+          - fragment|fragment Test on Query {bar foo{...OnFoo1}}
+          - field|bar|String|Query||fragment Test on Query {bar foo{...OnFoo1}}|{}|ENTER|{bar foo{...OnFoo1}}~fragment Test on Query {bar foo{...OnFoo1}}~...Test@include(if:$variableFoo)~{bar
+            ...Test@include(if:$variableFoo)}~query MyQuery($variableFoo:Boolean){bar ...Test@include(if:$variableFoo)}|Query
+          - field|foo|Foo1|Query||fragment Test on Query {bar foo{...OnFoo1}}|{}|ENTER|{bar foo{...OnFoo1}}~fragment Test on Query {bar foo{...OnFoo1}}~...Test@include(if:$variableFoo)~{bar
+            ...Test@include(if:$variableFoo)}~query MyQuery($variableFoo:Boolean){bar ...Test@include(if:$variableFoo)}|Query
+          - spread|...OnFoo1
+          - fragment|fragment OnFoo1 on Foo1 {string subFoo{...on Foo2{otherString}}}
+          - field|string|String|Foo1|foo|fragment OnFoo1 on Foo1 {string subFoo{...on Foo2{otherString}}}|{}|ENTER|{string subFoo{...on Foo2{otherString}}}~fragment
+            OnFoo1 on Foo1 {string subFoo{...on Foo2{otherString}}}~...OnFoo1~{...OnFoo1}~foo{...OnFoo1}~{bar foo{...OnFoo1}}~fragment Test on Query {bar
+            foo{...OnFoo1}}~...Test@include(if:$variableFoo)~{bar ...Test@include(if:$variableFoo)}~query MyQuery($variableFoo:Boolean){bar ...Test@include(if:$variableFoo)}|Foo1
+          - field|subFoo|Foo2|Foo1|foo|fragment OnFoo1 on Foo1 {string subFoo{...on Foo2{otherString}}}|{}|ENTER|{string subFoo{...on Foo2{otherString}}}~fragment
+            OnFoo1 on Foo1 {string subFoo{...on Foo2{otherString}}}~...OnFoo1~{...OnFoo1}~foo{...OnFoo1}~{bar foo{...OnFoo1}}~fragment Test on Query {bar
+            foo{...OnFoo1}}~...Test@include(if:$variableFoo)~{bar ...Test@include(if:$variableFoo)}~query MyQuery($variableFoo:Boolean){bar ...Test@include(if:$variableFoo)}|Foo1
+          - inline|...on Foo2{otherString}
+          - field|otherString|String|Foo2|subFoo|...on Foo2{otherString}|{}|ENTER|{otherString}~...on Foo2{otherString}~{...on Foo2{otherString}}~subFoo{...on
+            Foo2{otherString}}~{string subFoo{...on Foo2{otherString}}}~fragment OnFoo1 on Foo1 {string subFoo{...on Foo2{otherString}}}~...OnFoo1~{...OnFoo1}~foo{...OnFoo1}~{bar
+            foo{...OnFoo1}}~fragment Test on Query {bar foo{...OnFoo1}}~...Test@include(if:$variableFoo)~{bar ...Test@include(if:$variableFoo)}~query MyQuery($variableFoo:Boolean){bar
+            ...Test@include(if:$variableFoo)}|Foo2
+        schema: {ref: shared-documents.yaml#query-traversal-8-schema}
+  - id: 820
+    visits:
+      - method: visitPostOrder
+        query: |
+          query MyQuery($variableFoo: Boolean) {
+            bar
+            ...Test@include(if: $variableFoo)
+          }
+
+          fragment Test on Query {
+            bar
+          }
+        variables:
+          variableFoo: false
+        events:
+          - field|bar|String|Query|||{}|LEAVE|{bar ...Test@include(if:$variableFoo)}~query MyQuery($variableFoo:Boolean){bar ...Test@include(if:$variableFoo)}|Query
+        schema: {ref: shared-documents.yaml#query-traversal-8-schema}
+  - id: 821
+    visits:
+      - method: visitPreOrder
+        query: |
+          query MyQuery($variableFoo: Boolean) {
+            bar
+            ...Test@include(if: $variableFoo)
+          }
+
+          fragment Test on Query {
+            bar
+          }
+        variables:
+          variableFoo: false
+        events:
+          - field|bar|String|Query|||{}|ENTER|{bar ...Test@include(if:$variableFoo)}~query MyQuery($variableFoo:Boolean){bar ...Test@include(if:$variableFoo)}|Query
+        schema: {ref: shared-documents.yaml#query-traversal-8-schema}
+  - id: 822
+    visits:
+      - method: visitPostOrder
+        query: |
+          query MyQuery($variableFoo: Boolean) {
+            bar
+            ... @include(if: $variableFoo) {
+              foo
+            }
+          }
+        variables:
+          variableFoo: false
+        events:
+          - field|bar|String|Query|||{}|LEAVE|{bar ...@include(if:$variableFoo){foo}}~query MyQuery($variableFoo:Boolean){bar ...@include(if:$variableFoo){foo}}|Query
+        schema: {ref: shared-documents.yaml#query-traversal-8-schema}
+  - id: 823
+    visits:
+      - method: visitPreOrder
+        query: |
+          query MyQuery($variableFoo: Boolean) {
+            bar
+            ... @include(if: $variableFoo) {
+              foo
+            }
+          }
+        variables:
+          variableFoo: false
+        events:
+          - field|bar|String|Query|||{}|ENTER|{bar ...@include(if:$variableFoo){foo}}~query MyQuery($variableFoo:Boolean){bar ...@include(if:$variableFoo){foo}}|Query
+        schema: {ref: shared-documents.yaml#query-traversal-8-schema}
+  - id: 824
+    visits:
+      - method: visitPostOrder
+        query: |
+          query MyQuery($variableFoo: Boolean) {
+            bar
+            foo @include(if: $variableFoo)
+          }
+        variables:
+          variableFoo: false
+        events:
+          - field|bar|String|Query|||{}|LEAVE|{bar foo @include(if:$variableFoo)}~query MyQuery($variableFoo:Boolean){bar foo @include(if:$variableFoo)}|Query
+        schema: {ref: shared-documents.yaml#query-traversal-8-schema}
+  - id: 825
+    visits:
+      - method: visitPreOrder
+        query: |
+          query MyQuery($variableFoo: Boolean) {
+            bar
+            foo @include(if: $variableFoo)
+          }
+        variables:
+          variableFoo: false
+        events:
+          - field|bar|String|Query|||{}|ENTER|{bar foo @include(if:$variableFoo)}~query MyQuery($variableFoo:Boolean){bar foo @include(if:$variableFoo)}|Query
+        schema: {ref: shared-documents.yaml#query-traversal-8-schema}
+  - id: 830
+    visits:
+      - method: visitPostOrder
+        query: |
+          {
+            a {
+              id
+              ... on Person {
+                name
+              }
+            }
+          }
+        events:
+          - field|id|ID!|Node|a|a{id ...on Person{name}}|{}|LEAVE|{id ...on Person{name}}~a{id ...on Person{name}}~{a{id ...on Person{name}}}~{a{id ...on
+            Person{name}}}|Node
+          - field|name|String|Person|a|...on Person{name}|{}|LEAVE|{name}~...on Person{name}~{id ...on Person{name}}~a{id ...on Person{name}}~{a{id ...on
+            Person{name}}}~{a{id ...on Person{name}}}|Person
+          - inline|...on Person{name}
+          - field|a|Node|Query|||{}|LEAVE|{a{id ...on Person{name}}}~{a{id ...on Person{name}}}|Query
+        schema: {ref: shared-documents.yaml#query-traversal-9-schema}
+  - id: 831
+    visits:
+      - method: visitPreOrder
+        query: |
+          {
+            a {
+              id
+              ... on Person {
+                name
+              }
+            }
+          }
+        events:
+          - field|a|Node|Query|||{}|ENTER|{a{id ...on Person{name}}}~{a{id ...on Person{name}}}|Query
+          - field|id|ID!|Node|a|a{id ...on Person{name}}|{}|ENTER|{id ...on Person{name}}~a{id ...on Person{name}}~{a{id ...on Person{name}}}~{a{id ...on
+            Person{name}}}|Node
+          - inline|...on Person{name}
+          - field|name|String|Person|a|...on Person{name}|{}|ENTER|{name}~...on Person{name}~{id ...on Person{name}}~a{id ...on Person{name}}~{a{id ...on
+            Person{name}}}~{a{id ...on Person{name}}}|Person
+        schema: {ref: shared-documents.yaml#query-traversal-9-schema}
+  - id: 832
+    visits:
+      - method: visitPostOrder
+        query: |
+          {
+            foo {
+              ... on Cat {
+                catName
+              }
+              ... on Dog {
+                dogName
+              }
+            }
+          }
+        events:
+          - field|catName|String|Cat|foo|...on Cat{catName}|{}|LEAVE|{catName}~...on Cat{catName}~{...on Cat{catName}...on Dog{dogName}}~foo{...on Cat{catName}...on
+            Dog{dogName}}~{foo{...on Cat{catName}...on Dog{dogName}}}~{foo{...on Cat{catName}...on Dog{dogName}}}|Cat
+          - inline|...on Cat{catName}
+          - field|dogName|String|Dog|foo|...on Dog{dogName}|{}|LEAVE|{dogName}~...on Dog{dogName}~{...on Cat{catName}...on Dog{dogName}}~foo{...on Cat{catName}...on
+            Dog{dogName}}~{foo{...on Cat{catName}...on Dog{dogName}}}~{foo{...on Cat{catName}...on Dog{dogName}}}|Dog
+          - inline|...on Dog{dogName}
+          - field|foo|CatOrDog|Query|||{}|LEAVE|{foo{...on Cat{catName}...on Dog{dogName}}}~{foo{...on Cat{catName}...on Dog{dogName}}}|Query
+        schema: {ref: shared-documents.yaml#query-traversal-10-schema}
+  - id: 833
+    visits:
+      - method: visitPreOrder
+        query: |
+          {
+            foo {
+              ... on Cat {
+                catName
+              }
+              ... on Dog {
+                dogName
+              }
+            }
+          }
+        events:
+          - field|foo|CatOrDog|Query|||{}|ENTER|{foo{...on Cat{catName}...on Dog{dogName}}}~{foo{...on Cat{catName}...on Dog{dogName}}}|Query
+          - inline|...on Cat{catName}
+          - field|catName|String|Cat|foo|...on Cat{catName}|{}|ENTER|{catName}~...on Cat{catName}~{...on Cat{catName}...on Dog{dogName}}~foo{...on Cat{catName}...on
+            Dog{dogName}}~{foo{...on Cat{catName}...on Dog{dogName}}}~{foo{...on Cat{catName}...on Dog{dogName}}}|Cat
+          - inline|...on Dog{dogName}
+          - field|dogName|String|Dog|foo|...on Dog{dogName}|{}|ENTER|{dogName}~...on Dog{dogName}~{...on Cat{catName}...on Dog{dogName}}~foo{...on Cat{catName}...on
+            Dog{dogName}}~{foo{...on Cat{catName}...on Dog{dogName}}}~{foo{...on Cat{catName}...on Dog{dogName}}}|Dog
+        schema: {ref: shared-documents.yaml#query-traversal-10-schema}
+  - id: 834
+    visits:
+      - method: visitPostOrder
+        query: |
+          {
+            foo {
+              ... on Cat {
+                catName
+              }
+              ... on Dog {
+                dogName
+              }
+            }
+            bar {
+              id
+            }
+          }
+        events:
+          - field|catName|String|Cat|foo|...on Cat{catName}|{}|LEAVE|{catName}~...on Cat{catName}~{...on Cat{catName}...on Dog{dogName}}~foo{...on Cat{catName}...on
+            Dog{dogName}}~{foo{...on Cat{catName}...on Dog{dogName}}bar{id}}~{foo{...on Cat{catName}...on Dog{dogName}}bar{id}}|Cat
+          - inline|...on Cat{catName}
+          - field|dogName|String|Dog|foo|...on Dog{dogName}|{}|LEAVE|{dogName}~...on Dog{dogName}~{...on Cat{catName}...on Dog{dogName}}~foo{...on Cat{catName}...on
+            Dog{dogName}}~{foo{...on Cat{catName}...on Dog{dogName}}bar{id}}~{foo{...on Cat{catName}...on Dog{dogName}}bar{id}}|Dog
+          - inline|...on Dog{dogName}
+          - field|foo|[CatOrDog!]|Query|||{}|LEAVE|{foo{...on Cat{catName}...on Dog{dogName}}bar{id}}~{foo{...on Cat{catName}...on Dog{dogName}}bar{id}}|Query
+          - field|id|String|[Bar!]!|bar|bar{id}|{}|LEAVE|{id}~bar{id}~{foo{...on Cat{catName}...on Dog{dogName}}bar{id}}~{foo{...on Cat{catName}...on Dog{dogName}}bar{id}}|Bar
+          - field|bar|[Bar!]!|Query|||{}|LEAVE|{foo{...on Cat{catName}...on Dog{dogName}}bar{id}}~{foo{...on Cat{catName}...on Dog{dogName}}bar{id}}|Query
+        schema: {ref: shared-documents.yaml#query-traversal-11-schema}
+  - id: 835
+    visits:
+      - method: visitPreOrder
+        query: |
+          {
+            foo {
+              ... on Cat {
+                catName
+              }
+              ... on Dog {
+                dogName
+              }
+            }
+            bar {
+              id
+            }
+          }
+        events:
+          - field|foo|[CatOrDog!]|Query|||{}|ENTER|{foo{...on Cat{catName}...on Dog{dogName}}bar{id}}~{foo{...on Cat{catName}...on Dog{dogName}}bar{id}}|Query
+          - inline|...on Cat{catName}
+          - field|catName|String|Cat|foo|...on Cat{catName}|{}|ENTER|{catName}~...on Cat{catName}~{...on Cat{catName}...on Dog{dogName}}~foo{...on Cat{catName}...on
+            Dog{dogName}}~{foo{...on Cat{catName}...on Dog{dogName}}bar{id}}~{foo{...on Cat{catName}...on Dog{dogName}}bar{id}}|Cat
+          - inline|...on Dog{dogName}
+          - field|dogName|String|Dog|foo|...on Dog{dogName}|{}|ENTER|{dogName}~...on Dog{dogName}~{...on Cat{catName}...on Dog{dogName}}~foo{...on Cat{catName}...on
+            Dog{dogName}}~{foo{...on Cat{catName}...on Dog{dogName}}bar{id}}~{foo{...on Cat{catName}...on Dog{dogName}}bar{id}}|Dog
+          - field|bar|[Bar!]!|Query|||{}|ENTER|{foo{...on Cat{catName}...on Dog{dogName}}bar{id}}~{foo{...on Cat{catName}...on Dog{dogName}}bar{id}}|Query
+          - field|id|String|[Bar!]!|bar|bar{id}|{}|ENTER|{id}~bar{id}~{foo{...on Cat{catName}...on Dog{dogName}}bar{id}}~{foo{...on Cat{catName}...on Dog{dogName}}bar{id}}|Bar
+        schema: {ref: shared-documents.yaml#query-traversal-11-schema}
+  - id: 836
+    visits:
+      - method: visitPostOrder
+        query: |
+          {
+            foo {
+              __typename
+              subFoo
+            }
+            __schema {
+              types {
+                name
+              }
+            }
+            __type(name: "Foo") {
+              name
+            }
+          }
+        events:
+          - field|__typename|String!|Foo|foo|foo{__typename subFoo}|{}|LEAVE|{__typename subFoo}~foo{__typename subFoo}~{foo{__typename subFoo}__schema{types{name}}__type(name:"Foo"){name}}~{foo{__typename
+            subFoo}__schema{types{name}}__type(name:"Foo"){name}}|typename
+          - field|subFoo|String|Foo|foo|foo{__typename subFoo}|{}|LEAVE|{__typename subFoo}~foo{__typename subFoo}~{foo{__typename subFoo}__schema{types{name}}__type(name:"Foo"){name}}~{foo{__typename
+            subFoo}__schema{types{name}}__type(name:"Foo"){name}}|Foo
+          - field|foo|Foo|Query|||{}|LEAVE|{foo{__typename subFoo}__schema{types{name}}__type(name:"Foo"){name}}~{foo{__typename subFoo}__schema{types{name}}__type(name:"Foo"){name}}|Query
+          - field|name|String|[__Type!]!|types|types{name}|{}|LEAVE|{name}~types{name}~{types{name}}~__schema{types{name}}~{foo{__typename subFoo}__schema{types{name}}__type(name:"Foo"){name}}~{foo{__typename
+            subFoo}__schema{types{name}}__type(name:"Foo"){name}}|__Type
+          - field|types|[__Type!]!|__Schema!|__schema|__schema{types{name}}|{}|LEAVE|{types{name}}~__schema{types{name}}~{foo{__typename subFoo}__schema{types{name}}__type(name:"Foo"){name}}~{foo{__typename
+            subFoo}__schema{types{name}}__type(name:"Foo"){name}}|__Schema
+          - field|__schema|__Schema!|Query|||{}|LEAVE|{foo{__typename subFoo}__schema{types{name}}__type(name:"Foo"){name}}~{foo{__typename subFoo}__schema{types{name}}__type(name:"Foo"){name}}|Query
+          - input|__type|name|name|String!|"Foo"
+          - argument|__type|name|String!|Foo
+          - field|name|String|__Type|__type|__type(name:"Foo"){name}|{}|LEAVE|{name}~__type(name:"Foo"){name}~{foo{__typename subFoo}__schema{types{name}}__type(name:"Foo"){name}}~{foo{__typename
+            subFoo}__schema{types{name}}__type(name:"Foo"){name}}|__Type
+          - field|__type|__Type|Query|||{name=Foo}|LEAVE|{foo{__typename subFoo}__schema{types{name}}__type(name:"Foo"){name}}~{foo{__typename subFoo}__schema{types{name}}__type(name:"Foo"){name}}|Query
+        schema: {ref: shared-documents.yaml#query-traversal-12-schema}
+  - id: 837
+    visits:
+      - method: visitPreOrder
+        query: |
+          {
+            foo {
+              __typename
+              subFoo
+            }
+            __schema {
+              types {
+                name
+              }
+            }
+            __type(name: "Foo") {
+              name
+            }
+          }
+        events:
+          - field|foo|Foo|Query|||{}|ENTER|{foo{__typename subFoo}__schema{types{name}}__type(name:"Foo"){name}}~{foo{__typename subFoo}__schema{types{name}}__type(name:"Foo"){name}}|Query
+          - field|__typename|String!|Foo|foo|foo{__typename subFoo}|{}|ENTER|{__typename subFoo}~foo{__typename subFoo}~{foo{__typename subFoo}__schema{types{name}}__type(name:"Foo"){name}}~{foo{__typename
+            subFoo}__schema{types{name}}__type(name:"Foo"){name}}|typename
+          - field|subFoo|String|Foo|foo|foo{__typename subFoo}|{}|ENTER|{__typename subFoo}~foo{__typename subFoo}~{foo{__typename subFoo}__schema{types{name}}__type(name:"Foo"){name}}~{foo{__typename
+            subFoo}__schema{types{name}}__type(name:"Foo"){name}}|Foo
+          - field|__schema|__Schema!|Query|||{}|ENTER|{foo{__typename subFoo}__schema{types{name}}__type(name:"Foo"){name}}~{foo{__typename subFoo}__schema{types{name}}__type(name:"Foo"){name}}|Query
+          - field|types|[__Type!]!|__Schema!|__schema|__schema{types{name}}|{}|ENTER|{types{name}}~__schema{types{name}}~{foo{__typename subFoo}__schema{types{name}}__type(name:"Foo"){name}}~{foo{__typename
+            subFoo}__schema{types{name}}__type(name:"Foo"){name}}|__Schema
+          - field|name|String|[__Type!]!|types|types{name}|{}|ENTER|{name}~types{name}~{types{name}}~__schema{types{name}}~{foo{__typename subFoo}__schema{types{name}}__type(name:"Foo"){name}}~{foo{__typename
+            subFoo}__schema{types{name}}__type(name:"Foo"){name}}|__Type
+          - field|__type|__Type|Query|||{name=Foo}|ENTER|{foo{__typename subFoo}__schema{types{name}}__type(name:"Foo"){name}}~{foo{__typename subFoo}__schema{types{name}}__type(name:"Foo"){name}}|Query
+          - argument|__type|name|String!|Foo
+          - input|__type|name|name|String!|"Foo"
+          - field|name|String|__Type|__type|__type(name:"Foo"){name}|{}|ENTER|{name}~__type(name:"Foo"){name}~{foo{__typename subFoo}__schema{types{name}}__type(name:"Foo"){name}}~{foo{__typename
+            subFoo}__schema{types{name}}__type(name:"Foo"){name}}|__Type
+        schema: {ref: shared-documents.yaml#query-traversal-12-schema}
+  - id: 838
+    visits:
+      - method: visitPostOrder
+        query: |
+          {
+            someObject {
+              someUnionType {
+                __typename
+                ... on TypeX {
+                  field1
+                }
+                ... on TypeY {
+                  field2
+                }
+              }
+            }
+          }
+        events:
+          - field|__typename|String!|SomeUnionType|someUnionType|someUnionType{__typename ...on TypeX{field1}...on TypeY{field2}}|{}|LEAVE|{__typename ...on
+            TypeX{field1}...on TypeY{field2}}~someUnionType{__typename ...on TypeX{field1}...on TypeY{field2}}~{someUnionType{__typename ...on TypeX{field1}...on
+            TypeY{field2}}}~someObject{someUnionType{__typename ...on TypeX{field1}...on TypeY{field2}}}~{someObject{someUnionType{__typename ...on TypeX{field1}...on
+            TypeY{field2}}}}~{someObject{someUnionType{__typename ...on TypeX{field1}...on TypeY{field2}}}}|typename
+          - field|field1|String|TypeX|someUnionType|...on TypeX{field1}|{}|LEAVE|{field1}~...on TypeX{field1}~{__typename ...on TypeX{field1}...on TypeY{field2}}~someUnionType{__typename
+            ...on TypeX{field1}...on TypeY{field2}}~{someUnionType{__typename ...on TypeX{field1}...on TypeY{field2}}}~someObject{someUnionType{__typename
+            ...on TypeX{field1}...on TypeY{field2}}}~{someObject{someUnionType{__typename ...on TypeX{field1}...on TypeY{field2}}}}~{someObject{someUnionType{__typename
+            ...on TypeX{field1}...on TypeY{field2}}}}|TypeX
+          - inline|...on TypeX{field1}
+          - field|field2|String|TypeY|someUnionType|...on TypeY{field2}|{}|LEAVE|{field2}~...on TypeY{field2}~{__typename ...on TypeX{field1}...on TypeY{field2}}~someUnionType{__typename
+            ...on TypeX{field1}...on TypeY{field2}}~{someUnionType{__typename ...on TypeX{field1}...on TypeY{field2}}}~someObject{someUnionType{__typename
+            ...on TypeX{field1}...on TypeY{field2}}}~{someObject{someUnionType{__typename ...on TypeX{field1}...on TypeY{field2}}}}~{someObject{someUnionType{__typename
+            ...on TypeX{field1}...on TypeY{field2}}}}|TypeY
+          - inline|...on TypeY{field2}
+          - field|someUnionType|SomeUnionType|SomeObject|someObject|someObject{someUnionType{__typename ...on TypeX{field1}...on TypeY{field2}}}|{}|LEAVE|{someUnionType{__typename
+            ...on TypeX{field1}...on TypeY{field2}}}~someObject{someUnionType{__typename ...on TypeX{field1}...on TypeY{field2}}}~{someObject{someUnionType{__typename
+            ...on TypeX{field1}...on TypeY{field2}}}}~{someObject{someUnionType{__typename ...on TypeX{field1}...on TypeY{field2}}}}|SomeObject
+          - field|someObject|SomeObject|Query|||{}|LEAVE|{someObject{someUnionType{__typename ...on TypeX{field1}...on TypeY{field2}}}}~{someObject{someUnionType{__typename
+            ...on TypeX{field1}...on TypeY{field2}}}}|Query
+        schema: {ref: shared-documents.yaml#query-traversal-13-schema}
+  - id: 839
+    visits:
+      - method: visitPreOrder
+        query: |
+          {
+            someObject {
+              someUnionType {
+                __typename
+                ... on TypeX {
+                  field1
+                }
+                ... on TypeY {
+                  field2
+                }
+              }
+            }
+          }
+        events:
+          - field|someObject|SomeObject|Query|||{}|ENTER|{someObject{someUnionType{__typename ...on TypeX{field1}...on TypeY{field2}}}}~{someObject{someUnionType{__typename
+            ...on TypeX{field1}...on TypeY{field2}}}}|Query
+          - field|someUnionType|SomeUnionType|SomeObject|someObject|someObject{someUnionType{__typename ...on TypeX{field1}...on TypeY{field2}}}|{}|ENTER|{someUnionType{__typename
+            ...on TypeX{field1}...on TypeY{field2}}}~someObject{someUnionType{__typename ...on TypeX{field1}...on TypeY{field2}}}~{someObject{someUnionType{__typename
+            ...on TypeX{field1}...on TypeY{field2}}}}~{someObject{someUnionType{__typename ...on TypeX{field1}...on TypeY{field2}}}}|SomeObject
+          - field|__typename|String!|SomeUnionType|someUnionType|someUnionType{__typename ...on TypeX{field1}...on TypeY{field2}}|{}|ENTER|{__typename ...on
+            TypeX{field1}...on TypeY{field2}}~someUnionType{__typename ...on TypeX{field1}...on TypeY{field2}}~{someUnionType{__typename ...on TypeX{field1}...on
+            TypeY{field2}}}~someObject{someUnionType{__typename ...on TypeX{field1}...on TypeY{field2}}}~{someObject{someUnionType{__typename ...on TypeX{field1}...on
+            TypeY{field2}}}}~{someObject{someUnionType{__typename ...on TypeX{field1}...on TypeY{field2}}}}|typename
+          - inline|...on TypeX{field1}
+          - field|field1|String|TypeX|someUnionType|...on TypeX{field1}|{}|ENTER|{field1}~...on TypeX{field1}~{__typename ...on TypeX{field1}...on TypeY{field2}}~someUnionType{__typename
+            ...on TypeX{field1}...on TypeY{field2}}~{someUnionType{__typename ...on TypeX{field1}...on TypeY{field2}}}~someObject{someUnionType{__typename
+            ...on TypeX{field1}...on TypeY{field2}}}~{someObject{someUnionType{__typename ...on TypeX{field1}...on TypeY{field2}}}}~{someObject{someUnionType{__typename
+            ...on TypeX{field1}...on TypeY{field2}}}}|TypeX
+          - inline|...on TypeY{field2}
+          - field|field2|String|TypeY|someUnionType|...on TypeY{field2}|{}|ENTER|{field2}~...on TypeY{field2}~{__typename ...on TypeX{field1}...on TypeY{field2}}~someUnionType{__typename
+            ...on TypeX{field1}...on TypeY{field2}}~{someUnionType{__typename ...on TypeX{field1}...on TypeY{field2}}}~someObject{someUnionType{__typename
+            ...on TypeX{field1}...on TypeY{field2}}}~{someObject{someUnionType{__typename ...on TypeX{field1}...on TypeY{field2}}}}~{someObject{someUnionType{__typename
+            ...on TypeX{field1}...on TypeY{field2}}}}|TypeY
+        schema: {ref: shared-documents.yaml#query-traversal-13-schema}
+  - id: 854
+    visits:
+      - method: visitPreOrder
+        query: |
+          {
+            __typename
+          }
+        events:
+          - field|__typename|String!|Query|||{}|ENTER|{__typename}~{__typename}|typename
+        schema: {ref: shared-documents.yaml#query-traversal-14-schema}
+  - id: 855
+    visits:
+      - method: visitPreOrder
+        query: |
+          {
+            foo {
+              subFoo
+            }
+            bar
+          }
+        events:
+          - field|foo|Foo|Query|||{}|ENTER|{foo{subFoo}bar}~{foo{subFoo}bar}|Query
+          - field|subFoo|String|Foo|foo|foo{subFoo}|{}|ENTER|{subFoo}~foo{subFoo}~{foo{subFoo}bar}~{foo{subFoo}bar}|Foo
+          - field|bar|String|Query|||{}|ENTER|{foo{subFoo}bar}~{foo{subFoo}bar}|Query
+        schema: {ref: shared-documents.yaml#query-traversal-1-schema}
+  - id: 856
+    visits:
+      - method: visitPreOrder
+        query: |
+          {
+            ...F
+          }
+
+          fragment F on Query @myDirective{
+            bar
+          }
+        events:
+          - spread|...F
+          - fragment|fragment F on Query @myDirective{bar}
+          - field|bar|String|Query||fragment F on Query @myDirective{bar}|{}|ENTER|{bar}~fragment F on Query @myDirective{bar}~...F~{...F}~{...F}|Query
+        schema: {ref: shared-documents.yaml#query-traversal-14-schema}
+  - id: 857
+    visits:
+      - method: visitDepthFirst
+        query: |
+          {
+            foo {
+              subFoo
+            }
+            bar
+          }
+        events:
+          - field|foo|Foo|Query|||{}|ENTER|{foo{subFoo}bar}~{foo{subFoo}bar}|Query
+          - field|subFoo|String|Foo|foo|foo{subFoo}|{}|ENTER|{subFoo}~foo{subFoo}~{foo{subFoo}bar}~{foo{subFoo}bar}|Foo
+          - field|subFoo|String|Foo|foo|foo{subFoo}|{}|LEAVE|{subFoo}~foo{subFoo}~{foo{subFoo}bar}~{foo{subFoo}bar}|Foo
+          - field|foo|Foo|Query|||{}|LEAVE|{foo{subFoo}bar}~{foo{subFoo}bar}|Query
+          - field|bar|String|Query|||{}|ENTER|{foo{subFoo}bar}~{foo{subFoo}bar}|Query
+          - field|bar|String|Query|||{}|LEAVE|{foo{subFoo}bar}~{foo{subFoo}bar}|Query
+        schema: {ref: shared-documents.yaml#query-traversal-1-schema}
+  - id: 858
+    visits:
+      - method: visitDepthFirst
+        query: |
+          {
+            bar
+          }
+        events:
+          - field|bar|String|Query|||{}|ENTER|{bar}~{bar}|Query
+          - field|bar|String|Query|||{}|LEAVE|{bar}~{bar}|Query
+        schema: {ref: shared-documents.yaml#query-traversal-14-schema}
+  - id: 863
+    visits:
+      - method: visitPreOrder
+        query: |
+          {
+            foo {
+              subFoo @cache(ttl: 100)
+            }
+            bar @cache(ttl: 200)
+          }
+        events:
+          - field|foo|Foo|Query|||{}|ENTER|{foo{subFoo @cache(ttl:100)}bar @cache(ttl:200)}~{foo{subFoo @cache(ttl:100)}bar @cache(ttl:200)}|Query
+          - field|subFoo|String|Foo|foo|foo{subFoo @cache(ttl:100)}|{}|ENTER|{subFoo @cache(ttl:100)}~foo{subFoo @cache(ttl:100)}~{foo{subFoo @cache(ttl:100)}bar
+            @cache(ttl:200)}~{foo{subFoo @cache(ttl:100)}bar @cache(ttl:200)}|Foo
+          - field|bar|String|Query|||{}|ENTER|{foo{subFoo @cache(ttl:100)}bar @cache(ttl:200)}~{foo{subFoo @cache(ttl:100)}bar @cache(ttl:200)}|Query
+        schema: {ref: shared-documents.yaml#query-traversal-15-schema}
+  - id: 864
+    visits:
+      - method: visitPreOrder
+        query: |
+          query test($var: Boolean = true) {
+            bar @include(if: $var)
+          }
+        events:
+          - field|bar|String|Query|||{}|ENTER|{bar @include(if:$var)}~query test($var:Boolean=true){bar @include(if:$var)}|Query
+        schema: {ref: shared-documents.yaml#query-traversal-1-schema}
+      - method: visitPreOrder
+        query: |
+          query test($var: Boolean = false) {
+            bar @include(if: $var)
+          }
+        schema: {ref: shared-documents.yaml#query-traversal-1-schema}

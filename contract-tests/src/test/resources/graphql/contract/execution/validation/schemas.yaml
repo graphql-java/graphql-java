@@ -1,0 +1,3241 @@
+abstract-complexity: |
+  schema {
+    query: Query
+  }
+
+  "This directive allows results to be deferred during execution"
+  directive @defer(
+      "Deferred behaviour is controlled by this argument"
+      if: Boolean! = true,
+      "A unique label that represents the fragment being deferred"
+      label: String
+    ) on FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Marks an element of a GraphQL schema as no longer supported."
+  directive @deprecated(
+      "The reason for the deprecation"
+      reason: String! = "No longer supported"
+    ) on FIELD_DEFINITION | ARGUMENT_DEFINITION | ENUM_VALUE | INPUT_FIELD_DEFINITION | DIRECTIVE_DEFINITION
+
+  "This directive disables error propagation when a non nullable field returns null for the given operation."
+  directive @experimental_disableErrorPropagation on QUERY | MUTATION | SUBSCRIPTION
+
+  "Directs the executor to include this field or fragment only when the `if` argument is true"
+  directive @include(
+      "Included when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Indicates an Input Object is a OneOf Input Object."
+  directive @oneOf on INPUT_OBJECT
+
+  "Directs the executor to skip this field or fragment when the `if` argument is true."
+  directive @skip(
+      "Skipped when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Exposes a URL that specifies the behaviour of this scalar."
+  directive @specifiedBy(
+      "The URL that specifies the behaviour of this scalar."
+      url: String!
+    ) on SCALAR
+
+  interface I {
+    child: I
+    name: String
+  }
+
+  union U = A | B
+
+  type A implements I {
+    child: A
+    extra: String
+    name: String
+  }
+
+  type B implements I {
+    child: B
+    extra: String
+    name: String
+  }
+
+  type Query {
+    node: I
+    union: U
+  }
+acyclic-abstract-spreads: |
+  type Query { result: Base }
+  interface Base { x: String }
+  type First implements Base { x: String }
+  type Second implements Base { x: String }
+arguments-of-correct-type-2: |
+  schema {
+    query: Query
+  }
+
+  "This directive allows results to be deferred during execution"
+  directive @defer(
+      "Deferred behaviour is controlled by this argument"
+      if: Boolean! = true,
+      "A unique label that represents the fragment being deferred"
+      label: String
+    ) on FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Marks an element of a GraphQL schema as no longer supported."
+  directive @deprecated(
+      "The reason for the deprecation"
+      reason: String! = "No longer supported"
+    ) on FIELD_DEFINITION | ARGUMENT_DEFINITION | ENUM_VALUE | INPUT_FIELD_DEFINITION | DIRECTIVE_DEFINITION
+
+  "This directive disables error propagation when a non nullable field returns null for the given operation."
+  directive @experimental_disableErrorPropagation on QUERY | MUTATION | SUBSCRIPTION
+
+  "Directs the executor to include this field or fragment only when the `if` argument is true"
+  directive @include(
+      "Included when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Indicates an Input Object is a OneOf Input Object."
+  directive @oneOf on INPUT_OBJECT
+
+  "Directs the executor to skip this field or fragment when the `if` argument is true."
+  directive @skip(
+      "Skipped when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Exposes a URL that specifies the behaviour of this scalar."
+  directive @specifiedBy(
+      "The URL that specifies the behaviour of this scalar."
+      url: String!
+    ) on SCALAR
+
+  type Query {
+    field(arg: [Boolean]): String
+  }
+arguments-of-correct-type-3: |
+  schema {
+    query: Query
+  }
+
+  "This directive allows results to be deferred during execution"
+  directive @defer(
+      "Deferred behaviour is controlled by this argument"
+      if: Boolean! = true,
+      "A unique label that represents the fragment being deferred"
+      label: String
+    ) on FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Marks an element of a GraphQL schema as no longer supported."
+  directive @deprecated(
+      "The reason for the deprecation"
+      reason: String! = "No longer supported"
+    ) on FIELD_DEFINITION | ARGUMENT_DEFINITION | ENUM_VALUE | INPUT_FIELD_DEFINITION | DIRECTIVE_DEFINITION
+
+  "This directive disables error propagation when a non nullable field returns null for the given operation."
+  directive @experimental_disableErrorPropagation on QUERY | MUTATION | SUBSCRIPTION
+
+  "Directs the executor to include this field or fragment only when the `if` argument is true"
+  directive @include(
+      "Included when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Indicates an Input Object is a OneOf Input Object."
+  directive @oneOf on INPUT_OBJECT
+
+  "Directs the executor to skip this field or fragment when the `if` argument is true."
+  directive @skip(
+      "Skipped when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Exposes a URL that specifies the behaviour of this scalar."
+  directive @specifiedBy(
+      "The URL that specifies the behaviour of this scalar."
+      url: String!
+    ) on SCALAR
+
+  type Query {
+    field(arg: TestInput): String
+  }
+
+  input TestInput {
+    flag: Boolean
+  }
+arguments-of-correct-type-4: |
+  schema {
+    query: Query
+  }
+
+  "This directive allows results to be deferred during execution"
+  directive @defer(
+      "Deferred behaviour is controlled by this argument"
+      if: Boolean! = true,
+      "A unique label that represents the fragment being deferred"
+      label: String
+    ) on FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Marks an element of a GraphQL schema as no longer supported."
+  directive @deprecated(
+      "The reason for the deprecation"
+      reason: String! = "No longer supported"
+    ) on FIELD_DEFINITION | ARGUMENT_DEFINITION | ENUM_VALUE | INPUT_FIELD_DEFINITION | DIRECTIVE_DEFINITION
+
+  "This directive disables error propagation when a non nullable field returns null for the given operation."
+  directive @experimental_disableErrorPropagation on QUERY | MUTATION | SUBSCRIPTION
+
+  "Directs the executor to include this field or fragment only when the `if` argument is true"
+  directive @include(
+      "Included when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Indicates an Input Object is a OneOf Input Object."
+  directive @oneOf on INPUT_OBJECT
+
+  "Directs the executor to skip this field or fragment when the `if` argument is true."
+  directive @skip(
+      "Skipped when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Exposes a URL that specifies the behaviour of this scalar."
+  directive @specifiedBy(
+      "The URL that specifies the behaviour of this scalar."
+      url: String!
+    ) on SCALAR
+
+  type Query {
+    field(arg: [TestInput]): String
+  }
+
+  input TestInput {
+    flags: [Boolean]
+  }
+arguments-of-correct-type: |
+  schema {
+    query: Query
+  }
+
+  "This directive allows results to be deferred during execution"
+  directive @defer(
+      "Deferred behaviour is controlled by this argument"
+      if: Boolean! = true,
+      "A unique label that represents the fragment being deferred"
+      label: String
+    ) on FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Marks an element of a GraphQL schema as no longer supported."
+  directive @deprecated(
+      "The reason for the deprecation"
+      reason: String! = "No longer supported"
+    ) on FIELD_DEFINITION | ARGUMENT_DEFINITION | ENUM_VALUE | INPUT_FIELD_DEFINITION | DIRECTIVE_DEFINITION
+
+  "This directive disables error propagation when a non nullable field returns null for the given operation."
+  directive @experimental_disableErrorPropagation on QUERY | MUTATION | SUBSCRIPTION
+
+  "Directs the executor to include this field or fragment only when the `if` argument is true"
+  directive @include(
+      "Included when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Indicates an Input Object is a OneOf Input Object."
+  directive @oneOf on INPUT_OBJECT
+
+  "Directs the executor to skip this field or fragment when the `if` argument is true."
+  directive @skip(
+      "Skipped when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Exposes a URL that specifies the behaviour of this scalar."
+  directive @specifiedBy(
+      "The URL that specifies the behaviour of this scalar."
+      url: String!
+    ) on SCALAR
+
+  type Query {
+    field(arg: [TestInput]): String
+  }
+
+  input TestInput {
+    flag: Boolean
+  }
+field-occurrences: |
+  schema {
+    query: Query
+  }
+
+  "This directive allows results to be deferred during execution"
+  directive @defer(
+      "Deferred behaviour is controlled by this argument"
+      if: Boolean! = true,
+      "A unique label that represents the fragment being deferred"
+      label: String
+    ) on FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Marks an element of a GraphQL schema as no longer supported."
+  directive @deprecated(
+      "The reason for the deprecation"
+      reason: String! = "No longer supported"
+    ) on FIELD_DEFINITION | ARGUMENT_DEFINITION | ENUM_VALUE | INPUT_FIELD_DEFINITION | DIRECTIVE_DEFINITION
+
+  "This directive disables error propagation when a non nullable field returns null for the given operation."
+  directive @experimental_disableErrorPropagation on QUERY | MUTATION | SUBSCRIPTION
+
+  "Directs the executor to include this field or fragment only when the `if` argument is true"
+  directive @include(
+      "Included when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Indicates an Input Object is a OneOf Input Object."
+  directive @oneOf on INPUT_OBJECT
+
+  "Directs the executor to skip this field or fragment when the `if` argument is true."
+  directive @skip(
+      "Skipped when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Exposes a URL that specifies the behaviour of this scalar."
+  directive @specifiedBy(
+      "The URL that specifies the behaviour of this scalar."
+      url: String!
+    ) on SCALAR
+
+  interface I {
+    name: String
+  }
+
+  type A implements I {
+    a: String
+    name: String
+  }
+
+  type B implements I {
+    b: String
+    name: String
+  }
+
+  type Query {
+    node: I
+  }
+fragment-expansion-complexity: |
+  schema {
+    query: Query
+  }
+
+  "This directive allows results to be deferred during execution"
+  directive @defer(
+      "Deferred behaviour is controlled by this argument"
+      if: Boolean! = true,
+      "A unique label that represents the fragment being deferred"
+      label: String
+    ) on FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Marks an element of a GraphQL schema as no longer supported."
+  directive @deprecated(
+      "The reason for the deprecation"
+      reason: String! = "No longer supported"
+    ) on FIELD_DEFINITION | ARGUMENT_DEFINITION | ENUM_VALUE | INPUT_FIELD_DEFINITION | DIRECTIVE_DEFINITION
+
+  "This directive disables error propagation when a non nullable field returns null for the given operation."
+  directive @experimental_disableErrorPropagation on QUERY | MUTATION | SUBSCRIPTION
+
+  "Directs the executor to include this field or fragment only when the `if` argument is true"
+  directive @include(
+      "Included when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Indicates an Input Object is a OneOf Input Object."
+  directive @oneOf on INPUT_OBJECT
+
+  "Directs the executor to skip this field or fragment when the `if` argument is true."
+  directive @skip(
+      "Skipped when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Exposes a URL that specifies the behaviour of this scalar."
+  directive @specifiedBy(
+      "The URL that specifies the behaviour of this scalar."
+      url: String!
+    ) on SCALAR
+
+  type Node {
+    child: Node
+    name: String
+  }
+
+  type Query {
+    node: Node
+  }
+fragments-on-composite-type: |
+  schema {
+    query: Query
+    mutation: Mutation
+  }
+
+  "This directive allows results to be deferred during execution"
+  directive @defer(
+      "Deferred behaviour is controlled by this argument"
+      if: Boolean! = true,
+      "A unique label that represents the fragment being deferred"
+      label: String
+    ) on FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Marks an element of a GraphQL schema as no longer supported."
+  directive @deprecated(
+      "The reason for the deprecation"
+      reason: String! = "No longer supported"
+    ) on FIELD_DEFINITION | ARGUMENT_DEFINITION | ENUM_VALUE | INPUT_FIELD_DEFINITION | DIRECTIVE_DEFINITION
+
+  "This directive disables error propagation when a non nullable field returns null for the given operation."
+  directive @experimental_disableErrorPropagation on QUERY | MUTATION | SUBSCRIPTION
+
+  "Directs the executor to include this field or fragment only when the `if` argument is true"
+  directive @include(
+      "Included when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Indicates an Input Object is a OneOf Input Object."
+  directive @oneOf on INPUT_OBJECT
+
+  "Directs the executor to skip this field or fragment when the `if` argument is true."
+  directive @skip(
+      "Skipped when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Exposes a URL that specifies the behaviour of this scalar."
+  directive @specifiedBy(
+      "The URL that specifies the behaviour of this scalar."
+      url: String!
+    ) on SCALAR
+
+  type Mutation {
+    updateUDI(input: UDIInput!): UDIOutput
+  }
+
+  type Query {
+    nothing: String
+  }
+
+  type UDIOutput {
+    device: String
+    version: String
+  }
+
+  input UDIInput {
+    device: String
+    version: String
+  }
+known-directives: |
+  schema {
+    query: Query
+    subscription: Subscription
+  }
+
+  "This directive allows results to be deferred during execution"
+  directive @defer(
+      "Deferred behaviour is controlled by this argument"
+      if: Boolean! = true,
+      "A unique label that represents the fragment being deferred"
+      label: String
+    ) on FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Marks an element of a GraphQL schema as no longer supported."
+  directive @deprecated(
+      "The reason for the deprecation"
+      reason: String! = "No longer supported"
+    ) on FIELD_DEFINITION | ARGUMENT_DEFINITION | ENUM_VALUE | INPUT_FIELD_DEFINITION | DIRECTIVE_DEFINITION
+
+  "This directive disables error propagation when a non nullable field returns null for the given operation."
+  directive @experimental_disableErrorPropagation on QUERY | MUTATION | SUBSCRIPTION
+
+  "Directs the executor to include this field or fragment only when the `if` argument is true"
+  directive @include(
+      "Included when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Indicates an Input Object is a OneOf Input Object."
+  directive @oneOf on INPUT_OBJECT
+
+  directive @queryDirective on QUERY
+
+  "Directs the executor to skip this field or fragment when the `if` argument is true."
+  directive @skip(
+      "Skipped when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Exposes a URL that specifies the behaviour of this scalar."
+  directive @specifiedBy(
+      "The URL that specifies the behaviour of this scalar."
+      url: String!
+    ) on SCALAR
+
+  directive @subDirective on SUBSCRIPTION
+
+  type Query {
+    field: String
+  }
+
+  type Subscription {
+    field: String
+  }
+merged-query-complexity: |
+  schema {
+    query: Query
+  }
+
+  "This directive allows results to be deferred during execution"
+  directive @defer(
+      "Deferred behaviour is controlled by this argument"
+      if: Boolean! = true,
+      "A unique label that represents the fragment being deferred"
+      label: String
+    ) on FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Marks an element of a GraphQL schema as no longer supported."
+  directive @deprecated(
+      "The reason for the deprecation"
+      reason: String! = "No longer supported"
+    ) on FIELD_DEFINITION | ARGUMENT_DEFINITION | ENUM_VALUE | INPUT_FIELD_DEFINITION | DIRECTIVE_DEFINITION
+
+  "This directive disables error propagation when a non nullable field returns null for the given operation."
+  directive @experimental_disableErrorPropagation on QUERY | MUTATION | SUBSCRIPTION
+
+  "Directs the executor to include this field or fragment only when the `if` argument is true"
+  directive @include(
+      "Included when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Indicates an Input Object is a OneOf Input Object."
+  directive @oneOf on INPUT_OBJECT
+
+  "Directs the executor to skip this field or fragment when the `if` argument is true."
+  directive @skip(
+      "Skipped when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Exposes a URL that specifies the behaviour of this scalar."
+  directive @specifiedBy(
+      "The URL that specifies the behaviour of this scalar."
+      url: String!
+    ) on SCALAR
+
+  type Node {
+    age: Int
+    child: Node
+    name: String
+    nickname: String
+  }
+
+  type Query {
+    node: Node
+  }
+no-fragment-cycles: |
+  schema {
+    query: QueryType
+  }
+
+  "This directive allows results to be deferred during execution"
+  directive @defer(
+      "Deferred behaviour is controlled by this argument"
+      if: Boolean! = true,
+      "A unique label that represents the fragment being deferred"
+      label: String
+    ) on FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Marks an element of a GraphQL schema as no longer supported."
+  directive @deprecated(
+      "The reason for the deprecation"
+      reason: String! = "No longer supported"
+    ) on FIELD_DEFINITION | ARGUMENT_DEFINITION | ENUM_VALUE | INPUT_FIELD_DEFINITION | DIRECTIVE_DEFINITION
+
+  "This directive disables error propagation when a non nullable field returns null for the given operation."
+  directive @experimental_disableErrorPropagation on QUERY | MUTATION | SUBSCRIPTION
+
+  "Directs the executor to include this field or fragment only when the `if` argument is true"
+  directive @include(
+      "Included when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Indicates an Input Object is a OneOf Input Object."
+  directive @oneOf on INPUT_OBJECT
+
+  "Directs the executor to skip this field or fragment when the `if` argument is true."
+  directive @skip(
+      "Skipped when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Exposes a URL that specifies the behaviour of this scalar."
+  directive @specifiedBy(
+      "The URL that specifies the behaviour of this scalar."
+      url: String!
+    ) on SCALAR
+
+  type QueryType {
+    field: String
+  }
+operation-validator-traversal: |
+  schema {
+    query: Query
+    mutation: Mutation
+    subscription: Subscription
+  }
+
+  "This directive allows results to be deferred during execution"
+  directive @defer(
+      "Deferred behaviour is controlled by this argument"
+      if: Boolean! = true,
+      "A unique label that represents the fragment being deferred"
+      label: String
+    ) on FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Marks an element of a GraphQL schema as no longer supported."
+  directive @deprecated(
+      "The reason for the deprecation"
+      reason: String! = "No longer supported"
+    ) on FIELD_DEFINITION | ARGUMENT_DEFINITION | ENUM_VALUE | INPUT_FIELD_DEFINITION | DIRECTIVE_DEFINITION
+
+  "This directive disables error propagation when a non nullable field returns null for the given operation."
+  directive @experimental_disableErrorPropagation on QUERY | MUTATION | SUBSCRIPTION
+
+  directive @flag(if: Boolean!) on FIELD
+
+  "Directs the executor to include this field or fragment only when the `if` argument is true"
+  directive @include(
+      "Included when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Indicates an Input Object is a OneOf Input Object."
+  directive @oneOf on INPUT_OBJECT
+
+  "Directs the executor to skip this field or fragment when the `if` argument is true."
+  directive @skip(
+      "Skipped when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Exposes a URL that specifies the behaviour of this scalar."
+  directive @specifiedBy(
+      "The URL that specifies the behaviour of this scalar."
+      url: String!
+    ) on SCALAR
+
+  type Mutation {
+    update: Node
+  }
+
+  type Node {
+    child: Node
+    name: String
+  }
+
+  type Query {
+    node: Node
+    search(defaulted: String! = "default", filter: Filter, values: [String!]!): String
+  }
+
+  type Subscription {
+    event: Node
+  }
+
+  input Filter {
+    nested: Nested
+    values: [String!]!
+  }
+
+  input Nested {
+    defaulted: String! = "default"
+    required: String!
+  }
+overlapping-fields-can-be-merged-10: |
+  schema {
+    query: Test
+  }
+
+  "This directive allows results to be deferred during execution"
+  directive @defer(
+      "Deferred behaviour is controlled by this argument"
+      if: Boolean! = true,
+      "A unique label that represents the fragment being deferred"
+      label: String
+    ) on FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Marks an element of a GraphQL schema as no longer supported."
+  directive @deprecated(
+      "The reason for the deprecation"
+      reason: String! = "No longer supported"
+    ) on FIELD_DEFINITION | ARGUMENT_DEFINITION | ENUM_VALUE | INPUT_FIELD_DEFINITION | DIRECTIVE_DEFINITION
+
+  "This directive disables error propagation when a non nullable field returns null for the given operation."
+  directive @experimental_disableErrorPropagation on QUERY | MUTATION | SUBSCRIPTION
+
+  "Directs the executor to include this field or fragment only when the `if` argument is true"
+  directive @include(
+      "Included when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Indicates an Input Object is a OneOf Input Object."
+  directive @oneOf on INPUT_OBJECT
+
+  "Directs the executor to skip this field or fragment when the `if` argument is true."
+  directive @skip(
+      "Skipped when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Exposes a URL that specifies the behaviour of this scalar."
+  directive @specifiedBy(
+      "The URL that specifies the behaviour of this scalar."
+      url: String!
+    ) on SCALAR
+
+  type Test {
+    name: String
+    nickname: String
+  }
+overlapping-fields-can-be-merged-11: |
+  schema {
+    query: Query
+  }
+
+  "This directive allows results to be deferred during execution"
+  directive @defer(
+      "Deferred behaviour is controlled by this argument"
+      if: Boolean! = true,
+      "A unique label that represents the fragment being deferred"
+      label: String
+    ) on FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Marks an element of a GraphQL schema as no longer supported."
+  directive @deprecated(
+      "The reason for the deprecation"
+      reason: String! = "No longer supported"
+    ) on FIELD_DEFINITION | ARGUMENT_DEFINITION | ENUM_VALUE | INPUT_FIELD_DEFINITION | DIRECTIVE_DEFINITION
+
+  "This directive disables error propagation when a non nullable field returns null for the given operation."
+  directive @experimental_disableErrorPropagation on QUERY | MUTATION | SUBSCRIPTION
+
+  "Directs the executor to include this field or fragment only when the `if` argument is true"
+  directive @include(
+      "Included when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Indicates an Input Object is a OneOf Input Object."
+  directive @oneOf on INPUT_OBJECT
+
+  "Directs the executor to skip this field or fragment when the `if` argument is true."
+  directive @skip(
+      "Skipped when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Exposes a URL that specifies the behaviour of this scalar."
+  directive @specifiedBy(
+      "The URL that specifies the behaviour of this scalar."
+      url: String!
+    ) on SCALAR
+
+  interface Pet {
+    breed: String
+    friends: [Pet]
+    name: String
+  }
+
+  type Cat implements Pet {
+    breed: String
+    catBreed: String
+    friends: [Pet]
+    height: Float
+    name: String
+  }
+
+  type Dog implements Pet {
+    age: Int
+    breed: String
+    dogBreed: String
+    friends: [Pet]
+    name: String
+  }
+
+  type Query {
+    pets: [Pet]
+  }
+overlapping-fields-can-be-merged-12: |
+  schema {
+    query: Query
+  }
+
+  "This directive allows results to be deferred during execution"
+  directive @defer(
+      "Deferred behaviour is controlled by this argument"
+      if: Boolean! = true,
+      "A unique label that represents the fragment being deferred"
+      label: String
+    ) on FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Marks an element of a GraphQL schema as no longer supported."
+  directive @deprecated(
+      "The reason for the deprecation"
+      reason: String! = "No longer supported"
+    ) on FIELD_DEFINITION | ARGUMENT_DEFINITION | ENUM_VALUE | INPUT_FIELD_DEFINITION | DIRECTIVE_DEFINITION
+
+  "This directive disables error propagation when a non nullable field returns null for the given operation."
+  directive @experimental_disableErrorPropagation on QUERY | MUTATION | SUBSCRIPTION
+
+  "Directs the executor to include this field or fragment only when the `if` argument is true"
+  directive @include(
+      "Included when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Indicates an Input Object is a OneOf Input Object."
+  directive @oneOf on INPUT_OBJECT
+
+  "Directs the executor to skip this field or fragment when the `if` argument is true."
+  directive @skip(
+      "Skipped when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Exposes a URL that specifies the behaviour of this scalar."
+  directive @specifiedBy(
+      "The URL that specifies the behaviour of this scalar."
+      url: String!
+    ) on SCALAR
+
+  type Query {
+    field: Type
+  }
+
+  type Type {
+    a: String
+    b: String
+  }
+overlapping-fields-can-be-merged-13: |
+  schema {
+    query: Query
+  }
+
+  "This directive allows results to be deferred during execution"
+  directive @defer(
+      "Deferred behaviour is controlled by this argument"
+      if: Boolean! = true,
+      "A unique label that represents the fragment being deferred"
+      label: String
+    ) on FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Marks an element of a GraphQL schema as no longer supported."
+  directive @deprecated(
+      "The reason for the deprecation"
+      reason: String! = "No longer supported"
+    ) on FIELD_DEFINITION | ARGUMENT_DEFINITION | ENUM_VALUE | INPUT_FIELD_DEFINITION | DIRECTIVE_DEFINITION
+
+  "This directive disables error propagation when a non nullable field returns null for the given operation."
+  directive @experimental_disableErrorPropagation on QUERY | MUTATION | SUBSCRIPTION
+
+  "Directs the executor to include this field or fragment only when the `if` argument is true"
+  directive @include(
+      "Included when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Indicates an Input Object is a OneOf Input Object."
+  directive @oneOf on INPUT_OBJECT
+
+  "Directs the executor to skip this field or fragment when the `if` argument is true."
+  directive @skip(
+      "Skipped when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Exposes a URL that specifies the behaviour of this scalar."
+  directive @specifiedBy(
+      "The URL that specifies the behaviour of this scalar."
+      url: String!
+    ) on SCALAR
+
+  type Component {
+    componentInfoLocationUrl: String!
+  }
+
+  type Query {
+    services(ids: [String!]): [[Component!]]
+  }
+overlapping-fields-can-be-merged-14: |
+  schema {
+    query: Query
+  }
+
+  "This directive allows results to be deferred during execution"
+  directive @defer(
+      "Deferred behaviour is controlled by this argument"
+      if: Boolean! = true,
+      "A unique label that represents the fragment being deferred"
+      label: String
+    ) on FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Marks an element of a GraphQL schema as no longer supported."
+  directive @deprecated(
+      "The reason for the deprecation"
+      reason: String! = "No longer supported"
+    ) on FIELD_DEFINITION | ARGUMENT_DEFINITION | ENUM_VALUE | INPUT_FIELD_DEFINITION | DIRECTIVE_DEFINITION
+
+  "This directive disables error propagation when a non nullable field returns null for the given operation."
+  directive @experimental_disableErrorPropagation on QUERY | MUTATION | SUBSCRIPTION
+
+  "Directs the executor to include this field or fragment only when the `if` argument is true"
+  directive @include(
+      "Included when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Indicates an Input Object is a OneOf Input Object."
+  directive @oneOf on INPUT_OBJECT
+
+  "Directs the executor to skip this field or fragment when the `if` argument is true."
+  directive @skip(
+      "Skipped when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Exposes a URL that specifies the behaviour of this scalar."
+  directive @specifiedBy(
+      "The URL that specifies the behaviour of this scalar."
+      url: String!
+    ) on SCALAR
+
+  interface Node {
+    child: Node
+    name: String
+    nickname: String
+  }
+
+  union Result = Person
+
+  type Person implements Node {
+    child: Person
+    name: String
+    nickname: String
+  }
+
+  type Query {
+    node: Node
+    person: Person
+    result: Result
+  }
+overlapping-fields-can-be-merged-15: |
+  schema {
+    query: Type
+  }
+
+  "This directive allows results to be deferred during execution"
+  directive @defer(
+      "Deferred behaviour is controlled by this argument"
+      if: Boolean! = true,
+      "A unique label that represents the fragment being deferred"
+      label: String
+    ) on FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Marks an element of a GraphQL schema as no longer supported."
+  directive @deprecated(
+      "The reason for the deprecation"
+      reason: String! = "No longer supported"
+    ) on FIELD_DEFINITION | ARGUMENT_DEFINITION | ENUM_VALUE | INPUT_FIELD_DEFINITION | DIRECTIVE_DEFINITION
+
+  "This directive disables error propagation when a non nullable field returns null for the given operation."
+  directive @experimental_disableErrorPropagation on QUERY | MUTATION | SUBSCRIPTION
+
+  "Directs the executor to include this field or fragment only when the `if` argument is true"
+  directive @include(
+      "Included when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Indicates an Input Object is a OneOf Input Object."
+  directive @oneOf on INPUT_OBJECT
+
+  "Directs the executor to skip this field or fragment when the `if` argument is true."
+  directive @skip(
+      "Skipped when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Exposes a URL that specifies the behaviour of this scalar."
+  directive @specifiedBy(
+      "The URL that specifies the behaviour of this scalar."
+      url: String!
+    ) on SCALAR
+
+  type Type {
+    a: String
+    b: String
+    c: String
+  }
+overlapping-fields-can-be-merged-16: |
+  schema {
+    query: Query
+  }
+
+  "This directive allows results to be deferred during execution"
+  directive @defer(
+      "Deferred behaviour is controlled by this argument"
+      if: Boolean! = true,
+      "A unique label that represents the fragment being deferred"
+      label: String
+    ) on FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Marks an element of a GraphQL schema as no longer supported."
+  directive @deprecated(
+      "The reason for the deprecation"
+      reason: String! = "No longer supported"
+    ) on FIELD_DEFINITION | ARGUMENT_DEFINITION | ENUM_VALUE | INPUT_FIELD_DEFINITION | DIRECTIVE_DEFINITION
+
+  "This directive disables error propagation when a non nullable field returns null for the given operation."
+  directive @experimental_disableErrorPropagation on QUERY | MUTATION | SUBSCRIPTION
+
+  "Directs the executor to include this field or fragment only when the `if` argument is true"
+  directive @include(
+      "Included when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Indicates an Input Object is a OneOf Input Object."
+  directive @oneOf on INPUT_OBJECT
+
+  "Directs the executor to skip this field or fragment when the `if` argument is true."
+  directive @skip(
+      "Skipped when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Exposes a URL that specifies the behaviour of this scalar."
+  directive @specifiedBy(
+      "The URL that specifies the behaviour of this scalar."
+      url: String!
+    ) on SCALAR
+
+  type Component {
+    componentInfoLocationUrl: String
+  }
+
+  type Query {
+    services(ids: [String!]): [Component!]
+  }
+overlapping-fields-can-be-merged-17: |
+  schema {
+    query: Query
+  }
+
+  "This directive allows results to be deferred during execution"
+  directive @defer(
+      "Deferred behaviour is controlled by this argument"
+      if: Boolean! = true,
+      "A unique label that represents the fragment being deferred"
+      label: String
+    ) on FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Marks an element of a GraphQL schema as no longer supported."
+  directive @deprecated(
+      "The reason for the deprecation"
+      reason: String! = "No longer supported"
+    ) on FIELD_DEFINITION | ARGUMENT_DEFINITION | ENUM_VALUE | INPUT_FIELD_DEFINITION | DIRECTIVE_DEFINITION
+
+  "This directive disables error propagation when a non nullable field returns null for the given operation."
+  directive @experimental_disableErrorPropagation on QUERY | MUTATION | SUBSCRIPTION
+
+  "Directs the executor to include this field or fragment only when the `if` argument is true"
+  directive @include(
+      "Included when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Indicates an Input Object is a OneOf Input Object."
+  directive @oneOf on INPUT_OBJECT
+
+  "Directs the executor to skip this field or fragment when the `if` argument is true."
+  directive @skip(
+      "Skipped when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Exposes a URL that specifies the behaviour of this scalar."
+  directive @specifiedBy(
+      "The URL that specifies the behaviour of this scalar."
+      url: String!
+    ) on SCALAR
+
+  type Node {
+    name: String
+    nickname: String
+  }
+
+  type Query {
+    node: Node
+  }
+overlapping-fields-can-be-merged-18: |
+  schema {
+    query: Query
+  }
+
+  "This directive allows results to be deferred during execution"
+  directive @defer(
+      "Deferred behaviour is controlled by this argument"
+      if: Boolean! = true,
+      "A unique label that represents the fragment being deferred"
+      label: String
+    ) on FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Marks an element of a GraphQL schema as no longer supported."
+  directive @deprecated(
+      "The reason for the deprecation"
+      reason: String! = "No longer supported"
+    ) on FIELD_DEFINITION | ARGUMENT_DEFINITION | ENUM_VALUE | INPUT_FIELD_DEFINITION | DIRECTIVE_DEFINITION
+
+  "This directive disables error propagation when a non nullable field returns null for the given operation."
+  directive @experimental_disableErrorPropagation on QUERY | MUTATION | SUBSCRIPTION
+
+  "Directs the executor to include this field or fragment only when the `if` argument is true"
+  directive @include(
+      "Included when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Indicates an Input Object is a OneOf Input Object."
+  directive @oneOf on INPUT_OBJECT
+
+  "Directs the executor to skip this field or fragment when the `if` argument is true."
+  directive @skip(
+      "Skipped when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Exposes a URL that specifies the behaviour of this scalar."
+  directive @specifiedBy(
+      "The URL that specifies the behaviour of this scalar."
+      url: String!
+    ) on SCALAR
+
+  interface Pet {
+    breed: String
+    friends: [Pet]
+    name: String
+  }
+
+  type Cat implements Pet {
+    breed: String
+    catBreed: String
+    friends: [Pet]
+    name: String
+  }
+
+  type Dog implements Pet {
+    breed: String
+    dogBreed: String
+    friends: [Pet]
+    name: String
+  }
+
+  type Query {
+    pets: [Pet]
+  }
+overlapping-fields-can-be-merged-2: |
+  schema {
+    query: QueryRoot
+  }
+
+  "This directive allows results to be deferred during execution"
+  directive @defer(
+      "Deferred behaviour is controlled by this argument"
+      if: Boolean! = true,
+      "A unique label that represents the fragment being deferred"
+      label: String
+    ) on FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Marks an element of a GraphQL schema as no longer supported."
+  directive @deprecated(
+      "The reason for the deprecation"
+      reason: String! = "No longer supported"
+    ) on FIELD_DEFINITION | ARGUMENT_DEFINITION | ENUM_VALUE | INPUT_FIELD_DEFINITION | DIRECTIVE_DEFINITION
+
+  "This directive disables error propagation when a non nullable field returns null for the given operation."
+  directive @experimental_disableErrorPropagation on QUERY | MUTATION | SUBSCRIPTION
+
+  "Directs the executor to include this field or fragment only when the `if` argument is true"
+  directive @include(
+      "Included when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Indicates an Input Object is a OneOf Input Object."
+  directive @oneOf on INPUT_OBJECT
+
+  "Directs the executor to skip this field or fragment when the `if` argument is true."
+  directive @skip(
+      "Skipped when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Exposes a URL that specifies the behaviour of this scalar."
+  directive @specifiedBy(
+      "The URL that specifies the behaviour of this scalar."
+      url: String!
+    ) on SCALAR
+
+  union BoxUnion = IntBox | ListStringBox1 | NonNullStringBox1 | NonNullStringBox2 | StringBox
+
+  type IntBox {
+    scalar: Int
+  }
+
+  type ListStringBox1 {
+    scalar: [String]
+  }
+
+  type NonNullStringBox1 {
+    scalar: String!
+  }
+
+  type NonNullStringBox2 {
+    scalar: String!
+  }
+
+  type QueryRoot {
+    boxUnion: BoxUnion
+  }
+
+  type StringBox {
+    scalar: String
+  }
+overlapping-fields-can-be-merged-3: |
+  schema {
+    query: Query
+  }
+
+  "This directive allows results to be deferred during execution"
+  directive @defer(
+      "Deferred behaviour is controlled by this argument"
+      if: Boolean! = true,
+      "A unique label that represents the fragment being deferred"
+      label: String
+    ) on FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Marks an element of a GraphQL schema as no longer supported."
+  directive @deprecated(
+      "The reason for the deprecation"
+      reason: String! = "No longer supported"
+    ) on FIELD_DEFINITION | ARGUMENT_DEFINITION | ENUM_VALUE | INPUT_FIELD_DEFINITION | DIRECTIVE_DEFINITION
+
+  "This directive disables error propagation when a non nullable field returns null for the given operation."
+  directive @experimental_disableErrorPropagation on QUERY | MUTATION | SUBSCRIPTION
+
+  "Directs the executor to include this field or fragment only when the `if` argument is true"
+  directive @include(
+      "Included when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Indicates an Input Object is a OneOf Input Object."
+  directive @oneOf on INPUT_OBJECT
+
+  "Directs the executor to skip this field or fragment when the `if` argument is true."
+  directive @skip(
+      "Skipped when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Exposes a URL that specifies the behaviour of this scalar."
+  directive @specifiedBy(
+      "The URL that specifies the behaviour of this scalar."
+      url: String!
+    ) on SCALAR
+
+  type Field {
+    deepField: Type
+  }
+
+  type Query {
+    field: Field
+  }
+
+  type Type {
+    a: String
+    b: String
+    c: String
+    d: String
+  }
+overlapping-fields-can-be-merged-4: |
+  schema {
+    query: Query
+  }
+
+  "This directive allows results to be deferred during execution"
+  directive @defer(
+      "Deferred behaviour is controlled by this argument"
+      if: Boolean! = true,
+      "A unique label that represents the fragment being deferred"
+      label: String
+    ) on FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Marks an element of a GraphQL schema as no longer supported."
+  directive @deprecated(
+      "The reason for the deprecation"
+      reason: String! = "No longer supported"
+    ) on FIELD_DEFINITION | ARGUMENT_DEFINITION | ENUM_VALUE | INPUT_FIELD_DEFINITION | DIRECTIVE_DEFINITION
+
+  "This directive disables error propagation when a non nullable field returns null for the given operation."
+  directive @experimental_disableErrorPropagation on QUERY | MUTATION | SUBSCRIPTION
+
+  "Directs the executor to include this field or fragment only when the `if` argument is true"
+  directive @include(
+      "Included when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Indicates an Input Object is a OneOf Input Object."
+  directive @oneOf on INPUT_OBJECT
+
+  "Directs the executor to skip this field or fragment when the `if` argument is true."
+  directive @skip(
+      "Skipped when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Exposes a URL that specifies the behaviour of this scalar."
+  directive @specifiedBy(
+      "The URL that specifies the behaviour of this scalar."
+      url: String!
+    ) on SCALAR
+
+  type Query {
+    f1: Type
+    f2: Type
+    f3: Type
+  }
+
+  type Type {
+    a: String
+    b: String
+    c: String
+  }
+overlapping-fields-can-be-merged-5: |
+  schema {
+    query: Query
+  }
+
+  "This directive allows results to be deferred during execution"
+  directive @defer(
+      "Deferred behaviour is controlled by this argument"
+      if: Boolean! = true,
+      "A unique label that represents the fragment being deferred"
+      label: String
+    ) on FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Marks an element of a GraphQL schema as no longer supported."
+  directive @deprecated(
+      "The reason for the deprecation"
+      reason: String! = "No longer supported"
+    ) on FIELD_DEFINITION | ARGUMENT_DEFINITION | ENUM_VALUE | INPUT_FIELD_DEFINITION | DIRECTIVE_DEFINITION
+
+  "This directive disables error propagation when a non nullable field returns null for the given operation."
+  directive @experimental_disableErrorPropagation on QUERY | MUTATION | SUBSCRIPTION
+
+  "Directs the executor to include this field or fragment only when the `if` argument is true"
+  directive @include(
+      "Included when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Indicates an Input Object is a OneOf Input Object."
+  directive @oneOf on INPUT_OBJECT
+
+  "Directs the executor to skip this field or fragment when the `if` argument is true."
+  directive @skip(
+      "Skipped when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Exposes a URL that specifies the behaviour of this scalar."
+  directive @specifiedBy(
+      "The URL that specifies the behaviour of this scalar."
+      url: String!
+    ) on SCALAR
+
+  type Query {
+    field: Type
+  }
+
+  type Type {
+    a: String
+    b: String
+    c: String
+    d: String
+  }
+overlapping-fields-can-be-merged-6: |
+  schema {
+    query: Query
+  }
+
+  "This directive allows results to be deferred during execution"
+  directive @defer(
+      "Deferred behaviour is controlled by this argument"
+      if: Boolean! = true,
+      "A unique label that represents the fragment being deferred"
+      label: String
+    ) on FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Marks an element of a GraphQL schema as no longer supported."
+  directive @deprecated(
+      "The reason for the deprecation"
+      reason: String! = "No longer supported"
+    ) on FIELD_DEFINITION | ARGUMENT_DEFINITION | ENUM_VALUE | INPUT_FIELD_DEFINITION | DIRECTIVE_DEFINITION
+
+  "This directive disables error propagation when a non nullable field returns null for the given operation."
+  directive @experimental_disableErrorPropagation on QUERY | MUTATION | SUBSCRIPTION
+
+  "Directs the executor to include this field or fragment only when the `if` argument is true"
+  directive @include(
+      "Included when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Indicates an Input Object is a OneOf Input Object."
+  directive @oneOf on INPUT_OBJECT
+
+  "Directs the executor to skip this field or fragment when the `if` argument is true."
+  directive @skip(
+      "Skipped when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Exposes a URL that specifies the behaviour of this scalar."
+  directive @specifiedBy(
+      "The URL that specifies the behaviour of this scalar."
+      url: String!
+    ) on SCALAR
+
+  type Dog {
+    doesKnowCommand(dogCommand: DogCommand): String
+  }
+
+  type Query {
+    dog: Dog
+  }
+
+  enum DogCommand {
+    HEEL
+    SIT
+  }
+overlapping-fields-can-be-merged-7: |
+  schema {
+    query: Query
+  }
+
+  "This directive allows results to be deferred during execution"
+  directive @defer(
+      "Deferred behaviour is controlled by this argument"
+      if: Boolean! = true,
+      "A unique label that represents the fragment being deferred"
+      label: String
+    ) on FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Marks an element of a GraphQL schema as no longer supported."
+  directive @deprecated(
+      "The reason for the deprecation"
+      reason: String! = "No longer supported"
+    ) on FIELD_DEFINITION | ARGUMENT_DEFINITION | ENUM_VALUE | INPUT_FIELD_DEFINITION | DIRECTIVE_DEFINITION
+
+  "This directive disables error propagation when a non nullable field returns null for the given operation."
+  directive @experimental_disableErrorPropagation on QUERY | MUTATION | SUBSCRIPTION
+
+  "Directs the executor to include this field or fragment only when the `if` argument is true"
+  directive @include(
+      "Included when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Indicates an Input Object is a OneOf Input Object."
+  directive @oneOf on INPUT_OBJECT
+
+  "Directs the executor to skip this field or fragment when the `if` argument is true."
+  directive @skip(
+      "Skipped when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Exposes a URL that specifies the behaviour of this scalar."
+  directive @specifiedBy(
+      "The URL that specifies the behaviour of this scalar."
+      url: String!
+    ) on SCALAR
+
+  type Cat {
+    foo1: String!
+    foo2: String!
+  }
+
+  type Query {
+    cat: Cat!
+  }
+overlapping-fields-can-be-merged-8: |
+  schema {
+    query: Query
+  }
+
+  "This directive allows results to be deferred during execution"
+  directive @defer(
+      "Deferred behaviour is controlled by this argument"
+      if: Boolean! = true,
+      "A unique label that represents the fragment being deferred"
+      label: String
+    ) on FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Marks an element of a GraphQL schema as no longer supported."
+  directive @deprecated(
+      "The reason for the deprecation"
+      reason: String! = "No longer supported"
+    ) on FIELD_DEFINITION | ARGUMENT_DEFINITION | ENUM_VALUE | INPUT_FIELD_DEFINITION | DIRECTIVE_DEFINITION
+
+  "This directive disables error propagation when a non nullable field returns null for the given operation."
+  directive @experimental_disableErrorPropagation on QUERY | MUTATION | SUBSCRIPTION
+
+  "Directs the executor to include this field or fragment only when the `if` argument is true"
+  directive @include(
+      "Included when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Indicates an Input Object is a OneOf Input Object."
+  directive @oneOf on INPUT_OBJECT
+
+  "Directs the executor to skip this field or fragment when the `if` argument is true."
+  directive @skip(
+      "Skipped when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Exposes a URL that specifies the behaviour of this scalar."
+  directive @specifiedBy(
+      "The URL that specifies the behaviour of this scalar."
+      url: String!
+    ) on SCALAR
+
+  type Component {
+    componentInfoLocationUrl: String!
+  }
+
+  type Query {
+    services(ids: [String!]): [Component!]
+  }
+overlapping-fields-can-be-merged-9: |
+  schema {
+    query: Query
+  }
+
+  "This directive allows results to be deferred during execution"
+  directive @defer(
+      "Deferred behaviour is controlled by this argument"
+      if: Boolean! = true,
+      "A unique label that represents the fragment being deferred"
+      label: String
+    ) on FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Marks an element of a GraphQL schema as no longer supported."
+  directive @deprecated(
+      "The reason for the deprecation"
+      reason: String! = "No longer supported"
+    ) on FIELD_DEFINITION | ARGUMENT_DEFINITION | ENUM_VALUE | INPUT_FIELD_DEFINITION | DIRECTIVE_DEFINITION
+
+  "This directive disables error propagation when a non nullable field returns null for the given operation."
+  directive @experimental_disableErrorPropagation on QUERY | MUTATION | SUBSCRIPTION
+
+  "Directs the executor to include this field or fragment only when the `if` argument is true"
+  directive @include(
+      "Included when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Indicates an Input Object is a OneOf Input Object."
+  directive @oneOf on INPUT_OBJECT
+
+  "Directs the executor to skip this field or fragment when the `if` argument is true."
+  directive @skip(
+      "Skipped when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Exposes a URL that specifies the behaviour of this scalar."
+  directive @specifiedBy(
+      "The URL that specifies the behaviour of this scalar."
+      url: String!
+    ) on SCALAR
+
+  type Node {
+    child: Node
+    name: String
+    nickname: String
+    number: Int
+  }
+
+  type Query {
+    node: Node
+  }
+overlapping-fields-can-be-merged-benchmark: |
+  schema {
+    query: Query
+  }
+
+  "This directive allows results to be deferred during execution"
+  directive @defer(
+      "Deferred behaviour is controlled by this argument"
+      if: Boolean! = true,
+      "A unique label that represents the fragment being deferred"
+      label: String
+    ) on FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Marks an element of a GraphQL schema as no longer supported."
+  directive @deprecated(
+      "The reason for the deprecation"
+      reason: String! = "No longer supported"
+    ) on FIELD_DEFINITION | ARGUMENT_DEFINITION | ENUM_VALUE | INPUT_FIELD_DEFINITION | DIRECTIVE_DEFINITION
+
+  "This directive disables error propagation when a non nullable field returns null for the given operation."
+  directive @experimental_disableErrorPropagation on QUERY | MUTATION | SUBSCRIPTION
+
+  "Directs the executor to include this field or fragment only when the `if` argument is true"
+  directive @include(
+      "Included when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Indicates an Input Object is a OneOf Input Object."
+  directive @oneOf on INPUT_OBJECT
+
+  "Directs the executor to skip this field or fragment when the `if` argument is true."
+  directive @skip(
+      "Skipped when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Exposes a URL that specifies the behaviour of this scalar."
+  directive @specifiedBy(
+      "The URL that specifies the behaviour of this scalar."
+      url: String!
+    ) on SCALAR
+
+  interface Abstract {
+    field: Abstract
+    leaf: Int
+  }
+
+  interface Abstract1 {
+    field: Abstract
+    leaf: Int
+  }
+
+  interface Abstract2 {
+    field: Abstract
+    leaf: Int
+  }
+
+  type Concrete1 implements Abstract1 {
+    field: Abstract
+    leaf: Int
+  }
+
+  type Concrete2 implements Abstract2 {
+    field: Abstract
+    leaf: Int
+  }
+
+  type Query {
+    field: Abstract
+    viewer: Viewer
+  }
+
+  type Viewer {
+    xingId: XingId
+  }
+
+  type XingId {
+    firstName: String!
+    lastName: String!
+  }
+
+  type RecursiveNode implements Abstract { field: Abstract leaf: Int }
+overlapping-fields-can-be-merged: |
+  schema {
+    query: Query
+  }
+
+  "This directive allows results to be deferred during execution"
+  directive @defer(
+      "Deferred behaviour is controlled by this argument"
+      if: Boolean! = true,
+      "A unique label that represents the fragment being deferred"
+      label: String
+    ) on FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Marks an element of a GraphQL schema as no longer supported."
+  directive @deprecated(
+      "The reason for the deprecation"
+      reason: String! = "No longer supported"
+    ) on FIELD_DEFINITION | ARGUMENT_DEFINITION | ENUM_VALUE | INPUT_FIELD_DEFINITION | DIRECTIVE_DEFINITION
+
+  "This directive disables error propagation when a non nullable field returns null for the given operation."
+  directive @experimental_disableErrorPropagation on QUERY | MUTATION | SUBSCRIPTION
+
+  "Directs the executor to include this field or fragment only when the `if` argument is true"
+  directive @include(
+      "Included when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Indicates an Input Object is a OneOf Input Object."
+  directive @oneOf on INPUT_OBJECT
+
+  "Directs the executor to skip this field or fragment when the `if` argument is true."
+  directive @skip(
+      "Skipped when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Exposes a URL that specifies the behaviour of this scalar."
+  directive @specifiedBy(
+      "The URL that specifies the behaviour of this scalar."
+      url: String!
+    ) on SCALAR
+
+  type Dog {
+    name: String
+    nickname: String
+  }
+
+  type Query {
+    dog: Dog
+  }
+parse-and-validate-2: |
+  schema {
+    query: Query
+  }
+
+  "This directive allows results to be deferred during execution"
+  directive @defer(
+      "Deferred behaviour is controlled by this argument"
+      if: Boolean! = true,
+      "A unique label that represents the fragment being deferred"
+      label: String
+    ) on FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Marks an element of a GraphQL schema as no longer supported."
+  directive @deprecated(
+      "The reason for the deprecation"
+      reason: String! = "No longer supported"
+    ) on FIELD_DEFINITION | ARGUMENT_DEFINITION | ENUM_VALUE | INPUT_FIELD_DEFINITION | DIRECTIVE_DEFINITION
+
+  "This directive disables error propagation when a non nullable field returns null for the given operation."
+  directive @experimental_disableErrorPropagation on QUERY | MUTATION | SUBSCRIPTION
+
+  "Directs the executor to include this field or fragment only when the `if` argument is true"
+  directive @include(
+      "Included when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Indicates an Input Object is a OneOf Input Object."
+  directive @oneOf on INPUT_OBJECT
+
+  "Directs the executor to skip this field or fragment when the `if` argument is true."
+  directive @skip(
+      "Skipped when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Exposes a URL that specifies the behaviour of this scalar."
+  directive @specifiedBy(
+      "The URL that specifies the behaviour of this scalar."
+      url: String!
+    ) on SCALAR
+
+  type Query {
+    myQuery: String!
+  }
+parse-and-validate: |
+  schema {
+    query: Query
+  }
+
+  "This directive allows results to be deferred during execution"
+  directive @defer(
+      "Deferred behaviour is controlled by this argument"
+      if: Boolean! = true,
+      "A unique label that represents the fragment being deferred"
+      label: String
+    ) on FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Marks an element of a GraphQL schema as no longer supported."
+  directive @deprecated(
+      "The reason for the deprecation"
+      reason: String! = "No longer supported"
+    ) on FIELD_DEFINITION | ARGUMENT_DEFINITION | ENUM_VALUE | INPUT_FIELD_DEFINITION | DIRECTIVE_DEFINITION
+
+  "This directive disables error propagation when a non nullable field returns null for the given operation."
+  directive @experimental_disableErrorPropagation on QUERY | MUTATION | SUBSCRIPTION
+
+  "Directs the executor to include this field or fragment only when the `if` argument is true"
+  directive @include(
+      "Included when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Indicates an Input Object is a OneOf Input Object."
+  directive @oneOf on INPUT_OBJECT
+
+  "Directs the executor to skip this field or fragment when the `if` argument is true."
+  directive @skip(
+      "Skipped when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Exposes a URL that specifies the behaviour of this scalar."
+  directive @specifiedBy(
+      "The URL that specifies the behaviour of this scalar."
+      url: String!
+    ) on SCALAR
+
+  type Query {
+    foo: ID
+  }
+possible-fragment-spreads: |
+  schema {
+    query: QueryRoot
+  }
+
+  "This directive allows results to be deferred during execution"
+  directive @defer(
+      "Deferred behaviour is controlled by this argument"
+      if: Boolean! = true,
+      "A unique label that represents the fragment being deferred"
+      label: String
+    ) on FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Marks an element of a GraphQL schema as no longer supported."
+  directive @deprecated(
+      "The reason for the deprecation"
+      reason: String! = "No longer supported"
+    ) on FIELD_DEFINITION | ARGUMENT_DEFINITION | ENUM_VALUE | INPUT_FIELD_DEFINITION | DIRECTIVE_DEFINITION
+
+  "This directive disables error propagation when a non nullable field returns null for the given operation."
+  directive @experimental_disableErrorPropagation on QUERY | MUTATION | SUBSCRIPTION
+
+  "Directs the executor to include this field or fragment only when the `if` argument is true"
+  directive @include(
+      "Included when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Indicates an Input Object is a OneOf Input Object."
+  directive @oneOf on INPUT_OBJECT
+
+  "Directs the executor to skip this field or fragment when the `if` argument is true."
+  directive @skip(
+      "Skipped when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Exposes a URL that specifies the behaviour of this scalar."
+  directive @specifiedBy(
+      "The URL that specifies the behaviour of this scalar."
+      url: String!
+    ) on SCALAR
+
+  interface Being {
+    name: String
+  }
+
+  interface Intelligent {
+    iq: Int
+  }
+
+  interface Pet {
+    name: String
+  }
+
+  union CatOrDog = Cat | Dog
+
+  union DogOrHuman = Dog | Human
+
+  union HumanOrAlien = Alien | Human
+
+  type Alien implements Being & Intelligent {
+    iq: Int
+    name: String
+    numEyes: Int
+  }
+
+  type Cat implements Being & Pet {
+    furColor: FurColor
+    meowVolume: Int
+    meows: Boolean
+    name: String
+    nickName: String
+  }
+
+  type Dog implements Being & Pet {
+    barkVolume: Int
+    barks: Boolean
+    doesKnowCommand(dogCommand: DogCommand): Boolean
+    isAtLocation(x: Int, y: Int): Boolean
+    isHousetrained(atOtherHomes: Boolean = true): Boolean
+    name: String
+    nickName: String
+  }
+
+  type Human implements Being & Intelligent {
+    iq: Int
+    name: String
+    pets: [Pet]
+    relatives: [Human]
+  }
+
+  type QueryRoot {
+    fixturePet: Pet
+    fixtureDogOrHuman: DogOrHuman
+    fixtureDog: Dog
+    fixtureCatOrDog: CatOrDog
+    alien: Alien
+    cat: Cat
+    catOrDog: CatOrDog
+    dog: Dog
+    dogOrHuman: DogOrHuman
+    dogWithInput(leash: LeashInput): Dog
+    humanOrAlien: HumanOrAlien
+    pet: Pet
+  }
+
+  enum DogCommand {
+    DOWN
+    HEEL
+    SIT
+  }
+
+  enum FurColor {
+    BLACK
+    BROWN
+    SPOTTED
+    TAN
+  }
+
+  input LeashInput {
+    id: String
+  }
+provided-non-null-arguments-2: |
+  schema {
+    query: Query
+  }
+
+  "This directive allows results to be deferred during execution"
+  directive @defer(
+      "Deferred behaviour is controlled by this argument"
+      if: Boolean! = true,
+      "A unique label that represents the fragment being deferred"
+      label: String
+    ) on FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Marks an element of a GraphQL schema as no longer supported."
+  directive @deprecated(
+      "The reason for the deprecation"
+      reason: String! = "No longer supported"
+    ) on FIELD_DEFINITION | ARGUMENT_DEFINITION | ENUM_VALUE | INPUT_FIELD_DEFINITION | DIRECTIVE_DEFINITION
+
+  "This directive disables error propagation when a non nullable field returns null for the given operation."
+  directive @experimental_disableErrorPropagation on QUERY | MUTATION | SUBSCRIPTION
+
+  "Directs the executor to include this field or fragment only when the `if` argument is true"
+  directive @include(
+      "Included when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Indicates an Input Object is a OneOf Input Object."
+  directive @oneOf on INPUT_OBJECT
+
+  "Directs the executor to skip this field or fragment when the `if` argument is true."
+  directive @skip(
+      "Skipped when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Exposes a URL that specifies the behaviour of this scalar."
+  directive @specifiedBy(
+      "The URL that specifies the behaviour of this scalar."
+      url: String!
+    ) on SCALAR
+
+  type Query {
+    field(arg: String! = "defaultVal"): String
+  }
+provided-non-null-arguments: |
+  schema {
+    query: Query
+  }
+
+  "This directive allows results to be deferred during execution"
+  directive @defer(
+      "Deferred behaviour is controlled by this argument"
+      if: Boolean! = true,
+      "A unique label that represents the fragment being deferred"
+      label: String
+    ) on FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Marks an element of a GraphQL schema as no longer supported."
+  directive @deprecated(
+      "The reason for the deprecation"
+      reason: String! = "No longer supported"
+    ) on FIELD_DEFINITION | ARGUMENT_DEFINITION | ENUM_VALUE | INPUT_FIELD_DEFINITION | DIRECTIVE_DEFINITION
+
+  "This directive disables error propagation when a non nullable field returns null for the given operation."
+  directive @experimental_disableErrorPropagation on QUERY | MUTATION | SUBSCRIPTION
+
+  "Directs the executor to include this field or fragment only when the `if` argument is true"
+  directive @include(
+      "Included when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  directive @myDirective(arg: String! = "defaultVal") on FIELD
+
+  "Indicates an Input Object is a OneOf Input Object."
+  directive @oneOf on INPUT_OBJECT
+
+  "Directs the executor to skip this field or fragment when the `if` argument is true."
+  directive @skip(
+      "Skipped when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Exposes a URL that specifies the behaviour of this scalar."
+  directive @specifiedBy(
+      "The URL that specifies the behaviour of this scalar."
+      url: String!
+    ) on SCALAR
+
+  type Query {
+    field: String
+  }
+query-complexity-limits-2: |
+  schema {
+    query: Query
+  }
+
+  "This directive allows results to be deferred during execution"
+  directive @defer(
+      "Deferred behaviour is controlled by this argument"
+      if: Boolean! = true,
+      "A unique label that represents the fragment being deferred"
+      label: String
+    ) on FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Marks an element of a GraphQL schema as no longer supported."
+  directive @deprecated(
+      "The reason for the deprecation"
+      reason: String! = "No longer supported"
+    ) on FIELD_DEFINITION | ARGUMENT_DEFINITION | ENUM_VALUE | INPUT_FIELD_DEFINITION | DIRECTIVE_DEFINITION
+
+  "This directive disables error propagation when a non nullable field returns null for the given operation."
+  directive @experimental_disableErrorPropagation on QUERY | MUTATION | SUBSCRIPTION
+
+  "Directs the executor to include this field or fragment only when the `if` argument is true"
+  directive @include(
+      "Included when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Indicates an Input Object is a OneOf Input Object."
+  directive @oneOf on INPUT_OBJECT
+
+  "Directs the executor to skip this field or fragment when the `if` argument is true."
+  directive @skip(
+      "Skipped when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Exposes a URL that specifies the behaviour of this scalar."
+  directive @specifiedBy(
+      "The URL that specifies the behaviour of this scalar."
+      url: String!
+    ) on SCALAR
+
+  type Bar {
+    foo: Foo
+    stop: String
+  }
+
+  type Foo {
+    bar: Bar
+    stop: String
+  }
+
+  type Query {
+    foo: Foo
+  }
+query-complexity-limits-3: |
+  schema {
+    query: Query
+  }
+
+  "This directive allows results to be deferred during execution"
+  directive @defer(
+      "Deferred behaviour is controlled by this argument"
+      if: Boolean! = true,
+      "A unique label that represents the fragment being deferred"
+      label: String
+    ) on FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Marks an element of a GraphQL schema as no longer supported."
+  directive @deprecated(
+      "The reason for the deprecation"
+      reason: String! = "No longer supported"
+    ) on FIELD_DEFINITION | ARGUMENT_DEFINITION | ENUM_VALUE | INPUT_FIELD_DEFINITION | DIRECTIVE_DEFINITION
+
+  "This directive disables error propagation when a non nullable field returns null for the given operation."
+  directive @experimental_disableErrorPropagation on QUERY | MUTATION | SUBSCRIPTION
+
+  "Directs the executor to include this field or fragment only when the `if` argument is true"
+  directive @include(
+      "Included when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Indicates an Input Object is a OneOf Input Object."
+  directive @oneOf on INPUT_OBJECT
+
+  "Directs the executor to skip this field or fragment when the `if` argument is true."
+  directive @skip(
+      "Skipped when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Exposes a URL that specifies the behaviour of this scalar."
+  directive @specifiedBy(
+      "The URL that specifies the behaviour of this scalar."
+      url: String!
+    ) on SCALAR
+
+  type Foo {
+    foo: Foo
+    name: String
+  }
+
+  type Query {
+    foo: Foo
+  }
+query-complexity-limits-4: |
+  schema {
+    query: Query
+  }
+
+  "This directive allows results to be deferred during execution"
+  directive @defer(
+      "Deferred behaviour is controlled by this argument"
+      if: Boolean! = true,
+      "A unique label that represents the fragment being deferred"
+      label: String
+    ) on FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Marks an element of a GraphQL schema as no longer supported."
+  directive @deprecated(
+      "The reason for the deprecation"
+      reason: String! = "No longer supported"
+    ) on FIELD_DEFINITION | ARGUMENT_DEFINITION | ENUM_VALUE | INPUT_FIELD_DEFINITION | DIRECTIVE_DEFINITION
+
+  "This directive disables error propagation when a non nullable field returns null for the given operation."
+  directive @experimental_disableErrorPropagation on QUERY | MUTATION | SUBSCRIPTION
+
+  "Directs the executor to include this field or fragment only when the `if` argument is true"
+  directive @include(
+      "Included when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Indicates an Input Object is a OneOf Input Object."
+  directive @oneOf on INPUT_OBJECT
+
+  "Directs the executor to skip this field or fragment when the `if` argument is true."
+  directive @skip(
+      "Skipped when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Exposes a URL that specifies the behaviour of this scalar."
+  directive @specifiedBy(
+      "The URL that specifies the behaviour of this scalar."
+      url: String!
+    ) on SCALAR
+
+  type Foo {
+    moreFoos: Foo
+    subFoo: String
+  }
+
+  type Query {
+    foo: Foo
+  }
+query-complexity-limits: |
+  schema {
+    query: Query
+  }
+
+  "This directive allows results to be deferred during execution"
+  directive @defer(
+      "Deferred behaviour is controlled by this argument"
+      if: Boolean! = true,
+      "A unique label that represents the fragment being deferred"
+      label: String
+    ) on FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Marks an element of a GraphQL schema as no longer supported."
+  directive @deprecated(
+      "The reason for the deprecation"
+      reason: String! = "No longer supported"
+    ) on FIELD_DEFINITION | ARGUMENT_DEFINITION | ENUM_VALUE | INPUT_FIELD_DEFINITION | DIRECTIVE_DEFINITION
+
+  "This directive disables error propagation when a non nullable field returns null for the given operation."
+  directive @experimental_disableErrorPropagation on QUERY | MUTATION | SUBSCRIPTION
+
+  "Directs the executor to include this field or fragment only when the `if` argument is true"
+  directive @include(
+      "Included when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Indicates an Input Object is a OneOf Input Object."
+  directive @oneOf on INPUT_OBJECT
+
+  "Directs the executor to skip this field or fragment when the `if` argument is true."
+  directive @skip(
+      "Skipped when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Exposes a URL that specifies the behaviour of this scalar."
+  directive @specifiedBy(
+      "The URL that specifies the behaviour of this scalar."
+      url: String!
+    ) on SCALAR
+
+  type A {
+    b: B
+  }
+
+  type B {
+    c: C
+  }
+
+  type C {
+    d: String
+  }
+
+  type Query {
+    a: A
+  }
+recursive-node: |
+  schema {
+    query: Query
+    mutation: Mutation
+    subscription: Subscription
+  }
+
+  "This directive allows results to be deferred during execution"
+  directive @defer(
+      "Deferred behaviour is controlled by this argument"
+      if: Boolean! = true,
+      "A unique label that represents the fragment being deferred"
+      label: String
+    ) on FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Marks an element of a GraphQL schema as no longer supported."
+  directive @deprecated(
+      "The reason for the deprecation"
+      reason: String! = "No longer supported"
+    ) on FIELD_DEFINITION | ARGUMENT_DEFINITION | ENUM_VALUE | INPUT_FIELD_DEFINITION | DIRECTIVE_DEFINITION
+
+  "This directive disables error propagation when a non nullable field returns null for the given operation."
+  directive @experimental_disableErrorPropagation on QUERY | MUTATION | SUBSCRIPTION
+
+  "Directs the executor to include this field or fragment only when the `if` argument is true"
+  directive @include(
+      "Included when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Indicates an Input Object is a OneOf Input Object."
+  directive @oneOf on INPUT_OBJECT
+
+  "Directs the executor to skip this field or fragment when the `if` argument is true."
+  directive @skip(
+      "Skipped when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Exposes a URL that specifies the behaviour of this scalar."
+  directive @specifiedBy(
+      "The URL that specifies the behaviour of this scalar."
+      url: String!
+    ) on SCALAR
+
+  type Mutation {
+    node: Node
+  }
+
+  type Node {
+    child: Node
+    name: String
+  }
+
+  type Query {
+    name: String
+    node: Node
+  }
+
+  type Subscription {
+    node: Node
+  }
+request-validation-regressions: |
+  type Query {
+    field(arg: String!): String
+    hello(arg: String): String
+    name(characterNumber: Int! = 2): String
+    foo(bar: Int, arg: Input): Int
+    query(fooParam: EnumType): Int
+    sayHello(name: String!): String
+    bar(input: BarInput!): Node
+    User(username: String!): User
+  }
+  type Node { id: String }
+  type User { id: Int username: String email: String }
+  enum EnumType { Val1 Val2 }
+  input Input { required: String! }
+  input BarInput { baz: String! boom: Int }
+selection-complexity: |
+  schema {
+    query: Query
+    mutation: Mutation
+    subscription: Subscription
+  }
+
+  "This directive allows results to be deferred during execution"
+  directive @defer(
+      "Deferred behaviour is controlled by this argument"
+      if: Boolean! = true,
+      "A unique label that represents the fragment being deferred"
+      label: String
+    ) on FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Marks an element of a GraphQL schema as no longer supported."
+  directive @deprecated(
+      "The reason for the deprecation"
+      reason: String! = "No longer supported"
+    ) on FIELD_DEFINITION | ARGUMENT_DEFINITION | ENUM_VALUE | INPUT_FIELD_DEFINITION | DIRECTIVE_DEFINITION
+
+  "This directive disables error propagation when a non nullable field returns null for the given operation."
+  directive @experimental_disableErrorPropagation on QUERY | MUTATION | SUBSCRIPTION
+
+  "Directs the executor to include this field or fragment only when the `if` argument is true"
+  directive @include(
+      "Included when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Indicates an Input Object is a OneOf Input Object."
+  directive @oneOf on INPUT_OBJECT
+
+  "Directs the executor to skip this field or fragment when the `if` argument is true."
+  directive @skip(
+      "Skipped when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Exposes a URL that specifies the behaviour of this scalar."
+  directive @specifiedBy(
+      "The URL that specifies the behaviour of this scalar."
+      url: String!
+    ) on SCALAR
+
+  type Mutation {
+    name: String
+    node: Node
+  }
+
+  type Node {
+    child: Node
+    name: String
+  }
+
+  type Query {
+    name: String
+    node: Node
+  }
+
+  type Subscription {
+    name: String
+    node: Node
+  }
+specification: |
+  schema {
+    query: QueryRoot
+    mutation: PetMutationType
+    subscription: SubscriptionRoot
+  }
+
+  "This directive allows results to be deferred during execution"
+  directive @defer(
+      "Deferred behaviour is controlled by this argument"
+      if: Boolean! = true,
+      "A unique label that represents the fragment being deferred"
+      label: String
+    ) on FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Marks an element of a GraphQL schema as no longer supported."
+  directive @deprecated(
+      "The reason for the deprecation"
+      reason: String! = "No longer supported"
+    ) on FIELD_DEFINITION | ARGUMENT_DEFINITION | ENUM_VALUE | INPUT_FIELD_DEFINITION | DIRECTIVE_DEFINITION
+
+  directive @dogDirective(arg1: String) on QUERY | FIELD | FRAGMENT_DEFINITION | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "This directive disables error propagation when a non nullable field returns null for the given operation."
+  directive @experimental_disableErrorPropagation on QUERY | MUTATION | SUBSCRIPTION
+
+  "Directs the executor to include this field or fragment only when the `if` argument is true"
+  directive @include(
+      "Included when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  directive @lower on QUERY | FIELD | FRAGMENT_DEFINITION | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  directive @nonNullDirective(arg1: String!) on QUERY | FIELD | FRAGMENT_DEFINITION | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  directive @objectArgumentDirective(myObject: Input!) on QUERY | FIELD | FRAGMENT_DEFINITION | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Indicates an Input Object is a OneOf Input Object."
+  directive @oneOf on INPUT_OBJECT
+
+  "Directs the executor to skip this field or fragment when the `if` argument is true."
+  directive @skip(
+      "Skipped when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Exposes a URL that specifies the behaviour of this scalar."
+  directive @specifiedBy(
+      "The URL that specifies the behaviour of this scalar."
+      url: String!
+    ) on SCALAR
+
+  directive @upper on QUERY | FIELD | FRAGMENT_DEFINITION | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  interface Pet {
+    name: String!
+  }
+
+  interface Sentient {
+    name: String!
+  }
+
+  union CatOrDog = Cat | Dog
+
+  union DogOrHuman = Dog | Human
+
+  union HumanOrAlien = Alien | Human
+
+  type Alien implements Sentient {
+    homePlanet: String
+    name: String!
+  }
+
+  type Cat implements Pet {
+    doesKnowCommand(catCommand: CatCommand!): Boolean!
+    meowVolume: Int
+    name: String!
+    nickname: String
+  }
+
+  type Dog implements Pet {
+    id: ID
+    barkVolume: Int
+    doesKnowCommand(dogCommand: DogCommand!): Boolean!
+    isHousetrained(atOtherHomes: Boolean): Boolean
+    name: String!
+    nickname: String
+    owner: Human
+  }
+
+  type Human implements Sentient {
+    name: String!
+  }
+
+  type PetMutationType {
+    dog: Dog
+    createDog(input: DogInput): Dog
+  }
+
+  type QueryRoot {
+    human: Human
+    fixturePet: Pet
+    fixtureDog: Dog
+    cat: Cat
+    alien: Alien
+    dog(arg1: String): Dog
+    oneOfField(oneOfArg: oneOfInputType): String
+    pet: Pet
+  }
+
+  type SubscriptionRoot {
+    cat: Cat
+    dog: Dog
+  }
+
+  enum CatCommand {
+    JUMP
+  }
+
+  enum DogCommand {
+    DOWN
+    HEEL
+    SIT
+  }
+
+  "Input for A Dog creation."
+  input DogInput {
+    "The id of the dog."
+    id: String!
+  }
+
+  input Input {
+    id: String
+    name: String!
+  }
+
+  input oneOfInputType @oneOf {
+    a: String
+    b: String
+  }
+star-wars: |
+  schema {
+    query: QueryType
+    mutation: MutationType
+  }
+
+  "This directive allows results to be deferred during execution"
+  directive @defer(
+      "Deferred behaviour is controlled by this argument"
+      if: Boolean! = true,
+      "A unique label that represents the fragment being deferred"
+      label: String
+    ) on FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Marks an element of a GraphQL schema as no longer supported."
+  directive @deprecated(
+      "The reason for the deprecation"
+      reason: String! = "No longer supported"
+    ) on FIELD_DEFINITION | ARGUMENT_DEFINITION | ENUM_VALUE | INPUT_FIELD_DEFINITION | DIRECTIVE_DEFINITION
+
+  "This directive disables error propagation when a non nullable field returns null for the given operation."
+  directive @experimental_disableErrorPropagation on QUERY | MUTATION | SUBSCRIPTION
+
+  "Directs the executor to include this field or fragment only when the `if` argument is true"
+  directive @include(
+      "Included when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Indicates an Input Object is a OneOf Input Object."
+  directive @oneOf on INPUT_OBJECT
+
+  "Directs the executor to skip this field or fragment when the `if` argument is true."
+  directive @skip(
+      "Skipped when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Exposes a URL that specifies the behaviour of this scalar."
+  directive @specifiedBy(
+      "The URL that specifies the behaviour of this scalar."
+      url: String!
+    ) on SCALAR
+
+  "A character in the Star Wars Trilogy"
+  interface Character {
+    "Which movies they appear in."
+    appearsIn: [Episode]
+    "The friends of the character, or an empty list if they have none."
+    friends: [Character]
+    "The id of the character."
+    id: String!
+    "The name of the character."
+    name: String
+  }
+
+  "A mechanical creature in the Star Wars universe."
+  type Droid implements Character {
+    "Which movies they appear in."
+    appearsIn: [Episode]
+    "The friends of the droid, or an empty list if they have none."
+    friends: [Character]
+    "The id of the droid."
+    id: String!
+    "The name of the droid."
+    name: String
+    "The primary function of the droid."
+    primaryFunction: String
+  }
+
+  "A humanoid creature in the Star Wars universe."
+  type Human implements Character {
+    "Which movies they appear in."
+    appearsIn: [Episode]
+    "The friends of the human, or an empty list if they have none."
+    friends: [Character]
+    "The home planet of the human, or null if unknown."
+    homePlanet: String
+    "The id of the human."
+    id: String!
+    "The name of the human."
+    name: String
+  }
+
+  type MutationType {
+    name: String
+    createHuman(input: HumanInput): Character
+  }
+
+  type QueryType {
+    name: String
+    droid(
+      "id of the droid"
+      id: String!
+    ): Droid
+    hero(
+      "If omitted, returns the hero of the whole saga. If provided, returns the hero of that particular episode."
+      episode: Episode
+    ): Character
+    human(
+      "id of the human"
+      id: String!
+    ): Human
+  }
+
+  "One of the films in the Star Wars Trilogy"
+  enum Episode {
+    "Released in 1980."
+    EMPIRE
+    "Released in 1983."
+    JEDI
+    "Released in 1977."
+    NEWHOPE
+  }
+
+  "Input for A humanoid creature in the Star Wars universe."
+  input HumanInput {
+    "The id of the human."
+    id: String!
+  }
+unique-variable-names: |
+  schema {
+    query: Query
+  }
+
+  "This directive allows results to be deferred during execution"
+  directive @defer(
+      "Deferred behaviour is controlled by this argument"
+      if: Boolean! = true,
+      "A unique label that represents the fragment being deferred"
+      label: String
+    ) on FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Marks an element of a GraphQL schema as no longer supported."
+  directive @deprecated(
+      "The reason for the deprecation"
+      reason: String! = "No longer supported"
+    ) on FIELD_DEFINITION | ARGUMENT_DEFINITION | ENUM_VALUE | INPUT_FIELD_DEFINITION | DIRECTIVE_DEFINITION
+
+  "This directive disables error propagation when a non nullable field returns null for the given operation."
+  directive @experimental_disableErrorPropagation on QUERY | MUTATION | SUBSCRIPTION
+
+  "Directs the executor to include this field or fragment only when the `if` argument is true"
+  directive @include(
+      "Included when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Indicates an Input Object is a OneOf Input Object."
+  directive @oneOf on INPUT_OBJECT
+
+  "Directs the executor to skip this field or fragment when the `if` argument is true."
+  directive @skip(
+      "Skipped when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Exposes a URL that specifies the behaviour of this scalar."
+  directive @specifiedBy(
+      "The URL that specifies the behaviour of this scalar."
+      url: String!
+    ) on SCALAR
+
+  type Query {
+    field(arg: Int): String
+  }
+validate-custom-directives: |
+  schema {
+    query: QueryRoot
+  }
+
+  "Dummy Custom Directive"
+  directive @customDirective on FIELD
+
+  "This directive allows results to be deferred during execution"
+  directive @defer(
+      "Deferred behaviour is controlled by this argument"
+      if: Boolean! = true,
+      "A unique label that represents the fragment being deferred"
+      label: String
+    ) on FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Marks an element of a GraphQL schema as no longer supported."
+  directive @deprecated(
+      "The reason for the deprecation"
+      reason: String! = "No longer supported"
+    ) on FIELD_DEFINITION | ARGUMENT_DEFINITION | ENUM_VALUE | INPUT_FIELD_DEFINITION | DIRECTIVE_DEFINITION
+
+  directive @dogDirective(arg1: String) on QUERY | FIELD | FRAGMENT_DEFINITION | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "This directive disables error propagation when a non nullable field returns null for the given operation."
+  directive @experimental_disableErrorPropagation on QUERY | MUTATION | SUBSCRIPTION
+
+  "Directs the executor to include this field or fragment only when the `if` argument is true"
+  directive @include(
+      "Included when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Indicates an Input Object is a OneOf Input Object."
+  directive @oneOf on INPUT_OBJECT
+
+  "Directs the executor to skip this field or fragment when the `if` argument is true."
+  directive @skip(
+      "Skipped when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Exposes a URL that specifies the behaviour of this scalar."
+  directive @specifiedBy(
+      "The URL that specifies the behaviour of this scalar."
+      url: String!
+    ) on SCALAR
+
+  interface Pet {
+    name: String!
+  }
+
+  interface Sentient {
+    name: String!
+  }
+
+  union CatOrDog = Cat | Dog
+
+  union DogOrHuman = Dog | Human
+
+  union HumanOrAlien = Alien | Human
+
+  type Alien implements Sentient {
+    homePlanet: String
+    name: String!
+  }
+
+  type Cat implements Pet {
+    doesKnowCommand(catCommand: CatCommand!): Boolean!
+    meowVolume: Int
+    name: String!
+    nickname: String
+  }
+
+  type Dog implements Pet {
+    barkVolume: Int
+    doesKnowCommand(dogCommand: DogCommand!): Boolean!
+    isHousetrained(atOtherHomes: Boolean): Boolean
+    name: String!
+    nickname: String
+    owner: Human
+  }
+
+  type Human implements Sentient {
+    name: String!
+  }
+
+  type QueryRoot {
+    dog(arg1: String): Dog
+    oneOfField(oneOfArg: oneOfInputType): String
+    pet: Pet
+  }
+
+  enum CatCommand {
+    JUMP
+  }
+
+  enum DogCommand {
+    DOWN
+    HEEL
+    SIT
+  }
+
+  input oneOfInputType @oneOf {
+    a: String
+    b: String
+  }
+variable-chain: |
+  schema { query: Type }
+
+  type Type { field(a: String, b: String): Type leaf(c: String): String }
+variable-default-values-of-correct-type-2: |
+  schema {
+    query: Query
+  }
+
+  "This directive allows results to be deferred during execution"
+  directive @defer(
+      "Deferred behaviour is controlled by this argument"
+      if: Boolean! = true,
+      "A unique label that represents the fragment being deferred"
+      label: String
+    ) on FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Marks an element of a GraphQL schema as no longer supported."
+  directive @deprecated(
+      "The reason for the deprecation"
+      reason: String! = "No longer supported"
+    ) on FIELD_DEFINITION | ARGUMENT_DEFINITION | ENUM_VALUE | INPUT_FIELD_DEFINITION | DIRECTIVE_DEFINITION
+
+  "This directive disables error propagation when a non nullable field returns null for the given operation."
+  directive @experimental_disableErrorPropagation on QUERY | MUTATION | SUBSCRIPTION
+
+  "Directs the executor to include this field or fragment only when the `if` argument is true"
+  directive @include(
+      "Included when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Indicates an Input Object is a OneOf Input Object."
+  directive @oneOf on INPUT_OBJECT
+
+  "Directs the executor to skip this field or fragment when the `if` argument is true."
+  directive @skip(
+      "Skipped when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Exposes a URL that specifies the behaviour of this scalar."
+  directive @specifiedBy(
+      "The URL that specifies the behaviour of this scalar."
+      url: String!
+    ) on SCALAR
+
+  type Query {
+    field(arg: String): String
+  }
+variable-default-values-of-correct-type: |
+  schema {
+    query: Query
+  }
+
+  "This directive allows results to be deferred during execution"
+  directive @defer(
+      "Deferred behaviour is controlled by this argument"
+      if: Boolean! = true,
+      "A unique label that represents the fragment being deferred"
+      label: String
+    ) on FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Marks an element of a GraphQL schema as no longer supported."
+  directive @deprecated(
+      "The reason for the deprecation"
+      reason: String! = "No longer supported"
+    ) on FIELD_DEFINITION | ARGUMENT_DEFINITION | ENUM_VALUE | INPUT_FIELD_DEFINITION | DIRECTIVE_DEFINITION
+
+  "This directive disables error propagation when a non nullable field returns null for the given operation."
+  directive @experimental_disableErrorPropagation on QUERY | MUTATION | SUBSCRIPTION
+
+  "Directs the executor to include this field or fragment only when the `if` argument is true"
+  directive @include(
+      "Included when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Indicates an Input Object is a OneOf Input Object."
+  directive @oneOf on INPUT_OBJECT
+
+  "Directs the executor to skip this field or fragment when the `if` argument is true."
+  directive @skip(
+      "Skipped when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Exposes a URL that specifies the behaviour of this scalar."
+  directive @specifiedBy(
+      "The URL that specifies the behaviour of this scalar."
+      url: String!
+    ) on SCALAR
+
+  type Query {
+    getUsers(howMany: Int): [User]
+  }
+
+  type User {
+    id: String
+  }
+variable-leaf: |
+  schema { query: Type }
+
+  type Type { field(a: String, b: String, c: String): String }
+variable-types-match-2: |
+  schema {
+    query: Query
+  }
+
+  "This directive allows results to be deferred during execution"
+  directive @defer(
+      "Deferred behaviour is controlled by this argument"
+      if: Boolean! = true,
+      "A unique label that represents the fragment being deferred"
+      label: String
+    ) on FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Marks an element of a GraphQL schema as no longer supported."
+  directive @deprecated(
+      "The reason for the deprecation"
+      reason: String! = "No longer supported"
+    ) on FIELD_DEFINITION | ARGUMENT_DEFINITION | ENUM_VALUE | INPUT_FIELD_DEFINITION | DIRECTIVE_DEFINITION
+
+  "This directive disables error propagation when a non nullable field returns null for the given operation."
+  directive @experimental_disableErrorPropagation on QUERY | MUTATION | SUBSCRIPTION
+
+  "Directs the executor to include this field or fragment only when the `if` argument is true"
+  directive @include(
+      "Included when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Indicates an Input Object is a OneOf Input Object."
+  directive @oneOf on INPUT_OBJECT
+
+  "Directs the executor to skip this field or fragment when the `if` argument is true."
+  directive @skip(
+      "Skipped when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Exposes a URL that specifies the behaviour of this scalar."
+  directive @specifiedBy(
+      "The URL that specifies the behaviour of this scalar."
+      url: String!
+    ) on SCALAR
+
+  type Query {
+    items(pagination: Pagination! = {limit : 1, offset : 1}): [String]
+  }
+
+  input Pagination {
+    limit: Int!
+    offset: Int!
+  }
+variable-types-match-3: |
+  schema {
+    query: Query
+  }
+
+  "This directive allows results to be deferred during execution"
+  directive @defer(
+      "Deferred behaviour is controlled by this argument"
+      if: Boolean! = true,
+      "A unique label that represents the fragment being deferred"
+      label: String
+    ) on FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Marks an element of a GraphQL schema as no longer supported."
+  directive @deprecated(
+      "The reason for the deprecation"
+      reason: String! = "No longer supported"
+    ) on FIELD_DEFINITION | ARGUMENT_DEFINITION | ENUM_VALUE | INPUT_FIELD_DEFINITION | DIRECTIVE_DEFINITION
+
+  "This directive disables error propagation when a non nullable field returns null for the given operation."
+  directive @experimental_disableErrorPropagation on QUERY | MUTATION | SUBSCRIPTION
+
+  "Directs the executor to include this field or fragment only when the `if` argument is true"
+  directive @include(
+      "Included when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Indicates an Input Object is a OneOf Input Object."
+  directive @oneOf on INPUT_OBJECT
+
+  "Directs the executor to skip this field or fragment when the `if` argument is true."
+  directive @skip(
+      "Skipped when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Exposes a URL that specifies the behaviour of this scalar."
+  directive @specifiedBy(
+      "The URL that specifies the behaviour of this scalar."
+      url: String!
+    ) on SCALAR
+
+  type Query {
+    items(pagination: Pagination = {limit : 1, offset : 1}): [String]
+  }
+
+  input Pagination {
+    limit: Int!
+    offset: Int!
+  }
+variable-types-match: |
+  schema {
+    query: Query
+  }
+
+  "This directive allows results to be deferred during execution"
+  directive @defer(
+      "Deferred behaviour is controlled by this argument"
+      if: Boolean! = true,
+      "A unique label that represents the fragment being deferred"
+      label: String
+    ) on FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Marks an element of a GraphQL schema as no longer supported."
+  directive @deprecated(
+      "The reason for the deprecation"
+      reason: String! = "No longer supported"
+    ) on FIELD_DEFINITION | ARGUMENT_DEFINITION | ENUM_VALUE | INPUT_FIELD_DEFINITION | DIRECTIVE_DEFINITION
+
+  "This directive disables error propagation when a non nullable field returns null for the given operation."
+  directive @experimental_disableErrorPropagation on QUERY | MUTATION | SUBSCRIPTION
+
+  "Directs the executor to include this field or fragment only when the `if` argument is true"
+  directive @include(
+      "Included when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Indicates an Input Object is a OneOf Input Object."
+  directive @oneOf on INPUT_OBJECT
+
+  "Directs the executor to skip this field or fragment when the `if` argument is true."
+  directive @skip(
+      "Skipped when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Exposes a URL that specifies the behaviour of this scalar."
+  directive @specifiedBy(
+      "The URL that specifies the behaviour of this scalar."
+      url: String!
+    ) on SCALAR
+
+  type Query {
+    items(pagination: Pagination!): [String]
+  }
+
+  input Pagination {
+    limit: Int!
+    offset: Int!
+  }
+variables-are-input-types-2: |
+  schema {
+    query: Query
+  }
+
+  "This directive allows results to be deferred during execution"
+  directive @defer(
+      "Deferred behaviour is controlled by this argument"
+      if: Boolean! = true,
+      "A unique label that represents the fragment being deferred"
+      label: String
+    ) on FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Marks an element of a GraphQL schema as no longer supported."
+  directive @deprecated(
+      "The reason for the deprecation"
+      reason: String! = "No longer supported"
+    ) on FIELD_DEFINITION | ARGUMENT_DEFINITION | ENUM_VALUE | INPUT_FIELD_DEFINITION | DIRECTIVE_DEFINITION
+
+  "This directive disables error propagation when a non nullable field returns null for the given operation."
+  directive @experimental_disableErrorPropagation on QUERY | MUTATION | SUBSCRIPTION
+
+  "Directs the executor to include this field or fragment only when the `if` argument is true"
+  directive @include(
+      "Included when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Indicates an Input Object is a OneOf Input Object."
+  directive @oneOf on INPUT_OBJECT
+
+  "Directs the executor to skip this field or fragment when the `if` argument is true."
+  directive @skip(
+      "Skipped when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Exposes a URL that specifies the behaviour of this scalar."
+  directive @specifiedBy(
+      "The URL that specifies the behaviour of this scalar."
+      url: String!
+    ) on SCALAR
+
+  type Droid {
+    name: String
+  }
+
+  type Query {
+    droid(id: String): Droid
+  }
+variables-are-input-types: |
+  schema {
+    query: Query
+    mutation: Mutation
+  }
+
+  "This directive allows results to be deferred during execution"
+  directive @defer(
+      "Deferred behaviour is controlled by this argument"
+      if: Boolean! = true,
+      "A unique label that represents the fragment being deferred"
+      label: String
+    ) on FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Marks an element of a GraphQL schema as no longer supported."
+  directive @deprecated(
+      "The reason for the deprecation"
+      reason: String! = "No longer supported"
+    ) on FIELD_DEFINITION | ARGUMENT_DEFINITION | ENUM_VALUE | INPUT_FIELD_DEFINITION | DIRECTIVE_DEFINITION
+
+  "This directive disables error propagation when a non nullable field returns null for the given operation."
+  directive @experimental_disableErrorPropagation on QUERY | MUTATION | SUBSCRIPTION
+
+  "Directs the executor to include this field or fragment only when the `if` argument is true"
+  directive @include(
+      "Included when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Indicates an Input Object is a OneOf Input Object."
+  directive @oneOf on INPUT_OBJECT
+
+  "Directs the executor to skip this field or fragment when the `if` argument is true."
+  directive @skip(
+      "Skipped when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Exposes a URL that specifies the behaviour of this scalar."
+  directive @specifiedBy(
+      "The URL that specifies the behaviour of this scalar."
+      url: String!
+    ) on SCALAR
+
+  type Mutation {
+    createUser(user: UserInput): User
+  }
+
+  type Query {
+    getUser: User
+  }
+
+  type User {
+    id: String
+  }
+
+  input UserInput {
+    id: String
+  }
+variables-not-allowed-in-constant-directives: |
+  schema {
+    query: Query
+  }
+
+  "This directive allows results to be deferred during execution"
+  directive @defer(
+      "Deferred behaviour is controlled by this argument"
+      if: Boolean! = true,
+      "A unique label that represents the fragment being deferred"
+      label: String
+    ) on FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Marks an element of a GraphQL schema as no longer supported."
+  directive @deprecated(
+      "The reason for the deprecation"
+      reason: String! = "No longer supported"
+    ) on FIELD_DEFINITION | ARGUMENT_DEFINITION | ENUM_VALUE | INPUT_FIELD_DEFINITION | DIRECTIVE_DEFINITION
+
+  directive @dir(arg: Int) on VARIABLE_DEFINITION
+
+  "This directive disables error propagation when a non nullable field returns null for the given operation."
+  directive @experimental_disableErrorPropagation on QUERY | MUTATION | SUBSCRIPTION
+
+  "Directs the executor to include this field or fragment only when the `if` argument is true"
+  directive @include(
+      "Included when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  directive @inputDir(arg: InputArg) on VARIABLE_DEFINITION
+
+  "Indicates an Input Object is a OneOf Input Object."
+  directive @oneOf on INPUT_OBJECT
+
+  "Directs the executor to skip this field or fragment when the `if` argument is true."
+  directive @skip(
+      "Skipped when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Exposes a URL that specifies the behaviour of this scalar."
+  directive @specifiedBy(
+      "The URL that specifies the behaviour of this scalar."
+      url: String!
+    ) on SCALAR
+
+  directive @strDir(arg: String) on QUERY | FIELD | VARIABLE_DEFINITION
+
+  type Query {
+    field(arg: Int): String
+    x: Int
+  }
+
+  input InputArg {
+    nested: InputArg
+    value: Int
+    values: [Int]
+  }

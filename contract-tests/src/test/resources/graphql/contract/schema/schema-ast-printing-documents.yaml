@@ -1,0 +1,5 @@
+compact-directive-definitions-retain-repeatability-and-locations-schema: |
+  directive @d1 repeatable on FIELD | OBJECT
+  directive @d2 on FIELD | ENUM
+compact-directive-definitions-retain-repeatability-and-locations-schema-2: directive @d1 repeatable on FIELD | OBJECT
+compact-directive-definitions-retain-repeatability-and-locations-schema-3: directive @d2 on FIELD | ENUM

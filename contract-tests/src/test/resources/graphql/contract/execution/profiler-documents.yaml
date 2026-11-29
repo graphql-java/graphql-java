@@ -1,0 +1,14 @@
+greeting: '{ hello }'
+ignores-introspection-when-profiling-ordinary-fields-query: |
+  { hello __typename alias: __typename __schema { types { name } } __type(name: "Query") { name } }
+skips-profiling-pure-introspection-query: '{ __schema { types { name } } __type(name: "Query") { name } }'
+distinguishes-custom-trivial-and-wrapped-trivial-fetchers-schema: 'type Query { dog: Dog } type Dog { name: String age: Int }'
+distinguishes-custom-trivial-and-wrapped-trivial-fetchers-query: '{ dog { name age } }'
+aggregates-fetcher-invocations-across-list-elements-schema: 'type Query { foo: [Foo] } type Foo { id: String bar: String }'
+aggregates-fetcher-invocations-across-list-elements-query: '{ foo { id bar } }'
+separates-time-running-the-engine-from-time-waiting-for-fetchers-schema: 'type Query { foo: Foo } type Foo { id: String }'
+separates-time-running-the-engine-from-time-waiting-for-fetchers-query: '{ foo { id } }'
+counts-pending-completed-and-materialized-fetcher-results-schema: 'type Query { foo: [Foo] } type Foo { id: String name: String text: String }'
+counts-pending-completed-and-materialized-fetcher-results-query: '{ foo { id name text } foo2: foo { id name text } }'
+records-the-operation-name-and-type-query: query MyQuery { hello }
+greeting-graph-ql-schema: 'type Query { hello: String }'

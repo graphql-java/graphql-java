@@ -1,0 +1,18 @@
+custom-scalar-literals-can-resolve-nested-variable-references-schema: 'scalar MapLike type Query { field(argument: MapLike): MapLike }'
+custom-scalar-literals-can-resolve-nested-variable-references-query: |
+  query Q($strVar: String) { field(argument: { s: $strVar, i: 666 }) }
+custom-scalar-variable-errors-keep-the-coercion-message-and-extensions-query: 'query ($value: Custom) { field(arg: $value) }'
+custom-scalar-serialization-errors-keep-the-coercion-message-and-extensions-query: '{ field }'
+depth-instrumentation-does-not-coerce-custom-scalar-variables-again-schema: 'scalar DateTime type Query { field(argument: DateTime): DateTime }'
+depth-instrumentation-does-not-coerce-custom-scalar-variables-again-query: 'query ($date: DateTime) { field(argument: $date) }'
+enum-literals-and-variables-reach-the-fetcher-as-their-mapped-value-query: 'query ($value: TestEnum!) { echo(input: $value) }'
+enum-literals-and-variables-reach-the-fetcher-as-their-mapped-value-query-2: '{ echo(input: NAME) }'
+enum-output-must-map-back-to-a-declared-name-query: '{ output }'
+java-enum-and-string-values-serialize-as-the-graph-ql-enum-name-schema: 'type Query { episode: Episode } enum Episode { NEWHOPE EMPIRE }'
+java-enum-and-string-values-serialize-as-the-graph-ql-enum-name-query: '{ episode }'
+failing-scalar-graph-ql-schema: 'scalar Custom type Query { field(arg: Custom): Custom }'
+enum-graph-ql-schema: |
+  type Query { echo(input: TestEnum!): Int output: TestEnum }
+  enum TestEnum { NAME }
+invalid-enum-inputs-query: '{ echo(input: "foo") }'
+invalid-enum-inputs-query-2: '{ echo(input: NOT_NAME) }'

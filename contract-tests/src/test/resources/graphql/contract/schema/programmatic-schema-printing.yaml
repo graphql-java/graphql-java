@@ -1,0 +1,458 @@
+cases:
+  - id: 3733
+    expected:
+      - |
+        type Query {
+          field: [[Int!]!]!
+        }
+  - id: 3734
+    expected:
+      - |
+        type Query {
+          field(arg1: [Int!] = 10, arg2: String, arg3: String = "default"): String
+        }
+  - id: 3735
+    expected:
+      - |
+        type Query {
+          field(arg1: [Int!] = 10, arg2: String, arg3: String = "default"): String
+        }
+  - id: 3736
+    expected:
+      - |
+        type Query {
+          field(
+            """
+            A multiline
+            comment
+            """
+            arg1: [Int!] = 10,
+            "A single line comment"
+            arg2: [Int!] = 10
+          ): String
+        }
+  - id: 3737
+    expected:
+      - |
+        interface Character {
+          appearsIn: [Episode]!
+          friends: [Character]
+          id: ID!
+          name: String!
+        }
+  - id: 3738
+  - id: 3739
+  - id: 3743
+    expected:
+      - |
+        """
+        About Query
+        Second Line
+        """
+        type Query {
+          field: String
+        }
+  - id: 3744
+    expected:
+      - |
+        type Query {
+          """
+          About field
+          second
+          """
+          field: String
+        }
+  - id: 3745
+    expected:
+      - |
+        type Query {
+          field: String
+        }
+  - id: 3746
+    expected:
+      - |
+        type Query {
+          field: Enum
+        }
+
+        "About enum"
+        enum Enum {
+          "value desc"
+          value
+        }
+  - id: 3747
+    expected:
+      - |
+        "About union"
+        union Union = PossibleType
+
+        type PossibleType {
+          field: String
+        }
+
+        type Query {
+          field: Union
+        }
+  - id: 3748
+    expected:
+      - |
+        union Union = PossibleType1 | PossibleType2
+
+        type PossibleType1 {
+          field: String
+        }
+
+        type PossibleType2 {
+          field: String
+        }
+
+        type Query {
+          field: Union
+        }
+  - id: 3749
+    expected:
+      - |
+        type Query {
+          field(arg: Input): String
+        }
+
+        "About input"
+        input Input {
+          "about field"
+          field: String
+        }
+  - id: 3750
+    expected:
+      - |
+        "about interface"
+        interface Interface {
+          "about field"
+          field: String
+        }
+
+        type Query {
+          field: Interface
+        }
+  - id: 3751
+    expected:
+      - |
+        type Query {
+          field: Scalar
+        }
+
+        "about scalar"
+        scalar Scalar
+  - id: 3752
+    expected:
+      - |
+        type Query {
+          field(
+            "about arg1"
+            arg1: String,
+            arg2: String,
+            """
+            about 3
+            second line
+            """
+            arg3: String
+          ): String
+        }
+  - id: 3753
+    expected:
+      - |
+        interface interfaceType {
+          field: String
+        }
+
+        type Query {
+          field1(arg: inputObjectType): objectType
+          field2: objectWithInterface
+          field3: enumType
+        }
+
+        type objectType {
+          field: String
+        }
+
+        type objectWithInterface implements interfaceType {
+          field: String
+        }
+
+        enum enumType {
+          GraphQLEnumValueDefinition
+        }
+
+        input inputObjectType {
+          field: String
+        }
+  - id: 3754
+    expected:
+      - |
+        "test"
+        type Query {
+          field: String
+        }
+  - id: 3756
+    expected:
+      - |
+        interface Character {
+          appearsIn: [Episode]!
+          friends: [Character]
+          id: ID!
+          name: String!
+        }
+
+        interface Node {
+          id: ID!
+        }
+
+        type Droid implements Character & Node {
+          appearsIn: [Episode]!
+          friends: [Character]
+          id: ID!
+          madeOn: Planet
+          name: String!
+          primaryFunction: String
+        }
+
+        type Human implements Character & Node {
+          appearsIn: [Episode]!
+          friends: [Character]
+          homePlanet: String
+          id: ID!
+          name: String!
+        }
+
+        type Planet {
+          hitBy: Asteroid
+          name: String
+        }
+
+        type Query {
+          droid(id: ID!): Droid
+          hero(episode: Episode): Character
+          node(id: ID!): Node
+        }
+
+        type Starship implements Node {
+          id: ID!
+          name: String
+        }
+
+        enum Episode {
+          EMPIRE
+          JEDI
+          NEWHOPE
+        }
+
+        "desc"
+        scalar Asteroid
+  - id: 3772
+    expected:
+      - |
+        type Query {
+          scalarType: RandomScalar
+        }
+
+        "about scalar"
+        scalar RandomScalar
+  - id: 3773
+    expected:
+      - |
+        type Query {
+          someType: Int
+        }
+
+        "about scalar"
+        scalar Scalar
+  - id: 3785
+    expected:
+      - |
+        """
+        Hello \""" 
+         World \""" \"""
+        """
+        type Query {
+          hello: String
+        }
+  - id: 3787
+    expected:
+      - |
+        type obj {
+          f(arg: Compound = {a : "A", b : "B"}): String
+        }
+      - |
+        type obj {
+          f: String @foo(arg : {a : "A", b : "B"})
+        }
+  - id: 3788
+    expected:
+      - |
+        input Person {
+          thisMustBeAPercentageSign: String @constraint(regex : "%")
+        }
+  - id: 3789
+    source: |2-
+
+                  type Query { id( b:ID a:ID c:ID) : ID }
+                  
+                  type XQuery { id: ID }
+                  type YQuery { id: ID }
+                  type ZQuery { id: ID }
+                  
+                  interface XInterface { id: ID }
+                  interface ZInterface { id: ID }
+                  interface YInterface { id: ID }
+                  
+                  
+                  input XInput { x : Int }
+                  input ZInput { x : Int }
+                  input YInput { x : Int }
+                  
+                  scalar XScalar
+                  scalar ZScalar
+                  scalar YScalar
+                  
+                  union XUnion = Query | XQuery
+                  union ZUnion = Query | XQuery
+                  union YUnion = Query | XQuery
+              
+    expected:
+      - |
+        "Exposes a URL that specifies the behaviour of this scalar."
+        directive @specifiedBy(
+            "The URL that specifies the behaviour of this scalar."
+            url: String!
+          ) on SCALAR
+
+        "Directs the executor to skip this field or fragment when the `if` argument is true."
+        directive @skip(
+            "Skipped when true."
+            if: Boolean!
+          ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+        "Indicates an Input Object is a OneOf Input Object."
+        directive @oneOf on INPUT_OBJECT
+
+        "Directs the executor to include this field or fragment only when the `if` argument is true"
+        directive @include(
+            "Included when true."
+            if: Boolean!
+          ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+        "This directive disables error propagation when a non nullable field returns null for the given operation."
+        directive @experimental_disableErrorPropagation on QUERY | MUTATION | SUBSCRIPTION
+
+        "Marks an element of a GraphQL schema as no longer supported."
+        directive @deprecated(
+            "The reason for the deprecation"
+            reason: String! = "No longer supported"
+          ) on FIELD_DEFINITION | ARGUMENT_DEFINITION | ENUM_VALUE | INPUT_FIELD_DEFINITION | DIRECTIVE_DEFINITION
+
+        "This directive allows results to be deferred during execution"
+        directive @defer(
+            "A unique label that represents the fragment being deferred"
+            label: String,
+            "Deferred behaviour is controlled by this argument"
+            if: Boolean! = true
+          ) on FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+        union ZUnion = XQuery | Query
+
+        scalar ZScalar
+
+        type ZQuery {
+          id: ID
+        }
+
+        interface ZInterface {
+          id: ID
+        }
+
+        input ZInput {
+          x: Int
+        }
+
+        union YUnion = XQuery | Query
+
+        scalar YScalar
+
+        type YQuery {
+          id: ID
+        }
+
+        interface YInterface {
+          id: ID
+        }
+
+        input YInput {
+          x: Int
+        }
+
+        union XUnion = XQuery | Query
+
+        scalar XScalar
+
+        type XQuery {
+          id: ID
+        }
+
+        interface XInterface {
+          id: ID
+        }
+
+        input XInput {
+          x: Int
+        }
+
+        type Query {
+          id(c: ID, b: ID, a: ID): ID
+        }
+  - id: 3790
+    expected:
+      - |
+        "About Schema"
+        schema {
+          query: Query
+        }
+
+        type Query {
+          field: String
+        }
+  - id: 3791
+    expected:
+      - |
+        type TestObjectA {
+          field: String
+        }
+
+        type TestObjectB {
+          field: String
+        }
+  - id: 3792
+    expected:
+      - {ref: shared-documents.yaml#schema-printer-cases-3793-source}
+  - id: 3794
+    expected:
+      - |
+        type Query {
+          f(arg: String = null): String
+        }
+  - id: 3795
+    expected:
+      - |
+        type Field {
+          deprecatedWithReason: Enum @deprecated(reason : "Custom field reason")
+        }
+
+        type Query {
+          field(deprecatedWithReason: Input @deprecated(reason : "Custom argument reason")): Field
+        }
+
+        enum Enum {
+          DEPRECATED_WITH_REASON @deprecated(reason : "Custom enum value reason")
+        }
+
+        input Input {
+          deprecatedWithReason: Enum @deprecated(reason : "Custom input reason")
+        }

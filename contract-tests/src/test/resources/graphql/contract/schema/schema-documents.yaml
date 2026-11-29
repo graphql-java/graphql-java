@@ -1,0 +1,90 @@
+introspection-only-exposes-deprecated-directives-when-requested-schema: |
+  directive @active on FIELD_DEFINITION
+  directive @old @deprecated(reason: "Use @active") on FIELD_DEFINITION
+  type Query { field: String }
+introspection-only-exposes-deprecated-directives-when-requested-query: |
+  {
+      __schema {
+          defaultDirectives: directives { name }
+          allDirectives: directives(includeDeprecated: true) {
+              name description isDeprecated deprecationReason locations
+          }
+      }
+  }
+introspection-shows-one-of-input-metadata-query: '{ __type(name: "Search") { kind isOneOf } }'
+introspection-shows-specified-by-url-query: '{ __type(name: "URL") { name kind specifiedByURL } }'
+introspection-shows-argument-default-value-query: '{ __type(name: "Query") { fields { name args { name defaultValue } } } }'
+hidden-fields-are-absent-from-introspection-and-rejected-by-validation-schema: 'type Query { visible: String hidden: String }'
+hidden-fields-are-absent-from-introspection-and-rejected-by-validation-query: '{ __type(name: "Query") { fields { name } } }'
+hidden-fields-are-absent-from-introspection-and-rejected-by-validation-query-2: '{ hidden }'
+hidden-input-fields-are-rejected-before-fetching-schema: 'type Query { hello(arg: InputType): String } input InputType { openField: String closedField:
+  String }'
+hidden-input-fields-are-rejected-before-fetching-query: '{ hello(arg: {openField: "open", closedField: "closed"}) }'
+introspection-retains-block-descriptions-and-their-line-breaks-schema: |
+  """
+  A simple GraphQL schema which is well described.
+  And has multiple lines of description
+  """
+  type Query {
+    """
+    Translates a string from a given language into a different language.
+    """
+    translate(
+      "The original language that `text` is provided in."
+      fromLanguage: Language
+      "The translated language to be returned."
+      toLanguage: Language
+      "The text to be translated."
+      text: String
+    ): String
+  }
+  """
+  The set of languages supported by `translate`.
+  """
+  enum Language {
+    "English"
+    EN
+    "French"
+    FR
+    "Chinese"
+    CH
+  }
+blocked-field-patterns-filter-introspection-query: 'query ($type: String!) { __type(name: $type) { '
+blocked-field-patterns-filter-introspection-query-2: ' { name } } }'
+execution-rejects-a-hidden-field-after-validation-is-bypassed-query: '{ droid { appearsIn } }'
+introspection-escapes-string-defaults-query: '{ __type(name: "Query") { fields { args { defaultValue } } } }'
+operation-uses-scalar-resolvers-and-fetchers-from-combined-wiring-schema: |
+  schema { query: Human }
+  interface Character { name: String! }
+  union Cyborg = Human | Droid
+  scalar Long
+  type Human implements Character { name: String! friends: [Character] cyborg: Cyborg }
+  type Droid implements Character { name: String! age: Long }
+  type Other implements Character { name: String! fetchedByDefaultDataFetcher: String! }
+operation-uses-scalar-resolvers-and-fetchers-from-combined-wiring-query: |
+  { friends { __typename name ... on Droid { age } } cyborg { __typename ... on Human { name } } }
+field-wiring-receives-the-field-parent-and-registry-used-by-the-operation-schema: |
+  schema { query: Human }
+  type Human { id: ID! name: String! homePlanet: String }
+field-wiring-receives-the-field-parent-and-registry-used-by-the-operation-query: '{ id name homePlanet }'
+fields-without-specific-wiring-use-the-factory-fallback-schema: 'type Query { id: ID! name: String! homePlanet: String }'
+introspection-can-read-a-native-enum-argument-default-schema: |
+  enum State { NEW RUNNABLE }
+  type Query { allThreads(state: State = NEW): [String] }
+introspection-can-read-a-native-enum-argument-default-query: '{ __schema { queryType { fields { args { defaultValue } } } } }'
+introspection-reports-the-relay-node-root-field-query: |
+  { __schema { queryType { fields { name type { name kind } args { name type { kind ofType { name kind } } } } } } }
+introspection-reports-relay-connection-and-edge-fields-query: |
+  query($type: String!) { __type(name: $type) { fields { name type { name kind ofType { name kind } } } } }
+visibility-graph-ql-schema: |
+  type Query { hero: Character droid: Droid hello(arg: InputType, access: Access): String }
+  interface Character { appearsIn: [Episode] friends: [Character] id: String! name: String }
+  type Droid implements Character { appearsIn: [Episode] friends: [Character] id: String! name: String primaryFunction: String }
+  enum Episode { JEDI }
+  input InputType { openField: String closedField: String }
+  input Access { openRoles: [String] questionableRoles: [String] secretRoles: [String] }
+introspection-graph-ql-schema: |
+  type Query { search(by: Search, defaulted: Int = 42): URL }
+  input Search @oneOf { label: String id: ID }
+  scalar URL @specifiedBy(url: "https://example.com/URL")
+standard-introspection-query: {ref: introspection-query-documents.yaml#reference-query}

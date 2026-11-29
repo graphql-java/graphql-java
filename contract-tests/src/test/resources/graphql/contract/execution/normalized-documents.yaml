@@ -1,0 +1,253 @@
+cases:
+  - id: 2617
+    schema: |-
+      type Query{
+          animal: Animal
+      }
+      interface Animal {
+          name: String
+          friends: [Friend]
+      }
+
+      union Pet = Dog | Cat
+
+      type Friend {
+          name: String
+          isBirdOwner: Boolean
+          isCatOwner: Boolean
+          pets: [Pet]
+      }
+
+      type Bird implements Animal {
+         name: String
+         friends: [Friend]
+      }
+
+      type Cat implements Animal{
+         name: String
+         friends: [Friend]
+         breed: String
+      }
+
+      type Dog implements Animal{
+         name: String
+         breed: String
+         friends: [Friend]
+      }
+    query: |-
+      {
+          animal{
+              name
+              otherName: name
+              ... on Animal {
+                  name
+              }
+             ... on Cat {
+                  name
+                  friends {
+                      ... on Friend {
+                          isCatOwner
+                          pets {
+                             ... on Dog {
+                              name
+                             }
+                          }
+                      }
+                 }
+             }
+             ... on Bird {
+                  friends {
+                      isBirdOwner
+                  }
+                  friends {
+                      name
+                      pets {
+                         ... on Cat {
+                          breed
+                         }
+                      }
+                  }
+             }
+             ... on Dog {
+                name
+             }
+      }}
+    expectedTree: |-
+      -Query.animal: Animal
+      --[Bird, Cat, Dog].name: String
+      --otherName: [Bird, Cat, Dog].name: String
+      --Cat.friends: [Friend]
+      ---Friend.isCatOwner: Boolean
+      ---Friend.pets: [Pet]
+      ----Dog.name: String
+      --Bird.friends: [Friend]
+      ---Friend.isBirdOwner: Boolean
+      ---Friend.name: String
+      ---Friend.pets: [Pet]
+      ----Cat.breed: String
+  - id: 2618
+    schema: |-
+      type Query{
+          foo: Foo
+      }
+      type Foo {
+          bar: Bar
+          name: String
+      }
+      type Bar {
+          baz: String
+      }
+    query: |-
+      query ($skip: Boolean!, $include: Boolean!) {
+          foo {
+             name
+             bar @skip(if: $skip)  {
+                  baz @include(if: $include)
+              }
+          }
+      }
+    expectedTree: |-
+      variables: [skip:false, include:false]
+      -Query.foo: Foo
+      --Foo.name: String
+      --Foo.bar: Bar
+      variables: [skip:true, include:false]
+      -Query.foo: Foo
+      --Foo.name: String
+      variables: [skip:false, include:true]
+      -Query.foo: Foo
+      --Foo.name: String
+      --Foo.bar: Bar
+      ---Bar.baz: String
+      variables: [skip:true, include:true]
+      -Query.foo: Foo
+      --Foo.name: String
+  - id: 2619
+    schema: |-
+      directive @cache(time: Int!) on FIELD
+      type Query{
+          foo: Foo
+      }
+      type Foo {
+          bar: Bar
+          name: String
+      }
+      type Bar {
+          baz: String
+      }
+    query: |-
+      query {
+          foo {
+             name
+             bar @cache(time:100) {
+                  baz
+              }
+              bar @cache(time:200) {
+                  baz
+              }
+
+          }
+      }
+  - id: 2620
+    schema: {ref: shared-documents.yaml#normalized-delegation-case-21-schema}
+    query: {ref: shared-documents.yaml#normalized-delegation-case-21-query}
+    compiled: |
+      {
+        animal {
+          name
+          otherName: name
+          ... on Bird {
+            friends {
+              isBirdOwner
+              name
+              pets {
+                ... on Cat {
+                  breed
+                }
+              }
+            }
+          }
+          ... on Cat {
+            friends {
+              isCatOwner
+              pets {
+                ... on Dog {
+                  name
+                }
+              }
+            }
+            mood
+          }
+          ... on Dog {
+            breed
+          }
+        }
+      }
+  - id: 2621
+    schema: |-
+      directive @cache(time: Int!) on FIELD
+      type Query{
+          foo: Foo
+      }
+      type Foo {
+          bar: Bar
+          name: String
+      }
+      type Bar {
+          baz: String
+      }
+    query: |-
+      query {
+          foo {
+             name
+             bar @cache(time:100) {
+                  baz
+              }
+              bar @cache(time:200) {
+                  baz
+              }
+
+          }
+      }
+    compiled: |
+      {
+        foo {
+          bar @cache(time: 100) @cache(time: 200) {
+            baz
+          }
+          name
+        }
+      }
+  - id: 2622
+    schema: |-
+      type Query {
+          foo: Foo
+      }
+      type Foo {
+          bar: String
+      }
+    query: '{ foo { bar } }'
+    compiled: |
+      query myOperation {
+        foo {
+          bar
+        }
+      }
+  - id: 2623
+    schema: |-
+      type Query {
+          foo: Foo
+      }
+      type Foo {
+          bar: String
+      }
+    query: '{ foo { bar } foo2: foo { bar } }'
+    compiled: |
+      query myOperation {
+        foo {
+          bar
+        }
+        foo2: foo {
+          bar
+        }
+      }

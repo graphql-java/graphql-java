@@ -1,0 +1,103 @@
+friends: '{ hero { name friends { name friends { name } } } }'
+character-schema: |
+  type Query { hero: Character }
+  type Character { name: String friends: [Character] }
+unused-loader-registry-does-not-block-an-async-query-query: '{ hero { name } }'
+aliased-root-fields-share-cached-batch-keys-query: |
+  { arToo: hero { name friends { name } } tinBox: hero { name friends { name } } }
+a-fetcher-can-obtain-and-use-a-loader-lazily-schema: 'type Query { field: String }'
+a-fetcher-can-obtain-and-use-a-loader-lazily-query: '{ field }'
+deep-async-fields-resolve-with-an-explicit-empty-registry-query: '{ '
+deep-async-fields-resolve-with-an-explicit-empty-registry-query-2: 'self { '
+deep-async-fields-resolve-with-an-explicit-empty-registry-query-3: ' }'
+deep-async-fields-resolve-with-an-explicit-empty-registry-schema: 'type Query { self: Query }'
+subscription-events-resolve-fields-that-use-a-data-loader-schema: |
+  type Query { field: String }
+  type Subscription { onSub: Event }
+  type Event { x: String y: String }
+subscription-events-resolve-fields-that-use-a-data-loader-query: subscription { onSub { x y } }
+nested-deferred-patches-dispatch-chained-loads-after-an-initial-batch-schema: |
+  type Query { pets: [Pet] }
+  type Pet { name: String owner: Owner }
+  type Owner { name: String address: String }
+nested-deferred-patches-dispatch-chained-loads-after-an-initial-batch-query: |
+  { pets { name ... @defer { owner { name ... @defer { address } } } } }
+chaining-dispatches-a-second-batch-on-the-same-loader-query: '{ dogName catName }'
+separate-loaders-dispatch-again-for-a-delayed-sibling-schema: 'type Query { hello: String helloDelayed: String }'
+separate-loaders-dispatch-again-for-a-delayed-sibling-query: '{ hello helloDelayed }'
+a-chained-load-can-be-combined-with-unrelated-futures-schema: 'type Query { foo: String }'
+a-chained-load-can-be-combined-with-unrelated-futures-query: '{ foo }'
+both-asynchronous-fetchers-can-introduce-their-first-load-later-schema: 'type Query { foo: String bar: String }'
+both-asynchronous-fetchers-can-introduce-their-first-load-later-query: '{ foo bar }'
+enabling-both-dispatch-modes-fails-the-request-schema: 'type Query { echo: String }'
+enabling-both-dispatch-modes-fails-the-request-query: '{ echo }'
+asynchronous-value-cache-serves-hits-and-dispatches-misses-schema: 'type Query { user(id: ID): User } type User { id: ID name: String }'
+asynchronous-value-cache-serves-hits-and-dispatches-misses-query: |
+  { a: user(id: "a") { id name } b: user(id: "b") { id name } c: user(id: "c") { id name } }
+concurrent-nested-lists-with-small-loader-batches-finish-every-request-schema: |
+  type Query { listArtists(limit: Int): Artists }
+  type Artists { items: [Artist] }
+  type Artist { name: String albums(limit: Int): Albums }
+  type Albums { items: [Album] }
+  type Album { title: String songs(limit: Int): Songs }
+  type Songs { nextToken: String items: [Song] }
+  type Song { title: String }
+concurrent-nested-lists-with-small-loader-batches-finish-every-request-query: |
+  { listArtists(limit: 1) { items { name albums(limit: 200) {
+      items { title songs(limit: 5) { nextToken items { title } } }
+  } } } }
+a-failed-list-element-and-a-throwing-handler-do-not-block-sibling-loads-schema: |
+  type Query { products: [Product!]! }
+  type Product { suppliedBy: Person! }
+  type Person { company: Company! }
+  type Company { id: Int! }
+a-failed-list-element-and-a-throwing-handler-do-not-block-sibling-loads-query: '{ products { suppliedBy { company { id } } } }'
+multithreaded-sibling-and-nested-loaders-do-not-dispatch-the-same-key-twice-schema: |
+  type Query { getTodos: [Todo] }
+  type Todo { id: ID! related: Todo related2: Todo }
+multithreaded-sibling-and-nested-loaders-do-not-dispatch-the-same-key-twice-query: |
+  { getTodos { id __typename
+    related { id __typename related { id __typename related2 { id related2 { id related { id } } } } }
+    related2 { id __typename related2 { id related { id related { id related2 { id
+      related2 { id related { id related2 { id related2 { id related { id } } } } }
+      related { id }
+    } } } } }
+  } }
+field-tracking-batches-all-unique-suppliers-and-companies-once-schema: |
+  type Query { products: [Product!]! }
+  type Product { id: Int! name: String! suppliedBy: Person! madeBy: [Person] }
+  type Person { id: Int! name: String! company: Company! }
+  type Company { id: Int! name: String! }
+field-tracking-batches-all-unique-suppliers-and-companies-once-query: |
+  { products { id name suppliedBy { id name company { id name } } madeBy { id name company { id name } } } }
+chained-names-graph-ql-schema: 'type Query { dogName: String catName: String }'
+deferred-shop-queries-query: |
+  { shops { id name ... @defer { departments { id name products { id name } } } } }
+deferred-shop-queries-query-2: |
+  { shops { id ... @defer { name departments { name } } } }
+deferred-shop-queries-query-3: |
+  { shops { id name ... @defer { departments { id name ... @defer { products { id name } } } } } }
+deferred-shop-queries-query-4: |
+  { shops { departments { name } } ... @defer { expensiveShops { name } } }
+deferred-shop-queries-query-5: |
+  { shops { id name
+    ... @defer(label: "deferred1") { departments { name } }
+    ... @defer(label: "deferred2") { expensiveDepartments { name } }
+  } }
+deferred-shop-queries-query-6: |
+  { shops { id name departments { name }
+    ... @defer(label: "deferred1") { expensiveDepartments { name } }
+  } }
+deferred-shop-graph-ql-schema: |
+  type Query { shops: [Shop] expensiveShops: [Shop] }
+  type Shop { id: ID name: String departments: [Department] expensiveDepartments: [Department] }
+  type Department { id: ID name: String products: [Product] expensiveProducts: [Product] }
+  type Product { id: ID name: String }
+expensive-shop-query: |-
+  { shops { name
+  departments { name products { name } ... @defer { expensiveProducts { name } } }
+  ... @defer { expensiveDepartments { name products { name } ... @defer { expensiveProducts { name } } } }
+   } expensiveShops { name
+  departments { name products { name } ... @defer { expensiveProducts { name } } }
+  ... @defer { expensiveDepartments { name products { name } ... @defer { expensiveProducts { name } } } }
+   } }

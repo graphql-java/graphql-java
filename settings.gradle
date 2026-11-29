@@ -18,4 +18,5 @@ plugins {
 
 rootProject.name = 'graphql-java'
 
+include 'contract-tests'
 include 'performance-results-page'

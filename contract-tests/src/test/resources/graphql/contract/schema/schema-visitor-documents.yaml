@@ -1,0 +1,66 @@
+case4177-schema: |
+  directive @directive(directiveArgument : String) on FIELD_DEFINITION
+
+  type Query {
+      object(arg : InputObjectTypeA) : [ObjectTypeA!]! @directive(directiveArgument : "directiveArgument")
+  }
+
+  input InputObjectTypeA {
+      fieldA : String!
+  }
+
+  input InputObjectTypeB {
+      fieldB : String
+  }
+
+  interface InterfaceTypeA {
+      fieldA : [String!]!
+  }
+
+  type ObjectTypeA implements InterfaceTypeA {
+      fieldA : [String!]!
+      fieldAToX : [ObjectTypeX!]! 
+  }
+
+  type ObjectTypeB {
+      fieldB : String
+  }
+
+  type ObjectTypeX {
+      fieldX(arg : InputObjectTypeA) : ObjectTypeX # self referential
+  }
+
+  union UnionTypeA = ObjectTypeA | ObjectTypeB
+
+  enum EnumTypeA {
+      enumDefA
+      enumDefB
+  }
+case4178-schema: |
+  type Query {
+       f : xfoo
+  }
+
+  type xfoo {
+       bar : xbar
+  }
+
+  type xbar {
+    baz : String
+  } 
+case4180-schema: |
+  type Query {
+      xField(xQuit : XInputType) : XObjectType
+  }
+
+  type XObjectType {
+      xObj(xArg : String) : XObjectType2
+  }
+
+  type XObjectType2 {
+      xObj2 : XObjectType2
+  }
+
+  input XInputType  {
+      xinA : String
+  } 

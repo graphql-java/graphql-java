@@ -1,0 +1,11 @@
+query: 'query Run($var: String) { ...Fields } fragment Fields on Query { value(arg: $var) }'
+sdl: 'type Query { value(arg: String): String }'
+execution-context-takes-an-error-snapshot-only-when-read-query: '{ value }'
+operation-steps-distinguish-the-root-from-nullable-non-null-and-list-fields-schema: 'type Query { optional: Item required: Item! many: [Item] } type Item
+  { name: String }'
+operation-steps-distinguish-the-root-from-nullable-non-null-and-list-fields-query: '{ optional { name } required { name } many { name } }'
+operation-step-can-morph-an-abstract-type-and-retain-its-non-null-wrapper-schema: 'type Query { node: Node! } interface Node { name: String } type Item
+  implements Node { name: String }'
+operation-step-can-morph-an-abstract-type-and-retain-its-non-null-wrapper-query: '{ node { name } }'
+nested-output-wrappers-unwrap-from-the-leaf-to-the-outer-list-schema: 'type Query { matrix: [[String!]!] }'
+nested-output-wrappers-unwrap-from-the-leaf-to-the-outer-list-query: '{ matrix }'

@@ -1,0 +1,47 @@
+circular-input: |
+  type Query {
+      listWithCircularReference(filter: TypeWithCircularReference): String
+      list(filter: Type): String
+  }
+  input TypeWithCircularReference { circularField: TypeWithCircularReference }
+  input Type { field: String }
+input-visibility: |
+  schema { query: InputQuery }
+  type InputQuery { hello(arg: InputType): String }
+  input InputType { openField: String closedField: String }
+omits-parentheses-for-directives-without-arguments-schema: |
+  directive @auth(roles: [String!]) on FIELD_DEFINITION
+  type Query { hello: String! @auth }
+prints-union-members-that-are-type-references-schema: union Shape = Circle | Square
+preserves-sdl-extension-nodes-when-modifying-their-properties-schema: |
+  extend schema { query: Query }
+  extend type MyObjectType { login: String }
+  extend input MyInputObjectType { login: String }
+  extend interface MyInterface { login: String }
+  extend enum MyEnum { MONDAY }
+  extend scalar MyScalar @myDirective
+  extend union MyUnion = MyObjectType
+preserves-sdl-extension-nodes-when-modifying-their-properties-schema-2: |
+  extend schema {
+    myQuery: MyQuery
+  }
+
+  extend type MyObjectType {
+    signin: String
+  }
+
+  extend input MyInputObjectType {
+    signin: String
+  }
+
+  extend interface MyInterface {
+    signin: String
+  }
+
+  extend enum MyEnum {
+    TUESDAY
+  }
+
+  extend scalar MyScalar @myDirective
+
+  extend union MyUnion = MyObjectType

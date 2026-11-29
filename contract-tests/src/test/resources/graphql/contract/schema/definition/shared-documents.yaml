@@ -1,0 +1,200 @@
+registry-types-3822-sdl: |2-
+      
+              interface InterfaceType {
+                  fieldA(arg1 : Int) : Int 
+                  fieldB(arg1 : String = "defaultVal", arg2 : String, arg3 : Int) : String 
+              }
+
+              type BaseType {
+                  fieldX : Int
+              }
+
+              extend type BaseType implements InterfaceType {
+                  fieldA : Int
+                  fieldB(arg1 : String = "defaultValX", arg2 : String!, arg3 : String) : String 
+              }
+
+              schema {
+                query : BaseType
+              }
+          
+registry-types-3895-sdl: |2-
+
+
+          type Query {
+              foo : Foo
+          }
+          
+          type Foo {
+              foo : String
+          }
+          
+          extend type Foo {
+             redefinedField : String
+          }
+          
+          extend type Foo {
+             otherField1 : String
+          }
+          
+          extend type Foo {
+             otherField2 : String
+          }
+          
+          extend type Foo {
+             redefinedField : String
+          }
+          
+          extend type Foo {
+             redefinedField : String
+          }
+
+          interface InterfaceType {
+              foo : String
+          }
+          
+          extend interface InterfaceType {
+             redefinedInterfaceField : String
+          }
+          
+          extend interface InterfaceType {
+             otherField1 : String
+          }
+          
+          extend interface InterfaceType {
+             otherField2 : String
+          }
+          
+          extend interface InterfaceType {
+             redefinedInterfaceField : String
+          }
+          
+          extend interface InterfaceType {
+             redefinedInterfaceField : String
+          }
+          
+          input Bar {
+              bar : String
+          }
+          
+          extend input Bar {
+             redefinedInputField : String
+          }
+          
+          extend input Bar {
+             otherField1 : String
+          }
+          
+          extend input Bar {
+             otherField2 : String
+          }
+          
+          extend input Bar {
+             redefinedInputField : String
+          }
+          
+          extend input Bar {
+             redefinedInputField : String
+          }
+
+          enum Baz {
+              baz
+          }
+          
+          extend enum Baz {
+             redefinedEnumValue
+          }
+          
+          extend enum Baz {
+             otherField1
+          }
+          
+          extend enum Baz {
+             otherField2
+          }
+          
+          extend enum Baz {
+             redefinedEnumValue
+          }
+          
+          extend enum Baz {
+             redefinedEnumValue
+          }
+              
+          
+parse-definitions-3671-sdl: |2-
+
+
+              interface Foo {
+                 is_foo : Boolean
+              }
+              
+              interface Goo {
+                 is_goo : Boolean
+              }
+                   
+              type Bar implements Foo {
+                  is_foo : Boolean
+                  is_bar : Boolean
+              }     
+
+              type Baz implements Foo & Goo {
+                  is_foo : Boolean
+                  is_goo : Boolean
+                  is_baz : Boolean
+              }     
+              
+              enum USER_STATE {
+                  NOT_FOUND
+                  ACTIVE
+                  INACTIVE
+                  SUSPENDED
+              }
+              
+              scalar Url
+              
+              type User {
+                  name : String
+                  homepage : Url
+                  state : USER_STATE
+              }
+              
+
+              type Author {
+                id: Int!
+                user: User
+                posts: [Post]
+              }
+              
+              type Post {
+                id: Int!
+                title: String
+                votes: Int
+                author: Author
+              }
+              
+
+              type Query {
+                posts: [Post]
+                author(id: Int!): Author
+              }
+              
+
+              type Mutation {
+                upvotePost (
+                  postId: Int!
+                ): Post
+              }
+              
+              extend type Query {
+                  occurredWhen : String
+              }
+              
+
+
+              schema @java(package:"com.company.package", directive2:123) {
+                query: Query
+                mutation: Mutation
+              }
+                      
+            

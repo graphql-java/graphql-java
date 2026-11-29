@@ -1,0 +1,11 @@
+subscribes-to-rx-java-message-streams-schema: |
+  type Query { health: String }
+  type Subscription { newMessage(roomId: Int): Message }
+  type Message { sender: String text: String }
+subscribes-to-rx-java-message-streams-query: 'subscription NewMessages { '
+subscribes-to-rx-java-message-streams-query-2: '(roomId: 123) { sender text } }'
+maps-every-value-from-an-rx-java-range-for-each-subscriber-schema: |
+  type Query { health: String }
+  type Subscription { number: NumberEvent }
+  type NumberEvent { value: String }
+maps-every-value-from-an-rx-java-range-for-each-subscriber-query: subscription { number { value } }

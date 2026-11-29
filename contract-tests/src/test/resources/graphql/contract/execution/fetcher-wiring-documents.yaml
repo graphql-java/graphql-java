@@ -1,0 +1,18 @@
+registered-fields: '{ codeRegistryField nonCodeRegistryField neitherSpecified }'
+async-data-fetcher-runs-on-its-executor-and-completes-the-field-schema: 'type Query { field: String }'
+async-data-fetcher-runs-on-its-executor-and-completes-the-field-query: '{ field }'
+wrapping-fetchers-maps-both-plain-and-future-values-with-the-field-environment-schema: 'type Query { future: String plain: String }'
+wrapping-fetchers-maps-both-plain-and-future-values-with-the-field-environment-query: '{ future plain }'
+seeded-code-registry-supplies-the-default-fetcher-for-unregistered-fields-schema: 'type Query { field: String second: String }'
+seeded-code-registry-supplies-the-default-fetcher-for-unregistered-fields-query: '{ field second }'
+programmatic-code-registry-supplies-the-default-fetcher-for-unregistered-fields-query: '{ test }'
+applied-directive-list-arguments-accept-both-singletons-and-lists-schema: |
+  directive @test(value: [String] = "default") on FIELD_DEFINITION
+  type Query {
+      testDefaultWorks: String @test
+      testItWorks: String @test(value: "test")
+      testItIsNotBroken: String @test(value: ["test"])
+  }
+applied-directive-list-arguments-accept-both-singletons-and-lists-query: '{ testDefaultWorks testItWorks testItIsNotBroken }'
+with-seeded-registry-schema: |
+  type Query { codeRegistryField: String nonCodeRegistryField: String neitherSpecified: String }

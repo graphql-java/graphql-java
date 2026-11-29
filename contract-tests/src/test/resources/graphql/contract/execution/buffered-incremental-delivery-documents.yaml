@@ -1,0 +1,9 @@
+buffers-values-produced-before-the-deferred-subscriber-attaches-schema: 'type Query { value(text: String!): String }'
+buffers-values-produced-before-the-deferred-subscriber-attaches-query: |
+  {
+      ... @defer { first: value(text: "Mary") }
+      ... @defer { second: value(text: "Had") }
+      ... @defer { third: value(text: "A") }
+      ... @defer { fourth: value(text: "Little") }
+      ... @defer { fifth: value(text: "Lamb") }
+  }

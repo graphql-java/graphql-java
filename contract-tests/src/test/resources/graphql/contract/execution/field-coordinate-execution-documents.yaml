@@ -1,0 +1,18 @@
+gets-parent-type-name-from-coordinates-query: '{ Bar }'
+system-coordinates-have-no-parent-type-name-query: '{ __typename }'
+distinguishes-system-and-user-data-fetchers-schema: 'type Query { field: String }'
+distinguishes-system-and-user-data-fetchers-query: '{ field __typename }'
+gets-fields-by-standard-and-system-coordinates-query: |
+  {
+      hero { __typename }
+      __typename
+      __type(name: "Character") { name }
+      __schema { queryType { name } }
+  }
+coordinate-graph-ql-schema: 'schema { query: Foo } type Foo { Bar: String }'
+registry-finds-operation-fetchers-schema: |
+  type Query { p1: Parent1 p2: Parent2 p3: Parent3 }
+  type Parent1 { A: String }
+  type Parent2 { A: String B: String }
+  type Parent3 { fieldD: String fieldE: String }
+registry-finds-operation-fetchers-query: '{ p1 { A } p2 { A B } p3 { fieldD fieldE } }'

@@ -1,0 +1,69 @@
+cases:
+  - id: 3729
+    description: correctly parses schema keyword block, include Query, does not include Mutation type
+    explicit: true
+    sdl: |
+      schema {
+        query: Query
+      }
+
+      type Mutation {
+        geneSequence: String!
+        name: String!
+      }
+
+      type Query {
+        viruses: [Virus!]
+      }
+
+      type Virus {
+        knownMutations: [Mutation!]!
+        name: String!
+      }
+    query: Query
+    mutation: ''
+    subscription: ''
+    roots:
+      - query
+  - id: 3730
+    description: correctly parses schema keyword block, include Query, does not include Subscription type
+    explicit: true
+    sdl: |
+      schema {
+        query: Query
+      }
+
+      type Query {
+        viruses: [Virus!]
+      }
+
+      type Subscription {
+        newspaper: String!
+      }
+
+      type Virus {
+        name: String!
+      }
+    query: Query
+    mutation: ''
+    subscription: ''
+    roots:
+      - query
+  - id: 3731
+    description: correctly parses schema that does not contain a schema definition block, includes Query and Mutation types
+    sdl: |
+      type Mutation {
+        geneSequence: String!
+        name: String!
+      }
+
+      type Query {
+        viruses: [Virus!]
+      }
+
+      type Virus {
+        name: String!
+      }
+    query: Query
+    mutation: Mutation
+    subscription: ''

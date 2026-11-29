@@ -1,0 +1,4 @@
+operation-arguments-cannot-be-mutated-by-the-fetcher-query: '{ echo(arg: "argVal") }'
+delegating-environment-keeps-request-values-with-an-overridden-context-schema: 'type Query { nested: Nested } type Nested { echo(arg: String): String }'
+delegating-environment-keeps-request-values-with-an-overridden-context-query: 'query ($arg: String) { nested { echo(arg: $arg) } }'
+echo-graph-ql-schema: 'type Query { echo(arg: String): String }'

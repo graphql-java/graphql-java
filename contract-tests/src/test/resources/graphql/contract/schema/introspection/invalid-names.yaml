@@ -1,0 +1,223 @@
+cases:
+  - id: 1960
+    input:
+      __schema:
+        queryType:
+          name: Query
+        types:
+          - kind: OBJECT
+            name: Query
+            interfaces: []
+            fields:
+              - name: hello
+                args: []
+                type:
+                  kind: SCALAR
+                  name: String
+                  ofType: null
+                isDeprecated: false
+          - kind: OBJECT
+            name: |-
+              x: String }
+
+              extend type Query { injected
+            interfaces: []
+            fields:
+              - name: hello
+                args: []
+                type:
+                  kind: SCALAR
+                  name: String
+                  ofType: null
+                isDeprecated: false
+        directives:
+          - name: dir
+            locations:
+              - FIELD_DEFINITION
+            args: []
+  - id: 1961
+    input:
+      __schema:
+        queryType:
+          name: Query
+        types:
+          - kind: OBJECT
+            name: Query
+            interfaces: []
+            fields:
+              - name: hello
+                args: []
+                type:
+                  kind: SCALAR
+                  name: String
+                  ofType: null
+                isDeprecated: false
+          - kind: OBJECT
+            name: Other
+            interfaces: []
+            fields:
+              - name: |-
+                  x: String }
+
+                  extend type Query { injected
+                args: []
+                type:
+                  kind: SCALAR
+                  name: String
+                  ofType: null
+                isDeprecated: false
+        directives:
+          - name: dir
+            locations:
+              - FIELD_DEFINITION
+            args: []
+  - id: 1962
+    input:
+      __schema:
+        queryType:
+          name: Query
+        types:
+          - kind: OBJECT
+            name: Query
+            interfaces: []
+            fields:
+              - name: hello
+                args: []
+                type:
+                  kind: SCALAR
+                  name: String
+                  ofType: null
+                isDeprecated: false
+          - kind: OBJECT
+            name: Other
+            interfaces: []
+            fields:
+              - name: hello
+                args:
+                  - name: |-
+                      x: String }
+
+                      extend type Query { injected
+                    type:
+                      kind: SCALAR
+                      name: String
+                      ofType: null
+                    defaultValue: null
+                type:
+                  kind: SCALAR
+                  name: String
+                  ofType: null
+                isDeprecated: false
+        directives:
+          - name: dir
+            locations:
+              - FIELD_DEFINITION
+            args: []
+  - id: 1963
+    input:
+      __schema:
+        queryType:
+          name: Query
+        types:
+          - kind: OBJECT
+            name: Query
+            interfaces: []
+            fields:
+              - name: hello
+                args: []
+                type:
+                  kind: SCALAR
+                  name: String
+                  ofType: null
+                isDeprecated: false
+          - kind: OBJECT
+            name: Other
+            interfaces: []
+            fields:
+              - name: hello
+                args: []
+                type:
+                  kind: SCALAR
+                  name: |-
+                    x: String }
+
+                    extend type Query { injected
+                  ofType: null
+                isDeprecated: false
+        directives:
+          - name: dir
+            locations:
+              - FIELD_DEFINITION
+            args: []
+  - id: 1964
+    input:
+      __schema:
+        queryType:
+          name: Query
+        types:
+          - kind: OBJECT
+            name: Query
+            interfaces: []
+            fields:
+              - name: hello
+                args: []
+                type:
+                  kind: SCALAR
+                  name: String
+                  ofType: null
+                isDeprecated: false
+          - kind: OBJECT
+            name: Other
+            interfaces: []
+            fields:
+              - name: hello
+                args: []
+                type:
+                  kind: SCALAR
+                  name: String
+                  ofType: null
+                isDeprecated: false
+        directives:
+          - name: |-
+              x: String }
+
+              extend type Query { injected
+            locations:
+              - FIELD_DEFINITION
+            args: []
+  - id: 1965
+    input:
+      __schema:
+        queryType:
+          name: Query
+        types:
+          - kind: OBJECT
+            name: Query
+            interfaces: []
+            fields:
+              - name: hello
+                args: []
+                type:
+                  kind: SCALAR
+                  name: String
+                  ofType: null
+                isDeprecated: false
+          - kind: OBJECT
+            name: Other
+            interfaces: []
+            fields:
+              - name: hello
+                args: []
+                type:
+                  kind: SCALAR
+                  name: String
+                  ofType: null
+                isDeprecated: false
+        directives:
+          - name: dir
+            locations:
+              - |-
+                x: String }
+
+                extend type Query { injected
+            args: []

@@ -1,0 +1,36 @@
+case3229-schema: |
+  directive @d1(arg : String) on SCHEMA | SCALAR | OBJECT | FIELD_DEFINITION |  ARGUMENT_DEFINITION | INTERFACE | UNION |
+                      ENUM | ENUM_VALUE |  INPUT_OBJECT | INPUT_FIELD_DEFINITION
+
+  directive @dr(arg : String) repeatable on SCHEMA | SCALAR | OBJECT | FIELD_DEFINITION |  ARGUMENT_DEFINITION | INTERFACE | UNION |
+                      ENUM | ENUM_VALUE |  INPUT_OBJECT | INPUT_FIELD_DEFINITION
+
+
+  schema @d1 @dr(arg : "a1") @dr(arg : "a2")   {
+      query : Query
+  }
+
+  type Query @d1 @dr(arg : "a1") @dr(arg : "a2") {
+      field(arg : String @d1 @dr(arg : "a1") @dr(arg : "a2") )  : String @d1 @dr(arg : "a1") @dr(arg : "a2")
+  }
+
+  input Input @d1 @dr(arg : "a1") @dr(arg : "a2") {
+      inputField : String @d1 @dr(arg : "a1") @dr(arg : "a2")
+  }
+
+
+  interface InterfaceType @d1 @dr(arg : "a1") @dr(arg : "a2") {
+      interfaceField : String @d1 @dr(arg : "a1") @dr(arg : "a2")
+  }
+
+  type A { a : String }
+
+  type B { b : String } 
+
+  union UnionType @d1 @dr(arg : "a1") @dr(arg : "a2") = A | B
+
+  scalar ScalarType @d1 @dr(arg : "a1") @dr(arg : "a2")
+
+  enum EnumType @d1 @dr(arg : "a1") @dr(arg : "a2") {
+      EnumVal @d1 @dr(arg : "a1") @dr(arg : "a2")
+  }

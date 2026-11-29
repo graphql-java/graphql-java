@@ -1,0 +1,7 @@
+writes-to-the-supplied-appendable-schema: 'schema { query: QueryType mutation: Mutation }'
+writes-to-the-supplied-appendable-schema-2: |-
+  schema {
+    query: QueryType
+    mutation: Mutation
+  }
+operation-keywords-do-not-change-with-the-default-locale-query: mutation M { f } subscription S { f }

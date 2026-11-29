@@ -1,0 +1,49 @@
+star-wars-schema: |
+  schema { query: QueryType }
+  type QueryType { hero(episode: Episode): Character human(id: String): Human droid(id: ID!): Droid }
+  enum Episode { NEWHOPE EMPIRE JEDI }
+  interface Character { id: ID! name: String! friends: [Character] appearsIn: [Episode]! }
+  type Human implements Character {
+      id: ID!
+      name: String!
+      friends: [Character]
+      appearsIn: [Episode]!
+      homePlanet: String
+  }
+  type Droid implements Character {
+      id: ID!
+      name: String!
+      friends: [Character]
+      appearsIn: [Episode]!
+      primaryFunction: String
+  }
+generated-argument-defaults-reach-the-operation-fetcher-query: '{ field }'
+generated-enum-value-providers-supply-the-resolvers-mapped-values-schema: 'type Query { all(a: Enum, b: Enum, c: Enum): Boolean } enum Enum { A B C }'
+generated-enum-value-providers-supply-the-resolvers-mapped-values-query: '{ all(a: A, b: B, c: C) }'
+seeded-code-registry-visibility-still-rejects-hidden-fields-schema: 'type Query { user: User } type User { id: ID ssn: String }'
+seeded-code-registry-visibility-still-rejects-hidden-fields-query: '{ user { ssn } }'
+copied-schema-still-resolves-interface-fields-schema: |
+  type Query { foo: Node }
+  interface Node { id: String }
+  type Foo implements Node { id: String }
+copied-schema-still-resolves-interface-fields-query: '{ foo { id } }'
+renamed-field-uses-the-fetcher-at-its-new-coordinates-schema: 'type Query { foo: String }'
+renamed-field-uses-the-fetcher-at-its-new-coordinates-query: '{ foo }'
+renamed-field-uses-the-fetcher-at-its-new-coordinates-query-2: '{ fooChanged }'
+star-wars-operations-query: query HeroNameQuery { hero { name } }
+star-wars-operations-query-2: |
+  query NestedQuery { hero { name friends { name appearsIn friends { name } } } }
+star-wars-operations-query-3: |
+  query FetchLukeAndLeiaAliased { luke: human(id: "1000") { name } leia: human(id: "1003") { name } }
+star-wars-operations-query-4: |
+  query UseFragment { luke: human(id: "1000") { ...humanFields } leia: human(id: "1003") { ...humanFields } }
+  fragment humanFields on Human { name homePlanet }
+generated-defaults-schema: 'type Query { field(arg1: Int! = 10, arg2: [Int!]! = [20]): String }'
+generated-defaults-schema-2: 'type Query { field(argNoDefault: Int): String }'
+generated-defaults-schema-3: |
+  input InputObject { str: String num: Int }
+  type Query { field(arg: InputObject = {str: "string", num: 100}): String }
+generated-defaults-schema-4: |
+  enum EnumValue { ONE TWO THREE }
+  input InputType { value: EnumValue }
+  type Query { field(arg: InputType = { value: ONE }): String }

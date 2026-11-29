@@ -1,0 +1,67 @@
+case3268-schema: 'type Query { human: Human } type Human { name: String }'
+case3280-schema: |
+  type Query {
+      field1 : Pet
+      field2 : UnionType
+  }
+
+  interface Pet {
+      name : String
+  }
+
+  type Dog implements Pet {
+      name : String
+  }
+  type Cat implements Pet {
+      name : String
+  }
+
+  union UnionType = Cat | Dog
+case3281-schema: |
+  type Query {
+    # The b fields leads to the addition of the B type (actual definition)
+    b: B
+    # When we filter out the `b` field, we can still access B through A
+    # however they are GraphQLTypeReferences and not an actual GraphQL Object
+    a: A
+  } 
+
+  type A {
+    b: B
+  }
+
+  type B {
+    a: A
+    b: B
+  }
+case3282-schema: |
+  type Query {
+    b: B
+    a: A
+  } 
+
+  type A {
+    b: B
+  }
+
+  type B {
+    a: A
+    b: B
+  }
+case3285-schema: |
+  "a schema involving pets"
+  schema {
+      query : Query
+  }
+  type Query {
+      field1 : Dog
+      field2 : Cat
+  }
+
+  type Dog {
+      name : String
+  }
+
+  type Cat {
+      name : String
+  }

@@ -1,0 +1,272 @@
+fragment-graphql: |
+  type Query { node: Node! }
+  type Node { name: String! child: Node }
+variable-directive-schema: |
+  directive @variableDirective(dirArg: String) on VARIABLE_DEFINITION
+  directive @argumentDirective(dirArg: String) on ARGUMENT_DEFINITION
+  type Query { f(fieldArg: String): String f2: String }
+repeatable-directive-schema: |
+  directive @repeatableDirective(arg: String) repeatable on FIELD
+  directive @nonRepeatableDirective on FIELD
+  type Query { namedField: String }
+analysis-schema: |
+  type Query { foo: Foo bar: String }
+  type Foo { scalar: String foo: Foo }
+complexity-query: '{ f2: foo { scalar foo { scalar } } f1: foo { foo { foo { foo { foo { foo { scalar } } } } } } }'
+depth-query: '{ f1: foo { foo { foo { scalar } } } f2: foo { foo { foo { foo { foo { foo { scalar } } } } } } }'
+field-validation-schema: |
+  type Information {
+      informationString(fmt1: String = "defaultFmt1", fmt2: String = "defaultFmt2"): String
+      informationLink: Information
+  }
+  input InputData { string: String int: Int }
+  type Query {
+      field1(inputData: InputData, id: ID): Information
+      field2(stringArg: String): String
+      field3(intArg: Int): Int
+      noArgField: Int
+  }
+field-validation-query: |
+  query VarTest($stringVar: String, $intVar: Int, $inputDataVar: InputData, $idVar: ID, $fmt1Var: String) {
+      field1(inputData: $inputDataVar, id: $idVar) {
+          informationString
+          informationLink {
+              informationString(fmt1: "inlineFmt1")
+              informationLink { informationString(fmt1: $fmt1Var) }
+          }
+      }
+      field2(stringArg: $stringVar)
+      field3(intArg: $intVar)
+  }
+intro-schema: |
+  type Query { normalField: String node: Node }
+  type Node { name: String child: Node }
+two-type-lookups: '{ a: __type(name: "Query") { name } b: __type(name: "Query") { name } }'
+restricted-introspection: '{ __schema { types { fields { type { fields { type { fields { type { fields { type { name } } } } } } } } } } }'
+parser-and-validator-report-the-failure-at-the-correct-stage-schema: 'type Query { hi: String! hero: Hero! } type Hero { name: String! }'
+validates-long-root-chains-for-queries-and-subscriptions-query: |2
+   { ...Part0 }
+long-fragment-indirection-preserves-all-three-limits-query: '{ node { '
+long-fragment-indirection-preserves-all-three-limits-query-2: |2
+   } }
+variable-validation-through-long-chains-is-scoped-per-operation-query: |
+  query First($enabled: Boolean!) { node { ...Part0 } }
+  query Second { node { ...Part0 } }
+variable-validation-through-long-chains-is-scoped-per-operation-query-2: 'fragment Part1500 on Node { name @include(if: '
+long-fragment-chains-preserve-both-merge-conflict-locations-query: |
+  { node { ...Part0 } }
+long-fragment-chains-preserve-both-merge-conflict-locations-query-2: 'fragment Part1500 on Node { '
+unused-long-fragment-chains-report-unused-definitions-until-the-error-cap-query: |
+  { node { name } }
+rejects-depth-before-expanding-the-child-fragment-chain-query: |
+  { node { child { ...Part0 } } }
+validates-and-executes-five-thousand-programmatic-inline-fragments-query: '{ node { name } }'
+request-can-use-snapshotted-defaults-or-disable-limits-query: '{ node { name name } }'
+operations-inherit-jvm-defaults-and-jvm-none-query: '{ node { child { name } } }'
+overriding-one-limit-preserves-the-other-jvm-budgets-query: '{ a: node { name } b: node { name } }'
+overriding-one-limit-preserves-the-other-jvm-budgets-query-2: '{ node { name name name name } }'
+builders-inherit-disabled-jvm-limits-until-a-request-overrides-one-query: 'child { '
+builders-inherit-disabled-jvm-limits-until-a-request-overrides-one-query-2: ' }'
+builders-inherit-disabled-jvm-limits-until-a-request-overrides-one-query-3: ' } }'
+toggling-introspection-enablement-keeps-the-configured-thresholds-query: '{ __type(name: "Query") { '
+merges-root-introspection-selections-through-fragments-query: fields { name }
+restricts-aliases-on-custom-root-types-schema: 'schema { query: Root } type Root { name: String }'
+restricts-aliases-on-custom-root-types-query: |
+  { ...F ...G }
+  fragment F on Root { a: %1$s { %2$s } }
+  fragment G on Root { b: %1$s { %2$s } }
+abstract-introspection-budget-query-template: '{ __type(name: "Query") { name } %s %s%s } %s'
+abstract-introspection-extra-selection: ' extra: normalField'
+nested-inline-fragments-query-template: '{ node { %s } }'
+merges-concrete-and-interface-selections-on-the-query-root-schema: 'interface Named { name: String } type Query implements Named { name: String }'
+merges-concrete-and-interface-selections-on-the-query-root-query: '{ __schema { queryType { name } } name ...on Named { name } }'
+preserves-restricted-coordinates-with-directive-introspection-query: '{ __schema { types { a: fields { name } b: fields { name } } } }'
+disabling-introspection-keeps-general-limits-query: '{ __type(name: "Query") { name } }'
+introspection-coordinate-and-size-limits-can-both-be-disabled-query: '{ a: __type(name: "Query") { '
+introspection-coordinate-and-size-limits-can-both-be-disabled-query-2: ' } b: __type(name: "Query") { name } }'
+occurrence-errors-remain-ordinary-validation-errors-with-introspection-enabled-query: '{ __type(name: "Query") { name name name } }'
+introspection-rejection-prevents-business-fetches-query: '{ normalField '
+validation-instrumentation-keeps-the-original-request-rejection-schema: 'type Query { field: Foo a: Foo } type Foo { field: Foo scalar: String }'
+field-complexity-calculator-receives-the-accumulated-child-cost-query: '{ foo { scalar } }'
+null-variable-coercion-error-is-returned-with-depth-instrumentation-installed-schema: 'type Query { field(arg: String!): String }'
+null-variable-coercion-error-is-returned-with-depth-instrumentation-installed-query: 'query x($var: String!) { field(arg: $var) }'
+field-validation-distinguishes-repeated-and-aliased-selections-query: 'query Test($fmt1Var: String) { field1 { '
+field-validation-distinguishes-repeated-and-aliased-selections-query-2: ' } } '
+field-validation-returns-the-exact-errors-from-its-callback-query: '{ field2 }'
+valid-variable-directive-is-retained-in-the-executable-document-query: |
+  query Foo($arg: String @variableDirective(dirArg: "directive_arg_value")) {
+      f(fieldArg: $arg)
+      f2
+  }
+repeatable-and-non-repeatable-directives-are-validated-per-field-query: |
+  query {
+      f1: namedField @repeatableDirective @repeatableDirective
+      f2: namedField @repeatableDirective
+      f3: namedField @nonRepeatableDirective
+  }
+repeatable-and-non-repeatable-directives-are-validated-per-field-query-2: '{ namedField @nonRepeatableDirective @nonRepeatableDirective }'
+fetchers-receive-the-arguments-of-validated-repeatable-directives-in-order-query: |
+  { namedField @repeatableDirective(arg: "value1") @repeatableDirective(arg: "value2") }
+result-instrumentation-still-runs-after-an-abort-schema: 'type Query { q: Q } type Q { name: String }'
+result-instrumentation-still-runs-after-an-abort-query: query q { q { name } }
+validation-messages-use-the-request-locale-or-the-jvm-default-schema: 'type Query { field(arg: Int): Subselection } type Subselection { name: String }'
+validation-messages-use-the-request-locale-or-the-jvm-default-query: 'query missingSubselectionQ { field(arg : 1) }'
+parse-and-validation-outcomes-query: query { hi }
+parse-and-validation-outcomes-query-2: 'query { hi( '
+parse-and-validation-outcomes-query-3: query { hero { name }}
+parse-and-validation-outcomes-query-4: query { hero }
+parse-and-validation-outcomes-query-5: query { hero(
+general-introspection-limits-query: '{ __schema { types { name name name name } } }'
+general-introspection-limits-query-2: '{ __type(name: "Query") { ofType { name } } }'
+accepted-introspection-requests-query-2: query Intro { __schema { queryType { name } } }
+accepted-introspection-requests-query-3: '{ __schema { types { fields { name } fields { description } } } }'
+accepted-introspection-requests-query-4: |
+  { __schema { types { ...F ...F } } }
+  fragment F on __Type { fields { name } }
+accepted-introspection-requests-query-5: |
+  { __schema { types { ...F ...G } } }
+  fragment F on __Type { fields { name } }
+  fragment G on __Type { ...F fields { description } }
+accepted-introspection-requests-query-6: |
+  { __schema { queryType { name } } ...F }
+  fragment F on Query { __schema { types { name } } }
+accepted-introspection-requests-query-8: |
+  { __schema { a: types { ...F } b: types { ...F } } }
+  fragment F on __Type { name name }
+accepted-introspection-requests-query-10: '{ __typename node { name child { name } } }'
+rejected-introspection-requests-query: '{ __schema { types { interfaces { fields { type { interfaces { name } } } } } } }'
+rejected-introspection-requests-query-2: '{ __schema { types { inputFields { type { inputFields { name } } } } } }'
+rejected-introspection-requests-query-3: '{ __schema { types { possibleTypes { possibleTypes { name } } } } }'
+rejected-introspection-requests-query-4: '{ __schema { types { fields { args { type { name fields { name } } } } } } }'
+rejected-introspection-requests-query-5: '{ __schema { types { fields { type { name fields { name } } } } } }'
+rejected-introspection-requests-query-6: '{ __type(name: "t") { name } alias1: __type(name: "t1") { name } }'
+rejected-introspection-requests-query-7: '{ __schema { types { name } } alias1: __schema { types { name } } }'
+rejected-introspection-requests-query-8: '{ a1: __schema { types { name } } a2: __schema { types { name } } }'
+rejected-introspection-requests-query-10: '{ ...Intro } fragment Intro on Query '
+rejected-introspection-requests-query-12: |
+  { __schema { types { ...F ofType { ...F } } } }
+  fragment F on __Type { %s }
+rejected-introspection-requests-query-13: '{ __schema { types { a: fields { name } b: fields @skip(if: true) { name } } } }'
+rejected-introspection-requests-query-14: '{ __schema { types { a: fields { name } b: fields @include(if: false) { name } } } }'
+rejected-introspection-requests-query-15: |
+  query($include: Boolean!) { __schema { a: types { ...F } b: types @include(if: $include) { ...F } } }
+  fragment F on __Type { fields { name } }
+rejected-introspection-requests-query-16: |
+  { __schema { a: types { ...F } b: types { ...F @skip(if: true) } } }
+  fragment F on __Type { fields { name } }
+rejected-introspection-requests-query-19: |
+  { __schema { a: types { ...F } b: types { ...F } } }
+  fragment F on __Type { ...G }
+  fragment G on __Type { %s { name } }
+invalid-introspection-selections-query: '{ __schema { missing { name } } }'
+invalid-introspection-selections-query-2: '{ __schema { types { ...Missing } } }'
+invalid-introspection-selections-query-3: |
+  { __schema { types { ...F } } }
+  fragment F on __Type { name ofType { ...F } }
+invalid-introspection-selections-query-4: '{ __schema { types { name { unknown } } } }'
+invalid-introspection-selections-query-5: '{ __schema { types { ...on Node { name } } } }'
+invalid-introspection-selections-query-6: '{ __schema { types { same: name same: kind } } }'
+invalid-introspection-selections-query-7: '{ __schema { types { same: name same: description } } }'
+abstract-introspection-selections-query: fragment F on I { name }
+validation-rule-predicates-query: '{ __schema { a: types { fields { name } } b: types { fields { name } } } }'
+validation-rule-predicates-query-2: '{ normalField }'
+introspection-error-query: '{ __type(name: "Query") { name } node { name } }'
+introspection-error-query-2: '{ __type(name: "Query") { name ofType { name } } }'
+instrumented-validation-errors-schema: 'type Query { foo: String }'
+instrumented-validation-errors-query: '{ f1: foo f2: foo __typename }'
+instrumented-validation-errors-schema-2: 'type Query { hello(name: String): String }'
+instrumented-validation-errors-query-2: 'query Hello($name: String = "Someone") { hello(name: $name) }'
+instrumented-validation-errors-schema-3: 'type Query { users(first: Int): [User] } type User { id: ID }'
+instrumented-validation-errors-query-3: '{ a: users(first: 2147483647) { id } b: users(first: 2147483647) { id } }'
+instrumented-graph-ql-validation-errors-query: '{ field {field {field {field {scalar}}}} }'
+instrumented-graph-ql-validation-errors-query-2: '{ field {field {field {scalar}}}} '
+instrumented-graph-ql-validation-errors-query-3: '{ field {field {field {field {field { scalar}}}} }}'
+instrumented-graph-ql-validation-errors-query-4: '{ f2:field {field {field {scalar}}} f1: field{scalar} f3: field {scalar}}'
+instrumented-graph-ql-validation-errors-query-5: '{ f2:field {scalar} f1: field{scalar} f3: field {scalar}}'
+instrumented-graph-ql-validation-errors-query-6: '{ a }'
+field-validation-selections-query: 'fragment Fragment on Information { informationString(fmt1: $fmt1Var) }'
+invalid-directive-placements-query: 'query Foo($arg: String) { f(fieldArg: $arg) @variableDirective(dirArg: "directive_arg_value") f2 }'
+invalid-directive-placements-query-2: 'query Foo($arg: String @argumentDirective(dirArg: "directive_arg_value")) { f(fieldArg: $arg) f2 }'
+introspection-placement-query: '{ ...on Query { ... { %s } } }'
+introspection-placement-query-2: |
+  { ...Outer }
+  fragment Outer on Query { ...Inner }
+  fragment Inner on Query { %s }
+introspection-placement-query-3: |
+  { ...Left ...Right }
+  fragment Left on Query { ...Shared }
+  fragment Right on Query { ...Shared }
+  fragment Shared on Query { %s }
+recursive-introspection-query: |
+  query Test { __schema { types { ...F1 } } }
+cached-type-fields-query: |
+  { __schema { a: types { ...F } b: types { ...F } } }
+  fragment F on __Type { %s }
+mixed-introspection-query: 'query Normal { node { ...F } } '
+mixed-introspection-query-2: 'query Intro { __type(name: "Query") { name } a: node { ...F } b: node { ...F } } '
+mixed-introspection-query-3: fragment F on Node { %s }
+shared-introspection-query: |
+  query First { ...Root }
+  query Second { ...Root %s }
+  fragment Root on Query { __schema { types { ...TypeFields } } }
+  fragment TypeFields on __Type { fields { name } }
+abstract-introspection-graph-ql-schema: |
+  type Query { normalField: String node: I union: U }
+  interface I { name: String child: I }
+  type A implements I { name: String child: A extra: String }
+  type B implements I { name: String child: B extra: String }
+  union U = A | B
+validation-graph-ql-for-root-fragments-schema: |
+  type Query { node: Node }
+  type Subscription { event: Node }
+  type Node { name: String child: Node }
+schema-introspection-root: '%s__schema { types { %s } } '
+type-introspection-root: '%s__type(name: "Query") { %s } '
+recursive-introspection-fragment: |
+  fragment F%d on __Type { fields { type { ...F%d } } ofType { ...F%d } }
+recursive-introspection-leaf: fragment F%d on __Type { fields { type { name } } }
+fragment-chain-definition: |
+  fragment Part%s on %s { %s }
+standard-introspection-query: {ref: /graphql/contract/schema/introspection-query-documents.yaml#reference-query}
+variable-validation-through-long-chains-is-scoped-per-operation-selection: 'name @include(if: $enabled)'
+long-fragment-chains-preserve-both-merge-conflict-locations-selection: 'same: name same: child { name }'
+enforces-introspection-limits-through-fragments-selection: 'a: fields { name } b: fields { name }'
+long-root-fragment-selections-selection: node { name }
+long-root-fragment-selections-selection-2: __schema { queryType { name } }
+long-root-fragment-selections-selection-3: event { name }
+long-root-fragment-selections-selection-4: 'a: event { name } b: event { name }'
+long-fragment-complexities-selection: '...Part0'
+long-fragment-complexities-selection-2: '...Part0 ...Part0'
+long-fragment-complexities-selection-3: child { ...Part0 } ...Part0
+long-fragment-complexities-selection-4: '...Part0 child { ...Part0 } name'
+broken-fragment-spreads-spread: '...Missing'
+broken-fragment-spreads-spread-2: '...Part750'
+invalid-chain-endings-spread: '...Absent'
+rejected-introspection-requests-selection: 'alias: __schema { types { ...TypeFields } }'
+custom-introspection-root-fields-selection: queryType { name }
+custom-introspection-root-fields-selection-2: '__type(name: "Root")'
+abstract-introspection-selections-selection: node { name name }
+abstract-introspection-selections-selection-2: node { ...on I { name } ...on A { name } }
+abstract-introspection-selections-selection-3: node { ...on A { name } ...on B { name } }
+abstract-introspection-selections-selection-4: union { ...on A { name } ...on B { name } }
+abstract-introspection-selections-selection-5: node { ...on A { ...on I { name } } }
+abstract-introspection-selections-selection-6: node { ...on A { ...F } ...on B { ...F } }
+abstract-introspection-selections-selection-7: node { ...on A { ...on I { child { ...on I { name } ...on B { extra } } } } }
+abstract-introspection-selections-selection-8: node { child { name } ...on A { child { name extra } } }
+abstract-introspection-selections-selection-9: 'node { ...F } alias: node { ...F }'
+field-validation-selections-selection: '...Fragment ...on Information { informationString(fmt1: "notOK") } ...on Information { informationString(fmt1: "alsoNotOK")
+  }'
+field-validation-selections-selection-2: 'informationString(fmt1: $fmt1Var) alias1: informationString(fmt1: "alias1") alias2: informationString(fmt1: "alias2")'
+nested-selection-prefix: '%s { '
+nested-selection-suffix: ' }'
+accepted-introspection-requests-query-template: query Normal { __typename node { %s } }
+rejected-introspection-requests-query-18-template: '{ __type(name: "Query") { name } node { %s } }'
+rejected-introspection-requests-query-9-template: '{ ...on Query %s }'
+rejected-introspection-requests-query-17-template: '{ __schema { queryType { name } } %s }'
+accepted-introspection-requests-query-9-template: '{ __typename %s }'
+introspection-levels-query-template: '{ __type(name: "Query") { %s } }'
+nested-introspection-fragment-query-template: '{ ...F } fragment F on Query { __schema { types { %s } } }'
+inspection-fields-query-template: '{ __schema { types { %s } } }'
+inspection-fields-adjacent-braces-query-template: '{ __schema { types { %s} } }'
+inline-node-opening: '... on Node { '
+inline-node-closing: ' }'

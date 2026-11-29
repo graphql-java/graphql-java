@@ -1,0 +1,168 @@
+import groovy.json.JsonOutput
+import org.yaml.snakeyaml.LoaderOptions
+import org.yaml.snakeyaml.Yaml
+import org.yaml.snakeyaml.constructor.SafeConstructor
+
+buildscript {
+    dependencies {
+        classpath fileTree(new File(gradle.gradleHomeDir, 'lib/plugins')) {
+            include 'snakeyaml-*.jar'
+        }
+    }
+}
+
+plugins {
+    id 'java'
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+def kotlinFixtures = rootProject.tasks.named('compileTestKotlin').flatMap { it.destinationDirectory }
+def kotlinVersion = rootProject.extensions.getByName('kotlin').coreLibrariesVersion
+def rxJavaDependency = rootProject.configurations.testImplementation.dependencies.find {
+    it.group == 'io.reactivex.rxjava2' && it.name == 'rxjava'
+}
+
+dependencies {
+    testImplementation project(path: ':')
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.14.4'
+    testImplementation('org.assertj:assertj-core:3.27.7') {
+        // Byte Buddy is used by soft assertions, which the contract suite does not use.
+        exclude group: 'net.bytebuddy', module: 'byte-buddy'
+    }
+    testImplementation files(kotlinFixtures)
+    testImplementation rxJavaDependency.copy()
+    testRuntimeOnly "org.jetbrains.kotlin:kotlin-stdlib:${kotlinVersion}"
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.14.4'
+}
+
+// Resolve the final shaded JAR from the root project's Java variants.
+def jarLibraryElements = objects.named(LibraryElements, LibraryElements.JAR)
+[configurations.testCompileClasspath, configurations.testRuntimeClasspath].each { classpath ->
+    classpath.attributes.attribute(LibraryElements.LIBRARY_ELEMENTS_ATTRIBUTE, jarLibraryElements)
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 17
+}
+
+// Compile the Java fixtures and utilities shared with the Spock suite.
+def sharedSources = rootProject.layout.projectDirectory.dir('src/test/groovy/graphql')
+def sharedJavaSources = files(
+        sharedSources.file('schema/somepackage/InterfaceInheritanceHolder.java'),
+        sharedSources.file('schema/somepackage/PackageProtectedImpl.java'),
+        sharedSources.file('schema/somepackage/TestClass.java'))
+tasks.named('compileTestJava', JavaCompile) {
+    source(sharedJavaSources)
+}
+
+def contractSources = files(sourceSets.test.allJava, sharedJavaSources)
+def contractVerifier = layout.projectDirectory.file('src/verification/java/graphql/contract/helper/VerifyContractTests.java')
+def verifyContractTests = tasks.register('verifyContractTests', JavaExec) {
+    group = 'verification'
+    description = 'Checks the execution and assertion APIs used by contract tests.'
+    dependsOn tasks.named('compileTestJava')
+    javaLauncher = javaToolchains.launcherFor(java.toolchain)
+    classpath = sourceSets.test.compileClasspath
+    mainClass = contractVerifier.asFile.absolutePath
+    inputs.file(contractVerifier).withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.files(contractSources).withPathSensitivity(PathSensitivity.RELATIVE)
+    argumentProviders.add({ contractSources.files.sort().collect { it.absolutePath } } as CommandLineArgumentProvider)
+}
+
+tasks.register('verifyAssertions') {
+    group = 'verification'
+    description = 'Checks the assertion APIs used by contract tests.'
+    dependsOn verifyContractTests
+}
+
+tasks.named('check') {
+    dependsOn verifyContractTests
+}
+
+tasks.withType(Test).configureEach {
+    dependsOn verifyContractTests
+    useJUnitPlatform()
+    maxHeapSize = '1g'
+    def rootSources = rootProject.extensions.getByType(SourceSetContainer)
+    def consumerClasspath = rootSources.main.output + rootSources.main.compileClasspath
+    def consumerProcessorPath = rootProject.configurations.annotationProcessor
+    def consumerCompiler = javaToolchains.compilerFor(java.toolchain)
+    inputs.files(consumerClasspath, consumerProcessorPath).withPathSensitivity(PathSensitivity.RELATIVE)
+    doFirst {
+        systemProperty 'nullability.javac', consumerCompiler.get().executablePath.asFile.absolutePath
+        systemProperty 'nullability.classpath', consumerClasspath.asPath
+        systemProperty 'nullability.processorpath', consumerProcessorPath.asPath
+    }
+}
+
+def fixtureSources = fileTree('src/test/resources') {
+    include 'graphql/contract/**/*.yaml'
+}
+def fixtureOutput = layout.buildDirectory.dir('generated/contract-fixtures')
+def compileYamlFixtures = tasks.register('compileYamlFixtures') {
+    inputs.files(fixtureSources).withPathSensitivity(PathSensitivity.RELATIVE)
+    outputs.dir(fixtureOutput)
+    doLast {
+        File output = fixtureOutput.get().asFile
+        delete(output)
+        def options = new LoaderOptions()
+        options.allowDuplicateKeys = false
+        def yaml = new Yaml(new SafeConstructor(options))
+        fixtureSources.visit { entry ->
+            if (entry.directory) {
+                return
+            }
+            def fixture = entry.file.withReader('UTF-8') { reader -> yaml.load(reader) }
+            if (!(fixture instanceof Map)) {
+                throw new GradleException("Invalid fixture format in ${entry.file}")
+            }
+            String name = entry.relativePath.pathString.replaceFirst(/\.yaml$/, '.json')
+            File target = new File(output, name)
+            target.parentFile.mkdirs()
+            target.setText(JsonOutput.toJson(fixture), 'UTF-8')
+        }
+    }
+}
+
+tasks.named('processTestResources') {
+    exclude 'graphql/contract/**/*.yaml'
+    from(compileYamlFixtures)
+    def sharedFixtures = rootProject.layout.projectDirectory.dir('src/test/resources')
+    // Reuse the root suite's GraphQL fixtures at their original classpath paths.
+    from(sharedFixtures) {
+        include 'large-schema-4.graphqls', 'large-schema-4-query.graphql'
+        include 'large-schema-6.graphqls.part*', 'large-schema-6-query.graphql'
+        include 'diff/*.graphqls', 'starWarsSchemaExtended.graphqls'
+        include 'extra-large-schema-1.graphqls', 'querygenerator/generated-query-for-extra-large-schema-1.graphql'
+    }
+    from(sharedFixtures) {
+        include 'introspection/1509-first-bug-data.json', 'introspection/1509-second-bug-data.json'
+        into 'graphql/contract/schema'
+    }
+    from(sharedFixtures.dir('graphql/archunit/nullability')) {
+        include '*.java'
+        into 'graphql/contract/misc/nullability'
+    }
+}
+
+[17, 21].each { version ->
+    tasks.register("testWithJava${version}", Test) {
+        group = 'verification'
+        description = "Runs the contract tests on Java ${version}."
+        javaLauncher = javaToolchains.launcherFor {
+            languageVersion = JavaLanguageVersion.of(version)
+        }
+        testClassesDirs = sourceSets.test.output.classesDirs
+        classpath = sourceSets.test.runtimeClasspath
+        dependsOn tasks.named('testClasses')
+    }
+}

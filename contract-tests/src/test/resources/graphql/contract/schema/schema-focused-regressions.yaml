@@ -1,0 +1,208 @@
+cases:
+  - id: 322
+    expected:
+      - |
+        directive @auth(roles: [String!]) on FIELD_DEFINITION
+
+        "This directive allows results to be deferred during execution"
+        directive @defer(
+            "Deferred behaviour is controlled by this argument"
+            if: Boolean! = true,
+            "A unique label that represents the fragment being deferred"
+            label: String
+          ) on FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+        "Marks an element of a GraphQL schema as no longer supported."
+        directive @deprecated(
+            "The reason for the deprecation"
+            reason: String! = "No longer supported"
+          ) on FIELD_DEFINITION | ARGUMENT_DEFINITION | ENUM_VALUE | INPUT_FIELD_DEFINITION | DIRECTIVE_DEFINITION
+
+        "This directive disables error propagation when a non nullable field returns null for the given operation."
+        directive @experimental_disableErrorPropagation on QUERY | MUTATION | SUBSCRIPTION
+
+        "Directs the executor to include this field or fragment only when the `if` argument is true"
+        directive @include(
+            "Included when true."
+            if: Boolean!
+          ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+        "Indicates an Input Object is a OneOf Input Object."
+        directive @oneOf on INPUT_OBJECT
+
+        "Directs the executor to skip this field or fragment when the `if` argument is true."
+        directive @skip(
+            "Skipped when true."
+            if: Boolean!
+          ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+        "Exposes a URL that specifies the behaviour of this scalar."
+        directive @specifiedBy(
+            "The URL that specifies the behaviour of this scalar."
+            url: String!
+          ) on SCALAR
+
+        type Query {
+          hello: String! @auth
+        }
+  - id: 4171
+    expected:
+      - |
+        schema {
+          query: QueryType
+        }
+
+        "A character in the Star Wars Trilogy"
+        interface Character {
+          "Which movies they appear in."
+          appearsIn: [Episode]
+          "The friends of the character, or an empty list if they have none."
+          friends: [Character]
+          "The id of the character."
+          id: String!
+          "The name of the character."
+          name: String
+        }
+
+        "A mechanical creature in the Star Wars universe."
+        type Droid implements Character {
+          "Which movies they appear in."
+          appearsIn: [Episode]
+          "The friends of the droid, or an empty list if they have none."
+          friends: [Character]
+          "The id of the droid."
+          id: String!
+          "The name of the droid."
+          name: String
+          "The primary function of the droid."
+          primaryFunction: String
+        }
+
+        "A humanoid creature in the Star Wars universe."
+        type Human implements Character {
+          "Which movies they appear in."
+          appearsIn: [Episode]
+          "The friends of the human, or an empty list if they have none."
+          friends: [Character]
+          "The home planet of the human, or null if unknown."
+          homePlanet: String
+          "The id of the human."
+          id: String!
+          "The name of the human."
+          name: String
+        }
+
+        type QueryType {
+          droid(
+            "id of the droid"
+            id: String!
+          ): Droid
+          hero(
+            "If omitted, returns the hero of the whole saga. If provided, returns the hero of that particular episode."
+            episode: Episode
+          ): Character
+          human(
+            "id of the human"
+            id: String!
+          ): Human
+        }
+
+        "One of the films in the Star Wars Trilogy"
+        enum Episode {
+          "Released in 1980."
+          EMPIRE
+          "Released in 1983."
+          JEDI
+          "Released in 1977."
+          NEWHOPE
+        }
+      - |
+        schema {
+          query: QueryType
+        }
+
+        "A character in the Star Wars Trilogy"
+        interface Character {
+          "Which movies they appear in."
+          appearsIn: [Episode]
+          "The friends of the character, or an empty list if they have none."
+          friends: [Character]
+          "The id of the character."
+          id: String!
+        }
+
+        "A mechanical creature in the Star Wars universe."
+        type Droid implements Character {
+          "Which movies they appear in."
+          appearsIn: [Episode]
+          "The friends of the droid, or an empty list if they have none."
+          friends: [Character]
+          "The name of the droid."
+          name: String
+          "The primary function of the droid."
+          primaryFunction: String
+        }
+
+        "A humanoid creature in the Star Wars universe."
+        type Human implements Character {
+          "Which movies they appear in."
+          appearsIn: [Episode]
+          "The friends of the human, or an empty list if they have none."
+          friends: [Character]
+          "The home planet of the human, or null if unknown."
+          homePlanet: String
+          "The id of the human."
+          id: String!
+          "The name of the human."
+          name: String
+        }
+
+        type QueryType {
+          droid(
+            "id of the droid"
+            id: String!
+          ): Droid
+          human(
+            "id of the human"
+            id: String!
+          ): Human
+        }
+
+        "One of the films in the Star Wars Trilogy"
+        enum Episode {
+          "Released in 1980."
+          EMPIRE
+          "Released in 1983."
+          JEDI
+          "Released in 1977."
+          NEWHOPE
+        }
+  - id: 4176
+    expected:
+      - |
+        schema {
+          query: InputQuery
+        }
+
+        type InputQuery {
+          hello(arg: InputType): String
+        }
+
+        input InputType {
+          closedField: String
+          openField: String
+        }
+      - |
+        schema {
+          query: InputQuery
+        }
+
+        type InputQuery {
+          hello(arg: InputType): String
+        }
+
+        input InputType {
+          openField: String
+        }
+  - id: 4077
+    source: {ref: shared-documents.yaml#schema-focused-regressions-4077-source}

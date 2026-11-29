@@ -1,0 +1,188 @@
+subscription-schema: |
+  type Query { status: String }
+  type Subscription { message(roomId: Int): Message messages: [Message] }
+  type Message { sender: String! text: String! }
+deferred-query: |
+  query Feed($later: Boolean!) {
+    article: post {
+      identifier: id
+      ... @defer(if: $later, label: "summary") {
+        preview: summary
+      }
+    }
+  }
+defer-post-schema: |
+  type Query { post: Post posts: [Post] postById(id: ID!): Post hello: String item(type: String!): Item }
+  type Mutation { addPost: Post }
+  interface Item { id: ID! summary: String text: String }
+  type Page implements Item { id: ID! summary: String text: String }
+  type Post implements Item {
+      id: ID!
+      summary: String
+      text: String
+      latestComment: Comment
+      resolvesToNull: String
+      dataFetcherError: String
+      dataAndError: String
+      coercionError: Int
+      typeMismatchError: [String]
+      nonNullableError: String!
+      wordCount: Int
+      fieldWithDataLoader1: String
+      fieldWithDataLoader2: String
+  }
+  type Comment { title: String content: String }
+message-fields: ' { sender text }'
+source-receives-coerced-variables-and-every-subscriber-receives-aliased-events-query: |
+  subscription Messages($room: Int!) {
+    notification: message(roomId: $room) { sender text }
+  }
+subscription-list-event-requires-an-iterable-query: 'subscription { alias: messages { sender text } }'
+source-fetcher-failure-is-returned-with-the-subscription-response-path-query: 'subscription { alias: message { sender } }'
+per-event-extensions-are-included-in-the-emitted-result-query: subscription { message { sender } }
+subscription-supports-both-publisher-interfaces-query: 'subscription { '
+subscription-supports-both-publisher-interfaces-query-2: '(roomId: 123)'
+subscription-supports-both-publisher-interfaces-query-3: ' }'
+subscription-delivers-earlier-events-before-an-upstream-failure-query: subscription { message { sender text } }
+each-subscription-event-gets-an-independent-data-loader-batch-schema: |
+  type Query { hello: String }
+  type Subscription { newDogs: [Dog] }
+  type Dog { name: String }
+each-subscription-event-gets-an-independent-data-loader-batch-query: subscription { newDogs { name } }
+query-field-accepts-an-immediate-publisher-value-query: '{ value }'
+query-publisher-failure-appears-at-the-field-response-path-query: '{ alias: value }'
+query-completes-mixed-publisher-future-and-materialized-fetchers-schema: 'type Query { reactive: String flow: String future: String direct: String }'
+query-completes-mixed-publisher-future-and-materialized-fetchers-query: '{ reactive flow future direct }'
+deferred-fetch-failure-is-reported-in-the-patch-with-its-response-path-query: |
+  {
+    article: post {
+      id
+      ... @defer(label: "failure") {
+        broken: failure
+      }
+    }
+  }
+nested-patch-follows-the-aliased-parent-that-uses-a-different-argument-query: |
+  {
+    postById(id: "1") { id }
+    ... @defer { post2: postById(id: "2") { id2: id } }
+    ... @defer(label: "defer-post3") {
+      post3: postById(id: "3") { ... @defer(label: "defer-id3") { id3: id } }
+    }
+  }
+duplicate-deferred-selections-deliver-their-own-labels-query: |
+  {
+    post {
+      ... @defer { summary }
+      ... @defer(label: "defer-outer") {
+        summary
+        ... @defer(label: "defer-inner") { summary }
+      }
+    }
+  }
+list-item-patches-use-their-response-index-query: '{ posts { id ... @defer { wordCount } } }'
+non-deferred-fragment-wins-when-both-fragments-select-the-same-field-query: |
+  { post { text ...Later @defer ...Now } }
+  fragment Later on Post { summary }
+  fragment Now on Post { summary }
+non-null-failure-in-the-initial-payload-does-not-hide-the-scheduled-patch-query: '{ post { id nonNullableError ... @defer { summary } } }'
+deferred-siblings-share-one-data-loader-batch-query: |
+  { post { id ... @defer { fieldWithDataLoader1 fieldWithDataLoader2 } } }
+eager-incremental-configuration-controls-when-the-deferred-fetcher-starts-query: '{ hello ... @defer { post { summary } } }'
+sibling-deferred-branches-enqueue-children-as-their-parents-finish-schema: 'type Query { node(id: String!): Node } type Node { id: ID! value: String }'
+sibling-deferred-branches-enqueue-children-as-their-parents-finish-query: |
+  {
+    ... @defer { a: node(id: "A") { id ... @defer { value } } }
+    ... @defer { b: node(id: "B") { id ... @defer { value } } }
+    ... @defer { c: node(id: "C") { id ... @defer { value } } }
+  }
+deferred-post-operations-query: '{ post { id ... @defer { summary } } }'
+deferred-post-operations-query-2: '{ postAlias: post { idAlias: id ... @defer { summaryAlias: summary } } }'
+deferred-post-operations-query-3: '{ post { id ... @defer(label: "summary-defer") { summary } } }'
+deferred-post-operations-query-4: '{ post { id ... @defer(label: null) { summary } } }'
+deferred-post-operations-query-5: '{ post { id ... @defer { resolvesToNull } } }'
+deferred-post-operations-query-6: '{ post { id ...PostData @defer } } fragment PostData on Post { summary text }'
+deferred-post-operations-query-7: '{ post { id ... @defer { summary text } } }'
+deferred-post-operations-query-8: '{ post { ... @defer { summary } } }'
+deferred-post-operations-query-9: '{ hello ... @defer { post { id } } }'
+deferred-post-operations-query-10: |
+  {
+    ... @defer {
+      post {
+        id
+        ... @defer {
+          summary
+          latestComment { title ... @defer { content } }
+        }
+      }
+    }
+  }
+deferred-post-operations-query-11: |
+  { post { id ...Now ...Later @defer } }
+  fragment Now on Post { text }
+  fragment Later on Post { summary }
+deferred-post-operations-query-12: '{ hello ... @defer { post { dataAndError } } }'
+defer-conditions-query: 'query ($condition: Boolean!) { post { id ... @defer(if: $condition) { summary } } }'
+defer-conditions-query-2: '{ post { id ... @defer(if: true) { summary } } }'
+defer-conditions-query-3: '{ post { id ... @defer(if: false) { summary } } }'
+independent-deferred-operations-query: |
+  { post { id ... @defer(label: "summary-defer") { summary } ... @defer(label: "text-defer") { text } } }
+independent-deferred-operations-query-2: '{ post { id ... @defer { text } ... @defer { summary } } }'
+independent-deferred-operations-query-3: |
+  { post { firstId: id ... @defer { text } secondId: id ... @defer { summary } thirdId: id } }
+independent-deferred-operations-query-4: |
+  mutation { addPost { firstId: id ... @defer { text } secondId: id ... @defer { summary } thirdId: id } }
+deferred-errors-query: |
+  {
+    post {
+      id
+      ... @defer {
+        dataFetcherError
+      }
+      ... @defer { text }
+    }
+  }
+deferred-errors-query-2: '{ post { id ... @defer { dataAndError } ... @defer { text } } }'
+deferred-errors-query-3: |
+  {
+    post { id ... @defer { text } }
+    ... @defer { item(type: "NonExistingType") { id summary } }
+  }
+deferred-errors-query-4: '{ post { id ... @defer { text } ... @defer { coercionError } } }'
+deferred-errors-query-5: '{ post { id ... @defer { text } ... @defer { typeMismatchError } } }'
+deferred-errors-query-6: |
+  { post { id ... @defer { text } ... @defer { summary nonNullableError } } }
+item-defer-query-query: |
+  {
+    item(type: "%s") {
+      __typename id
+      ... on Item @defer { summary }
+      ... on Post { text }
+      ... on Page @defer { text }
+    }
+  }
+repeated-fragments-preserve-sibling-order-and-nested-defer-scope-schema: 'type Query { name: String }'
+repeated-fragments-preserve-sibling-order-and-nested-defer-scope-query: |
+  {
+      first: name
+      ...F @defer(label: "outer")
+      last: name
+      ...F
+  }
+  fragment F on Query {
+      middle: name
+      ... on Query @defer(label: "inner") { inner: name }
+      afterInner: name
+  }
+independent-deferred-fields-schema: 'type Query { immediate: String a: String b: String c: String }'
+deferred-fields-request-query: |
+  {
+      immediate
+      ... @defer(label: "A") { a }
+      ... @defer(label: "B") { b }
+      ... @defer(label: "C") { c }
+  }
+reactive-query-graph-ql-schema: 'type Query { value: String }'
+incremental-graph-ql-schema: |
+  type Query { post: Post! }
+  type Post { id: ID! summary: String! failure: String }

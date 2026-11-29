@@ -1,0 +1,1458 @@
+inputSchema: |-
+  directive @searchMeta(meta: FilterInput, enabled: Boolean) on FIELD | QUERY | VARIABLE_DEFINITION | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  scalar JSON
+
+  enum Sort {
+      ASC
+      DESC
+  }
+
+  interface Node {
+      id: ID
+  }
+
+  type SearchResult implements Node {
+      id: ID
+      child(filter: FilterInput): SearchResult
+  }
+
+  union SearchUnion = SearchResult
+
+  type Query {
+      search(
+          filter: FilterInput
+          filters: [FilterInput]
+          fallback: FilterInput
+          term: String
+          optional: String
+          count: Int
+          ratio: Float
+          flag: Boolean
+          enumArg: Sort
+          ids: [ID]
+          raw: JSON
+          requiredTerm: String
+          requiredFilter: FilterInput
+      ): SearchResult
+      node(filter: FilterInput): Node
+      lookup: SearchUnion
+  }
+
+  type Mutation {
+      update(term: String): SearchResult
+  }
+
+  type Subscription {
+      updates(term: String): SearchResult
+  }
+
+  input FilterInput {
+      term: String
+      nested: NestedInput
+      tags: [String]
+      ranges: [NestedInput]
+      sort: Sort
+      optional: String
+  }
+
+  input NestedInput {
+      min: Int
+      max: Int
+      flag: Boolean
+      child: FilterInput
+  }
+cases:
+  - id: 2037
+    name: can make a signature for a query
+    kind: signature
+    operation: Ouch
+    schema: multi
+    phase: before
+    requestError: true
+    query: {ref: shared-documents.yaml#signatures-2037-query}
+    expected: |
+      query Ouch($var1: String, $var2: Int) {
+        fieldX(accountBalance: 0, anotherArg: $var2, argToAVariable: $var1, avatar: {}, favouriteThings: [], likesIceCream: false, password: "")
+        fieldY {
+          innerFieldA
+          innerFieldB
+          innerFieldC
+        }
+        fieldZ
+        ...X
+      }
+
+      fragment X on SomeType {
+        fieldX(accountBalance: 0, avatar: {}, favouriteThings: [], likesIceCream: false, password: "")
+      }
+  - id: 2038
+    name: can make a privacy safe document for a query
+    kind: privacy
+    operation: Ouch
+    schema: multi
+    phase: before
+    requestError: true
+    query: {ref: shared-documents.yaml#signatures-2037-query}
+    expected: |
+      query Ouch($var1: String, $var2: Int) {
+        fieldX(accountBalance: 0, anotherArg: $var2, argToAVariable: $var1, avatar: {name : "", url : ""}, favouriteThings: ["", "", "", "", "", "", ""], likesIceCream: false, password: "")
+        fieldY {
+          innerFieldA
+          innerFieldB
+          innerFieldC
+        }
+        fieldZ
+        ...X
+      }
+
+      fragment X on SomeType {
+        fieldX(accountBalance: 0, avatar: {name : "", url : ""}, favouriteThings: ["", "", "", "", "", "", ""], likesIceCream: false, password: "")
+      }
+  - id: 2039
+    name: can do signature on queries with no name
+    kind: signature
+    operation: ''
+    schema: anonymous
+    phase: after
+    query: |-
+      {
+          allIssues(arg1 : "UGC", arg2 : 666) {
+              id
+          }
+      }
+    expected: |
+      {
+        allIssues(arg1: "", arg2: 0) {
+          id
+        }
+      }
+  - id: 2040
+    name: 'signature with input redacts #argumentDescription argument'
+    kind: input
+    operation: Test
+    schema: input
+    phase: after
+    query: |-
+      query Test {
+          search(term: "secret") {
+              id
+          }
+      }
+    expected: |
+      query Test {
+        search(term: "") {
+          id
+        }
+      }
+  - id: 2041
+    name: 'signature with input redacts #argumentDescription argument'
+    kind: input
+    operation: Test
+    schema: input
+    phase: after
+    query: |-
+      query Test {
+          search(count: 123) {
+              id
+          }
+      }
+    expected: |
+      query Test {
+        search(count: 0) {
+          id
+        }
+      }
+  - id: 2042
+    name: 'signature with input redacts #argumentDescription argument'
+    kind: input
+    operation: Test
+    schema: input
+    phase: after
+    query: |-
+      query Test {
+          search(ratio: 123.45) {
+              id
+          }
+      }
+    expected: |
+      query Test {
+        search(ratio: 0) {
+          id
+        }
+      }
+  - id: 2043
+    name: 'signature with input redacts #argumentDescription argument'
+    kind: input
+    operation: Test
+    schema: input
+    phase: after
+    query: |-
+      query Test {
+          search(flag: true) {
+              id
+          }
+      }
+    expected: |
+      query Test {
+        search(flag: false) {
+          id
+        }
+      }
+  - id: 2044
+    name: 'signature with input redacts #argumentDescription argument'
+    kind: input
+    operation: Test
+    schema: input
+    phase: after
+    query: |-
+      query Test {
+          search(enumArg: ASC) {
+              id
+          }
+      }
+    expected: |
+      query Test {
+        search(enumArg: REDACTED) {
+          id
+        }
+      }
+  - id: 2045
+    name: 'signature with input redacts #argumentDescription argument'
+    kind: input
+    operation: Test
+    schema: input
+    phase: after
+    query: |-
+      query Test {
+          search(ids: ["abc", "def"]) {
+              id
+          }
+      }
+    expected: |
+      query Test {
+        search(ids: ["", ""]) {
+          id
+        }
+      }
+  - id: 2046
+    name: 'signature with input redacts #argumentDescription argument'
+    kind: input
+    operation: Test
+    schema: input
+    phase: after
+    query: |-
+      query Test {
+          search(raw: { secret: "not inspected" }) {
+              id
+          }
+      }
+    expected: |
+      query Test {
+        search(raw: "") {
+          id
+        }
+      }
+  - id: 2047
+    name: signature with input keeps only supplied input object fields
+    kind: input
+    operation: Test
+    schema: input
+    phase: after
+    query: |-
+      query Test {
+          search(filter: { term: "secret", nested: { min: 1 } }) {
+              id
+          }
+      }
+    expected: |
+      query Test {
+        search(filter: {nested : {min : 0}, term : ""}) {
+          id
+        }
+      }
+  - id: 2048
+    name: signature with input preserves list item shapes
+    kind: input
+    operation: Test
+    schema: input
+    phase: after
+    query: |-
+      query Test {
+          search(filters: [{ term: "one" }, { nested: { flag: true } }]) {
+              id
+          }
+      }
+    expected: |
+      query Test {
+        search(filters: [{term : ""}, {nested : {flag : false}}]) {
+          id
+        }
+      }
+  - id: 2049
+    name: signature with input redacts literal single values supplied to list arguments
+    kind: input
+    operation: Test
+    schema: input
+    phase: after
+    query: |-
+      query Test {
+          search(ids: "abc") {
+              id
+          }
+      }
+    expected: |
+      query Test {
+        search(ids: "") {
+          id
+        }
+      }
+  - id: 2050
+    name: signature with input keeps literal null values
+    kind: input
+    operation: Test
+    schema: input
+    phase: after
+    query: |-
+      query Test {
+          search(term: null) {
+              id
+          }
+      }
+    expected: |
+      query Test {
+        search(term: null) {
+          id
+        }
+      }
+  - id: 2051
+    name: signature with input throws on malformed input object literals
+    kind: input
+    operation: Test
+    schema: input
+    phase: before
+    requestError: true
+    signatureError: true
+    query: |-
+      query Test {
+          search(filter: "secret") {
+              id
+          }
+      }
+    errors:
+      - input value for type 'FilterInput' must be an object
+  - id: 2052
+    name: signature with input redacts non null argument and variable values
+    kind: input
+    operation: Test
+    schema: required
+    phase: after
+    query: |-
+      query Test($filter: FilterInput!) {
+          search(requiredFilter: $filter, requiredTerm: "secret") {
+              id
+          }
+      }
+    expected: |
+      query Test($var1: FilterInput!) {
+        search(requiredFilter: {term : ""}, requiredTerm: "") {
+          id
+        }
+      }
+    variables:
+      filter:
+        term: secret
+  - id: 2053
+    name: signature with input omits an argument when its variable is absent
+    kind: input
+    operation: Test
+    schema: input
+    phase: after
+    query: |-
+      query Test($term: String) {
+          search(count: 1, term: $term) {
+              id
+          }
+      }
+    expected: |
+      query Test($var1: String) {
+        search(count: 0) {
+          id
+        }
+      }
+  - id: 2054
+    name: signature with input omits an input object field when its variable is absent
+    kind: input
+    operation: Test
+    schema: input
+    phase: after
+    query: |-
+      query Test($term: String) {
+          search(filter: { nested: { min: 1 }, term: $term }) {
+              id
+          }
+      }
+    expected: |
+      query Test($var1: String) {
+        search(filter: {nested : {min : 0}}) {
+          id
+        }
+      }
+  - id: 2055
+    name: signature with input redacts absent nested variable references as null
+    kind: input
+    operation: Test
+    schema: input
+    phase: after
+    query: |-
+      query Test($id: ID) {
+          search(ids: [$id]) {
+              id
+          }
+      }
+    expected: |
+      query Test($var1: ID) {
+        search(ids: [null]) {
+          id
+        }
+      }
+  - id: 2056
+    name: signature with input redacts null variables as explicit null values
+    kind: input
+    operation: Test
+    schema: input
+    phase: after
+    query: |-
+      query Test($term: String) {
+          search(term: $term) {
+              id
+          }
+      }
+    expected: |
+      query Test($var1: String) {
+        search(term: null) {
+          id
+        }
+      }
+    variables:
+      term: null
+  - id: 2057
+    name: signature with input expands variable values into redacted input shapes
+    kind: input
+    operation: Test
+    schema: input
+    phase: after
+    query: |-
+      query Test($filter: FilterInput, $filters: [FilterInput]) {
+          search(filter: $filter, filters: $filters) {
+              id
+          }
+      }
+    expected: |
+      query Test($var1: FilterInput, $var2: [FilterInput]) {
+        search(filter: {ranges : [{min : 0}, {flag : false}], sort : REDACTED, term : ""}, filters: [{term : ""}, {nested : {child : {term : ""}}}]) {
+          id
+        }
+      }
+    variables:
+      filter:
+        term: secret
+        ranges:
+          - min: 1
+          - flag: true
+        sort: DESC
+      filters:
+        - term: one
+        - nested:
+            child:
+              term: two
+  - id: 2058
+    name: signature with input expands singleton variable values into list shapes
+    kind: input
+    operation: Test
+    schema: input
+    phase: after
+    query: |-
+      query Test($ids: [ID]) {
+          search(ids: $ids) {
+              id
+          }
+      }
+    expected: |
+      query Test($var1: [ID]) {
+        search(ids: [""]) {
+          id
+        }
+      }
+    variables:
+      ids: abc
+  - id: 2060
+    name: signature with input redacts variable default values
+    kind: input
+    operation: Test
+    schema: input
+    phase: after
+    query: |-
+      query Test($filter: FilterInput = { term: "default", nested: { min: 1 } }) {
+          search(filter: $filter) {
+              id
+          }
+      }
+    expected: |
+      query Test($var1: FilterInput = {nested : {min : 0}, term : ""}) {
+        search(filter: {nested : {min : 0}, term : ""}) {
+          id
+        }
+      }
+    variables:
+      filter:
+        term: default
+        nested:
+          min: 1
+  - id: 2061
+    name: signature with input throws on unknown field arguments
+    kind: input
+    operation: Test
+    schema: input
+    phase: before
+    requestError: true
+    signatureError: true
+    query: |-
+      query Test {
+          search(unknownArg: { inner: "secret" }) {
+              id
+          }
+      }
+    errors:
+      - argument 'unknownArg' must be present in the schema
+  - id: 2062
+    name: signature with input throws on unknown fields
+    kind: input
+    operation: Test
+    schema: input
+    phase: before
+    requestError: true
+    signatureError: true
+    query: |-
+      query Test {
+          search {
+              missingField
+          }
+      }
+    errors:
+      - field 'SearchResult.missingField' must be present in the schema
+  - id: 2063
+    name: signature with input throws on unknown union fields
+    kind: input
+    operation: Test
+    schema: input
+    phase: before
+    requestError: true
+    signatureError: true
+    query: |-
+      query Test {
+          lookup {
+              ... on SearchUnion {
+                  missingField
+              }
+          }
+      }
+    errors:
+      - field 'SearchUnion.missingField' must be present in the schema
+  - id: 2064
+    name: signature with input throws on unknown input object fields
+    kind: input
+    operation: Test
+    schema: input
+    phase: before
+    requestError: true
+    signatureError: true
+    query: |-
+      query Test {
+          search(filter: { term: "secret", unknownField: "secret" }) {
+              id
+          }
+      }
+    errors:
+      - input object field 'FilterInput.unknownField' must be present in the schema
+  - id: 2065
+    name: signature with input throws on unknown directives
+    kind: input
+    operation: Test
+    schema: input
+    phase: before
+    requestError: true
+    signatureError: true
+    query: |-
+      query Test {
+          search @unknown(term: "secret") {
+              id
+          }
+      }
+    errors:
+      - directive '@unknown' must be present in the schema
+  - id: 2066
+    name: signature with input throws on unknown directive arguments
+    kind: input
+    operation: Test
+    schema: input
+    phase: before
+    requestError: true
+    signatureError: true
+    query: |-
+      query Test {
+          search @searchMeta(meta: { term: "secret" }, unknown: "secret") {
+              id
+          }
+      }
+    errors:
+      - argument 'unknown' must be present in the schema
+  - id: 2067
+    name: signature with input throws on unknown variable types
+    kind: input
+    operation: Test
+    schema: input
+    phase: before
+    requestError: true
+    signatureError: true
+    query: |-
+      query Test($filter: MissingInput) {
+          search(optional: "secret") {
+              id
+          }
+      }
+    errors:
+      - variable type
+      - must be present in the schema as an input type
+  - id: 2068
+    name: signature with input handles mutation and subscription root operation types
+    kind: input
+    operation: Test
+    schema: input
+    phase: after
+    query: 'mutation Test { update(term: "secret") { id } }'
+    expected: |
+      mutation Test {
+        update(term: "") {
+          id
+        }
+      }
+  - id: 2069
+    name: signature with input handles mutation and subscription root operation types
+    kind: input
+    operation: Test
+    schema: input
+    phase: after
+    query: 'subscription Test { updates(term: "secret") { id } }'
+    expected: |
+      subscription Test {
+        updates(term: "") {
+          id
+        }
+      }
+  - id: 2070
+    name: signature with input handles inline fragments without type conditions
+    kind: input
+    operation: Test
+    schema: input
+    phase: after
+    query: |-
+      query Test {
+          search(term: "root") {
+              ... {
+                  child(filter: { term: "secret" }) {
+                      id
+                  }
+              }
+          }
+      }
+    expected: |
+      query Test {
+        search(term: "") {
+          ... {
+            child(filter: {term : ""}) {
+              id
+            }
+          }
+        }
+      }
+  - id: 2071
+    name: signature with input throws on unknown inline fragment type conditions
+    kind: input
+    operation: Test
+    schema: input
+    phase: before
+    requestError: true
+    signatureError: true
+    query: |-
+      query Test {
+          node(filter: { term: "root" }) {
+              ... on MissingType {
+                  child(filter: { term: "secret" }) {
+                      id
+                  }
+              }
+          }
+      }
+    errors:
+      - inline fragment type condition 'MissingType' must be present in the schema as an output type
+  - id: 2072
+    name: signature with input throws on unknown fragment definition type conditions
+    kind: input
+    operation: Test
+    schema: input
+    phase: before
+    requestError: true
+    signatureError: true
+    query: |-
+      query Test {
+          node(filter: { term: "root" }) {
+              ...UnknownFields
+          }
+      }
+
+      fragment UnknownFields on MissingType {
+          fragmentAlias: child(filter: { term: "fragment" }) {
+              id
+          }
+      }
+    errors:
+      - fragment type condition 'MissingType' must be present in the schema as an output type
+  - id: 2073
+    name: signature with input sorts unnamed executable operation selections and fragments
+    kind: input
+    operation: ''
+    schema: input
+    phase: before
+    requestError: true
+    query: |-
+      {
+          search(term: "secret") {
+              ... on SearchResult {
+                  id
+              }
+              ... {
+                  child {
+                      id
+                  }
+              }
+              ...ZFields
+              ...AFields
+              alias: child(filter: { term: "child" }) {
+                  id
+              }
+              id
+          }
+      }
+
+      fragment ZFields on SearchResult {
+          id
+      }
+
+      fragment AFields on SearchResult {
+          child(filter: { nested: { max: 2, min: 1 } }) {
+              id
+          }
+      }
+    expected: |
+      {
+        search(term: "") {
+          child(filter: {term : ""}) {
+            id
+          }
+          id
+          ...AFields
+          ...ZFields
+          ... {
+            child {
+              id
+            }
+          }
+          ... on SearchResult {
+            id
+          }
+        }
+      }
+
+      fragment AFields on SearchResult {
+        child(filter: {nested : {max : 0, min : 0}}) {
+          id
+        }
+      }
+
+      fragment ZFields on SearchResult {
+        id
+      }
+  - id: 2074
+    name: signature with input handles query root introspection fields
+    kind: input
+    operation: Test
+    schema: input
+    phase: after
+    query: |-
+      query Test {
+          __type(name: "SearchResult") {
+              name
+          }
+          __schema {
+              queryType {
+                  name
+              }
+          }
+      }
+    expected: |
+      query Test {
+        __schema {
+          queryType {
+            name
+          }
+        }
+        __type(name: "") {
+          name
+        }
+      }
+  - id: 2075
+    name: signature with input sorter sorts field arguments by name
+    kind: input
+    operation: Test
+    schema: input
+    phase: after
+    query: |-
+      query Test {
+          search(term: "secret", count: 12) {
+              id
+          }
+      }
+    expected: |
+      query Test {
+        search(count: 0, term: "") {
+          id
+        }
+      }
+  - id: 2076
+    name: signature with input sorter sorts directives and directive arguments by name
+    kind: input
+    operation: Test
+    schema: input
+    phase: after
+    query: |-
+      query Test {
+          search @skip(if: true) @searchMeta(meta: { term: "field" }, enabled: true) @include(if: true) {
+              id
+          }
+      }
+    expected: |
+      query Test {
+        search @include(if: false) @searchMeta(enabled: false, meta: {term : ""}) @skip(if: false) {
+          id
+        }
+      }
+  - id: 2077
+    name: signature with input sorter sorts input object fields recursively
+    kind: input
+    operation: Test
+    schema: input
+    phase: after
+    query: |-
+      query Test {
+          search(filter: {
+              term: "filter"
+              nested: { min: 1, max: 2 }
+              ranges: [{ min: 3, max: 4 }, { flag: true }]
+              tags: ["b", "a"]
+          }) {
+              id
+          }
+      }
+    expected: |
+      query Test {
+        search(filter: {nested : {max : 0, min : 0}, ranges : [{max : 0, min : 0}, {flag : false}], tags : ["", ""], term : ""}) {
+          id
+        }
+      }
+  - id: 2078
+    name: signature with input sorter sorts variable definition directives and default object fields
+    kind: input
+    operation: Test
+    schema: input
+    phase: before
+    requestError: true
+    query: |-
+      query Test(
+          $filter: FilterInput = {
+              term: "default"
+              nested: { min: 1, max: 2 }
+          } @skip(if: true) @searchMeta(meta: { term: "variable", nested: { min: 1, max: 2 } }, enabled: true) @include(if: true)
+      ) {
+          search(filter: $filter) {
+              id
+          }
+      }
+    expected: |
+      query Test($var1: FilterInput = {nested : {max : 0, min : 0}, term : ""}@include(if: false) @searchMeta(enabled: false, meta: {nested : {max : 0, min : 0}, term : ""}) @skip(if: false)) {
+        search {
+          id
+        }
+      }
+  - id: 2079
+    name: signature with input sorter sorts mutation selections
+    kind: input
+    operation: Test
+    schema: input
+    phase: before
+    requestError: true
+    query: |-
+      mutation Test {
+          update(term: "secret") {
+              ...ZFields
+              id
+              child(filter: { term: "child" }) {
+                  id
+              }
+              ...AFields
+          }
+      }
+
+      fragment ZFields on SearchResult {
+          id
+      }
+
+      fragment AFields on SearchResult {
+          child(filter: { nested: { min: 1, max: 2 } }) {
+              id
+          }
+          id
+      }
+    expected: |
+      mutation Test {
+        update(term: "") {
+          child(filter: {term : ""}) {
+            id
+          }
+          id
+          ...AFields
+          ...ZFields
+        }
+      }
+
+      fragment AFields on SearchResult {
+        child(filter: {nested : {max : 0, min : 0}}) {
+          id
+        }
+        id
+      }
+
+      fragment ZFields on SearchResult {
+        id
+      }
+  - id: 2080
+    name: signature with input sorter sorts subscription selections
+    kind: input
+    operation: Test
+    schema: input
+    phase: after
+    query: |-
+      subscription Test {
+          updates(term: "secret") {
+              id
+              child(filter: { term: "child" }) {
+                  id
+              }
+          }
+      }
+    expected: |
+      subscription Test {
+        updates(term: "") {
+          child(filter: {term : ""}) {
+            id
+          }
+          id
+        }
+      }
+  - id: 2081
+    name: signature with input can retain fragments when no operation matches
+    kind: input
+    operation: DoesNotExist
+    schema: input
+    phase: before
+    requestError: true
+    query: |-
+      query Test {
+          search(term: "not selected") {
+              id
+          }
+      }
+
+      fragment MissingFields on SearchResult {
+          child(filter: { term: "secret" }) {
+              id
+          }
+      }
+    expected: |
+      fragment MissingFields on SearchResult {
+        child(filter: {term : ""}) {
+          id
+        }
+      }
+  - id: 2082
+    name: signature with input handles directives fragments aliases and operation pruning together
+    kind: input
+    operation: Test
+    schema: input
+    phase: before
+    requestError: true
+    query: |-
+      query Test($filter: FilterInput) @searchMeta(meta: { term: "operation" }, enabled: true) {
+          alias: node(filter: { term: "root" }) {
+              ...ResultFields @searchMeta(meta: { term: "spread" })
+              ... on SearchResult @searchMeta(meta: { term: "inline" }) {
+                  child(filter: $filter) @searchMeta(meta: { nested: { min: 1 } }, enabled: false) {
+                      id
+                  }
+              }
+          }
+      }
+
+      query Other {
+          search(term: "not selected") {
+              id
+          }
+      }
+
+      fragment ResultFields on SearchResult {
+          child(filter: { nested: { min: 1 } }) {
+              id
+          }
+      }
+    expected: |
+      query Test($var1: FilterInput) @searchMeta(enabled: false, meta: {term : ""}) {
+        node(filter: {term : ""}) {
+          ...ResultFields@searchMeta(meta: {term : ""})
+          ... on SearchResult @searchMeta(meta: {term : ""}) {
+            child(filter: {nested : {child : {term : ""}}}) @searchMeta(enabled: false, meta: {nested : {min : 0}}) {
+              id
+            }
+          }
+        }
+      }
+
+      fragment ResultFields on SearchResult {
+        child(filter: {nested : {min : 0}}) {
+          id
+        }
+      }
+    variables:
+      filter:
+        nested:
+          child:
+            term: variable
+  - id: 2083
+    name: signature with input result collects field and input coordinates
+    kind: input
+    operation: Test
+    schema: input
+    phase: after
+    query: |-
+      query Test($filter: FilterInput) {
+          search(filter: $filter, term: "secret") {
+              id
+          }
+      }
+    coordinates:
+      - property: fieldCoordinates
+        values:
+          - Query.search
+          - SearchResult.id
+      - property: fieldArgumentCoordinates
+        values:
+          - Query.search(filter:)
+          - Query.search(term:)
+      - property: inputObjectFieldCoordinates
+        values:
+          - FilterInput.nested
+          - FilterInput.term
+          - NestedInput.min
+      - property: usedDirectives
+      - property: directiveArgumentCoordinates
+    variables:
+      filter:
+        term: variable
+        nested:
+          min: 1
+  - id: 2084
+    name: signature with input result collects used directives and directive arguments
+    kind: input
+    operation: Test
+    schema: input
+    phase: after
+    query: |-
+      query Test($include: Boolean!, $meta: FilterInput) @searchMeta(meta: { term: "operation" }, enabled: true) {
+          search(term: "secret") @include(if: $include) @searchMeta(meta: $meta) {
+              id
+          }
+      }
+    coordinates:
+      - property: usedDirectives
+        values:
+          - '@include'
+          - '@searchMeta'
+      - property: directiveArgumentCoordinates
+        values:
+          - '@include(if:)'
+          - '@searchMeta(enabled:)'
+          - '@searchMeta(meta:)'
+      - property: inputObjectFieldCoordinates
+        values:
+          - FilterInput.nested
+          - FilterInput.term
+          - NestedInput.min
+    variables:
+      include: true
+      meta:
+        nested:
+          min: 1
+  - id: 2085
+    name: signature with input result collects variable definition directives
+    kind: input
+    operation: Test
+    schema: input
+    phase: after
+    query: |-
+      query Test($term: String @searchMeta(meta: { term: "variable" })) {
+          search(term: $term) {
+              id
+          }
+      }
+    coordinates:
+      - property: fieldCoordinates
+        values:
+          - Query.search
+          - SearchResult.id
+      - property: usedDirectives
+        values:
+          - '@searchMeta'
+      - property: directiveArgumentCoordinates
+        values:
+          - '@searchMeta(meta:)'
+      - property: fieldArgumentCoordinates
+      - property: inputObjectFieldCoordinates
+        values:
+          - FilterInput.term
+  - id: 2086
+    name: signature with input result collects used fragment references once
+    kind: input
+    operation: Test
+    schema: input
+    phase: before
+    requestError: true
+    query: |-
+      query Test {
+          node(filter: { term: "root" }) {
+              ...ResultFields
+              ...ResultFields
+          }
+      }
+
+      fragment ResultFields on SearchResult @searchMeta(meta: { term: "fragment" }) {
+          child(filter: { nested: { flag: true } }) @skip(if: false) {
+              id
+          }
+      }
+    coordinates:
+      - property: fieldCoordinates
+        values:
+          - Query.node
+          - SearchResult.child
+          - SearchResult.id
+      - property: usedDirectives
+        values:
+          - '@searchMeta'
+          - '@skip'
+      - property: fieldArgumentCoordinates
+        values:
+          - Query.node(filter:)
+          - SearchResult.child(filter:)
+      - property: directiveArgumentCoordinates
+        values:
+          - '@searchMeta(meta:)'
+          - '@skip(if:)'
+      - property: inputObjectFieldCoordinates
+        values:
+          - FilterInput.nested
+          - FilterInput.term
+          - NestedInput.flag
+  - id: 2087
+    name: signature with input result does not collect unreferenced fragment references
+    kind: input
+    operation: Test
+    schema: input
+    phase: before
+    requestError: true
+    query: |-
+      query Test {
+          search {
+              id
+          }
+      }
+
+      fragment UnusedFields on SearchResult @searchMeta(meta: { nested: { max: 1 } }) {
+          child(filter: { nested: { flag: true } }) {
+              id
+          }
+      }
+    coordinates:
+      - property: fieldCoordinates
+        values:
+          - Query.search
+          - SearchResult.id
+      - property: usedDirectives
+      - property: fieldArgumentCoordinates
+      - property: directiveArgumentCoordinates
+      - property: inputObjectFieldCoordinates
+  - id: 2088
+    name: signature with input result throws on unknown reference definitions
+    kind: input
+    operation: Test
+    schema: input
+    phase: before
+    requestError: true
+    signatureError: true
+    query: |-
+      query Test {
+          search(unknownArg: { term: "secret" }) @unknown(meta: { term: "secret" }) {
+              id
+          }
+      }
+  - id: 2089
+    name: signature with input result omits absent variable reference coordinates
+    kind: input
+    operation: Test
+    schema: input
+    phase: after
+    query: |-
+      query Test($term: String) {
+          search(count: 1, term: $term) {
+              id
+          }
+      }
+    coordinates:
+      - property: fieldCoordinates
+        values:
+          - Query.search
+          - SearchResult.id
+      - property: fieldArgumentCoordinates
+        values:
+          - Query.search(count:)
+      - property: inputObjectFieldCoordinates
+  - id: 2090
+    name: signature with input result ignores introspection fields but collects their directives
+    kind: input
+    operation: Test
+    schema: input
+    phase: after
+    query: |-
+      query Test($include: Boolean!) {
+          search {
+              __typename @include(if: $include)
+              id
+          }
+      }
+    coordinates:
+      - property: fieldCoordinates
+        values:
+          - Query.search
+          - SearchResult.id
+      - property: usedDirectives
+        values:
+          - '@include'
+      - property: directiveArgumentCoordinates
+        values:
+          - '@include(if:)'
+    variables:
+      include: true
+  - id: 2091
+    name: signature with input result throws on unknown directive arguments
+    kind: input
+    operation: Test
+    schema: input
+    phase: before
+    requestError: true
+    signatureError: true
+    query: |-
+      query Test {
+          search @searchMeta(meta: { term: "secret" }, unknown: "secret") {
+              id
+          }
+      }
+    errors:
+      - argument 'unknown' must be present in the schema
+  - id: 2092
+    name: signature with input result ignores missing and recursive fragment references
+    kind: input
+    operation: Test
+    schema: input
+    phase: before
+    requestError: true
+    query: |-
+      query Test {
+          search {
+              ...Missing @include(if: true)
+              ...A
+          }
+      }
+
+      fragment A on SearchResult {
+          id
+          ...B
+      }
+
+      fragment B on SearchResult {
+          child {
+              ...A
+          }
+      }
+    coordinates:
+      - property: fieldCoordinates
+        values:
+          - Query.search
+          - SearchResult.child
+          - SearchResult.id
+      - property: usedDirectives
+        values:
+          - '@include'
+      - property: directiveArgumentCoordinates
+        values:
+          - '@include(if:)'
+  - id: 2093
+    name: signature with input result throws on non selectable type conditions
+    kind: input
+    operation: Test
+    schema: input
+    phase: before
+    requestError: true
+    signatureError: true
+    query: |-
+      query Test {
+          search {
+              ...InputFields
+              ... on FilterInput {
+                  term
+              }
+              id
+          }
+      }
+
+      fragment InputFields on FilterInput {
+          term
+      }
+    errors:
+      - inline fragment type condition 'FilterInput' must be present in the schema as an output type
+  - id: 2094
+    name: signature with input result collects interface and union field references
+    kind: input
+    operation: Test
+    schema: input
+    phase: after
+    query: |-
+      query Test {
+          lookup {
+              ... on SearchUnion {
+                  ... on SearchResult {
+                      id
+                  }
+              }
+          }
+          node(filter: { term: "secret" }) {
+              ... on Node {
+                  id
+              }
+          }
+      }
+    coordinates:
+      - property: fieldCoordinates
+        values:
+          - Node.id
+          - Query.lookup
+          - Query.node
+          - SearchResult.id
+      - property: fieldArgumentCoordinates
+        values:
+          - Query.node(filter:)
+      - property: inputObjectFieldCoordinates
+        values:
+          - FilterInput.term
+  - id: 2095
+    name: signature with input result can be transformed
+    kind: input
+    operation: Test
+    schema: input
+    phase: after
+    transform: true
+    query: |-
+      query Test {
+          search {
+              id
+          }
+      }
+  - id: 2096
+    name: signature and privacy safe queries drop executable descriptions
+    kind: both
+    operation: Test
+    schema: input
+    phase: after
+    query: |-
+      "operation note 4111 1111 1111 1111"
+      query Test("variable note hunter2" $term: String) {
+          search(term: $term) {
+              ...Result
+          }
+      }
+
+      """
+      fragment note secretPicture
+      """
+      fragment Result on SearchResult {
+          id
+      }
+    expected: |
+      query Test($var1: String) {
+        search(term: $var1) {
+          ...Result
+        }
+      }
+
+      fragment Result on SearchResult {
+        id
+      }
+  - id: 2097
+    name: signature with input drops executable descriptions
+    kind: input
+    operation: Test
+    schema: input
+    phase: after
+    query: |-
+      "operation note 4111 1111 1111 1111"
+      query Test("variable note hunter2" $term: String) {
+          search(term: $term) {
+              ...Result
+          }
+      }
+
+      """
+      fragment note secretPicture
+      """
+      fragment Result on SearchResult {
+          id
+      }
+    expected: |
+      query Test($var1: String) {
+        search(term: "") {
+          ...Result
+        }
+      }
+
+      fragment Result on SearchResult {
+        id
+      }
+    variables:
+      term: secret

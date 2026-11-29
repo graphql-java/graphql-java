@@ -1,0 +1,243 @@
+case268-schema: |
+  type Query {
+     find(id: String!): Node
+  }
+
+  interface Node {
+    id: ID!
+  }
+
+  interface Resource implements Node {
+    id: ID!
+    url: String
+  }
+case270-schema: |
+  type Query {
+     find(id: String!): Node
+  }
+
+  interface Node {
+    id: ID!
+  }
+
+  interface Resource implements Node {
+    id: ID!
+    url: String
+  }
+
+  interface Image implements Resource & Node {
+    id: ID!
+    url: String
+    thumbnail: String
+  }
+case271-schema: |
+  type Query {
+     find(id: String!): Node
+  }
+
+  interface Node {
+    id: ID!
+  }
+
+  interface Resource implements Node {
+    id: ID!
+    url: String
+  }
+
+  type Image implements Resource & Node {
+    id: ID!
+    url: String
+    thumbnail: String
+  }
+case275-schema: |
+  type Query {
+     find(id: String!): Node
+  }
+
+  interface Node {
+    id: ID!
+  }
+
+  interface Resource {
+    url: String
+  }
+
+  extend interface Resource implements Node {
+      id: ID!
+  }
+case277-schema: |
+  type Query {
+     find(id: String!): Node
+  }
+
+  interface Node {
+    id: ID!
+  }
+
+  interface Resource implements Node {
+    id: ID!
+    url: String
+  }
+
+  type Image {
+      thumbnail: String!
+  }
+
+  extend type Image implements Node & Resource {
+      id: ID!
+      url: String
+  }
+case279-schema: |
+  type Query {
+     find(id: String!): Node
+  }
+
+  interface Node {
+    id: ID!
+  }
+
+  interface Resource implements Node {
+    id: ID!
+    url: String
+  }
+
+  interface Image {
+      thumbnail: String!
+  }
+
+  extend interface Image implements Node & Resource {
+      id: ID!
+      url: String
+  }
+case283-schema: |
+  type Query {
+     find(id: String!): Interface1
+  }
+
+  interface Interface1 implements Interface2 {
+    field1: String
+    field2: String
+  }
+
+  interface Interface2  {
+    field2: String
+  }
+
+  interface Interface3 {
+    field3: String
+  }
+
+  extend interface Interface2 implements Interface3 {
+    field3: String
+  }
+
+  extend interface Interface1 implements Interface3 {
+    field3: String
+  }
+case284-schema: |
+  type Query {
+     find(id: String!): Interface1
+  }
+
+  interface Interface1 {
+    field1: String
+    field2: String
+  }
+
+  interface Interface2  {
+    field2: String
+  }
+
+  extend interface Interface1 implements Interface2
+case285-schema: |
+  type Query {
+     find(id: String!): Interface1
+  }
+
+  interface Interface1 implements Interface2 {
+    field1: String
+  }
+
+  interface Interface2  {
+    field2: String
+  }
+
+  extend interface Interface1 {
+    field2: String
+  }
+case290-schema: |
+  type Query {
+     find(id: String!): Node
+  }
+
+  interface Node {
+    id: ID
+  }
+
+  interface Resource implements Node {
+    url: String
+    id: ID!
+  }
+case291-schema: |
+  type Query {
+     find(id: String!): Node
+  }
+
+  interface Node {
+    id: ID
+  }
+
+  interface Resource {
+    url: String
+  }
+
+  extend interface Resource implements Node {
+      id: ID!
+  }
+case298-schema: |
+  type Query {
+     find: [Node]
+  }
+
+  interface Node {
+    id: ID!
+  }
+
+  interface Resource implements Node {
+    id: ID!
+    url: String
+  }
+
+  type Image implements Resource & Node {
+    id: ID!
+    url: String
+    thumbnail: String
+  }
+
+  type File implements Resource & Node {
+    id: ID!
+    url: String
+    path: String
+  }
+case299-schema: |
+  interface Node1 {
+    id1: String
+  }
+
+  interface Node2 {
+    id2: String
+  }
+
+  interface Resource implements Node1 & Node2 {
+    id1: String
+    id2: String
+  }
+
+  type Image implements Node1 & Node2 & Resource {
+    id1: String
+    id2: String
+  }
+
+  type Query {
+    image: Image
+  }

@@ -1,0 +1,11 @@
+document: |+
+  schema { query: Query }
+  directive @marker on FIELD
+  type Query { field(arg: Int): String }
+  input Input { value: String }
+  scalar Custom
+  interface Named { name: String }
+  enum Choice { FIRST }
+  union Search = Query
+
+...

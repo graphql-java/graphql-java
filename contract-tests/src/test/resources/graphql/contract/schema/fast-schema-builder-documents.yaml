@@ -1,0 +1,689 @@
+case3072-schema: |
+  type Query {
+      user: User
+  }
+  type User {
+      name: String
+  }
+case3073-schema: |
+  type Query {
+      user: User
+  }
+  type Mutation {
+      createUser: User
+  }
+  type Subscription {
+      userCreated: User
+  }
+  type User {
+      name: String
+  }
+case3074-schema: |
+  type Query {
+      user: User
+  }
+  type User {
+      name: String
+      address: Address
+  }
+  type Address {
+      city: String
+  }
+case3075-schema: |
+  type Query {
+      node: Node
+  }
+  interface Node {
+      id: ID
+  }
+  type User implements Node {
+      id: ID
+      name: String
+  }
+case3076-schema: |
+  type Query {
+      status: Status
+      search(input: SearchInput): String
+  }
+  enum Status {
+      ACTIVE
+      INACTIVE
+  }
+  input SearchInput {
+      query: String
+  }
+case3077-schema: |
+  schema {
+      query: MyQuery
+      mutation: MyMutation
+  }
+  type MyQuery {
+      value: String
+  }
+  type MyMutation {
+      setValue: String
+  }
+  type Helper {
+      data: String
+  }
+case3078-schema: |
+  type Query {
+      user: User
+      search(input: SearchInput): SearchResult
+      status: Status
+      timestamp: DateTime
+  }
+
+  type Mutation {
+      updateUser(input: UserInput): User
+  }
+
+  type Subscription {
+      userUpdated: User
+  }
+
+  interface Node {
+      id: ID!
+  }
+
+  type User implements Node {
+      id: ID!
+      name: String!
+      posts: [Post!]!
+  }
+
+  type Post implements Node {
+      id: ID!
+      title: String!
+      author: User!
+  }
+
+  union SearchResult = User | Post
+
+  enum Status {
+      ACTIVE
+      INACTIVE
+      PENDING
+  }
+
+  scalar DateTime
+
+  input UserInput {
+      name: String!
+      status: Status
+  }
+
+  input SearchInput {
+      query: String!
+      limit: Int
+  }
+case3079-schema: |
+  type Query {
+      person: Person
+  }
+
+  type Person {
+      name: String!
+      friends: [Person!]!
+      bestFriend: Person
+  }
+case3080-schema: |
+  type Query {
+      data: Level1
+  }
+
+  type Level1 {
+      value: String!
+      nested: Level2
+  }
+
+  type Level2 {
+      value: String!
+      nested: Level3
+  }
+
+  type Level3 {
+      value: String!
+      nested: Level4
+  }
+
+  type Level4 {
+      value: String!
+      items: [Level1!]!
+  }
+case3081-schema: |
+  type Query {
+      getValue: String
+  }
+
+  type Mutation {
+      setValue(value: String!): String
+      deleteValue: Boolean
+  }
+
+  type Subscription {
+      valueChanged: String
+      valueDeleted: Boolean
+  }
+case3082-schema: |
+  directive @auth(requires: Role = ADMIN) on FIELD_DEFINITION
+  directive @cache(ttl: Int!) on FIELD_DEFINITION
+  directive @deprecated(reason: String = "No longer supported") on FIELD_DEFINITION
+
+  enum Role {
+      ADMIN
+      USER
+      GUEST
+  }
+
+  type Query {
+      publicField: String
+      protectedField: String @auth(requires: ADMIN)
+      cachedField: String @cache(ttl: 300)
+  }
+case3083-schema: |
+  directive @entity(tableName: String!) on OBJECT
+  directive @deprecated(reason: String) on ENUM | ENUM_VALUE
+
+  type Query {
+      user: User
+      status: Status
+  }
+
+  type User @entity(tableName: "users") {
+      id: ID!
+      name: String!
+  }
+
+  enum Status @deprecated(reason: "Use StatusV2") {
+      ACTIVE @deprecated(reason: "Use ENABLED")
+      INACTIVE
+  }
+case3084-schema: |
+  schema @link(url: "https://example.com/spec") {
+      query: Query
+  }
+
+  directive @link(url: String!) on SCHEMA
+
+  type Query {
+      value: String
+  }
+case3085-schema: |
+  type Query {
+      value: String
+  }
+case3086-schema: |
+  directive @meta(info: String!) on OBJECT | FIELD_DEFINITION | ARGUMENT_DEFINITION | INTERFACE | UNION | ENUM | INPUT_OBJECT | INPUT_FIELD_DEFINITION
+
+  type Query {
+      search(
+          query: String! @meta(info: "Search query")
+          limit: Int @meta(info: "Result limit")
+      ): SearchResult @meta(info: "Search results")
+  }
+
+  type User @meta(info: "User type") {
+      name: String! @meta(info: "User name")
+  }
+
+  type Post @meta(info: "Post type") {
+      title: String! @meta(info: "Post title")
+  }
+
+  union SearchResult @meta(info: "Search result union") = User | Post
+
+  interface Node @meta(info: "Node interface") {
+      id: ID! @meta(info: "Node ID")
+  }
+
+  enum Status @meta(info: "Status enum") {
+      ACTIVE
+      INACTIVE
+  }
+
+  input UserInput @meta(info: "User input") {
+      name: String! @meta(info: "Input name")
+  }
+case3087-schema: |
+  directive @tag(name: String!) repeatable on FIELD_DEFINITION
+
+  type Query {
+      value: String @tag(name: "public") @tag(name: "cached")
+  }
+case3089-schema: |
+  type Query {
+      entity: Entity
+  }
+
+  interface Entity {
+      id: String
+  }
+
+  type Zebra implements Entity {
+      id: String
+      stripes: String
+  }
+
+  type Aardvark implements Entity {
+      id: String
+      tongue: String
+  }
+
+  type Meerkat implements Entity {
+      id: String
+      burrow: String
+  }
+case3090-schema: |
+  type Query {
+      node: Node
+      named: Named
+  }
+
+  interface Node {
+      id: String
+  }
+
+  interface Named {
+      name: String
+  }
+
+  type User implements Node & Named {
+      id: String
+      name: String
+      email: String
+  }
+
+  type Product implements Node & Named {
+      id: String
+      name: String
+      price: Float
+  }
+
+  type Comment implements Node {
+      id: String
+      text: String
+  }
+case3091-schema: |
+  type Query {
+      node: Node
+      namedNode: NamedNode
+  }
+
+  interface Node {
+      id: String
+  }
+
+  interface NamedNode implements Node {
+      id: String
+      name: String
+  }
+
+  type Person implements NamedNode & Node {
+      id: String
+      name: String
+      age: Int
+  }
+
+  type Organization implements NamedNode & Node {
+      id: String
+      name: String
+      address: String
+  }
+
+  type Document implements Node {
+      id: String
+      title: String
+  }
+case3092-schema: |
+  type Query {
+      entity: Entity
+      timestamped: Timestamped
+      versioned: Versioned
+  }
+
+  interface Entity {
+      id: String
+  }
+
+  interface Timestamped {
+      createdAt: String
+      updatedAt: String
+  }
+
+  interface Versioned {
+      version: Int
+  }
+
+  type Article implements Entity & Timestamped & Versioned {
+      id: String
+      createdAt: String
+      updatedAt: String
+      version: Int
+      title: String
+  }
+
+  type BasicEntity implements Entity {
+      id: String
+  }
+case3093-schema: |
+  type Query {
+      animal: Animal
+  }
+
+  interface Animal {
+      name: String
+  }
+
+  type Zebra implements Animal {
+      name: String
+  }
+
+  type Yak implements Animal {
+      name: String
+  }
+
+  type Wolf implements Animal {
+      name: String
+  }
+
+  type Elephant implements Animal {
+      name: String
+  }
+
+  type Dog implements Animal {
+      name: String
+  }
+
+  type Cat implements Animal {
+      name: String
+  }
+
+  type Bear implements Animal {
+      name: String
+  }
+
+  type Aardvark implements Animal {
+      name: String
+  }
+case3094-schema: |
+  type Query {
+      unused: Unused
+      value: String
+  }
+
+  interface Unused {
+      id: String
+  }
+case3096-schema: |
+  scalar CustomScalar
+
+  type Query {
+      value: CustomScalar
+  }
+case3097-schema: |
+  enum Status {
+      ACTIVE
+      INACTIVE
+  }
+
+  type Query {
+      status: Status
+  }
+case3099-schema: |
+  type Query {
+      value: String
+  }
+
+  type Mutation {
+      setValue(input: String): String
+  }
+
+  type Subscription {
+      valueChanged: String
+  }
+case3101-schema: |
+  """
+  %s
+  """
+  schema {
+      query: Query
+  }
+
+  type Query {
+      value: String
+  }
+case3102-schema: |
+  type Query {
+      value: String
+  }
+
+  type Mutation {
+      setValue(input: String): String
+  }
+case3103-schema: |
+  scalar Scalar1
+  scalar Scalar2
+
+  type Query {
+      value1: Scalar1
+      value2: Scalar2
+  }
+case3104-schema: |
+  enum Status {
+      ACTIVE
+      INACTIVE
+  }
+
+  enum Role {
+      ADMIN
+      USER
+  }
+
+  type Query {
+      status: Status
+      role: Role
+  }
+case3108-schema: |
+  type Query {
+      person: Person
+  }
+
+  type Person {
+      name: String
+  }
+case3109-schema: |
+  type Query {
+      item: Item!
+  }
+
+  type Item {
+      id: String
+  }
+case3110-schema: |
+  type Query {
+      users: [User]
+  }
+
+  type User {
+      name: String
+  }
+case3111-schema: |
+  type Query {
+      search(filter: FilterInput): Result
+  }
+
+  input FilterInput {
+      status: String
+  }
+
+  type Result {
+      value: String
+  }
+case3112-schema: |
+  type Query {
+      node: Node
+  }
+
+  interface Node {
+      owner: User
+  }
+
+  type User {
+      name: String
+  }
+case3113-schema: |
+  type Query {
+      searchable: Searchable
+  }
+
+  interface Searchable {
+      search(filter: FilterInput): String
+  }
+
+  input FilterInput {
+      active: Boolean
+  }
+case3114-schema: |
+  type Query {
+      pet: Pet
+  }
+
+  union Pet = Cat | Dog
+
+  type Cat {
+      meow: String
+  }
+
+  type Dog {
+      bark: String
+  }
+case3115-schema: |
+  type Query {
+      createEvent(input: EventInput): String
+  }
+
+  input EventInput {
+      name: String
+      startDate: DateTime
+  }
+
+  scalar DateTime
+case3116-schema: |
+  type Query {
+      createUser(input: UserInput): String
+  }
+
+  input UserInput {
+      name: String
+      address: AddressInput
+  }
+
+  input AddressInput {
+      street: String
+      city: String
+  }
+case3117-schema: |
+  type Query {
+      value: String
+  }
+
+  directive @bar(arg: Foo) on FIELD
+
+  scalar Foo
+case3118-schema: |
+  type Query {
+      value: String
+  }
+
+  directive @log(level: LogLevel) on FIELD
+
+  enum LogLevel {
+      DEBUG
+      INFO
+      WARN
+      ERROR
+  }
+case3119-schema: |
+  type Query {
+      value: String
+  }
+
+  directive @config(settings: ConfigInput) on FIELD
+
+  input ConfigInput {
+      enabled: Boolean
+  }
+case3120-schema: |
+  directive @config(value: String) on SCHEMA
+
+  type Query {
+      value: String
+  }
+
+  schema @config(value: "test") {
+      query: Query
+  }
+case3121-schema: |
+  directive @myDir(arg: String) on ENUM
+
+  type Query {
+      status: Status
+  }
+
+  enum Status @myDir(arg: "value") {
+      ACTIVE
+  }
+case3122-schema: |
+  directive @fieldMeta(info: String) on FIELD_DEFINITION
+
+  type Query {
+      value: String @fieldMeta(info: "metadata")
+  }
+case3123-schema: |
+  type Query {
+      outer: Outer
+  }
+
+  type Outer {
+      inner: [Inner!]!
+  }
+
+  type Inner {
+      value: String
+  }
+case3124-schema: |
+  type Query {
+      person: Person
+  }
+
+  type Person {
+      name: String
+      friend: Person
+  }
+case3125-schema: |
+  type Query {
+      node(id: String): Node
+      search(filter: FilterInput): [SearchResult]
+  }
+
+  interface Node {
+      id: String
+  }
+
+  input FilterInput {
+      active: Boolean
+  }
+
+  type User implements Node {
+      id: String
+      name: String
+  }
+
+  type Post implements Node {
+      id: String
+      title: String
+      author: User
+  }
+
+  union SearchResult = User | Post

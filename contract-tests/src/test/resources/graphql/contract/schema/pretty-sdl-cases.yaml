@@ -1,0 +1,382 @@
+cases:
+  - id: 2193
+    tabs: false
+    source: |2
+
+      # before description
+      """ Description """
+      # before def #1
+      # before def #2
+      type Query { # beginning of block
+      a: A b: B
+              # end of block inside #1
+      # end of block inside #2
+      }               # end of block
+    expected: |
+      # before description
+      """
+       Description 
+      """
+      # before def #1
+      # before def #2
+      type Query { # beginning of block
+        a: A
+        b: B
+        # end of block inside #1
+        # end of block inside #2
+      } # end of block
+  - id: 2194
+    tabs: false
+    source: |2
+
+      """ Description """
+      type Query {
+      a: A b: B}
+    expected: |
+      """
+       Description 
+      """
+      type Query {
+        a: A
+        b: B
+      }
+  - id: 2195
+    tabs: false
+    source: |2
+
+      # before description
+      """ Description """
+      # before def #1
+      # before def #2
+      interface MyInterface { # beginning of block
+      a: A b: B} # end of block
+    expected: |
+      # before description
+      """
+       Description 
+      """
+      # before def #1
+      # before def #2
+      interface MyInterface { # beginning of block
+        a: A
+        b: B
+      } # end of block
+  - id: 2196
+    tabs: false
+    source: |2
+
+      """ Description """
+      interface MyInterface {
+      a: A b: B}
+    expected: |
+      """
+       Description 
+      """
+      interface MyInterface {
+        a: A
+        b: B
+      }
+  - id: 2197
+    tabs: false
+    source: |2
+
+      # before type
+      type MyType { # beginning of block
+
+      # before field A #1
+
+      # before field A #2
+      """ Description fieldA """
+      # before field A #3
+                 a(arg1: String, arg2: String, arg3: String): A # after field A
+                 # before field B #1
+      b(arg1: String, arg2: String, arg3: String): B    # after field B
+      } # end of block
+    expected: |
+      # before type
+      type MyType { # beginning of block
+        # before field A #1
+        # before field A #2
+        """
+         Description fieldA 
+        """
+        # before field A #3
+        a(arg1: String, arg2: String, arg3: String): A # after field A
+        # before field B #1
+        b(arg1: String, arg2: String, arg3: String): B # after field B
+      } # end of block
+  - id: 2198
+    tabs: false
+    source: |
+      type MyType {
+      """ Description fieldA """
+                 a(arg1: String  # arg1 #1
+                 # arg2 #1
+                 """ Description arg2 """
+                 # arg2 #2
+                 arg2: String, arg3: String # arg3 #1
+                 # after all args
+                 ): A # after field A
+      }
+    expected: |
+      type MyType {
+        """
+         Description fieldA 
+        """
+        a(
+          arg1: String # arg1 #1
+          # arg2 #1
+          """
+           Description arg2 
+          """
+          # arg2 #2
+          arg2: String
+          arg3: String # arg3 #1
+          # after all args
+        ): A # after field A
+      }
+  - id: 2199
+    tabs: false
+    source: |2
+         # start of document
+
+      # before Query def
+
+      type Query {a: A b: B}
+      type MyType {field(id: ID!): MyType! listField: [MyType!]!}
+      enum MyEnum {VALUE_1 VALUE_2}
+      # end of document #1
+      # end of document #2
+    expected: |
+      # start of document
+      # before Query def
+      type Query {
+        a: A
+        b: B
+      }
+
+      type MyType {
+        field(id: ID!): MyType!
+        listField: [MyType!]!
+      }
+
+      enum MyEnum {
+        VALUE_1
+        VALUE_2
+      }
+      # end of document #1
+      # end of document #2
+  - id: 2200
+    tabs: false
+    source: |2
+
+      type MyType implements A & 
+      # interface B #1
+          # interface B #2
+          B 
+          & 
+          # interface C
+          C {a: A}
+    expected: |
+      type MyType implements 
+        A &
+        # interface B #1
+        # interface B #2
+        B &
+        # interface C
+        C
+       {
+        a: A
+      }
+  - id: 2201
+    tabs: false
+    source: |2
+
+      type MyType implements A & 
+          B & 
+          C 
+          & D 
+          & E { # trailing comment
+          a: A}
+    expected: |
+      type MyType implements A & B & C & D & E { # trailing comment
+        a: A
+      }
+  - id: 2202
+    tabs: false
+    source: |2
+
+      enum MyEnum { 
+              VALUE_1 
+      VALUE_2 VALUE_3
+      }
+    expected: |
+      enum MyEnum {
+        VALUE_1
+        VALUE_2
+        VALUE_3
+      }
+  - id: 2203
+    tabs: false
+    source: |2
+
+      # before def
+      enum MyEnum { # inside block #1
+      # before VALUE_1 #1
+              """ VALUE_1 description """
+              # before VALUE_1 #2
+              VALUE_1 # after VALUE_1
+      VALUE_2
+          #inside block #2
+      }
+    expected: |
+      # before def
+      enum MyEnum { # inside block #1
+        # before VALUE_1 #1
+        """
+         VALUE_1 description 
+        """
+        # before VALUE_1 #2
+        VALUE_1 # after VALUE_1
+        VALUE_2
+        #inside block #2
+      }
+  - id: 2204
+    tabs: false
+    source: |2
+
+      # before def #1
+      """ Description """
+       # before def #2
+      scalar 
+      MyScalar # def trailing 
+      # after def
+    expected: |
+      # before def #1
+      """
+       Description 
+      """
+      # before def #2
+      scalar MyScalar # def trailing 
+      # after def
+  - id: 2205
+    tabs: false
+    source: |2
+
+      # before def #1
+      """ Description def """
+       # before def #2
+      directive 
+      @myDirective( # inside block #1
+          # arg1 #1
+         """ Description arg1 """
+         
+          # arg1 #2
+         arg1: String!      # arg1 trailing
+         # arg2 #1
+        arg2: ID arg3: String! # arg3 trailing
+        # inside block #1
+       ) on FIELD_DEFINITION # trailing def
+      # after def
+    expected: |
+      # before def #1
+      """
+       Description def 
+      """
+      # before def #2
+      directive @myDirective( # inside block #1
+        # arg1 #1
+        """
+         Description arg1 
+        """
+        # arg1 #2
+        arg1: String! # arg1 trailing
+        # arg2 #1
+        arg2: ID
+        arg3: String! # arg3 trailing
+        # inside block #1
+      ) on FIELD_DEFINITION # trailing def
+      # after def
+  - id: 2206
+    tabs: false
+    source: |2
+
+      # before description
+      extend type Query { # beginning of block
+      a: A b: B
+              # end of block inside #1
+      # end of block inside #2
+      }               # end of block
+    expected: |
+      # before description
+      extend type Query { # beginning of block
+        a: A
+        b: B
+        # end of block inside #1
+        # end of block inside #2
+      } # end of block
+  - id: 2207
+    tabs: false
+    source: |2
+
+      # before description
+      """ Description """
+      # before def #1
+      # before def #2
+      input MyInput { # beginning of block
+      a: A b: B
+              # end of block inside #1
+      # end of block inside #2
+      }               # end of block
+    expected: |
+      # before description
+      """
+       Description 
+      """
+      # before def #1
+      # before def #2
+      input MyInput { # beginning of block
+        a: A
+        b: B
+        # end of block inside #1
+        # end of block inside #2
+      } # end of block
+  - id: 2208
+    tabs: true
+    source: |2
+
+      type Query {
+      field(
+      # comment
+      a: A, b: B): Type
+      }
+    expected: |
+      type Query {
+      	field(
+      		# comment
+      		a: A
+      		b: B
+      	): Type
+      }
+  - id: 2209
+    tabs: false
+    source: |2
+
+      """
+      x \""" scalar Injected \"""
+      """
+      scalar Demo
+    expected: |
+      """
+      x \""" scalar Injected \"""
+      """
+      scalar Demo
+  - id: 2210
+    tabs: false
+    source: |2
+
+      "x \" scalar Injected \""
+      scalar Demo
+    expected: |
+      "x \" scalar Injected \""
+      scalar Demo

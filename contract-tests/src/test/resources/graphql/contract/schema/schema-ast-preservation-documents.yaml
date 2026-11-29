@@ -1,0 +1,39 @@
+sdl: |
+  directive @meta repeatable on DIRECTIVE_DEFINITION
+  directive @tag(arg: String) @meta repeatable on SCHEMA | OBJECT | ENUM_VALUE
+  extend directive @tag @meta
+  schema @tag(arg: "schema") { query: Query }
+  extend schema @tag(arg: "extension")
+  type Query implements Node @tag(arg: "query") {
+      id: ID!
+      extra: String
+      field(arg: Filter): Color
+      choice: Choice
+      custom: Custom
+  }
+  extend type Query { more: String }
+  interface Node { id: ID! }
+  extend interface Node { extra: String }
+  type Other { other: String }
+  union Choice = Query
+  extend union Choice = Other
+  scalar Custom
+  extend scalar Custom @specifiedBy(url: "https://example.com/custom")
+  enum Color { RED @tag(arg: "red") }
+  extend enum Color { BLUE }
+  input Filter { value: String }
+  extend input Filter { other: String }
+requests-retain-schema-metadata-after-rebuilding-ancestors-query: '{ __typename }'
+schema-coordinates-keep-named-source-locations-schema: |2-
+
+              type Query {
+                  a : A!
+              }
+
+              type A {
+                  b : B
+              }
+
+              type B {
+                  c : String
+              }

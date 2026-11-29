@@ -1,0 +1,73 @@
+field-directive-schema: |
+  directive @timeout(afterMillis: Int) on FIELD
+  directive @cached(forMillis: Int = 99) on FIELD | QUERY
+  directive @upper(place: String) on FIELD
+  directive @rep(place: String) repeatable on FIELD
+  type Query { f: String }
+books-schema: |
+  directive @timeout(afterMillis: Int) on FIELD | FRAGMENT_DEFINITION | FRAGMENT_SPREAD | INLINE_FRAGMENT | QUERY
+  directive @cached(forMillis: Int) on FIELD | FRAGMENT_DEFINITION | FRAGMENT_SPREAD | INLINE_FRAGMENT | QUERY
+  directive @importance(place: String) on FIELD | FRAGMENT_DEFINITION | FRAGMENT_SPREAD | INLINE_FRAGMENT | QUERY
+  type Query { books(searchString: String): [Book] }
+  type Book { id: ID title: String review: String }
+book-fragments: |
+  fragment Details on Book @timeout(afterMillis: 25) @cached(forMillis: 25) @importance(place: "FragDef") {
+      title
+      review @timeout(afterMillis: 5) @cached(forMillis: 5)
+      ...InnerDetails @timeout(afterMillis: 26)
+  }
+  fragment InnerDetails on Book @timeout(afterMillis: 27) {
+      review @timeout(afterMillis: 28)
+  }
+  query Books @timeout(afterMillis: 30) @importance(place: "Operation") {
+      books(searchString: "monkey") {
+          id
+          ...Details @timeout(afterMillis: 20)
+          ...on Book @timeout(afterMillis: 15) {
+              review @timeout(afterMillis: 10) @cached(forMillis: 10)
+          }
+      }
+  }
+opaque-tag-query: 'query($value: Opaque) { f @tag(value: $value) }'
+normalized-directive-arguments-retain-their-input-type-wrappers-schema: |
+  scalar TypeName
+  directive @tag(value: %s) on FIELD
+  type Query { f: String! }
+normalized-directive-arguments-retain-their-input-type-wrappers-query: 'query($value: %s) { f @tag(value: $value) }'
+resolver-sees-repeatable-schema-directives-from-an-object-extension-schema: |
+  directive @key(dirArg: String!) repeatable on OBJECT
+  type Query { pTypedField(fieldArg: String!): PType }
+  type PType @key(dirArg: "a") @key(dirArg: "b") { name: String }
+  extend type PType @key(dirArg: "c") { extendField: String }
+resolver-sees-repeatable-schema-directives-from-an-object-extension-query: '{ pTypedField(fieldArg: "value") { extendField } }'
+repeated-field-selections-keep-directive-defaults-and-resolved-values-query: |
+  query($var: Int) { f @cached @upper f @cached(forMillis: $var) @timeout }
+normalized-directive-values-reuse-resolved-instances-schema: 'directive @rep(place: String)'
+normalized-directive-values-reuse-resolved-instances-schema-2: |-
+  scalar Opaque
+  directive @rep(place: Opaque)
+normalized-directive-values-reuse-resolved-instances-query: |
+  query($var: Opaque) { f @rep(place: $var) @cached @rep(place: "HELLO") f @rep(place: "second") }
+a-field-without-directives-does-not-normalize-unrelated-variables-query: |
+  query($value: Opaque) { f other: f @tag(value: $value) }
+literal-directive-argument-retains-its-ast-value-and-resolved-value-query: '{ f @cached(forMillis: 15) }'
+repeatable-directive-collects-variable-and-literal-values-in-order-query: |
+  query($var: String) { f @rep(place: $var) @rep(place: "HELLO") }
+coerced-only-execution-tree-does-not-supply-normalized-directive-arguments-query: |
+  query($timeout: Int) { books @timeout(afterMillis: $timeout) { title } }
+duplicate-fragment-spreads-do-not-duplicate-directive-occurrences-schema: |
+  type Query { leaf: String parent: Parent }
+  type Parent { leaf: String }
+book-queries-query: |
+  { books(searchString: "monkey") {
+      review @timeout(afterMillis: 10) @cached(forMillis: 10)
+      review @timeout(afterMillis: 100) @cached(forMillis: 100)
+  } }
+fragment-queries-query: '{ ...F ...F } fragment F on Query { leaf @include(if: true) }'
+fragment-queries-query-2: |
+  { parent { ...F ...F } }
+  fragment F on Parent { leaf @include(if: true) leaf @include(if: true) }
+opaque-tag-graph-ql-schema: |
+  scalar Opaque
+  directive @tag(value: Opaque) on FIELD
+  type Query { f: String }

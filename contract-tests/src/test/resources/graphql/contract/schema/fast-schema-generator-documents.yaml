@@ -1,0 +1,104 @@
+case3527-schema: |
+  type Query {
+      hello: String
+  }
+case3528-schema: |
+  type Query {
+      user(id: ID!): User
+      users: [User]
+  }
+
+  type User {
+      id: ID!
+      name: String!
+      email: String
+  }
+
+  type Mutation {
+      createUser(name: String!): User
+  }
+case3529-schema: |
+  type Query { z: Zebra, a: Apple, m: Mango, n: Node }
+  interface Node { id: ID! }
+  type Zebra implements Node { id: ID! }
+  type Apple implements Node { id: ID! }
+  type Mango { id: ID! }
+  enum Color { RED }
+  input Filter { c: Color }
+case3530-schema: |
+  directive @zeta on FIELD_DEFINITION
+  directive @alpha on FIELD_DEFINITION
+  directive @deprecated(reason: String = "No longer supported") on FIELD_DEFINITION | ENUM_VALUE | ARGUMENT_DEFINITION | INPUT_FIELD_DEFINITION
+  directive @mid on OBJECT
+  type Query { a: String @alpha, z: String @zeta }
+case3531-schema: |
+  type Query {
+      node(id: ID!): Node
+  }
+
+  interface Node {
+      id: ID!
+  }
+
+  type User implements Node {
+      id: ID!
+      name: String!
+  }
+
+  type Post implements Node {
+      id: ID!
+      title: String!
+  }
+case3532-schema: |
+  type Query {
+      search: SearchResult
+  }
+
+  union SearchResult = User | Post
+
+  type User {
+      id: ID!
+      name: String!
+  }
+
+  type Post {
+      id: ID!
+      title: String!
+  }
+case3537-schema: |
+  type Query {
+      id: ID
+  }
+case3540-schema: |
+  type Query { test(input: BadInput): String }
+  input BadInput { self: BadInput! }
+case3541-schema: |
+  directive @link(url: String!, purpose: Purpose, opts: LinkOpts) repeatable on SCHEMA
+  directive @owner(team: String!) on SCHEMA
+
+  enum Purpose { SECURITY EXECUTION }
+  input LinkOpts { strict: Boolean }
+
+  schema @link(url: "https://a.dev", purpose: SECURITY, opts: { strict: true }) {
+      query: Query
+  }
+
+  extend schema @owner(team: "graph") @link(url: "https://b.dev")
+
+  type Query { hello: String }
+case3542-schema: |
+  directive @owner(team: String!) on SCHEMA
+
+  schema { query: Query }
+  extend schema @owner(team: "graph")
+  extend schema { mutation: Mutation }
+
+  type Query { hello: String }
+  type Mutation { bump: Int }
+case3543-schema: |
+  directive @owner(team: String!) on SCHEMA
+
+  schema { query: Query }
+  extend schema @owner(team: "graph")
+
+  type Query { hello: String }

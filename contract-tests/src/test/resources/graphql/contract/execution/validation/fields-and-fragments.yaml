@@ -1,0 +1,2161 @@
+cases:
+  - label: FieldsOnCorrectTypeTest / should add error when field is undefined on type [1]
+    schema: specification
+    locale: en
+    query: |2-
+
+                  { dog { unknownField } }
+    errors:
+      - type: FieldUndefined
+        path: dog/unknownField
+        locations:
+          - '2:21'
+        message: 'Validation error (FieldUndefined@[dog/unknownField]) : Field ''unknownField'' in type ''Dog'' is undefined'
+  - label: FieldsOnCorrectTypeTest / should result in no error when field is defined [1]
+    schema: specification
+    locale: en
+    query: |2-
+
+                  { dog { name } }
+  - label: FieldsOnCorrectTypeTest / 5.2.1 Field Selections on ... fieldNotDefined [1]
+    schema: specification
+    locale: en
+    query: |2-
+
+      {
+        dog {
+          ... fieldNotDefined
+        }
+      }
+      fragment fieldNotDefined on Dog {
+        meowVolume
+      }
+    errors:
+      - type: FieldUndefined
+        path: fieldNotDefined/meowVolume
+        locations:
+          - '8:3'
+        message: 'Validation error (FieldUndefined@[fieldNotDefined/meowVolume]) : Field ''meowVolume'' in type ''Dog'' is undefined'
+  - label: FieldsOnCorrectTypeTest / 5.2.1 Field Selections on ... aliasedLyingFieldTargetNotDefined [1]
+    schema: specification
+    locale: en
+    query: |2-
+
+      {
+        dog {
+          ... aliasedLyingFieldTargetNotDefined
+        }
+      }
+      fragment aliasedLyingFieldTargetNotDefined on Dog {
+        barkVolume: kawVolume
+      }
+    errors:
+      - type: FieldUndefined
+        path: aliasedLyingFieldTargetNotDefined/kawVolume
+        locations:
+          - '8:3'
+        message: 'Validation error (FieldUndefined@[aliasedLyingFieldTargetNotDefined/kawVolume]) : Field ''kawVolume'' in type ''Dog'' is undefined'
+  - label: FieldsOnCorrectTypeTest / 5.2.1 Field Selections on ... interfaceFieldSelection [1]
+    schema: specification
+    locale: en
+    query: |2-
+
+      {
+        dog {
+          ... interfaceFieldSelection
+        }
+      }
+      fragment interfaceFieldSelection on Pet {
+        name
+      }
+  - label: FieldsOnCorrectTypeTest / 5.2.1 Field Selections on ... definedOnImplementorsButNotInterface [1]
+    schema: specification
+    locale: en
+    query: |2-
+
+      {
+        dog {
+          ... definedOnImplementorsButNotInterface
+        }
+      }
+      fragment definedOnImplementorsButNotInterface on Pet {
+        nickname
+      }
+    errors:
+      - type: FieldUndefined
+        path: definedOnImplementorsButNotInterface/nickname
+        locations:
+          - '8:3'
+        message: 'Validation error (FieldUndefined@[definedOnImplementorsButNotInterface/nickname]) : Field ''nickname'' in type ''Pet'' is undefined'
+  - label: FieldsOnCorrectTypeTest / 5.2.1 Field Selections on ... inDirectFieldSelectionOnUnion [1]
+    schema: specification
+    locale: en
+    query: |2-
+
+      {
+        dog {
+          ... inDirectFieldSelectionOnUnion
+        }
+      }
+      fragment inDirectFieldSelectionOnUnion on CatOrDog {
+        __typename
+        ... on Pet {
+          name
+        }
+        ... on Dog {
+          barkVolume
+        }
+      }
+  - label: FieldsOnCorrectTypeTest / 5.2.1 Field Selections on ... directFieldSelectionOnUnion [1]
+    schema: specification
+    locale: en
+    query: |2-
+
+      {
+        dog {
+          ... directFieldSelectionOnUnion
+        }
+      }
+      fragment directFieldSelectionOnUnion on CatOrDog {
+        name
+        barkVolume
+      }
+    errors:
+      - type: FieldUndefined
+        path: directFieldSelectionOnUnion/name
+        locations:
+          - '8:3'
+        message: 'Validation error (FieldUndefined@[directFieldSelectionOnUnion/name]) : Field ''name'' in type ''CatOrDog'' is undefined'
+      - type: FieldUndefined
+        path: directFieldSelectionOnUnion/barkVolume
+        locations:
+          - '9:3'
+        message: 'Validation error (FieldUndefined@[directFieldSelectionOnUnion/barkVolume]) : Field ''barkVolume'' in type ''CatOrDog'' is undefined'
+  - label: FragmentsOnCompositeTypeTest / inline fragment type condition must refer to a composite type [1]
+    schema: specification
+    locale: en
+    query: |2-
+
+                  {
+                    dog {
+                      ... on String {
+                        name
+                      }
+                    }
+                  }
+    errors:
+      - type: InlineFragmentTypeConditionInvalid
+        path: dog
+        locations:
+          - '4:17'
+        message: 'Validation error (InlineFragmentTypeConditionInvalid@[dog]) : Inline fragment type condition is invalid, must be on Object/Interface/Union'
+  - label: FragmentsOnCompositeTypeTest / should result in no error for inline fragment without type condition [1]
+    schema: specification
+    locale: en
+    query: |2-
+
+                  {
+                    dog {
+                      ... {
+                        name
+                      }
+                    }
+                  }
+  - label: FragmentsOnCompositeTypeTest / should result in no error for inline fragment with composite type condition [1]
+    schema: specification
+    locale: en
+    query: |2-
+
+                  {
+                    dog {
+                      ... on Pet {
+                        name
+                      }
+                    }
+                  }
+  - label: FragmentsOnCompositeTypeTest / fragment type condition must refer to a composite type [1]
+    schema: specification
+    locale: en
+    query: |2-
+
+                  {
+                    dog {
+                      ...frag
+                    }
+                  }
+                  fragment frag on String {
+                    length
+                  }
+    errors:
+      - type: FragmentTypeConditionInvalid
+        path: frag
+        locations:
+          - '7:13'
+        message: 'Validation error (FragmentTypeConditionInvalid@[frag]) : Fragment type condition is invalid, must be on Object/Interface/Union'
+  - label: 'FragmentsOnCompositeTypeTest / #1440 when fragment type condition is input type it should return validation error - not classCastException [1]'
+    schema: fragments-on-composite-type
+    locale: en
+    operation: UpdateUDI
+    query: |-
+      mutation UpdateUDI($input: UDIInput!) {
+        updateUDI(input: $input) {
+          ...fragOnInputType
+          __typename
+        }
+      }
+
+      fragment fragOnInputType on UDIInput {
+        device
+        version
+        __typename
+      }
+    errors:
+      - type: FragmentTypeConditionInvalid
+        path: fragOnInputType
+        message: 'Validation error (FragmentTypeConditionInvalid@[fragOnInputType]) : Fragment type condition is invalid, must be on Object/Interface/Union'
+  - label: 'FragmentsOnCompositeTypeTest / #1440 when inline fragment type condition is input type it should return validation error - not classCastException
+      [1]'
+    schema: fragments-on-composite-type
+    locale: en
+    operation: UpdateUDI
+    query: |-
+      mutation UpdateUDI($input: UDIInput!) {
+        updateUDI(input: $input) {
+          ... on UDIInput {
+            device
+            version
+            __typename
+          }
+          __typename
+        }
+      }
+    errors:
+      - type: InlineFragmentTypeConditionInvalid
+        path: updateUDI
+        message: 'Validation error (InlineFragmentTypeConditionInvalid@[updateUDI]) : Inline fragment type condition is invalid, must be on Object/Interface/Union'
+  - label: FragmentsOnCompositeTypeTest / unknown type on inline fragment should not trigger composite type error [1]
+    schema: specification
+    locale: en
+    query: |2-
+
+                  {
+                    dog {
+                      ... on StrangeType {
+                        __typename
+                      }
+                    }
+                  }
+    errors:
+      - type: UnknownType
+        path: dog
+        locations:
+          - '4:24'
+        message: 'Validation error (UnknownType@[dog]) : Unknown type ''StrangeType'''
+  - label: KnownFragmentNamesTest / unknown fragment reference in fragment spread [1]
+    schema: specification
+    locale: en
+    query: |2-
+
+                  {
+                    dog {
+                      ...unknownFragment
+                    }
+                  }
+    errors:
+      - type: UndefinedFragment
+        path: dog
+        locations:
+          - '4:17'
+        message: 'Validation error (UndefinedFragment@[dog]) : Undefined fragment ''unknownFragment'''
+  - label: KnownFragmentNamesTest / 5.4.2.1 Fragment spread target defined [1]
+    schema: specification
+    locale: en
+    operation: getDogName
+    query: |2-
+
+                  query getDogName {
+                    dog {
+                      ... FragmentDoesNotExist
+                    }
+                  }
+    errors:
+      - type: UndefinedFragment
+        path: dog
+        locations:
+          - '4:17'
+        message: 'Validation error (UndefinedFragment@[dog]) : Undefined fragment ''FragmentDoesNotExist'''
+  - label: NoFragmentCyclesTest / single reference is valid [1]
+    schema: specification
+    locale: en
+    errorLimit: 10
+    rules:
+      - NO_FRAGMENT_CYCLES
+    query: |2-
+
+                      fragment fragA on Dog { ...fragB }
+                      fragment fragB on Dog { name }
+
+      query { fixtureDog { ...fragA } }
+  - label: NoFragmentCyclesTest / spreading twice is not circular [1]
+    schema: specification
+    locale: en
+    errorLimit: 10
+    rules:
+      - NO_FRAGMENT_CYCLES
+    query: |2-
+
+                      fragment fragA on Dog { ...fragB, ...fragB }
+                      fragment fragB on Dog { name }
+
+      query { fixtureDog { ...fragA } }
+  - label: NoFragmentCyclesTest / spreading twice indirectly is not circular [1]
+    schema: specification
+    locale: en
+    errorLimit: 10
+    rules:
+      - NO_FRAGMENT_CYCLES
+    query: |2-
+
+                      fragment fragA on Dog { ...fragB, ...fragC }
+                      fragment fragB on Dog { ...fragC }
+                      fragment fragC on Dog { name }
+
+      query { fixtureDog { ...fragA } }
+  - label: NoFragmentCyclesTest / double spread within abstract types [1]
+    schema: specification
+    locale: en
+    errorLimit: 10
+    rules:
+      - NO_FRAGMENT_CYCLES
+    query: |2-
+
+              fragment nameFragment on Pet {
+                  ... on Dog { name }
+                  ... on Cat { name }
+              }
+
+              fragment spreadsInAnon on Pet {
+                  ... on Dog { ...nameFragment }
+                  ... on Cat { ...nameFragment }
+              }
+
+      query { fixturePet { ...nameFragment } }
+  - label: NoFragmentCyclesTest / no spreading itself indirectly within inline fragment [1]
+    schema: no-fragment-cycles
+    locale: en
+    errorLimit: 10
+    rules:
+      - NO_FRAGMENT_CYCLES
+    query: |2-
+
+               fragment fragA on Pet {
+                  ... on Dog {
+                    ...fragB
+                  }
+                }
+                fragment fragB on Pet {
+                  ... on Dog {
+                    ...fragA
+                  }
+                }
+    errors:
+      - type: FragmentCycle
+        path: fragA
+        locations:
+          - '2:10'
+        message: 'Validation error (FragmentCycle@[fragA]) : Fragment cycles not allowed'
+      - type: FragmentCycle
+        path: fragB
+        locations:
+          - '7:11'
+        message: 'Validation error (FragmentCycle@[fragB]) : Fragment cycles not allowed'
+  - label: NoFragmentCyclesTest / no spreading itself deeply two paths [1]
+    schema: no-fragment-cycles
+    locale: en
+    errorLimit: 10
+    rules:
+      - NO_FRAGMENT_CYCLES
+    query: |2-
+
+                  fragment fragA on Dog { ...fragB, ...fragC }
+                  fragment fragB on Dog { ...fragA }
+                  fragment fragC on Dog { ...fragA }
+    errors:
+      - type: FragmentCycle
+        path: fragA
+        locations:
+          - '2:13'
+        message: 'Validation error (FragmentCycle@[fragA]) : Fragment cycles not allowed'
+      - type: FragmentCycle
+        path: fragB
+        locations:
+          - '3:13'
+        message: 'Validation error (FragmentCycle@[fragB]) : Fragment cycles not allowed'
+      - type: FragmentCycle
+        path: fragC
+        locations:
+          - '4:13'
+        message: 'Validation error (FragmentCycle@[fragC]) : Fragment cycles not allowed'
+  - label: NoFragmentCyclesTest / no self-spreading in floating fragments [1]
+    schema: no-fragment-cycles
+    locale: en
+    errorLimit: 10
+    rules:
+      - NO_FRAGMENT_CYCLES
+    query: |2-
+
+              fragment fragA on Dog {
+                ...fragA
+              }
+    errors:
+      - type: FragmentCycle
+        path: fragA
+        locations:
+          - '2:9'
+        message: 'Validation error (FragmentCycle@[fragA]) : Fragment cycles not allowed'
+  - label: NoFragmentCyclesTest / no co-recursive spreads in floating fragments [1]
+    schema: no-fragment-cycles
+    locale: en
+    errorLimit: 10
+    rules:
+      - NO_FRAGMENT_CYCLES
+    query: |2-
+
+              fragment fragB on Dog { ...fragA }
+              fragment fragA on Dog { ...fragB }
+    errors:
+      - type: FragmentCycle
+        path: fragB
+        locations:
+          - '2:9'
+        message: 'Validation error (FragmentCycle@[fragB]) : Fragment cycles not allowed'
+      - type: FragmentCycle
+        path: fragA
+        locations:
+          - '3:9'
+        message: 'Validation error (FragmentCycle@[fragA]) : Fragment cycles not allowed'
+  - label: NoFragmentCyclesTest / no co-recursive spreads in non-initial fragments [1]
+    schema: no-fragment-cycles
+    locale: en
+    errorLimit: 10
+    rules:
+      - NO_FRAGMENT_CYCLES
+    query: |2-
+
+                fragment fragA on Dog { ...fragB }
+                fragment fragB on Dog { ...fragC }
+                fragment fragC on Doc { ...fragB }
+    errors:
+      - type: FragmentCycle
+        path: fragB
+        locations:
+          - '3:11'
+        message: 'Validation error (FragmentCycle@[fragB]) : Fragment cycles not allowed'
+      - type: FragmentCycle
+        path: fragC
+        locations:
+          - '4:11'
+        message: 'Validation error (FragmentCycle@[fragC]) : Fragment cycles not allowed'
+  - label: NoFragmentCyclesTest / mix of inline fragments and fragments [1]
+    schema: acyclic-abstract-spreads
+    locale: en
+    errorLimit: 10
+    rules:
+      - NO_FRAGMENT_CYCLES
+    query: |2-
+
+                  fragment Foo on Base {
+                      ... on First { ...Bar }
+                      ... on Second { ...Baz }
+                  }
+
+                  fragment Bar on Base { ...Baz }
+                  fragment Baz on Base { x }
+
+      query { result { ...Foo } }
+  - label: NoFragmentCyclesTest / no self-spread fragments used in multiple operations [1]
+    schema: no-fragment-cycles
+    locale: en
+    operation: A
+    errorLimit: 10
+    rules:
+      - NO_FRAGMENT_CYCLES
+    query: |2-
+
+                  fragment fragA on Dog { ...fragA }
+                  query A { ...fragA }
+                  query B { ...fragA }
+    errors:
+      - type: FragmentCycle
+        path: fragA
+        locations:
+          - '2:13'
+        message: 'Validation error (FragmentCycle@[fragA]) : Fragment cycles not allowed'
+  - label: 'NoFragmentCyclesTest / #583 no npe on undefined fragment [1]'
+    schema: specification
+    locale: en
+    errorLimit: 10
+    rules:
+      - ARGUMENTS_OF_CORRECT_TYPE
+      - DEFER_DIRECTIVE_LABEL
+      - DEFER_DIRECTIVE_ON_ROOT_LEVEL
+      - DEFER_DIRECTIVE_ON_VALID_OPERATION
+      - EXECUTABLE_DEFINITIONS
+      - FIELDS_ON_CORRECT_TYPE
+      - FRAGMENTS_ON_COMPOSITE_TYPE
+      - KNOWN_ARGUMENT_NAMES
+      - KNOWN_DIRECTIVES
+      - KNOWN_FRAGMENT_NAMES
+      - KNOWN_OPERATION_TYPES
+      - KNOWN_TYPE_NAMES
+      - LONE_ANONYMOUS_OPERATION
+      - NO_FRAGMENT_CYCLES
+      - NO_UNDEFINED_VARIABLES
+      - NO_UNUSED_VARIABLES
+      - OVERLAPPING_FIELDS_CAN_BE_MERGED
+      - POSSIBLE_FRAGMENT_SPREADS
+      - PROVIDED_NON_NULL_ARGUMENTS
+      - SCALAR_LEAVES
+      - SUBSCRIPTION_UNIQUE_ROOT_FIELD
+      - UNIQUE_ARGUMENT_NAMES
+      - UNIQUE_DIRECTIVE_NAMES_PER_LOCATION
+      - UNIQUE_FRAGMENT_NAMES
+      - UNIQUE_OBJECT_FIELD_NAME
+      - UNIQUE_OPERATION_NAMES
+      - UNIQUE_VARIABLE_NAMES
+      - VARIABLES_ARE_INPUT_TYPES
+      - VARIABLES_NOT_ALLOWED_IN_DIRECTIVES_ON_VARIABLE_DEFINITIONS
+      - VARIABLE_DEFAULT_VALUES_OF_CORRECT_TYPE
+      - VARIABLE_TYPES_MATCH
+    query: |2-
+
+                      fragment fragA on Dog { ...fragNotDefined }
+                      fragment fragB on Dog { name }
+
+      query { fixtureDog { ...fragA } }
+    errors:
+      - type: UndefinedFragment
+        message: ''
+  - label: 'NoFragmentCyclesTest / #1817 no stack overflow on circular fragment [1]'
+    schema: no-fragment-cycles
+    locale: en
+    errorLimit: 10
+    rules:
+      - NO_FRAGMENT_CYCLES
+    query: |2-
+
+                      query {
+                          ...MyFrag
+                      }
+                      fragment MyFrag on QueryType {
+                          field
+                          ...MyFrag
+                      }
+    errors:
+      - type: FragmentCycle
+        path: MyFrag
+        locations:
+          - '5:17'
+        message: 'Validation error (FragmentCycle@[MyFrag]) : Fragment cycles not allowed'
+  - label: NoUnusedFragmentsTest / all fragment names are used [1]
+    schema: star-wars
+    locale: en
+    errorLimit: 10
+    rules:
+      - NO_UNUSED_FRAGMENTS
+    query: |2-
+
+                      {
+                          human(id: "4") {
+                              ...HumanFields1
+                              ... on Human {
+                                  ...HumanFields2
+                              }
+                          }
+                      }
+                      fragment HumanFields1 on Human {
+                          name
+                          ...HumanFields3
+                      }
+                      fragment HumanFields2 on Human {
+                          name
+                      }
+                      fragment HumanFields3 on Human {
+                          name
+                      }
+  - label: NoUnusedFragmentsTest / all fragment names are used by multiple operations [1]
+    schema: star-wars
+    locale: en
+    operation: Foo
+    errorLimit: 10
+    rules:
+      - NO_UNUSED_FRAGMENTS
+    query: |2-
+
+                  query Foo {
+                      human(id: "4") {
+                          ...HumanFields1
+                      }
+                  }
+                  query Bar {
+                      human(id: "4") {
+                          ...HumanFields2
+                      }
+                  }
+                  fragment HumanFields1 on Human {
+                      name
+                      ...HumanFields3
+                  }
+                  fragment HumanFields2 on Human {
+                      name
+                  }
+                  fragment HumanFields3 on Human {
+                      name
+                  }
+  - label: NoUnusedFragmentsTest / contains unknown fragments [1]
+    schema: no-fragment-cycles
+    locale: en
+    operation: Foo
+    errorLimit: 10
+    rules:
+      - NO_UNUSED_FRAGMENTS
+    query: |2-
+
+                      query Foo {
+                          human(id: 4) {
+                              ...HumanFields1
+                          }
+                      }
+                      query Bar {
+                          human(id: 4) {
+                              ...HumanFields2
+                          }
+                      }
+                      fragment HumanFields1 on Human {
+                          name
+                          ...HumanFields3
+                      }
+                      fragment HumanFields2 on Human {
+                          name
+                      }
+                      fragment HumanFields3 on Human {
+                          name
+                      }
+                      fragment Unused1 on Human {
+                          name
+                      }
+                      fragment Unused2 on Human {
+                          name
+                      }
+    errors:
+      - type: UnusedFragment
+        locations:
+          - '22:17'
+        message: 'Validation error (UnusedFragment) : Unused fragment ''Unused1'''
+      - type: UnusedFragment
+        locations:
+          - '25:17'
+        message: 'Validation error (UnusedFragment) : Unused fragment ''Unused2'''
+  - label: NoUnusedFragmentsTest / contains unknown fragments with ref cycle [1]
+    schema: no-fragment-cycles
+    locale: en
+    operation: Foo
+    errorLimit: 10
+    rules:
+      - NO_UNUSED_FRAGMENTS
+    query: |2-
+
+              query Foo {
+                  human(id: 4) {
+                      ...HumanFields1
+                  }
+              }
+              query Bar {
+                  human(id: 4) {
+                      ...HumanFields2
+                  }
+              }
+              fragment HumanFields1 on Human {
+                  name
+                  ...HumanFields3
+              }
+              fragment HumanFields2 on Human {
+                  name
+              }
+              fragment HumanFields3 on Human {
+                  name
+              }
+              fragment Unused1 on Human {
+                  name
+                  ...Unused2
+              }
+              fragment Unused2 on Human {
+                  name
+                  ...Unused1
+              }
+    errors:
+      - type: UnusedFragment
+        locations:
+          - '22:9'
+        message: 'Validation error (UnusedFragment) : Unused fragment ''Unused1'''
+      - type: UnusedFragment
+        locations:
+          - '26:9'
+        message: 'Validation error (UnusedFragment) : Unused fragment ''Unused2'''
+  - label: NoUnusedFragmentsTest / contains unused fragment with error message [1]
+    schema: specification
+    locale: en
+    operation: getDogName
+    errorLimit: 10
+    query: |2-
+
+          query getDogName {
+            dog {
+                name
+            }
+          }
+          fragment dogFragment on Dog { barkVolume }
+    errors:
+      - type: UnusedFragment
+        locations:
+          - '7:5'
+        message: 'Validation error (UnusedFragment) : Unused fragment ''dogFragment'''
+  - label: OverlappingFieldsCanBeMergedBenchmarkTest / overlapping fields with fragments produce no errors [1]
+    schema: overlapping-fields-can-be-merged-benchmark
+    locale: en
+    operation: testQuery
+    parserTokens: 18000
+    errorLimit: 10
+    rules:
+      - OVERLAPPING_FIELDS_CAN_BE_MERGED
+    query: {ref: shared-documents.yaml#fields-and-fragments-overlappingfieldscanbemergedbenchmarktest-overlappin-36-query}
+    limits:
+      depth: 2147483647
+      occurrences: 2147483647
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 2147483647
+      introspection: false
+  - label: OverlappingFieldsCanBeMergedBenchmarkTest / overlapping fields without fragments produce no errors [1]
+    schema: overlapping-fields-can-be-merged-benchmark
+    locale: en
+    operation: testQuery
+    parserTokens: 18000
+    errorLimit: 10
+    rules:
+      - OVERLAPPING_FIELDS_CAN_BE_MERGED
+    query: {ref: shared-documents.yaml#fields-and-fragments-overlappingfieldscanbemergedbenchmarktest-overlappin-37-query}
+    limits:
+      depth: 2147483647
+      occurrences: 2147483647
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 2147483647
+      introspection: false
+  - label: OverlappingFieldsCanBeMergedBenchmarkTest / non-overlapping fields with fragments produce no errors [1]
+    schema: overlapping-fields-can-be-merged-benchmark
+    locale: en
+    operation: testQuery
+    parserTokens: 18000
+    errorLimit: 10
+    rules:
+      - OVERLAPPING_FIELDS_CAN_BE_MERGED
+    query: {ref: shared-documents.yaml#fields-and-fragments-overlappingfieldscanbemergedbenchmarktest-non-overla-38-query}
+    limits:
+      depth: 2147483647
+      occurrences: 2147483647
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 2147483647
+      introspection: false
+  - label: OverlappingFieldsCanBeMergedBenchmarkTest / non-overlapping fields without fragments produce no errors [1]
+    schema: overlapping-fields-can-be-merged-benchmark
+    locale: en
+    operation: testQuery
+    parserTokens: 18000
+    errorLimit: 10
+    rules:
+      - OVERLAPPING_FIELDS_CAN_BE_MERGED
+    query: {ref: shared-documents.yaml#fields-and-fragments-overlappingfieldscanbemergedbenchmarktest-non-overla-39-query}
+    limits:
+      depth: 2147483647
+      occurrences: 2147483647
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 2147483647
+      introspection: false
+  - label: OverlappingFieldsCanBeMergedBenchmarkTest / repeated fields produce no errors [1]
+    schema: overlapping-fields-can-be-merged-benchmark
+    locale: en
+    operation: testQuery
+    errorLimit: 10
+    rules:
+      - OVERLAPPING_FIELDS_CAN_BE_MERGED
+    query: |2-
+       query testQuery {  viewer {   xingId {firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      firstName
+      } } }
+    limits:
+      depth: 2147483647
+      occurrences: 2147483647
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 2147483647
+      introspection: false
+  - label: OverlappingFieldsCanBeMergedBenchmarkTest / deep abstract concrete fields produce no errors [1]
+    schema: overlapping-fields-can-be-merged-benchmark
+    locale: en
+    operation: DeepAbstractConcrete
+    errorLimit: 10
+    rules:
+      - OVERLAPPING_FIELDS_CAN_BE_MERGED
+    query: {ref: shared-documents.yaml#fields-and-fragments-overlappingfieldscanbemergedbenchmarktest-deep-abstr-41-query}
+    limits:
+      depth: 2147483647
+      occurrences: 2147483647
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 2147483647
+      introspection: false
+  - label: OverlappingFieldsCanBeMergedTest / shared fragments preserve both merge checks across operations [1]
+    schema: overlapping-fields-can-be-merged-9
+    locale: en
+    operation: First
+    errorLimit: 10
+    rules:
+      - OVERLAPPING_FIELDS_CAN_BE_MERGED
+    query: |2-
+
+                  query First { node { ...Shared } }
+                  query Second { node { ...Shared } }
+                  fragment Shared on Node { child { same: name same: name } }
+  - label: OverlappingFieldsCanBeMergedTest / shared fragments preserve both merge checks across operations [2]
+    schema: overlapping-fields-can-be-merged-9
+    locale: en
+    operation: First
+    errorLimit: 10
+    rules:
+      - OVERLAPPING_FIELDS_CAN_BE_MERGED
+    query: |2-
+
+                  query First { node { ...Shared } }
+                  query Second { node { ...Shared } }
+                  fragment Shared on Node { child { same: name same: nickname } }
+    errors:
+      - type: FieldsConflict
+        locations:
+          - '4:47'
+          - '4:58'
+        message: 'Validation error (FieldsConflict) : ''node/child/same'' : ''name'' and ''nickname'' are different fields'
+  - label: OverlappingFieldsCanBeMergedTest / shared fragments preserve both merge checks across operations [3]
+    schema: overlapping-fields-can-be-merged-9
+    locale: en
+    operation: First
+    errorLimit: 10
+    rules:
+      - OVERLAPPING_FIELDS_CAN_BE_MERGED
+    query: |2-
+
+                  query First { node { ...Shared } }
+                  query Second { node { ...Shared } }
+                  fragment Shared on Node { child { same: name same: number } }
+    errors:
+      - type: FieldsConflict
+        locations:
+          - '4:47'
+          - '4:58'
+        message: 'Validation error (FieldsConflict) : ''node/child/same'' : returns different types ''String'' and ''Int'''
+  - label: OverlappingFieldsCanBeMergedTest / identical fields are ok [1]
+    schema: overlapping-fields-can-be-merged-10
+    locale: en
+    errorLimit: 10
+    rules:
+      - OVERLAPPING_FIELDS_CAN_BE_MERGED
+    query: |2-
+
+                 {...f}
+                  fragment f on Test{
+                      name
+                      name
+                  }
+  - label: 'OverlappingFieldsCanBeMergedTest / single-field parent groups still check nested conflicts for #selection [1]'
+    schema: overlapping-fields-can-be-merged-14
+    locale: en
+    errorLimit: 10
+    rules:
+      - OVERLAPPING_FIELDS_CAN_BE_MERGED
+    query: '{ person { child { same: name same: nickname } } }'
+    errors:
+      - type: FieldsConflict
+        locations:
+          - '1:20'
+          - '1:31'
+        message: 'Validation error (FieldsConflict) : ''person/child/same'' : ''name'' and ''nickname'' are different fields'
+  - label: 'OverlappingFieldsCanBeMergedTest / single-field parent groups still check nested conflicts for #selection [2]'
+    schema: overlapping-fields-can-be-merged-14
+    locale: en
+    errorLimit: 10
+    rules:
+      - OVERLAPPING_FIELDS_CAN_BE_MERGED
+    query: '{ node { child { same: name same: nickname } } }'
+    errors:
+      - type: FieldsConflict
+        locations:
+          - '1:18'
+          - '1:29'
+        message: 'Validation error (FieldsConflict) : ''node/child/same'' : ''name'' and ''nickname'' are different fields'
+  - label: 'OverlappingFieldsCanBeMergedTest / single-field parent groups still check nested conflicts for #selection [3]'
+    schema: overlapping-fields-can-be-merged-14
+    locale: en
+    errorLimit: 10
+    rules:
+      - OVERLAPPING_FIELDS_CAN_BE_MERGED
+    query: '{ result { ... on Person { child { same: name same: nickname } } } }'
+    errors:
+      - type: FieldsConflict
+        locations:
+          - '1:36'
+          - '1:47'
+        message: 'Validation error (FieldsConflict) : ''result/child/same'' : ''name'' and ''nickname'' are different fields'
+  - label: OverlappingFieldsCanBeMergedTest / fragment collection remains independent across sibling selection sets [1]
+    schema: overlapping-fields-can-be-merged-17
+    locale: en
+    errorLimit: 10
+    rules:
+      - OVERLAPPING_FIELDS_CAN_BE_MERGED
+    query: |2-
+
+                  {
+                      first: node { ...Shared }
+                      second: node { ...Shared same: nickname }
+                  }
+                  fragment Shared on Node { same: name }
+    errors:
+      - type: FieldsConflict
+        locations:
+          - '6:39'
+          - '4:42'
+        message: 'Validation error (FieldsConflict) : ''second/same'' : ''name'' and ''nickname'' are different fields'
+  - label: OverlappingFieldsCanBeMergedTest / identical fields are ok 2 [1]
+    schema: overlapping-fields-can-be-merged-10
+    locale: en
+    errorLimit: 10
+    rules:
+      - OVERLAPPING_FIELDS_CAN_BE_MERGED
+    query: |2-
+
+                 { name name name name: name}
+  - label: OverlappingFieldsCanBeMergedTest / two aliases with different targets [1]
+    schema: overlapping-fields-can-be-merged-10
+    locale: en
+    errorLimit: 10
+    rules:
+      - OVERLAPPING_FIELDS_CAN_BE_MERGED
+    query: |2-
+
+                  {... f }
+                  fragment f on Test{
+                      myName : name
+                      myName : nickname
+                  }
+    errors:
+      - type: FieldsConflict
+        locations:
+          - '4:17'
+          - '5:17'
+        message: 'Validation error (FieldsConflict) : ''myName'' : ''name'' and ''nickname'' are different fields'
+  - label: OverlappingFieldsCanBeMergedTest / conflicting scalar return types [1]
+    schema: overlapping-fields-can-be-merged-2
+    locale: en
+    errorLimit: 10
+    rules:
+      - OVERLAPPING_FIELDS_CAN_BE_MERGED
+    query: |2-
+
+                      {
+                          boxUnion {
+                              ...on IntBox {
+                                  scalar
+                              }
+                              ...on StringBox {
+                                  scalar
+                              }
+                          }
+                      }
+    errors:
+      - type: FieldsConflict
+        locations:
+          - '5:29'
+          - '8:29'
+        message: 'Validation error (FieldsConflict) : ''boxUnion/scalar'' : returns different types ''Int'' and ''String'''
+  - label: OverlappingFieldsCanBeMergedTest / same wrapped scalar return types [1]
+    schema: overlapping-fields-can-be-merged-2
+    locale: en
+    errorLimit: 10
+    rules:
+      - OVERLAPPING_FIELDS_CAN_BE_MERGED
+    query: |2-
+
+                      {
+                          boxUnion {
+                              ...on NonNullStringBox1 {
+                                  scalar
+                              }
+                              ...on NonNullStringBox2 {
+                                  scalar
+                              }
+                          }
+                      }
+  - label: OverlappingFieldsCanBeMergedTest / not the same non null return types [1]
+    schema: overlapping-fields-can-be-merged-2
+    locale: en
+    errorLimit: 10
+    rules:
+      - OVERLAPPING_FIELDS_CAN_BE_MERGED
+    query: |2-
+
+                      {
+                          boxUnion {
+                              ...on StringBox {
+                                  scalar
+                              }
+                              ...on NonNullStringBox1 {
+                                  scalar
+                              }
+                          }
+                      }
+    errors:
+      - type: FieldsConflict
+        locations:
+          - '5:29'
+          - '8:29'
+        message: 'Validation error (FieldsConflict) : ''boxUnion/scalar'' : fields have different nullability shapes'
+  - label: OverlappingFieldsCanBeMergedTest / not the same list return types [1]
+    schema: overlapping-fields-can-be-merged-2
+    locale: en
+    errorLimit: 10
+    rules:
+      - OVERLAPPING_FIELDS_CAN_BE_MERGED
+    query: |2-
+
+                      {
+                          boxUnion {
+                              ...on StringBox {
+                                  scalar
+                              }
+                              ...on ListStringBox1 {
+                                  scalar
+                              }
+                          }
+                      }
+    errors:
+      - type: FieldsConflict
+        locations:
+          - '5:29'
+          - '8:29'
+        message: 'Validation error (FieldsConflict) : ''boxUnion/scalar'' : fields have different list shapes'
+  - label: OverlappingFieldsCanBeMergedTest / unique fields [1]
+    schema: specification
+    locale: en
+    errorLimit: 10
+    rules:
+      - OVERLAPPING_FIELDS_CAN_BE_MERGED
+    query: |2-
+
+              fragment uniqueFields on Dog {
+                  name
+                  nickname
+              }
+
+      query { fixtureDog { ...uniqueFields } }
+  - label: OverlappingFieldsCanBeMergedTest / identical fields [1]
+    schema: specification
+    locale: en
+    errorLimit: 10
+    rules:
+      - OVERLAPPING_FIELDS_CAN_BE_MERGED
+    query: |2-
+
+              fragment mergeIdenticalFields on Dog {
+                  name
+                  name
+              }
+
+      query { fixtureDog { ...mergeIdenticalFields } }
+  - label: OverlappingFieldsCanBeMergedTest / identical fields with identical args [1]
+    schema: specification
+    locale: en
+    errorLimit: 10
+    rules:
+      - OVERLAPPING_FIELDS_CAN_BE_MERGED
+    query: |2-
+
+              fragment mergeIdenticalFieldsWithIdenticalArgs on Dog {
+                  doesKnowCommand(dogCommand: SIT)
+                  doesKnowCommand(dogCommand: SIT)
+              }
+
+      query { fixtureDog { ...mergeIdenticalFieldsWithIdenticalArgs } }
+  - label: OverlappingFieldsCanBeMergedTest / identical fields with identical directives [1]
+    schema: specification
+    locale: en
+    errorLimit: 10
+    rules:
+      - OVERLAPPING_FIELDS_CAN_BE_MERGED
+    query: |2-
+
+              fragment mergeSameFieldsWithSameDirectives on Dog {
+                  name @include(if: true)
+                  name @include(if: true)
+              }
+
+      query { fixtureDog { ...mergeSameFieldsWithSameDirectives } }
+  - label: OverlappingFieldsCanBeMergedTest / different args with different aliases [1]
+    schema: specification
+    locale: en
+    errorLimit: 10
+    rules:
+      - OVERLAPPING_FIELDS_CAN_BE_MERGED
+    query: |2-
+
+              fragment differentArgsWithDifferentAliases on Dog {
+                  knowsSit: doesKnowCommand(dogCommand: SIT)
+                  knowsDown: doesKnowCommand(dogCommand: DOWN)
+              }
+
+      query { fixtureDog { ...differentArgsWithDifferentAliases } }
+  - label: OverlappingFieldsCanBeMergedTest / different directives with different aliases [1]
+    schema: specification
+    locale: en
+    errorLimit: 10
+    rules:
+      - OVERLAPPING_FIELDS_CAN_BE_MERGED
+    query: |2-
+
+                      fragment differentDirectivesWithDifferentAliases on Dog {
+                  nameIfTrue: name @include(if: true)
+                  nameIfFalse: name @include(if: false)
+              }
+
+      query { fixtureDog { ...differentDirectivesWithDifferentAliases } }
+  - label: OverlappingFieldsCanBeMergedTest / Same aliases with different field targets [1]
+    schema: overlapping-fields-can-be-merged
+    locale: en
+    errorLimit: 10
+    rules:
+      - OVERLAPPING_FIELDS_CAN_BE_MERGED
+    query: |2-
+
+              {dog{...sameAliasesWithDifferentFieldTargets}}
+              fragment sameAliasesWithDifferentFieldTargets on Dog {
+                  fido: name
+                  fido: nickname
+              }
+    errors:
+      - type: FieldsConflict
+        locations:
+          - '4:13'
+          - '5:13'
+        message: 'Validation error (FieldsConflict) : ''dog/fido'' : ''name'' and ''nickname'' are different fields'
+  - label: OverlappingFieldsCanBeMergedTest / Alias masking direct field access [1]
+    schema: overlapping-fields-can-be-merged
+    locale: en
+    errorLimit: 10
+    rules:
+      - OVERLAPPING_FIELDS_CAN_BE_MERGED
+    query: |2-
+
+              {dog{...aliasMaskingDirectFieldAccess}}
+              fragment aliasMaskingDirectFieldAccess on Dog {
+                  name: nickname
+                  name
+              }
+    errors:
+      - type: FieldsConflict
+        locations:
+          - '4:13'
+          - '5:13'
+        message: 'Validation error (FieldsConflict) : ''dog/name'' : ''nickname'' and ''name'' are different fields'
+  - label: OverlappingFieldsCanBeMergedTest / issue 3332 - Alias masking direct field access non fragment [1]
+    schema: overlapping-fields-can-be-merged
+    locale: en
+    errorLimit: 10
+    rules:
+      - OVERLAPPING_FIELDS_CAN_BE_MERGED
+    query: |2-
+
+              { dog {
+                  name: nickname
+                  name
+              }}
+    errors:
+      - type: FieldsConflict
+        locations:
+          - '3:13'
+          - '4:13'
+        message: 'Validation error (FieldsConflict) : ''dog/name'' : ''nickname'' and ''name'' are different fields'
+  - label: OverlappingFieldsCanBeMergedTest / issue 3332 -Alias masking direct field access non fragment with non null parent type [1]
+    schema: overlapping-fields-can-be-merged-7
+    locale: en
+    operation: GetCat
+    errorLimit: 10
+    rules:
+      - OVERLAPPING_FIELDS_CAN_BE_MERGED
+    query: |2-
+
+              query GetCat {
+                    cat {
+                      foo1
+                      foo1: foo2
+                    }
+                  }
+    errors:
+      - type: FieldsConflict
+        locations:
+          - '4:17'
+          - '5:17'
+        message: 'Validation error (FieldsConflict) : ''cat/foo1'' : ''foo1'' and ''foo2'' are different fields'
+  - label: OverlappingFieldsCanBeMergedTest / conflicting args [1]
+    schema: overlapping-fields-can-be-merged-6
+    locale: en
+    errorLimit: 10
+    rules:
+      - OVERLAPPING_FIELDS_CAN_BE_MERGED
+    query: |2-
+
+              {dog{...conflictingArgs}}
+                      fragment conflictingArgs on Dog {
+                  doesKnowCommand(dogCommand: SIT)
+                  doesKnowCommand(dogCommand: HEEL)
+              }
+    errors:
+      - type: FieldsConflict
+        locations:
+          - '4:13'
+          - '5:13'
+        message: 'Validation error (FieldsConflict) : ''dog/doesKnowCommand'' : fields have different arguments'
+  - label: OverlappingFieldsCanBeMergedTest / different skip/include directives accepted [1]
+    schema: specification
+    locale: en
+    errorLimit: 10
+    rules:
+      - OVERLAPPING_FIELDS_CAN_BE_MERGED
+    query: |2-
+
+                  fragment differentDirectivesWithDifferentAliases on Dog {
+                      name @include(if: true)
+                      name @include(if: false)
+                  }
+
+      query { fixtureDog { ...differentDirectivesWithDifferentAliases } }
+  - label: OverlappingFieldsCanBeMergedTest / encounters conflict in fragments [1]
+    schema: overlapping-fields-can-be-merged-15
+    locale: en
+    errorLimit: 10
+    rules:
+      - OVERLAPPING_FIELDS_CAN_BE_MERGED
+    query: |2-
+
+              {
+                  ...A
+                  ...B
+              }
+              fragment A on Type {
+                  x: a
+              }
+              fragment B on Type {
+                  x: b
+              }
+    errors:
+      - type: FieldsConflict
+        locations:
+          - '7:13'
+          - '10:13'
+        message: 'Validation error (FieldsConflict) : ''x'' : ''a'' and ''b'' are different fields'
+  - label: OverlappingFieldsCanBeMergedTest / reports each conflict once [1]
+    schema: overlapping-fields-can-be-merged-4
+    locale: en
+    errorLimit: 10
+    rules:
+      - OVERLAPPING_FIELDS_CAN_BE_MERGED
+    query: |2-
+
+              {
+                  f1 {
+                      ...A
+                      ...B
+                  }
+                  f2 {
+                      ...B
+                      ...A
+                  }
+                  f3 {
+                      ...A
+                      ...B
+                      x: c
+                  }
+              }
+              fragment A on Type {
+                  x: a
+              }
+              fragment B on Type {
+                  x: b
+              }
+    errors:
+      - type: FieldsConflict
+        locations:
+          - '18:13'
+          - '21:13'
+        message: 'Validation error (FieldsConflict) : ''f1/x'' : ''a'' and ''b'' are different fields'
+  - label: OverlappingFieldsCanBeMergedTest / deep conflict [1]
+    schema: overlapping-fields-can-be-merged-12
+    locale: en
+    errorLimit: 10
+    rules:
+      - OVERLAPPING_FIELDS_CAN_BE_MERGED
+    query: |2-
+
+              {
+                  field {
+                      x: a
+                  },
+                  field {
+                      x: b
+                  }
+              }
+    errors:
+      - type: FieldsConflict
+        locations:
+          - '4:17'
+          - '7:17'
+        message: 'Validation error (FieldsConflict) : ''field/x'' : ''a'' and ''b'' are different fields'
+  - label: OverlappingFieldsCanBeMergedTest / deep conflict with multiple issues [1]
+    schema: overlapping-fields-can-be-merged-5
+    locale: en
+    errorLimit: 10
+    rules:
+      - OVERLAPPING_FIELDS_CAN_BE_MERGED
+    query: |2-
+
+                      {
+                          field {
+                              x: a
+                              y: c
+                          },
+                          field {
+                              x: b
+                              y: d
+                          }
+                      }
+    errors:
+      - type: FieldsConflict
+        locations:
+          - '4:25'
+          - '8:25'
+        message: 'Validation error (FieldsConflict) : ''field/x'' : ''a'' and ''b'' are different fields'
+      - type: FieldsConflict
+        locations:
+          - '5:25'
+          - '9:25'
+        message: 'Validation error (FieldsConflict) : ''field/y'' : ''c'' and ''d'' are different fields'
+  - label: OverlappingFieldsCanBeMergedTest / very deep conflict [1]
+    schema: overlapping-fields-can-be-merged-3
+    locale: en
+    errorLimit: 10
+    rules:
+      - OVERLAPPING_FIELDS_CAN_BE_MERGED
+    query: |2-
+
+                      {
+                          field {
+                              deepField {
+                                  x: a
+                              }
+                          },
+                          field {
+                              deepField {
+                                  x: b
+                              }
+                          }
+                      }
+    errors:
+      - type: FieldsConflict
+        locations:
+          - '5:29'
+          - '10:29'
+        message: 'Validation error (FieldsConflict) : ''field/deepField/x'' : ''a'' and ''b'' are different fields'
+  - label: OverlappingFieldsCanBeMergedTest / reports deep conflict to nearest common ancestor [1]
+    schema: overlapping-fields-can-be-merged-3
+    locale: en
+    errorLimit: 10
+    rules:
+      - OVERLAPPING_FIELDS_CAN_BE_MERGED
+    query: |2-
+
+                      {
+                          field {
+                              deepField {
+                                  x: a
+                              }
+                              deepField {
+                                  x: b
+                              }
+                          },
+                          field {
+                              deepField {
+                                  y
+                              }
+                          }
+                      }
+    errors:
+      - type: FieldsConflict
+        locations:
+          - '5:29'
+          - '8:29'
+        message: 'Validation error (FieldsConflict) : ''field/deepField/x'' : ''a'' and ''b'' are different fields'
+  - label: OverlappingFieldsCanBeMergedTest / parent type is of List NonNull [1]
+    schema: overlapping-fields-can-be-merged-8
+    locale: en
+    errorLimit: 10
+    rules:
+      - OVERLAPPING_FIELDS_CAN_BE_MERGED
+    query: |2-
+
+              query ($id: String!) {
+                services(ids: [$id]) {
+                  componentInfoLocationUrl
+                  ...ComponentInformation
+                }
+              }
+
+              fragment ComponentInformation on Component {
+                componentInfoLocationUrl
+              }
+    variables:
+      - name: id
+        type: String!
+  - label: OverlappingFieldsCanBeMergedTest / parent type is of List List NonNull [1]
+    schema: overlapping-fields-can-be-merged-13
+    locale: en
+    errorLimit: 10
+    rules:
+      - OVERLAPPING_FIELDS_CAN_BE_MERGED
+    query: |2-
+
+              query ($id: String!) {
+                services(ids: [$id]) {
+                  componentInfoLocationUrl
+                  ...ComponentInformation
+                }
+              }
+
+              fragment ComponentInformation on Component {
+                componentInfoLocationUrl
+              }
+    variables:
+      - name: id
+        type: String!
+  - label: OverlappingFieldsCanBeMergedTest / parent type is of List NonNull and field is nullable [1]
+    schema: overlapping-fields-can-be-merged-16
+    locale: en
+    errorLimit: 10
+    rules:
+      - OVERLAPPING_FIELDS_CAN_BE_MERGED
+    query: |2-
+
+              query ($id: String!) {
+                services(ids: [$id]) {
+                  componentInfoLocationUrl
+                  ...ComponentInformation
+                }
+              }
+
+              fragment ComponentInformation on Component {
+                componentInfoLocationUrl
+              }
+    variables:
+      - name: id
+        type: String!
+  - label: OverlappingFieldsCanBeMergedTest / valid diverging fields with the same parent type on deeper level [1]
+    schema: overlapping-fields-can-be-merged-18
+    locale: en
+    errorLimit: 10
+    rules:
+      - OVERLAPPING_FIELDS_CAN_BE_MERGED
+    query: |2-
+
+      {
+        pets {
+          ... on Dog {
+             friends { #P1
+               name
+               ... on Dog {
+                  breed: dogBreed #F1
+               }
+             }
+          }
+          ... on Cat {
+           friends {  #P2
+              name
+              ... on Dog {
+                breed #F2
+              }
+             }
+          }
+          ... on Pet {
+            friends {
+              name
+             }
+          }
+        }
+      }
+  - label: OverlappingFieldsCanBeMergedTest / children of diverging fields still need to have same response shape [1]
+    schema: overlapping-fields-can-be-merged-11
+    locale: en
+    errorLimit: 10
+    rules:
+      - OVERLAPPING_FIELDS_CAN_BE_MERGED
+    query: |2-
+
+              {
+                pets {
+                  ... on Dog {
+                     friends {
+                       ... on Dog {
+                          conflict: age
+                       }
+                     }
+                  }
+                  ... on Cat {
+                   friends {
+                      ... on Cat {
+                        conflict: height
+                      }
+                     }
+                  }
+                }
+              }
+    errors:
+      - type: FieldsConflict
+        locations:
+          - '7:21'
+          - '14:19'
+        message: 'Validation error (FieldsConflict) : ''pets/friends/conflict'' : returns different types ''Int'' and ''Float'''
+  - label: OverlappingFieldsCanBeMergedTest / subselection of fields with different concrete parent can be different [1]
+    schema: overlapping-fields-can-be-merged-11
+    locale: en
+    errorLimit: 10
+    rules:
+      - OVERLAPPING_FIELDS_CAN_BE_MERGED
+    query: |2-
+
+              {
+                pets {
+                  ... on Dog {
+                     friends {
+                      name
+                     }
+                  }
+                  ... on Cat {
+                   friends {
+                        breed
+                     }
+                  }
+                }
+              }
+  - label: OverlappingFieldsCanBeMergedTest / mixed null and non-null field types from unresolvable fragments should not conflict [1]
+    schema: overlapping-fields-can-be-merged-benchmark
+    locale: en
+    operation: DeepAbstractConcrete
+    errorLimit: 10
+    rules:
+      - OVERLAPPING_FIELDS_CAN_BE_MERGED
+    query: |2-
+
+              fragment multiply on Abstract {
+                  field {
+                      ... on Abstract1 { field { leaf } }
+                      ... on Abstract2 { field { leaf } }
+                      ... on Concrete1 { field { leaf } }
+                      ... on Concrete2 { field { leaf } }
+                  }
+              }
+              query DeepAbstractConcrete {
+                  field { ...multiply field { ...multiply } }
+              }
+  - label: OverlappingFieldsCanBeMergedTest / overlapping fields on lower level [1]
+    schema: overlapping-fields-can-be-merged-11
+    locale: en
+    errorLimit: 10
+    rules:
+      - OVERLAPPING_FIELDS_CAN_BE_MERGED
+    query: |2-
+
+              {
+                pets {
+                     friends {
+                      ... on Dog {
+                        x: name
+                        }
+                      ... on Cat {
+                       x: height
+                      }
+                     }
+                  }
+              }
+    errors:
+      - type: FieldsConflict
+        locations:
+          - '6:19'
+          - '9:18'
+        message: 'Validation error (FieldsConflict) : ''pets/friends/x'' : returns different types ''String'' and ''Float'''
+  - label: PossibleFragmentSpreadsTest / of the same object [1]
+    schema: possible-fragment-spreads
+    locale: en
+    errorLimit: 10
+    rules:
+      - POSSIBLE_FRAGMENT_SPREADS
+    query: |2-
+
+
+                      fragment objectWithinObject on Dog { ...dogFragment }
+                      fragment dogFragment on Dog { barkVolume }
+
+      query { fixtureDog { ...objectWithinObject } }
+  - label: PossibleFragmentSpreadsTest / of the same object with inline fragment [1]
+    schema: possible-fragment-spreads
+    locale: en
+    errorLimit: 10
+    rules:
+      - POSSIBLE_FRAGMENT_SPREADS
+    query: |2-
+
+                      fragment objectWithinObjectAnon on Dog { ... on Dog { barkVolume } }
+
+      query { fixtureDog { ...objectWithinObjectAnon } }
+  - label: PossibleFragmentSpreadsTest / object into an implemented interface [1]
+    schema: possible-fragment-spreads
+    locale: en
+    errorLimit: 10
+    rules:
+      - POSSIBLE_FRAGMENT_SPREADS
+    query: |2-
+
+                      fragment objectWithinInterface on Pet { ...dogFragment }
+                      fragment dogFragment on Dog { barkVolume }
+
+      query { fixturePet { ...objectWithinInterface } }
+  - label: PossibleFragmentSpreadsTest / object into containing union [1]
+    schema: possible-fragment-spreads
+    locale: en
+    errorLimit: 10
+    rules:
+      - POSSIBLE_FRAGMENT_SPREADS
+    query: |2-
+
+                      fragment objectWithinUnion on CatOrDog { ...dogFragment }
+                      fragment dogFragment on Dog { barkVolume }
+
+      query { fixtureCatOrDog { ...objectWithinUnion } }
+  - label: PossibleFragmentSpreadsTest / union into contained object [1]
+    schema: possible-fragment-spreads
+    locale: en
+    errorLimit: 10
+    rules:
+      - POSSIBLE_FRAGMENT_SPREADS
+    query: |2-
+
+                      fragment unionWithinObject on Dog { ...catOrDogFragment }
+                      fragment catOrDogFragment on CatOrDog { __typename }
+
+      query { fixtureDog { ...unionWithinObject } }
+  - label: PossibleFragmentSpreadsTest / union into overlapping interface [1]
+    schema: possible-fragment-spreads
+    locale: en
+    errorLimit: 10
+    rules:
+      - POSSIBLE_FRAGMENT_SPREADS
+    query: |2-
+
+                      fragment unionWithinInterface on Pet { ...catOrDogFragment }
+                      fragment catOrDogFragment on CatOrDog { __typename }
+
+      query { fixturePet { ...unionWithinInterface } }
+  - label: PossibleFragmentSpreadsTest / union into overlapping union [1]
+    schema: possible-fragment-spreads
+    locale: en
+    errorLimit: 10
+    rules:
+      - POSSIBLE_FRAGMENT_SPREADS
+    query: |2-
+
+                      fragment unionWithinUnion on DogOrHuman { ...catOrDogFragment }
+                      fragment catOrDogFragment on CatOrDog { __typename }
+
+      query { fixtureDogOrHuman { ...unionWithinUnion } }
+  - label: PossibleFragmentSpreadsTest / interface into implemented object [1]
+    schema: possible-fragment-spreads
+    locale: en
+    errorLimit: 10
+    rules:
+      - POSSIBLE_FRAGMENT_SPREADS
+    query: |2-
+
+              fragment interfaceWithinObject on Dog { ... petFragment }
+              fragment petFragment on Pet { name }
+
+      query { fixtureDog { ...interfaceWithinObject } }
+  - label: PossibleFragmentSpreadsTest / interface into overlapping interface [1]
+    schema: possible-fragment-spreads
+    locale: en
+    errorLimit: 10
+    rules:
+      - POSSIBLE_FRAGMENT_SPREADS
+    query: |2-
+
+              fragment interfaceWithinInterface on Pet { ... beingFragment }
+              fragment beingFragment on Being { name }
+
+      query { fixturePet { ...interfaceWithinInterface } }
+  - label: PossibleFragmentSpreadsTest / interface into overlapping interface in inline fragment [1]
+    schema: possible-fragment-spreads
+    locale: en
+    errorLimit: 10
+    rules:
+      - POSSIBLE_FRAGMENT_SPREADS
+    query: |2-
+
+              fragment interfaceWithinInterface on Pet { ... on Being { name } }
+
+      query { fixturePet { ...interfaceWithinInterface } }
+  - label: PossibleFragmentSpreadsTest / interface into overlapping union [1]
+    schema: possible-fragment-spreads
+    locale: en
+    errorLimit: 10
+    rules:
+      - POSSIBLE_FRAGMENT_SPREADS
+    query: |2-
+
+              fragment interfaceWithinUnion on CatOrDog { ... petFragment }
+              fragment petFragment on Pet { name }
+
+      query { fixtureCatOrDog { ...interfaceWithinUnion } }
+  - label: PossibleFragmentSpreadsTest / different object into object [1]
+    schema: possible-fragment-spreads
+    locale: en
+    errorLimit: 10
+    rules:
+      - POSSIBLE_FRAGMENT_SPREADS
+    query: |2-
+
+                      fragment invalidObjectWithinObject on Cat { ...dogFragment }
+                      fragment dogFragment on Dog { barkVolume }
+    errors:
+      - type: InvalidFragmentType
+        path: invalidObjectWithinObject
+        locations:
+          - 2:61
+        message: 'Validation error (InvalidFragmentType@[invalidObjectWithinObject]) : Fragment ''dogFragment'' cannot be spread here as objects of type
+          ''Cat'' can never be of type ''Dog'''
+  - label: PossibleFragmentSpreadsTest / different object into object in inline fragment [1]
+    schema: possible-fragment-spreads
+    locale: en
+    errorLimit: 10
+    rules:
+      - POSSIBLE_FRAGMENT_SPREADS
+    query: |2-
+
+              fragment invalidObjectWithinObjectAnon on Cat {
+                  ... on Dog { barkVolume }
+              }
+    errors:
+      - type: InvalidFragmentType
+        path: invalidObjectWithinObjectAnon
+        locations:
+          - '3:13'
+        message: 'Validation error (InvalidFragmentType@[invalidObjectWithinObjectAnon]) : Fragment cannot be spread here as objects of type ''Cat'' can
+          never be of type ''Dog'''
+  - label: PossibleFragmentSpreadsTest / object into not implementing interface [1]
+    schema: possible-fragment-spreads
+    locale: en
+    errorLimit: 10
+    rules:
+      - POSSIBLE_FRAGMENT_SPREADS
+    query: |2-
+
+                      fragment invalidObjectWithinInterface on Pet { ...humanFragment }
+                      fragment humanFragment on Human { pets { name } }
+    errors:
+      - type: InvalidFragmentType
+        path: invalidObjectWithinInterface
+        locations:
+          - 2:64
+        message: 'Validation error (InvalidFragmentType@[invalidObjectWithinInterface]) : Fragment ''humanFragment'' cannot be spread here as objects of
+          type ''Pet'' can never be of type ''Human'''
+  - label: PossibleFragmentSpreadsTest / object into not containing union [1]
+    schema: possible-fragment-spreads
+    locale: en
+    errorLimit: 10
+    rules:
+      - POSSIBLE_FRAGMENT_SPREADS
+    query: |2-
+
+                      fragment invalidObjectWithinUnion on CatOrDog { ...humanFragment }
+                      fragment humanFragment on Human { pets { name } }
+    errors:
+      - type: InvalidFragmentType
+        path: invalidObjectWithinUnion
+        locations:
+          - 2:65
+        message: 'Validation error (InvalidFragmentType@[invalidObjectWithinUnion]) : Fragment ''humanFragment'' cannot be spread here as objects of type
+          ''CatOrDog'' can never be of type ''Human'''
+  - label: PossibleFragmentSpreadsTest / union into not contained object [1]
+    schema: possible-fragment-spreads
+    locale: en
+    errorLimit: 10
+    rules:
+      - POSSIBLE_FRAGMENT_SPREADS
+    query: |2-
+
+                      fragment invalidUnionWithinObject on Human { ...catOrDogFragment }
+                      fragment catOrDogFragment on CatOrDog { __typename }
+    errors:
+      - type: InvalidFragmentType
+        path: invalidUnionWithinObject
+        locations:
+          - 2:62
+        message: 'Validation error (InvalidFragmentType@[invalidUnionWithinObject]) : Fragment ''catOrDogFragment'' cannot be spread here as objects of
+          type ''Human'' can never be of type ''CatOrDog'''
+  - label: PossibleFragmentSpreadsTest / union into non overlapping interface [1]
+    schema: possible-fragment-spreads
+    locale: en
+    errorLimit: 10
+    rules:
+      - POSSIBLE_FRAGMENT_SPREADS
+    query: |2-
+
+                      fragment invalidUnionWithinInterface on Pet { ...humanOrAlienFragment }
+                      fragment humanOrAlienFragment on HumanOrAlien { __typename }
+    errors:
+      - type: InvalidFragmentType
+        path: invalidUnionWithinInterface
+        locations:
+          - 2:63
+        message: 'Validation error (InvalidFragmentType@[invalidUnionWithinInterface]) : Fragment ''humanOrAlienFragment'' cannot be spread here as objects
+          of type ''Pet'' can never be of type ''HumanOrAlien'''
+  - label: PossibleFragmentSpreadsTest / union into non overlapping union [1]
+    schema: possible-fragment-spreads
+    locale: en
+    errorLimit: 10
+    rules:
+      - POSSIBLE_FRAGMENT_SPREADS
+    query: |2-
+
+                      fragment invalidUnionWithinUnion on CatOrDog { ...humanOrAlienFragment }
+                      fragment humanOrAlienFragment on HumanOrAlien { __typename }
+    errors:
+      - type: InvalidFragmentType
+        path: invalidUnionWithinUnion
+        locations:
+          - 2:64
+        message: 'Validation error (InvalidFragmentType@[invalidUnionWithinUnion]) : Fragment ''humanOrAlienFragment'' cannot be spread here as objects
+          of type ''CatOrDog'' can never be of type ''HumanOrAlien'''
+  - label: PossibleFragmentSpreadsTest / interface into non implementing object [1]
+    schema: possible-fragment-spreads
+    locale: en
+    errorLimit: 10
+    rules:
+      - POSSIBLE_FRAGMENT_SPREADS
+    query: |2-
+
+                      fragment invalidInterfaceWithinObject on Cat { ...intelligentFragment }
+                      fragment intelligentFragment on Intelligent { iq }
+    errors:
+      - type: InvalidFragmentType
+        path: invalidInterfaceWithinObject
+        locations:
+          - 2:64
+        message: 'Validation error (InvalidFragmentType@[invalidInterfaceWithinObject]) : Fragment ''intelligentFragment'' cannot be spread here as objects
+          of type ''Cat'' can never be of type ''Intelligent'''
+  - label: PossibleFragmentSpreadsTest / interface into non overlapping interface [1]
+    schema: possible-fragment-spreads
+    locale: en
+    errorLimit: 10
+    rules:
+      - POSSIBLE_FRAGMENT_SPREADS
+    query: |2-
+
+                      fragment invalidInterfaceWithinInterface on Pet {
+                  ...intelligentFragment
+              }
+                      fragment intelligentFragment on Intelligent { iq }
+    errors:
+      - type: InvalidFragmentType
+        path: invalidInterfaceWithinInterface
+        locations:
+          - '3:13'
+        message: 'Validation error (InvalidFragmentType@[invalidInterfaceWithinInterface]) : Fragment ''intelligentFragment'' cannot be spread here as objects
+          of type ''Pet'' can never be of type ''Intelligent'''
+  - label: PossibleFragmentSpreadsTest / interface into non overlapping interface in inline fragment [1]
+    schema: possible-fragment-spreads
+    locale: en
+    errorLimit: 10
+    rules:
+      - POSSIBLE_FRAGMENT_SPREADS
+    query: |2-
+
+                      fragment invalidInterfaceWithinInterfaceAnon on Pet {
+                  ...on Intelligent { iq }
+              }
+    errors:
+      - type: InvalidFragmentType
+        path: invalidInterfaceWithinInterfaceAnon
+        locations:
+          - '3:13'
+        message: 'Validation error (InvalidFragmentType@[invalidInterfaceWithinInterfaceAnon]) : Fragment cannot be spread here as objects of type ''Pet''
+          can never be of type ''Intelligent'''
+  - label: PossibleFragmentSpreadsTest / interface into non overlapping union [1]
+    schema: possible-fragment-spreads
+    locale: en
+    errorLimit: 10
+    rules:
+      - POSSIBLE_FRAGMENT_SPREADS
+    query: |2-
+
+                      fragment invalidInterfaceWithinUnion on HumanOrAlien { ...petFragment }
+                      fragment petFragment on Pet { name }
+    errors:
+      - type: InvalidFragmentType
+        path: invalidInterfaceWithinUnion
+        locations:
+          - 2:72
+        message: 'Validation error (InvalidFragmentType@[invalidInterfaceWithinUnion]) : Fragment ''petFragment'' cannot be spread here as objects of type
+          ''HumanOrAlien'' can never be of type ''Pet'''
+  - label: PossibleFragmentSpreadsTest / when fragment target type is not composite type do not error - FragmentsOnCompositeType takes care of the validation
+      [1]
+    schema: possible-fragment-spreads
+    locale: en
+    errorLimit: 10
+    rules:
+      - POSSIBLE_FRAGMENT_SPREADS
+    query: |2-
+
+                 query {
+                  dogWithInput {
+                   ...LeashInputFragment
+                  }
+                 }
+
+                 fragment LeashInputFragment on LeashInput {
+                  id
+                 }
+  - label: PossibleFragmentSpreadsTest / when inline fragment target type is not composite type do not error - FragmentsOnCompositeType takes care of the
+      validation [1]
+    schema: possible-fragment-spreads
+    locale: en
+    errorLimit: 10
+    rules:
+      - POSSIBLE_FRAGMENT_SPREADS
+    query: |2-
+
+                 query {
+                  dogWithInput {
+                   ...on LeashInput {
+                    id
+                   }
+                  }
+                 }
+  - label: ScalarLeavesTest / subselection not allowed [1]
+    schema: specification
+    locale: en
+    errorLimit: 10
+    query: |2-
+
+                  {
+                    dog {
+                      name {
+                        something
+                      }
+                    }
+                  }
+    errors:
+      - type: SubselectionNotAllowed
+        path: dog/name
+        locations:
+          - '4:17'
+        message: 'Validation error (SubselectionNotAllowed@[dog/name]) : Subselection not allowed on leaf type ''String!'' of field ''name'''
+  - label: ScalarLeavesTest / subselection not allowed with error message [1]
+    schema: specification
+    locale: en
+    operation: dogOperation
+    errorLimit: 10
+    query: |2-
+
+      query dogOperation {
+          dog {
+              name {
+                  id
+              }
+          }
+      }
+    errors:
+      - type: SubselectionNotAllowed
+        path: dog/name
+        locations:
+          - '4:9'
+        message: 'Validation error (SubselectionNotAllowed@[dog/name]) : Subselection not allowed on leaf type ''String!'' of field ''name'''
+  - label: ScalarLeavesTest / subselection required [1]
+    schema: specification
+    locale: en
+    errorLimit: 10
+    query: |2-
+
+                  {
+                    dog
+                  }
+    errors:
+      - type: SubselectionRequired
+        path: dog
+        locations:
+          - '3:15'
+        message: 'Validation error (SubselectionRequired@[dog]) : Subselection required for type ''Dog'' of field ''dog'''
+  - label: ScalarLeavesTest / subselection required with error message [1]
+    schema: specification
+    locale: en
+    operation: dogOperation
+    errorLimit: 10
+    query: |2-
+
+      query dogOperation {
+          dog
+      }
+    errors:
+      - type: SubselectionRequired
+        path: dog
+        locations:
+          - '3:5'
+        message: 'Validation error (SubselectionRequired@[dog]) : Subselection required for type ''Dog'' of field ''dog'''
+  - label: UniqueFragmentNamesTest / duplicate fragment names are not allowed [1]
+    schema: specification
+    locale: en
+    operation: myQuery
+    errorLimit: 10
+    query: |2-
+
+      query myQuery{
+      ...F
+      }
+      fragment F on QueryRoot {
+          dog {
+              name
+          }
+      }
+      fragment F on QueryRoot {
+          dog {
+              name
+          }
+      }
+    errors:
+      - type: DuplicateFragmentName
+        path: F
+        locations:
+          - '10:1'
+        message: 'Validation error (DuplicateFragmentName@[F]) : There can be only one fragment named ''F'''

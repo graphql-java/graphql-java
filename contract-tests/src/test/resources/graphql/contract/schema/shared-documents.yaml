@@ -1,0 +1,432 @@
+ast-sdl-cases-2002-source: |2
+
+  # objects can have comments
+  # over a number of lines
+  schema {
+      query: QueryType
+      mutation: Mutation
+  }
+
+  type QueryType {
+      # the hero of the film
+      hero(episode: Episode): Character
+      human(id : String) : Human
+      droid(id: ID!): Droid
+  }
+
+  type Mutation {
+      createReview(episode: Episode, review: ReviewInput): Review
+  }
+
+  enum Episode {
+      NEWHOPE
+      EMPIRE
+      JEDI
+  }
+
+  interface Character {
+      id: ID!
+      name: String!
+      friends: [Character]
+      appearsIn: [Episode]!
+  }
+
+  interface Node {
+    id: ID!
+  }
+
+  type Human implements Character & Node {
+      id: ID!
+      name: String!
+      friends: [Character]
+      appearsIn: [Episode]!
+      homePlanet: String
+  }
+
+  type Droid implements Character & Node {
+      id: ID!
+      name: String!
+      friends: [Character]
+      appearsIn: [Episode]!
+      primaryFunction: String
+  }
+
+  union SearchResult = Human | Droid | Starship
+
+  type Review implements Node {
+    id: ID!
+    stars: Int!
+    commentary: String
+  }
+
+  input ReviewInput {
+    stars: Int!
+    commentary: String
+  }
+
+  scalar DateTime
+schema-focused-regressions-4077-source: |2-
+
+              type Query {
+                  f : Ref1
+              }
+              
+              type Ref1 {
+                  f1 : Ref2
+                  f2 : IRef1 
+                  f3 : RefUnion1
+                  f4 : RefEnum1
+                  f5 : String
+                  f6 : RefUnion2
+                  
+                  f_arg1( arg : RefInput1) : String
+                  f_arg2( arg : [RefInput2]) : String
+                  f_arg3( arg : RefInput3!) : String
+                  
+                  f_directive1 : RefDirectiveObjectType
+              }
+
+              type Ref2 { f : ID}
+              
+              interface IRef1 implements IRef2 {
+                  f : ID
+                  f2 :  String
+              }
+              
+              interface IRef2 {
+                  f: ID
+              }
+
+
+              type Floating1 implements IRef1 & IRef2 {
+                  f : ID
+                  f2 :  String
+              }
+
+              type Floating2 implements IRef2 {
+                  f : ID
+                  circular1 : Floating2
+                  circular2 : Floating3
+              }
+
+              type Floating3 {
+                  circular1 : Floating2 @deprecated
+              }
+                           
+              union RefUnion1 = Ref1 | Ref2
+              
+              
+              type RefByUnionOnly1 { f : ID}
+              type RefByUnionOnly2 { f : ID}
+              
+              union RefUnion2 = RefByUnionOnly1 | RefByUnionOnly2
+              
+              enum RefEnum1 { A, B }
+              
+              
+              input RefInput1 {
+                  f : RefInput2
+              }
+
+              input RefInput2 {
+                  f : RefInput1
+                  f1 : String
+                  f3 : RefInput1
+                  f4 : RefInput1
+              }
+
+              input RefInput3 {
+                  f1 : String
+                  f2 : RefInput4
+              }
+
+              input RefInput4 {
+                  f1 : String
+              }
+              
+              
+              interface UnIRef1 { f: ID }
+
+              union UnRefUnion1 = Ref1 | Ref2
+              
+              type UnRef1 { f : ID }
+              
+              enum UnRefEnum1 { A, B }
+              
+              input UnRefInput1 {
+                  f : ID
+              }
+              
+              
+              directive @RefArgDirective on ARGUMENT_DEFINITION
+              directive @RefFieldDirective on FIELD_DEFINITION
+              directive @RefInputFieldDirective on INPUT_FIELD_DEFINITION
+              directive @RefInputTypeDirective on INPUT_OBJECT
+              directive @RefObjectTypeDirective(arg : RefDirectiveInputType) on OBJECT
+              
+              type RefDirectiveObjectType @RefObjectTypeDirective { 
+                  f(arg : ID @RefArgDirective) : ID @RefFieldDirective 
+              }
+              
+              input RefDirectiveInputType @RefInputTypeDirective {
+                  f : ID @RefInputFieldDirective
+              }
+              
+
+              directive @UnRefFieldDirective(arg : UnRefDirectiveInputType) on FIELD_DEFINITION
+              directive @UnRefInputTypeDirective  on INPUT_OBJECT
+              
+              input UnRefDirectiveInputType @UnRefInputTypeDirective {
+                  f : ID
+              }
+              
+              ### hanging elements
+              
+              directive @UnRefHangingArgDirective(arg : UnRefHangingInputType3)  on ARGUMENT_DEFINITION
+              
+              type UnRefHangingType { 
+                  f(arg : UnRefHangingInputType @UnRefHangingArgDirective)  : UnRefHangingType2
+              }
+
+              type UnRefHangingType2 {
+                  f : UnRefHangingType2
+              }
+              
+              input UnRefHangingInputType {
+                  f : UnRefHangingInputType2
+              }
+
+              input UnRefHangingInputType2 {
+                  f : UnRefHangingInputType
+              }
+
+              input UnRefHangingInputType3 {
+                  f : ID
+              }
+          
+schema-printer-cases-3758-source: |2-
+
+              directive @interfaceFieldDirective on FIELD_DEFINITION
+              directive @unionTypeDirective on UNION
+              directive @query1 repeatable on OBJECT
+              directive @query2(arg1: String) on OBJECT
+              directive @fieldDirective1 on FIELD_DEFINITION
+              directive @fieldDirective2(argStr: String, argInt: Int, argFloat: Float, argBool: Boolean) on FIELD_DEFINITION
+              directive @argDirective on ARGUMENT_DEFINITION
+              directive @interfaceImplementingTypeDirective on OBJECT
+              directive @enumTypeDirective on ENUM
+              directive @single on OBJECT
+              directive @singleField on FIELD_DEFINITION
+              directive @interfaceImplementingFieldDirective on FIELD_DEFINITION
+              directive @enumValueDirective on ENUM_VALUE
+              directive @inputTypeDirective on INPUT_OBJECT
+              directive @inputFieldDirective on INPUT_FIELD_DEFINITION
+              directive @interfaceTypeDirective on INTERFACE
+              directive @scalarDirective on SCALAR
+              directive @repeatableDirective repeatable on SCALAR
+              
+              interface SomeInterface @interfaceTypeDirective {
+                  fieldA : String @interfaceFieldDirective
+              }
+              
+              union SomeUnion @unionTypeDirective = Single | SomeImplementingType
+              
+              type Query @query1 @query2(arg1:"x") {
+                  fieldA : String @fieldDirective1 @fieldDirective2(argStr:"str", argInt : 1, argFloat : 1.0, argBool : false)
+                  fieldB(input : SomeInput) : SomeScalar
+                  fieldC : SomeEnum
+                  fieldD : SomeInterface
+                  fieldE : SomeUnion
+                  fieldF(argWithDirective: String @argDirective): String
+              }
+              
+              type Single @single {
+                  fieldA : String @singleField
+              }
+              
+              type SomeImplementingType implements SomeInterface @interfaceImplementingTypeDirective {
+                  fieldA : String @interfaceImplementingFieldDirective
+              }
+              
+              enum SomeEnum @enumTypeDirective {
+                  SOME_ENUM_VALUE @enumValueDirective
+              }
+              
+              scalar SomeScalar @scalarDirective @repeatableDirective @repeatableDirective
+              
+              input SomeInput @inputTypeDirective {
+                  fieldA : String @inputFieldDirective
+              }
+          
+schema-printer-cases-3793-source: |
+  #schema comment 1
+  #       schema comment 2 with leading spaces
+  schema {
+    query: Query
+    mutation: Mutation
+  }
+
+  "This directive allows results to be deferred during execution"
+  directive @defer(
+      "Deferred behaviour is controlled by this argument"
+      if: Boolean! = true,
+      "A unique label that represents the fragment being deferred"
+      label: String
+    ) on FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Marks an element of a GraphQL schema as no longer supported."
+  directive @deprecated(
+      "The reason for the deprecation"
+      reason: String! = "No longer supported"
+    ) on FIELD_DEFINITION | ARGUMENT_DEFINITION | ENUM_VALUE | INPUT_FIELD_DEFINITION | DIRECTIVE_DEFINITION
+
+  " custom directive 'example' description 1"
+  # custom directive 'example' comment 1
+  directive @example on ENUM_VALUE
+
+  "This directive disables error propagation when a non nullable field returns null for the given operation."
+  directive @experimental_disableErrorPropagation on QUERY | MUTATION | SUBSCRIPTION
+
+  "Directs the executor to include this field or fragment only when the `if` argument is true"
+  directive @include(
+      "Included when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Indicates an Input Object is a OneOf Input Object."
+  directive @oneOf on INPUT_OBJECT
+
+  "Directs the executor to skip this field or fragment when the `if` argument is true."
+  directive @skip(
+      "Skipped when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Exposes a URL that specifies the behaviour of this scalar."
+  directive @specifiedBy(
+      "The URL that specifies the behaviour of this scalar."
+      url: String!
+    ) on SCALAR
+
+  # interface Character comment 1
+  # interface Character comment 2
+  interface Character implements Node {
+    appearsIn: [Episode]
+    friends: [Character]
+    id: ID!
+    name: String
+  }
+
+  interface Node {
+    id: ID!
+  }
+
+  # union type Humanoid comment 1
+  union Humanoid = Droid | Human
+
+  type Droid implements Character & Node {
+    appearsIn: [Episode]!
+    friends: [Character]
+    id: ID!
+    madeOn: Planet
+    name: String!
+    primaryFunction: String
+  }
+
+  type Human implements Character & Node {
+    appearsIn: [Episode]!
+    friends: [Character]
+    homePlanet: String
+    id: ID!
+    name: String!
+  }
+
+  type Mutation {
+    shoot(
+      # arg 'id'
+      id: String!,
+      # arg 'with'
+      with: Gun
+    ): Query
+  }
+
+  type Planet {
+    hitBy: Asteroid
+    name: String
+  }
+
+  # type query comment 1
+  # type query comment 2
+  type Query {
+    # query field 'hero' comment
+    hero(episode: Episode): Character
+    # query field 'humanoid' comment
+    humanoid(id: ID!): Humanoid
+  }
+
+  # enum Episode comment 1
+  # enum Episode comment 2
+  enum Episode {
+    # enum value EMPIRE comment 1
+    EMPIRE
+    JEDI
+    NEWHOPE @example
+  }
+
+  "desc"
+  # scalar Asteroid comment 1
+  scalar Asteroid
+
+  # input type Gun comment 1
+  input Gun {
+    # gun 'caliber' input value comment
+    caliber: Int
+    # gun 'name' input value comment
+    name: String
+  }
+schema-printer-default-namespace: |
+  "This directive allows results to be deferred during execution"
+  directive @defer(
+      "Deferred behaviour is controlled by this argument"
+      if: Boolean! = true,
+      "A unique label that represents the fragment being deferred"
+      label: String
+    ) on FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Marks an element of a GraphQL schema as no longer supported."
+  directive @deprecated(
+      "The reason for the deprecation"
+      reason: String! = "No longer supported"
+    ) on FIELD_DEFINITION | ARGUMENT_DEFINITION | ENUM_VALUE | INPUT_FIELD_DEFINITION | DIRECTIVE_DEFINITION
+
+  directive @example on FIELD_DEFINITION
+
+  "This directive disables error propagation when a non nullable field returns null for the given operation."
+  directive @experimental_disableErrorPropagation on QUERY | MUTATION | SUBSCRIPTION
+
+  "Directs the executor to include this field or fragment only when the `if` argument is true"
+  directive @include(
+      "Included when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  directive @moreComplex(arg1: String = "default", arg2: Int) on FIELD_DEFINITION | INPUT_FIELD_DEFINITION
+
+  "Indicates an Input Object is a OneOf Input Object."
+  directive @oneOf on INPUT_OBJECT
+
+  "Directs the executor to skip this field or fragment when the `if` argument is true."
+  directive @skip(
+      "Skipped when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Exposes a URL that specifies the behaviour of this scalar."
+  directive @specifiedBy(
+      "The URL that specifies the behaviour of this scalar."
+      url: String!
+    ) on SCALAR
+
+  type Query {
+    fieldA: String @example @moreComplex(arg1 : "default", arg2 : 666)
+  }

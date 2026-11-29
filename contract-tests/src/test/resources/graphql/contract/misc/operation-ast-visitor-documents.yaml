@@ -1,0 +1,9 @@
+document: |+
+  query Test($value: [String!]!) @marker {
+      f(a: 1, b: 2.5, c: [true, null], d: { e: ENUM }, g: "s", h: $value) @marker
+      ...F
+      ... on Query { f }
+  }
+  fragment F on Query { f }
+
+...

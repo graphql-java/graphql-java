@@ -1,0 +1,11 @@
+input-signature-treats-an-invalid-pre-coerced-object-as-an-empty-shape-schema: |
+  type Query { search(filter: FilterInput): SearchResult }
+  type SearchResult { id: ID }
+  input FilterInput { term: String }
+input-signature-treats-an-invalid-pre-coerced-object-as-an-empty-shape-query: 'query Test($filter: FilterInput) { search(filter: $filter) { id } }'
+input-signature-treats-an-invalid-pre-coerced-object-as-an-empty-shape-query-2: |
+  query Test($var1: FilterInput) {
+    search(filter: {}) {
+      id
+    }
+  }

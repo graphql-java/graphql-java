@@ -1,0 +1,17 @@
+graphql: |
+  scalar NumberLiteral
+  type Query { f(arg: String!): String! number(input: NumberLiteral!): String! }
+emoji-prefix: 'query { f(arg: "'
+string-parsing-preserves-the-value-passed-to-the-fetcher-query: '{ f(arg: '
+string-parsing-preserves-the-value-passed-to-the-fetcher-query-2: ) }
+astral-character-survives-every-offset-around-the-read-boundary-query: '") }'
+legal-document-at-the-token-limits-reaches-the-fetcher-query: '{ f(arg: "ok") }'
+request-limits-query: '{ f(arg: "length") }'
+request-rejects-numeric-tokens-longer-than-the-configured-limit-query-template: |-
+  {
+    number(input: %s)
+  }
+exact-character-limit-still-allows-numeric-arguments-query-template: '{ number(input: %s) }'
+two-numeric-literals-query-template: '{ left: number(input: %s) right: number(input: %s) }'
+repeated-selection-query-template: '{ f(arg: "ok") %s}'
+repeated-field: ' f(arg: "ok")'

@@ -1,0 +1,33 @@
+a-prepared-operation-retains-coordinates-in-both-sources-query: |-
+  query X {
+     first
+      second
+     ...Fields
+  }
+a-prepared-operation-retains-coordinates-in-both-sources-query-2: |-
+  fragment Fields on Query {
+     third
+      fourth
+  }
+prepared-syntax-errors-retain-named-source-coordinates-query: '{ first }'
+prepared-syntax-error-retains-the-preview-from-the-second-source-query: |2-
+
+  query X {
+         first
+         second
+         third
+         fourth
+         fifth
+  }
+prepared-syntax-error-retains-the-preview-from-the-second-source-query-2: |2
+
+  fragment X on SomeType {
+      fragField1
+      fragField2(syntaxErrorHere
+      fragField3
+      fragField4
+      fragField5
+  }
+unsupported-validation-locales-use-the-english-diagnostic-query: '{ first } type Cow { name: String }'
+graph-ql-schema: 'type Query { first: String second: String third: String fourth: String fifth: String }'
+invalid-second-source-template: '{%1$s  )%1$s}'

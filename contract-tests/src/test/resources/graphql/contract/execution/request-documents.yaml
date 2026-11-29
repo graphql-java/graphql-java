@@ -1,0 +1,46 @@
+parser-schema: 'type Query { echo(input: String!): String! number(input: Float!): Float! }'
+query-one: query { oneTwoThree }
+query-two: query { fourFiveSix }
+parses-string-literal-before-passing-it-to-a-resolver-query: '{ echo(input: '
+parses-string-literal-before-passing-it-to-a-resolver-query-2: ) }
+malformed-unicode-literal-returns-an-invalid-syntax-error-query: '{ echo(input: "'
+malformed-unicode-literal-returns-an-invalid-syntax-error-query-2: '") }'
+validation-error-keeps-source-location-across-line-terminators-query: '{'
+validation-error-keeps-source-location-across-line-terminators-query-2: ' undefined }'
+validation-location-uses-the-beginning-of-the-cr-terminated-line-schema: 'type Query { first: String }'
+validation-location-uses-the-beginning-of-the-cr-terminated-line-query: "{ first\r  unknown }"
+request-numeric-literal-limit-produces-a-syntax-error-query: |-
+  {
+    number(input: 
+request-numeric-literal-limit-produces-a-syntax-error-query-2: |-
+  )
+  }
+accepts-an-exactly-at-limit-number-and-ignores-digits-in-comments-and-strings-query: |
+  { # 123456789
+    number(input: 12345)
+    echo(input: "123456789")
+  }
+selects-one-named-operation-from-the-document-schema: 'type Query { chosen: String! }'
+selects-one-named-operation-from-the-document-query: 'query First { one: chosen } query Second { two: chosen }'
+requires-an-unambiguous-known-operation-name-schema: 'type Query { value: String }'
+requires-an-unambiguous-known-operation-name-query: query First { value } query Second { value }
+syntax-error-formats-numbers-using-the-request-locale-query: '{ echo(input: "value") }'
+first-known-query-is-parsed-and-later-requests-reuse-its-document-query: '{ normal }'
+preparsed-provider-can-replace-the-query-seen-by-execution-query: '#A'
+preparsed-provider-can-replace-the-query-seen-by-execution-query-2: '#B'
+returns-the-same-validation-errors-from-fresh-and-cached-requests-query: query Test { heroXXXX { id } }
+statement-with-an-extra-closing-brace-returns-a-syntax-error-query: '{ echo(input: "hello") } }'
+block-string-retains-its-unindented-line-breaks-query: |
+  { echo(input: """
+  world
+  over
+  many lines""") }
+executes-an-input-builder-directly-query: '{ echo(input: "world") }'
+execution-id-exists-when-instrumentation-state-is-created-query: '{ __typename }'
+locale-falls-back-before-reporting-a-validation-error-query: '{ undefined }'
+invalid-operation-syntax-query: '{ hello(() }'
+invalid-operation-syntax-query-2: '{ hello[](() }'
+invalid-operation-syntax-query-3: '{ hello(arg:"\ud83c") }'
+accepted-strings-query: '{"name": "graphql", "year": 2015}'
+persisted-query-graph-ql-schema: 'type Query { oneTwoThree: String fourFiveSix: String normal: String }'
+empty-query: ''

@@ -1,0 +1,109 @@
+merges-and-removes-directive-extensions-schema: |
+  directive @meta repeatable on DIRECTIVE_DEFINITION
+  directive @target on FIELD_DEFINITION
+merges-and-removes-directive-extensions-schema-2: |
+  extend directive @target @meta
+  extend directive @target @meta
+rejects-invalid-directive-definition-applications-schema: |2-
+
+   type Query { field: String }
+invalid-directive-definition-applications-schema: directive @target @unknown on FIELD_DEFINITION
+invalid-directive-definition-applications-schema-2: |
+  directive @meta on OBJECT
+  directive @target @meta on FIELD_DEFINITION
+invalid-directive-definition-applications-schema-3: |
+  directive @meta on DIRECTIVE_DEFINITION
+  extend directive @missing @meta
+invalid-directive-definition-applications-schema-4: |
+  directive @meta on DIRECTIVE_DEFINITION
+  directive @target @meta on FIELD_DEFINITION
+  extend directive @target @meta
+cycles-schema: directive @self @self on DIRECTIVE_DEFINITION
+cycles-schema-2: |
+  directive @a @b on DIRECTIVE_DEFINITION
+  directive @b @a on DIRECTIVE_DEFINITION
+cycles-schema-3: |
+  directive @a on DIRECTIVE_DEFINITION
+  directive @b on DIRECTIVE_DEFINITION
+  extend directive @a @b
+  extend directive @b @a
+cycles-schema-4: |
+  directive @loop(arg: LoopInput) on INPUT_FIELD_DEFINITION
+  input LoopInput { field: String @loop }
+cycles-schema-5: |
+  directive @a(arg: XInput) on FIELD_DEFINITION
+  directive @b(arg: YInput) on INPUT_OBJECT
+  input XInput @b { field: String }
+  input YInput { nested: XInput }
+fast-generator-errors-schema: 'type Query { user: UnknownType }'
+fast-generator-errors-schema-2: 'type Query { hello: String hello: Int }'
+fast-generator-errors-schema-3: |
+  type Query { node: Node }
+  interface Node { id: ID! }
+  type User implements Node { name: String }
+fast-generation-validates-non-null-input-cycles-by-default-schema: |
+  type Query { test(input: BadInput): String }
+  input BadInput { self: BadInput! }
+invalid-roots-schema: 'type Foo { f: String }'
+invalid-roots-schema-2: |
+  type Foo { f: String }
+  extend schema { mutation: Foo }
+invalid-roots-schema-3: |
+  type Foo { f: String }
+  schema { query: Foo }
+  extend schema { query: Foo }
+invalid-roots-schema-4: 'type Foo { f: String } schema { query: Bar }'
+invalid-roots-schema-5: 'input Foo { f: String } schema { query: Foo }'
+valid-roots-schema: 'type Query { f: String }'
+valid-roots-schema-2: |
+  type Foo { f: String }
+  extend schema { query: Foo }
+valid-roots-schema-3: |
+  type Foo { f: String }
+  type Mutate { f: String }
+  type Subscribe { f: String }
+  schema { query: Foo }
+  extend schema { mutation: Mutate }
+  extend schema { subscription: Subscribe }
+shares-the-union-member-type-with-a-field-using-it-directly-schema: |
+  type Query { foobar: FooOrBar foo: Foo }
+  type Foo { name: String }
+  type Bar { other: String }
+  union FooOrBar = Foo | Bar
+  schema { query: Query }
+reports-the-declared-and-used-locations-of-incompatible-types-schema: |2-
+
+              schema {
+                  query: Query
+              }
+              
+              type Query {
+                  
+reports-the-declared-and-used-locations-of-incompatible-types-schema-2: |2-
+
+              }
+              
+              # CharacterInput must be an input, but is a type
+              
+reports-the-declared-and-used-locations-of-incompatible-types-schema-3: ' CharacterInput { firstName: String lastName: String family: Boolean }'
+specified-by-requires-a-url-argument-schema: 'type Query { foo: MyScalar } scalar MyScalar @specifiedBy'
+allows-recursive-input-types-with-finite-directive-values-schema: |
+  directive @test(arg: Recursive) on OBJECT
+  input Recursive { deeper: Recursive name: String }
+  type Test @test(arg: { deeper: {name: "test"}}) { field: String }
+  type Query { test: Test }
+allows-recursive-input-types-with-finite-directive-values-schema-2: |
+  input MyInput { a: String b: MyInput }
+  directive @myDirective(x: MyInput) on FIELD_DEFINITION
+  type Query { f: String @myDirective(x: {b: {a: "yada"}}) }
+indirect-cycles-schema: |
+  directive @foo(x: Int @bar(y: 1)) on FIELD_DEFINITION | ARGUMENT_DEFINITION
+  directive @bar(y: Int @foo(x: 2)) on FIELD_DEFINITION | ARGUMENT_DEFINITION
+  type Query { field: String @foo(x: 10) @bar(y: 20) }
+indirect-cycles-schema-2: |
+  directive @dirA(x: Int @dirB(y: 1)) on FIELD_DEFINITION | ARGUMENT_DEFINITION
+  directive @dirB(y: Int @dirC(z: 2)) on FIELD_DEFINITION | ARGUMENT_DEFINITION
+  directive @dirC(z: Int @dirA(x: 3)) on FIELD_DEFINITION | ARGUMENT_DEFINITION
+  type Query { field: String @dirA(x: 10) @dirB(y: 20) @dirC(z: 30) }
+misused-input-and-output-types-field-definition: 'findCharacter(character: CharacterInput!): Boolean'
+misused-input-and-output-types-field-definition-2: 'findCharacter: CharacterInput'

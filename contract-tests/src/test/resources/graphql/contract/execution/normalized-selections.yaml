@@ -1,0 +1,2947 @@
+cases:
+  - id: 2220
+    name: defer on a single field via inline fragment without type
+    format: defer
+    query: |2-
+
+      query q {
+        dog {
+            name
+            ... @defer(label: "breed-defer") {
+                breed
+            }
+        }
+      }
+              
+    expectedFields:
+      - Query.dog
+      - Dog.name
+      - Dog.breed defer{[label=breed-defer;types=[Dog]]}
+    schema: {ref: shared-documents.yaml#normalized-selections-deferred-deferschema}
+  - id: 2221
+    name: fragment on interface field with no type
+    format: defer
+    query: |2-
+
+      query q {
+        animal {
+            ... @defer {
+                name
+            }
+        }
+      }
+              
+    expectedFields:
+      - Query.animal
+      - '[Cat, Dog, Fish].name defer{[label=null;types=[Cat, Dog, Fish]]}'
+    schema: {ref: shared-documents.yaml#normalized-selections-deferred-deferschema}
+  - id: 2222
+    name: fragments on non-conditional fields
+    format: defer
+    query: |2-
+
+      query q {
+        animal {
+            ... on Cat @defer {
+                name
+            }
+            ... on Dog @defer {
+                name
+            }
+            ... on Animal @defer {
+                name
+            }
+        }
+      }
+              
+    expectedFields:
+      - Query.animal
+      - '[Cat, Dog, Fish].name defer{[label=null;types=[Cat]],[label=null;types=[Dog]],[label=null;types=[Cat, Dog, Fish]]}'
+    schema: {ref: shared-documents.yaml#normalized-selections-deferred-deferschema}
+  - id: 2223
+    name: fragments on subset of non-conditional fields
+    format: defer
+    query: |2-
+
+      query q {
+        animal {
+            ... on Cat @defer {
+                name
+            }
+            ... on Dog @defer {
+                name
+            }
+            ... on Fish {
+                name
+            }
+        }
+      }
+              
+    expectedFields:
+      - Query.animal
+      - '[Cat, Dog, Fish].name defer{[label=null;types=[Cat]],[label=null;types=[Dog]]}'
+    schema: {ref: shared-documents.yaml#normalized-selections-deferred-deferschema}
+  - id: 2224
+    name: field on multiple defer declarations is associated with
+    format: defer
+    query: |2-
+
+      query q {
+          dog {
+              ... @defer {
+                  name
+                  age
+              }
+              ... @defer {
+                  age
+              }
+          }
+      }
+              
+    expectedFields:
+      - Query.dog
+      - Dog.name defer{[label=null;types=[Dog]]}
+      - Dog.age defer{[label=null;types=[Dog]],[label=null;types=[Dog]]}
+    verify: same defer shared by name and age
+    schema: {ref: shared-documents.yaml#normalized-selections-deferred-deferschema}
+  - id: 2225
+    name: fragment on interface
+    format: defer
+    query: |2-
+
+      query q {
+        animal {
+            ... on Animal @defer {
+                name
+            }
+        }
+      }
+              
+    expectedFields:
+      - Query.animal
+      - '[Cat, Dog, Fish].name defer{[label=null;types=[Cat, Dog, Fish]]}'
+    schema: {ref: shared-documents.yaml#normalized-selections-deferred-deferschema}
+  - id: 2226
+    name: fragment on distant interface
+    format: defer
+    query: |2-
+
+      query q {
+        animal {
+            ... on LivingThing @defer {
+                age
+            }
+        }
+      }
+              
+    expectedFields:
+      - Query.animal
+      - '[Cat, Dog, Fish].age defer{[label=null;types=[Cat, Dog, Fish]]}'
+    schema: {ref: shared-documents.yaml#normalized-selections-deferred-deferschema}
+  - id: 2227
+    name: fragment on union
+    format: defer
+    query: |2-
+
+      query q {
+        mammal {
+            ... on Dog @defer {
+                name
+                breed
+            }
+            ... on Cat @defer {
+                name
+                breed
+            }
+        }
+      }
+              
+    expectedFields:
+      - Query.mammal
+      - '[Dog, Cat].name defer{[label=null;types=[Cat]],[label=null;types=[Dog]]}'
+      - Dog.breed defer{[label=null;types=[Dog]]}
+      - Cat.breed defer{[label=null;types=[Cat]]}
+    schema: {ref: shared-documents.yaml#normalized-selections-deferred-deferschema}
+  - id: 2228
+    name: fragments on interface
+    format: defer
+    query: |2-
+
+      query q {
+        animal {
+            ... on Animal @defer {
+                name
+            }
+            ... on Animal @defer {
+                age
+            }
+        }
+      }
+              
+    expectedFields:
+      - Query.animal
+      - '[Cat, Dog, Fish].name defer{[label=null;types=[Cat, Dog, Fish]]}'
+      - '[Cat, Dog, Fish].age defer{[label=null;types=[Cat, Dog, Fish]]}'
+    schema: {ref: shared-documents.yaml#normalized-selections-deferred-deferschema}
+  - id: 2229
+    name: defer on a subselection of non-conditional fields
+    format: defer
+    query: |2-
+
+      query q {
+        animal {
+            ... on Cat @defer {
+                name
+            }
+            ... on Dog {
+                name
+            }
+        }
+      }
+              
+    expectedFields:
+      - Query.animal
+      - '[Cat, Dog].name defer{[label=null;types=[Cat]]}'
+    schema: {ref: shared-documents.yaml#normalized-selections-deferred-deferschema}
+  - id: 2230
+    name: fragments on conditional fields
+    format: defer
+    query: |2-
+
+      query q {
+        animal {
+            ... on Cat @defer {
+                breed
+            }
+            ... on Dog @defer {
+                breed
+            }
+        }
+      }
+              
+    expectedFields:
+      - Query.animal
+      - Cat.breed defer{[label=null;types=[Cat]]}
+      - Dog.breed defer{[label=null;types=[Dog]]}
+    schema: {ref: shared-documents.yaml#normalized-selections-deferred-deferschema}
+  - id: 2231
+    name: defer on a single field via inline fragment with type
+    format: defer
+    query: |2-
+
+      query q {
+        dog {
+            name
+            ... on Dog @defer(label: "breed-defer") {
+                breed
+            }
+        }
+      }
+              
+    expectedFields:
+      - Query.dog
+      - Dog.name
+      - Dog.breed defer{[label=breed-defer;types=[Dog]]}
+    schema: {ref: shared-documents.yaml#normalized-selections-deferred-deferschema}
+  - id: 2232
+    name: 1 defer on 2 fields
+    format: defer
+    query: |2-
+
+      query q {
+        animal {
+            ... @defer {
+                name
+            }
+
+            ... on Dog @defer {
+                name
+                breed
+            }
+
+            ... on Cat @defer {
+                name
+                breed
+            }
+        }
+      }
+              
+    expectedFields:
+      - Query.animal
+      - '[Cat, Dog, Fish].name defer{[label=null;types=[Cat]],[label=null;types=[Dog]],[label=null;types=[Cat, Dog, Fish]]}'
+      - Dog.breed defer{[label=null;types=[Dog]]}
+      - Cat.breed defer{[label=null;types=[Cat]]}
+    verify: each breed shares one defer with name
+    schema: {ref: shared-documents.yaml#normalized-selections-deferred-deferschema}
+  - id: 2233
+    name: 2 defers on 2 fields
+    format: defer
+    query: |2-
+
+      query q {
+        dog {
+            ... @defer{
+                name
+            }
+            ... @defer{
+                breed
+            }
+        }
+      }
+              
+    expectedFields:
+      - Query.dog
+      - Dog.name defer{[label=null;types=[Dog]]}
+      - Dog.breed defer{[label=null;types=[Dog]]}
+    verify: separate defers for name and breed
+    schema: {ref: shared-documents.yaml#normalized-selections-deferred-deferschema}
+  - id: 2234
+    name: defer on a fragment definition
+    format: defer
+    query: |2-
+
+      query q {
+        dog {
+            ... DogFrag @defer(label: "breed-defer")
+        }
+      }
+
+      fragment DogFrag on Dog {
+        name
+        breed
+      }
+              
+    expectedFields:
+      - Query.dog
+      - Dog.name defer{[label=breed-defer;types=[Dog]]}
+      - Dog.breed defer{[label=breed-defer;types=[Dog]]}
+    schema: {ref: shared-documents.yaml#normalized-selections-deferred-deferschema}
+  - id: 2259
+    name: multiple defer on same field with different labels
+    format: defer
+    query: |2-
+
+      query q {
+        dog {
+            ... @defer(label: "name-defer") {
+                name
+            }
+
+            ... @defer(label: "another-name-defer") {
+                name
+            }
+        }
+      }
+              
+    expectedFields:
+      - Query.dog
+      - Dog.name defer{[label=another-name-defer;types=[Dog]],[label=name-defer;types=[Dog]]}
+    schema: {ref: shared-documents.yaml#normalized-selections-deferred-deferschema}
+  - id: 2260
+    name: multiple fields and a single defer
+    format: defer
+    query: |2-
+
+      query q {
+        dog {
+            ... @defer(label: "name-defer") {
+                name
+            }
+
+            ... {
+                name
+            }
+        }
+      }
+              
+    expectedFields:
+      - Query.dog
+      - Dog.name defer{[label=name-defer;types=[Dog]]}
+    schema: {ref: shared-documents.yaml#normalized-selections-deferred-deferschema}
+  - id: 2261
+    name: multiple fields and a single defer - no label
+    format: defer
+    query: |2-
+
+      query q {
+        dog {
+            ... @defer {
+                name
+            }
+
+            ... {
+                name
+            }
+        }
+      }
+              
+    expectedFields:
+      - Query.dog
+      - Dog.name defer{[label=null;types=[Dog]]}
+    schema: {ref: shared-documents.yaml#normalized-selections-deferred-deferschema}
+  - id: 2262
+    name: multiple fields and multiple defers - no label
+    format: defer
+    query: |2-
+
+      query q {
+        dog {
+          ... @defer {
+              name
+          }
+          ... @defer {
+              name
+          }
+        }
+      }
+              
+    expectedFields:
+      - Query.dog
+      - Dog.name defer{[label=null;types=[Dog]],[label=null;types=[Dog]]}
+    schema: {ref: shared-documents.yaml#normalized-selections-deferred-deferschema}
+  - id: 2263
+    name: nested defers - no label
+    format: defer
+    query: |2-
+
+      query q {
+        dog {
+            ... @defer {
+                name
+                owner {
+                    firstname
+                    ... @defer {
+                        lastname
+                    }
+                }
+            }
+        }
+      }
+              
+    expectedFields:
+      - Query.dog
+      - Dog.name defer{[label=null;types=[Dog]]}
+      - Dog.owner defer{[label=null;types=[Dog]]}
+      - Person.firstname
+      - Person.lastname defer{[label=null;types=[Person]]}
+    schema: {ref: shared-documents.yaml#normalized-selections-deferred-deferschema}
+  - id: 2264
+    name: nested defers - with labels
+    format: defer
+    query: |2-
+
+      query q {
+        dog {
+            ... @defer(label:"dog-defer") {
+                name
+                owner {
+                    firstname
+                    ... @defer(label: "lastname-defer") {
+                        lastname
+                    }
+                }
+            }
+        }
+      }
+              
+    expectedFields:
+      - Query.dog
+      - Dog.name defer{[label=dog-defer;types=[Dog]]}
+      - Dog.owner defer{[label=dog-defer;types=[Dog]]}
+      - Person.firstname
+      - Person.lastname defer{[label=lastname-defer;types=[Person]]}
+    schema: {ref: shared-documents.yaml#normalized-selections-deferred-deferschema}
+  - id: 2265
+    name: nested defers - with named spreads
+    format: defer
+    query: |2-
+
+      query q {
+        animal {
+            name
+            ... on Dog @defer(label:"dog-defer") {
+                owner {
+                    firstname
+                    ... @defer(label: "lastname-defer") {
+                        lastname
+                    }
+                }
+            }
+        }
+      }
+              
+    expectedFields:
+      - Query.animal
+      - '[Cat, Dog, Fish].name'
+      - Dog.owner defer{[label=dog-defer;types=[Dog]]}
+      - Person.firstname
+      - Person.lastname defer{[label=lastname-defer;types=[Person]]}
+    schema: {ref: shared-documents.yaml#normalized-selections-deferred-deferschema}
+  - id: 2266
+    name: nesting defer blocks that would always result in no data are ignored
+    format: defer
+    query: |2-
+
+      query q {
+        dog {
+          ... @defer(label: "one") {
+            ... @defer(label: "two") {
+              ... @defer(label: "three") {
+                name
+              }
+            }
+          }
+        }
+      }
+              
+    expectedFields:
+      - Query.dog
+      - Dog.name defer{[label=three;types=[Dog]]}
+    schema: {ref: shared-documents.yaml#normalized-selections-deferred-deferschema}
+  - id: 2267
+    name: '''if'' argument is respected'
+    format: defer
+    query: |2-
+
+      query q {
+        dog {
+            ... @defer(if: false, label: "name-defer") {
+                name
+            }
+
+            ... @defer(if: true, label: "another-name-defer") {
+                name
+            }
+        }
+      }
+              
+    expectedFields:
+      - Query.dog
+      - Dog.name defer{[label=another-name-defer;types=[Dog]]}
+    schema: {ref: shared-documents.yaml#normalized-selections-deferred-deferschema}
+  - id: 2268
+    name: '''if'' argument is respected when value is passed through variable'
+    format: defer
+    query: |2-
+
+      query q($if1: Boolean, $if2: Boolean)  {
+        dog {
+            ... @defer(if: $if1, label: "name-defer") {
+                name
+            }
+
+            ... @defer(if: $if2, label: "another-name-defer") {
+                name
+            }
+        }
+      }
+              
+    variables:
+      if1: false
+      if2: true
+    expectedFields:
+      - Query.dog
+      - Dog.name defer{[label=another-name-defer;types=[Dog]]}
+    schema: {ref: shared-documents.yaml#normalized-selections-deferred-deferschema}
+  - id: 2269
+    name: test
+    format: typed
+    schema: |2-
+
+      type Query{
+          animal: Animal
+      }
+      interface Animal {
+          name: String
+          friends: [Friend]
+      }
+
+      union Pet = Dog | Cat
+
+      type Friend {
+          name: String
+          isBirdOwner: Boolean
+          isCatOwner: Boolean
+          pets: [Pet]
+      }
+
+      type Bird implements Animal {
+         name: String
+         friends: [Friend]
+      }
+
+      type Cat implements Animal{
+         name: String
+         friends: [Friend]
+         breed: String
+      }
+
+      type Dog implements Animal{
+         name: String
+         breed: String
+         friends: [Friend]
+      }
+              
+    query: |2-
+
+      {
+          animal{
+              name
+              otherName: name
+              ... on Animal {
+                  name
+              }
+             ... on Cat {
+                  name
+                  friends {
+                      ... on Friend {
+                          isCatOwner
+                          pets {
+                             ... on Dog {
+                              name
+                             }
+                          }
+                      }
+                 }
+             }
+             ... on Bird {
+                  friends {
+                      isBirdOwner
+                  }
+                  friends {
+                      name
+                      pets {
+                         ... on Cat {
+                          breed
+                         }
+                      }
+                  }
+             }
+             ... on Dog {
+                name
+             }
+      }}
+              
+    expectedFields:
+      - '-Query.animal: Animal'
+      - '--[Bird, Cat, Dog].name: String'
+      - '--otherName: [Bird, Cat, Dog].name: String'
+      - '--Cat.friends: [Friend]'
+      - '---Friend.isCatOwner: Boolean'
+      - '---Friend.pets: [Pet]'
+      - '----Dog.name: String'
+      - '--Bird.friends: [Friend]'
+      - '---Friend.isBirdOwner: Boolean'
+      - '---Friend.name: String'
+      - '---Friend.pets: [Pet]'
+      - '----Cat.breed: String'
+  - id: 2270
+    name: test2
+    format: typed
+    schema: |2-
+
+      type Query{
+          a: A
+      }
+      interface A {
+         b: B
+      }
+      type A1 implements A {
+         b: B
+      }
+      type A2 implements A{
+          b: B
+      }
+      interface B {
+          leaf: String
+      }
+      type B1 implements B {
+          leaf: String
+      }
+      type B2 implements B {
+          leaf: String
+      }
+              
+    query: |2-
+
+      {
+          a {
+          ... on A {
+              myAlias: b { leaf }
+          }
+              ... on A1 {
+                 b {
+                   ... on B1 {
+                      leaf
+                      }
+                   ... on B2 {
+                      leaf
+                      }
+                 }
+              }
+              ... on A1 {
+                 b {
+                   ... on B1 {
+                      leaf
+                      }
+                 }
+              }
+              ... on A2 {
+                  b {
+                     ... on B2 {
+                          leaf
+                     }
+                  }
+              }
+          }
+      }
+              
+    expectedFields:
+      - '-Query.a: A'
+      - '--myAlias: [A1, A2].b: B'
+      - '---[B1, B2].leaf: String'
+      - '--A1.b: B'
+      - '---[B1, B2].leaf: String'
+      - '--A2.b: B'
+      - '---B2.leaf: String'
+  - id: 2271
+    name: test3
+    format: typed
+    schema: |2-
+
+      type Query{
+          a: [A]
+          object: Object
+      }
+      type Object {
+          someValue: String
+      }
+      interface A {
+         b: B
+      }
+      type A1 implements A {
+         b: B
+      }
+      type A2 implements A{
+          b: B
+      }
+      interface B {
+          leaf: String
+      }
+      type B1 implements B {
+          leaf: String
+      }
+      type B2 implements B {
+          leaf: String
+      }
+              
+    query: |2-
+
+      {
+        object{someValue}
+        a {
+          ... on A1 {
+            b {
+              ... on B {
+                leaf
+              }
+              ... on B1 {
+                leaf
+              }
+              ... on B2 {
+                ... on B {
+                  leaf
+                }
+                leaf
+                leaf
+                ... on B2 {
+                  leaf
+                }
+              }
+            }
+          }
+        }
+      }
+              
+    expectedFields:
+      - '-Query.object: Object'
+      - '--Object.someValue: String'
+      - '-Query.a: [A]'
+      - '--A1.b: B'
+      - '---[B1, B2].leaf: String'
+  - id: 2272
+    name: test impossible type condition
+    format: plain
+    schema: |2-
+
+      type Query{
+          pets: [Pet]
+      }
+      interface Pet {
+          name: String
+      }
+      type Cat implements Pet {
+          name: String
+      }
+      type Dog implements Pet{
+          name: String
+      }
+      union CatOrDog = Cat | Dog
+              
+    query: |2-
+
+      {
+          pets {
+              ... on Dog {
+                  ... on CatOrDog {
+                  ... on Cat{
+                          name
+                          }
+                  }
+              }
+          }
+      }
+              
+    expectedFields:
+      - Query.pets
+  - id: 2273
+    name: query with unions and __typename
+    format: plain
+    schema: |2-
+
+      type Query{
+          pets: [CatOrDog]
+      }
+      type Cat {
+          catName: String
+      }
+      type Dog {
+          dogName: String
+      }
+      union CatOrDog = Cat | Dog
+              
+    query: |2-
+
+      {
+          pets {
+              __typename
+              ... on Cat {
+                  catName
+              }
+              ... on Dog {
+                  dogName
+              }
+          }
+      }
+              
+    expectedFields:
+      - Query.pets
+      - '[Cat, Dog].__typename'
+      - Cat.catName
+      - Dog.dogName
+  - id: 2274
+    name: query with interface
+    format: plain
+    schema: |2-
+
+      type Query{
+          pets: [Pet]
+      }
+      interface Pet {
+          id: ID
+      }
+      type Cat implements Pet{
+          id: ID
+          catName: String
+      }
+      type Dog implements Pet{
+          id: ID
+          dogName: String
+      }
+              
+    query: |2-
+
+      {
+          pets {
+              id
+              ... on Cat {
+                  catName
+              }
+              ... on Dog {
+                  dogName
+              }
+          }
+      }
+              
+    expectedFields:
+      - Query.pets
+      - '[Cat, Dog].id'
+      - Cat.catName
+      - Dog.dogName
+  - id: 2275
+    name: test5
+    format: typed
+    schema: |2-
+
+      type Query{
+          a: [A]
+      }
+      interface A {
+         b: String
+      }
+      type A1 implements A {
+         b: String
+      }
+      type A2 implements A{
+          b: String
+          otherField: A
+      }
+      type A3  implements A {
+          b: String
+      }
+              
+    query: |2-
+
+      {
+          a {
+              b
+              ... on A1 {
+                 b
+              }
+              ... on A2 {
+                  b
+                  otherField {
+                  ... on A2 {
+                          b
+                      }
+                      ... on A3 {
+                          b
+                      }
+                  }
+
+              }
+          }
+      }
+              
+    expectedFields:
+      - '-Query.a: [A]'
+      - '--[A1, A2, A3].b: String'
+      - '--A2.otherField: A'
+      - '---[A2, A3].b: String'
+  - id: 2276
+    name: test6
+    format: plain
+    schema: |2-
+
+      type Query {
+          issues: [Issue]
+      }
+
+      type Issue {
+          id: ID
+          author: User
+      }
+      type User {
+          name: String
+          createdIssues: [Issue]
+      }
+              
+    query: |2-
+
+      { issues {
+                          author {
+                              name
+                              ... on User {
+                                  createdIssues {
+                                      id
+                                  }
+                              }
+                          }
+                      }}
+              
+    expectedFields:
+      - Query.issues
+      - Issue.author
+      - User.name
+      - User.createdIssues
+      - Issue.id
+  - id: 2277
+    name: test7
+    format: plain
+    schema: |2-
+
+      type Query {
+          issues: [Issue]
+      }
+
+      type Issue {
+          authors: [User]
+      }
+      type User {
+          name: String
+          friends: [User]
+      }
+              
+    query: |2-
+
+      { issues {
+                          authors {
+                             friends {
+                                  friends {
+                                      name
+                                  }
+                             }
+                         }
+                      }}
+              
+    expectedFields:
+      - Query.issues
+      - Issue.authors
+      - User.friends
+      - User.friends
+      - User.name
+  - id: 2278
+    name: parses operation name
+    format: plain
+    schema: |2-
+
+      type Query {
+          issues: [Issue]
+      }
+
+      type Issue {
+          authors: [User]
+      }
+      type User {
+          name: String
+          friends: [User]
+      }
+              
+    query: |2-
+
+      query X_28 { issues {
+                          authors {
+                             friends {
+                                  friends {
+                                      name
+                                  }
+                             }
+                         }
+                      }}
+              
+    expectedFields:
+      - Query.issues
+      - Issue.authors
+      - User.friends
+      - User.friends
+      - User.name
+    verify: named query X_28
+  - id: 2279
+    name: query with fragment definition
+    format: plain
+    schema: |2-
+
+      type Query{
+          foo: Foo
+      }
+      type Foo {
+          subFoo: String
+          moreFoos: Foo
+      }
+              
+    query: |2-
+
+      {foo { ...fooData moreFoos { ...fooData }}} fragment fooData on Foo { subFoo }
+              
+    expectedFields:
+      - Query.foo
+      - Foo.subFoo
+      - Foo.moreFoos
+      - Foo.subFoo
+  - id: 2280
+    name: query with fragment and type condition
+    format: typed
+    schema: |2-
+
+      type Query {
+          pet(qualifier : String) : Pet
+      }
+      interface Pet {
+          name(nameArg : String) : String
+      }
+
+      type Dog implements Pet {
+          name(nameArg : String) : String
+      }
+
+      type Bird implements Pet {
+          name(nameArg : String) : String
+      }
+
+      type Cat implements Pet {
+          name(nameArg : String) : String
+      }
+              
+    query: |2-
+
+      {
+          pet {
+              name
+              ... on Dog {
+                  name
+              }
+              ... CatFrag
+          }
+       }
+
+      fragment CatFrag on Cat {
+          name
+      }
+              
+    expectedFields:
+      - '-Query.pet: Pet'
+      - '--[Bird, Cat, Dog].name: String'
+  - id: 2281
+    name: query with fragment and type condition merged together 2
+    format: typed
+    schema: |2-
+
+      type Query {
+          pet : Pet
+      }
+      interface Pet {
+          name : String
+      }
+
+      type Dog implements Pet {
+          name : String
+      }
+
+      type Bird implements Pet {
+          name : String
+      }
+
+      type Cat implements Pet {
+          name : String
+      }
+              
+    query: |2-
+
+      {
+          pet {
+              name
+              ... on Dog {
+                  name
+              }
+              ... CatFrag
+          }
+       }
+
+      fragment CatFrag on Cat {
+          name
+      }
+              
+    expectedFields:
+      - '-Query.pet: Pet'
+      - '--[Bird, Cat, Dog].name: String'
+  - id: 2282
+    name: query with interface in between
+    format: plain
+    schema: |2-
+
+      type Query {
+          pets: [Pet]
+      }
+      interface Pet {
+          name: String
+          friends: [Human]
+      }
+      type Human {
+          name: String
+      }
+      type Cat implements Pet {
+          name: String
+          friends: [Human]
+      }
+      type Dog implements Pet {
+          name: String
+          friends: [Human]
+      }
+              
+    query: |2-
+
+      { pets { friends {name} } }
+              
+    expectedFields:
+      - Query.pets
+      - '[Cat, Dog].friends'
+      - Human.name
+  - id: 2283
+    name: test interface fields with different output types (covariance) on the implementations
+    format: typed
+    schema: |2-
+
+      interface Animal {
+          parent: Animal
+          name: String
+      }
+      type Cat implements Animal {
+          name: String
+          parent: Cat
+      }
+      type Dog implements Animal {
+          name: String
+          parent: Dog
+          isGoodBoy: Boolean
+      }
+      type Query {
+          animal: Animal
+      }
+              
+    query: |2-
+
+      {
+          animal {
+              parent {
+                  name
+              }
+          }
+      }
+              
+    expectedFields:
+      - '-Query.animal: Animal'
+      - '--[Cat, Dog].parent: Cat, Dog'
+      - '---[Cat, Dog].name: String'
+  - id: 2284
+    name: __typename in unions get merged
+    format: typed
+    schema: |2-
+
+      type Cat {
+          name: String
+      }
+      type Dog {
+          name: String
+      }
+      union CatOrDog = Cat | Dog
+      type Query {
+          animal: CatOrDog
+      }
+              
+    query: |2-
+
+      {
+          animal {
+              ... on Cat {__typename}
+              ... on Dog {__typename}
+          }
+      }
+              
+    expectedFields:
+      - '-Query.animal: CatOrDog'
+      - '--[Cat, Dog].__typename: String!'
+  - id: 2285
+    name: test union fields with different output types (covariance) on the implementations
+    format: typed
+    schema: |2-
+
+      interface Animal {
+          parent: CatOrDog
+          name: String
+      }
+      type Cat  implements Animal{
+          name: String
+          parent: Cat
+      }
+      type Dog  implements Animal {
+          name: String
+          parent: Dog
+          isGoodBoy: Boolean
+      }
+      union CatOrDog = Cat | Dog
+      type Query {
+          animal: Animal
+      }
+              
+    query: |2-
+
+      {
+          animal {
+              parent {
+              ... on Cat {name __typename }
+              ... on Dog {name __typename }
+              }
+          }
+      }
+              
+    expectedFields:
+      - '-Query.animal: Animal'
+      - '--[Cat, Dog].parent: Cat, Dog'
+      - '---[Cat, Dog].name: String'
+      - '---[Cat, Dog].__typename: String!'
+  - id: 2289
+    name: fragment is used multiple times with different parents
+    format: typed
+    schema: |2-
+
+      type Query{
+          pet: Pet
+      }
+      interface Pet {
+          name: String
+      }
+      type Dog implements Pet {
+          name: String
+      }
+      type Cat implements Pet {
+          name: String
+      }
+              
+    query: |2-
+
+      {
+          pet {
+              ... on Dog {
+                  ...F
+              }
+              ... on Cat {
+                  ...F
+              }
+          }
+      }
+      fragment F on Pet {
+          name
+      }
+              
+    expectedFields:
+      - '-Query.pet: Pet'
+      - '--[Dog, Cat].name: String'
+  - id: 2290
+    name: same result key but different field
+    format: plain
+    schema: |2-
+
+      type Query{
+          pet: Pet
+      }
+      interface Pet {
+          name: String
+      }
+      type Dog implements Pet {
+          name: String
+          otherField: String
+      }
+      type Cat implements Pet {
+          name: String
+      }
+              
+    query: |2-
+
+      {
+          pet {
+              ... on Dog {
+                  name: otherField
+              }
+              ... on Cat {
+                  name
+              }
+          }
+      }
+              
+    expectedFields:
+      - Query.pet
+      - 'name: Dog.otherField'
+      - Cat.name
+  - id: 2293
+    name: handles mutations
+    format: typed
+    schema: |2-
+
+      type Query{
+          animal: Animal
+      }
+
+      type Mutation {
+          createAnimal: Query
+      }
+
+      type Subscription {
+          subscribeToAnimal: Query
+      }
+
+      interface Animal {
+          name: String
+          friends: [Friend]
+      }
+
+      union Pet = Dog | Cat
+
+      type Friend {
+          name: String
+          isBirdOwner: Boolean
+          isCatOwner: Boolean
+          pets: [Pet]
+      }
+
+      type Bird implements Animal {
+         name: String
+         friends: [Friend]
+      }
+
+      type Cat implements Animal{
+         name: String
+         friends: [Friend]
+         breed: String
+      }
+
+      type Dog implements Animal{
+         name: String
+         breed: String
+         friends: [Friend]
+      }
+
+      schema {
+        query: Query
+        mutation: Mutation
+        subscription: Subscription
+      }
+              
+    query: |2-
+
+      mutation TestMutation{
+          createAnimal {
+              animal {
+                 name
+                 otherName: name
+                 ... on Cat {
+                      name
+                      friends {
+                          ... on Friend {
+                              isCatOwner
+                          }
+                     }
+                 }
+                 ... on Bird {
+                      friends {
+                          isBirdOwner
+                      }
+                      friends {
+                          name
+                      }
+                 }
+                 ... on Dog {
+                    name
+                 }
+              }
+          }
+      }
+              
+    expectedFields:
+      - '-Mutation.createAnimal: Query'
+      - '--Query.animal: Animal'
+      - '---[Bird, Cat, Dog].name: String'
+      - '---otherName: [Bird, Cat, Dog].name: String'
+      - '---Cat.friends: [Friend]'
+      - '----Friend.isCatOwner: Boolean'
+      - '---Bird.friends: [Friend]'
+      - '----Friend.isBirdOwner: Boolean'
+      - '----Friend.name: String'
+    verify: named mutation TestMutation
+  - id: 2300
+    name: diverged fields
+    format: typed
+    schema: |2-
+
+      type Query {
+        pets: Pet
+      }
+      interface Pet {
+        name: String
+      }
+      type Cat implements Pet {
+          name: String
+          catValue: Int
+          catFriend(arg: String): CatFriend
+      }
+      type CatFriend {
+        catFriendName: String
+      }
+      type Dog implements Pet {
+           name: String
+           dogValue: Float
+           dogFriend: DogFriend
+      }
+      type DogFriend {
+         dogFriendName: String
+      }
+              
+    query: |2-
+
+      {pets {
+            ... on Cat {
+              friend: catFriend(arg: "hello") {
+                catFriendName
+          }}
+            ... on Cat {
+              friend: catFriend(arg: "hello") {
+                catFriendName
+          }}
+            ... on Dog {
+              friend: dogFriend {
+                dogFriendName
+          }}
+      }}
+              
+    expectedFields:
+      - '-Query.pets: Pet'
+      - '--friend: Cat.catFriend: CatFriend'
+      - '---CatFriend.catFriendName: String'
+      - '--friend: Dog.dogFriend: DogFriend'
+      - '---DogFriend.dogFriendName: String'
+  - id: 2301
+    name: diverged fields 2
+    format: typed
+    schema: |2-
+
+      type Query {
+        pets: Pet
+      }
+      interface Pet {
+        name(arg:String): String
+      }
+      type Cat implements Pet {
+          name(arg: String): String
+      }
+
+      type Dog implements Pet {
+           name(arg: String): String
+      }
+              
+    query: |2-
+
+      {pets {
+            ... on Cat {
+                name(arg: "foo")
+          }
+            ... on Dog {
+                name(arg: "fooOther")
+          }
+      }}
+              
+    expectedFields:
+      - '-Query.pets: Pet'
+      - '--Cat.name: String'
+      - '--Dog.name: String'
+  - id: 2302
+    name: diverging fields with the same parent type on deeper level
+    format: typed
+    schema: |2-
+
+      type Query {
+       pets: [Pet]
+      }
+      interface Pet {
+       name: String
+       breed: String
+       friends: [Pet]
+      }
+      type Dog implements Pet {
+        name: String
+        dogBreed: String
+       breed: String
+        friends: [Pet]
+
+      }
+      type Cat implements Pet {
+        catBreed: String
+       breed: String
+        name : String
+        friends: [Pet]
+
+      }
+              
+    query: |2-
+
+      {
+        pets {
+          ... on Dog {
+             friends { #P1
+               name
+               ... on Dog {
+                  breed: dogBreed #F1
+               }
+             }
+          }
+          ... on Cat {
+           friends {  #P2
+              catFriendsName: name
+              ... on Dog {
+                breed #F2
+              }
+             }
+          }
+          ... on Pet {
+            friends {
+              name
+             }
+          }
+        }
+      }
+              
+    expectedFields:
+      - '-Query.pets: [Pet]'
+      - '--Dog.friends: [Pet]'
+      - '---[Cat, Dog].name: String'
+      - '---breed: Dog.dogBreed: String'
+      - '--Cat.friends: [Pet]'
+      - '---catFriendsName: [Cat, Dog].name: String'
+      - '---Dog.breed: String'
+      - '---[Cat, Dog].name: String'
+  - id: 2303
+    name: subselection different with different concrete parents
+    format: typed
+    schema: |2-
+
+      type Query {
+       pets: [Pet]
+      }
+      interface Pet {
+       name: String
+       breed: String
+       friends: [Pet]
+      }
+      type Dog implements Pet {
+        name: String
+        dogBreed: String
+       breed: String
+        friends: [Pet]
+
+      }
+      type Cat implements Pet {
+        catBreed: String
+       breed: String
+        name : String
+        friends: [Pet]
+
+      }
+              
+    query: |2-
+
+      {
+        pets {
+          ... on Dog {
+             friends { #P1
+               name
+             }
+          }
+          ... on Cat {
+           friends {
+              otherName: name
+             }
+          }
+          friends {
+              breed
+          }
+        }
+      }
+              
+    expectedFields:
+      - '-Query.pets: [Pet]'
+      - '--Dog.friends: [Pet]'
+      - '---[Cat, Dog].name: String'
+      - '---[Cat, Dog].breed: String'
+      - '--Cat.friends: [Pet]'
+      - '---otherName: [Cat, Dog].name: String'
+      - '---[Cat, Dog].breed: String'
+  - id: 2304
+    name: diverging non-composite fields
+    format: typed
+    schema: |2-
+
+      type Query {
+       pets: [Pet]
+      }
+      interface Pet {
+       name: String
+       breed: String
+       friends: [Pet]
+      }
+      type Dog implements Pet {
+        name: String
+        dogBreed: String
+        breed: String
+        friends: [Pet]
+
+      }
+      type Cat implements Pet {
+        catBreed: String
+       breed: String
+        name : String
+        friends: [Pet]
+
+      }
+              
+    query: |2-
+
+      {
+        pets {
+          ... on Dog {
+              breed: dogBreed
+          }
+          ... on Cat {
+              breed: catBreed
+          }
+        }
+      }
+              
+    expectedFields:
+      - '-Query.pets: [Pet]'
+      - '--breed: Dog.dogBreed: String'
+      - '--breed: Cat.catBreed: String'
+  - id: 2305
+    name: different children for different Interfaces
+    format: typed
+    schema: |2-
+
+      type Query {
+       pets: [Pet]
+      }
+      interface Pet {
+       name: String
+       breed: String
+       friends: [Pet]
+      }
+
+      interface Mammal implements Pet {
+       name: String
+       breed: String
+       friends: [Pet]
+      }
+      type Turtle implements Pet {
+       name: String
+       breed: String
+       friends: [Pet]
+      }
+      type Dog implements Mammal & Pet {
+        name: String
+        dogBreed: String
+        breed: String
+        friends: [Pet]
+      }
+      type Cat implements Mammal & Pet {
+        catBreed: String
+       breed: String
+        name : String
+        friends: [Pet]
+      }
+              
+    query: |2-
+
+      {
+        pets {
+        ... on Cat {
+            friends {
+             catFriendName: name
+            }
+          }
+          ... on Dog {
+            friends {
+             dogFriendName: name
+            }
+          }
+          ... on Mammal {
+              friends {
+                  name
+              }
+          }
+          ... on Pet {
+              friends {
+                  breed
+              }
+          }
+        }
+      }
+              
+    expectedFields:
+      - '-Query.pets: [Pet]'
+      - '--Cat.friends: [Pet]'
+      - '---catFriendName: [Cat, Dog, Turtle].name: String'
+      - '---[Cat, Dog, Turtle].name: String'
+      - '---[Cat, Dog, Turtle].breed: String'
+      - '--Dog.friends: [Pet]'
+      - '---dogFriendName: [Cat, Dog, Turtle].name: String'
+      - '---[Cat, Dog, Turtle].name: String'
+      - '---[Cat, Dog, Turtle].breed: String'
+      - '--Turtle.friends: [Pet]'
+      - '---[Cat, Dog, Turtle].breed: String'
+  - id: 2306
+    name: diverging fields with Union as parent type
+    format: typed
+    schema: |2-
+
+      type Query {
+       pets: [DogOrCat]
+      }
+      type Dog {
+        name: String
+        dogBreed: String
+        breed: String
+        friends: [DogOrCat]
+      }
+      type Cat {
+        catBreed: String
+        breed: String
+        name : String
+        friends: [DogOrCat]
+      }
+      union DogOrCat = Dog | Cat
+              
+    query: |2-
+
+      {
+        pets {
+          ... on Dog {
+             friends { #P1
+               ... on Dog {
+                  breed: dogBreed #F1
+               }
+             }
+          }
+          ... on Cat {
+           friends {  #P2
+              ... on Dog {
+                breed #F2
+              }
+             }
+          }
+        }
+      }
+              
+    expectedFields:
+      - '-Query.pets: [DogOrCat]'
+      - '--Dog.friends: [DogOrCat]'
+      - '---breed: Dog.dogBreed: String'
+      - '--Cat.friends: [DogOrCat]'
+      - '---Dog.breed: String'
+  - id: 2307
+    name: union fields are not merged
+    format: typed
+    schema: |2-
+
+      type Query {
+       pets: [DogOrCat]
+      }
+      type Dog {
+        name: String
+      }
+      type Cat {
+        name: String
+      }
+      union DogOrCat = Dog | Cat
+              
+    query: |2-
+
+      {
+        pets {
+          ... on Dog {
+              name
+          }
+          ... on Cat {
+              name
+          }
+        }
+      }
+              
+    expectedFields:
+      - '-Query.pets: [DogOrCat]'
+      - '--Dog.name: String'
+      - '--Cat.name: String'
+  - id: 2308
+    name: union fields which are shared in an interface are merged
+    format: typed
+    schema: |2-
+
+      type Query {
+       pets: [DogOrCat]
+      }
+      interface Pet {
+          name: String
+      }
+      type Dog implements Pet{
+        name: String
+      }
+      type Cat implements Pet{
+        name: String
+      }
+      union DogOrCat = Dog | Cat
+              
+    query: |2-
+
+      {
+        pets {
+          ... on Dog {
+              name
+          }
+          ... on Cat {
+              name
+          }
+        }
+      }
+              
+    expectedFields:
+      - '-Query.pets: [DogOrCat]'
+      - '--[Dog, Cat].name: String'
+  - id: 2309
+    name: fields which don't come from a shared interface are not merged
+    format: typed
+    schema: |2-
+
+      type Query {
+       pets: [Pet]
+      }
+      interface Pet {
+          name: String
+      }
+      type Dog implements Pet{
+        name: String
+        breed: String
+      }
+
+      type Cat implements Pet{
+        name: String
+        breed: String
+      }
+              
+    query: |2-
+
+      {
+        pets {
+          ... on Dog {
+              breed
+          }
+          ... on Cat {
+              breed
+          }
+      }}
+              
+    expectedFields:
+      - '-Query.pets: [Pet]'
+      - '--Dog.breed: String'
+      - '--Cat.breed: String'
+  - id: 2310
+    name: fields are merged together on multiple level
+    format: typed
+    schema: |2-
+
+      type Query {
+       pets: [Pet]
+      }
+      interface Pet {
+       name: String
+       breed: String
+       friends: [Pet]
+      }
+      type Dog implements Pet {
+        name: String
+        dogBreed: String
+        breed: String
+        friends: [Pet]
+
+      }
+      type Cat implements Pet {
+        catBreed: String
+       breed: String
+        name : String
+        friends: [Pet]
+
+      }
+              
+    query: |2-
+
+      {
+        pets {
+          ... on Dog {
+             friends {
+               ... on Dog {
+                  friends {
+                     name
+                  }
+               }
+               ... on Cat {
+                  friends {
+                     name
+                  }
+               }
+             }
+          }
+          ... on Cat {
+           friends {
+               ... on Dog {
+                  friends {
+                     name
+                  }
+               }
+               ... on Cat {
+                  friends {
+                     name
+                  }
+               }
+             }
+          }
+        }
+      }
+              
+    expectedFields:
+      - '-Query.pets: [Pet]'
+      - '--[Dog, Cat].friends: [Pet]'
+      - '---[Dog, Cat].friends: [Pet]'
+      - '----[Cat, Dog].name: String'
+  - id: 2311
+    name: fields are not merged together because of different arguments on deeper level
+    format: typed
+    schema: |2-
+
+      type Query {
+       pets: [Pet]
+      }
+      interface Pet {
+       name(arg:String): String
+       breed: String
+       friends: [Pet]
+      }
+      type Dog implements Pet {
+        name(arg:String): String
+        dogBreed: String
+        breed: String
+        friends: [Pet]
+
+      }
+      type Cat implements Pet {
+        catBreed: String
+       breed: String
+        name(arg:String) : String
+        friends: [Pet]
+
+      }
+              
+    query: |2-
+
+      {
+        pets {
+          ... on Dog {
+             friends {
+               ... on Dog {
+                  friends {
+                     name
+                  }
+               }
+               ... on Cat {
+                  friends {
+                     name
+                  }
+               }
+             }
+          }
+          ... on Cat {
+           friends {
+               ... on Dog {
+                  friends {
+                     name
+                  }
+               }
+               ... on Cat {
+                  friends {
+                     name(arg: "not-be-merged")
+                  }
+               }
+             }
+          }
+        }
+      }
+              
+    expectedFields:
+      - '-Query.pets: [Pet]'
+      - '--Dog.friends: [Pet]'
+      - '---[Dog, Cat].friends: [Pet]'
+      - '----[Cat, Dog].name: String'
+      - '--Cat.friends: [Pet]'
+      - '---Dog.friends: [Pet]'
+      - '----[Cat, Dog].name: String'
+      - '---Cat.friends: [Pet]'
+      - '----[Cat, Dog].name: String'
+  - id: 2312
+    name: skip/include is respected
+    format: plain
+    schema: |2-
+
+      type Query {
+        pets: Pet
+      }
+      interface Pet {
+        name: String
+      }
+      type Cat implements Pet {
+        name: String
+      }
+      type Dog implements Pet {
+          name: String
+      }
+              
+    query: |2-
+
+      query($true: Boolean!,$false: Boolean!){pets {
+            ... on Cat {
+                cat_not: name @skip(if:true)
+                cat_not: name @skip(if:$true)
+                cat_yes_1: name @include(if:true)
+                cat_yes_2: name @skip(if:$false)
+          }
+            ... on Dog @include(if:$true) {
+                dog_no: name @include(if:false)
+                dog_no: name @include(if:$false)
+                dog_yes_1: name @include(if:$true)
+                dog_yes_2: name @skip(if:$false)
+          }
+          ... on Pet @skip(if:$true) {
+                not: name
+          }
+          ... on Pet @skip(if:$false) {
+                pet_name: name
+          }
+      }}
+              
+    variables:
+      'true': true
+      'false': false
+    expectedFields:
+      - Query.pets
+      - 'cat_yes_1: Cat.name'
+      - 'cat_yes_2: Cat.name'
+      - 'dog_yes_1: Dog.name'
+      - 'dog_yes_2: Dog.name'
+      - 'pet_name: [Cat, Dog].name'
+  - id: 2313
+    name: query directives are captured is respected
+    format: directives
+    schema: |2-
+
+      directive @fieldDirective(target : String!) on FIELD
+      directive @fieldXDirective(target : String!) on FIELD
+
+      type Query {
+        pets: Pet
+      }
+      interface Pet {
+        name: String
+      }
+      type Cat implements Pet {
+        name: String
+      }
+      type Dog implements Pet {
+          name: String
+      }
+              
+    query: |2-
+
+      query q {
+          pets {
+            ... on Cat {
+                cName : name @fieldDirective(target : "Cat.name")
+          }
+            ... on Dog {
+                dName : name @fieldDirective(target : "Dog.name") @fieldXDirective(target : "Dog.name")
+          }
+          ... on Pet {
+                pName : name @fieldDirective(target : "Pet.name")
+          }
+      }}
+              
+    expectedFields:
+      - Query.pets
+      - 'cName: Cat.name  @fieldDirective(target : "Cat.name")'
+      - 'dName: Dog.name  @fieldDirective(target : "Dog.name")  @fieldXDirective(target : "Dog.name")'
+      - 'pName: [Cat, Dog].name  @fieldDirective(target : "Pet.name")'
+  - id: 2314
+    name: missing argument
+    format: plain
+    schema: |2-
+
+      type Query {
+          hello(arg: String): String
+      }
+              
+    query: |2-
+
+      {hello}
+              
+    expectedFields:
+      - Query.hello
+    verify: optional argument omitted
+  - id: 2315
+    name: reused field via fragments
+    format: typed
+    schema: |2-
+
+      type Query {
+        pet: Pet
+      }
+      type Pet {
+        owner: Person
+        emergencyContact: Person
+      }
+      type Person {
+        name: String
+      }
+              
+    query: |2-
+
+      { pet {
+        owner { ...personName }
+        emergencyContact { ...personName }
+      }}
+      fragment personName on Person {
+        name
+      }
+              
+    expectedFields:
+      - '-Query.pet: Pet'
+      - '--Pet.owner: Person'
+      - '---Person.name: String'
+      - '--Pet.emergencyContact: Person'
+      - '---Person.name: String'
+  - id: 2316
+    name: test interface fields with three different output types (covariance) on the implementations
+    format: typed
+    schema: |2-
+
+      interface Animal {
+          parent: Animal
+          name: String
+      }
+      type Cat implements Animal {
+          name: String
+          parent: Cat
+      }
+      type Dog implements Animal {
+          name: String
+          parent: Dog
+          isGoodBoy: Boolean
+      }
+      type Bird implements Animal {
+          name: String
+          parent: Bird
+      }
+      type Query {
+          animal: Animal
+      }
+              
+    query: |2-
+
+      {
+          animal {
+              parent {
+                  name
+              }
+          }
+      }
+              
+    expectedFields:
+      - '-Query.animal: Animal'
+      - '--[Bird, Cat, Dog].parent: Bird, Cat, Dog'
+      - '---[Bird, Cat, Dog].name: String'
+  - id: 2317
+    name: covariants with union fields
+    format: typed
+    schema: |2-
+
+      type Query {
+          animal: Animal
+      }
+      interface Animal {
+          parent: DogOrCat
+          name: String
+      }
+      type Cat implements Animal {
+          name: String
+          parent: Cat
+      }
+      type Dog implements Animal {
+          name: String
+          parent: Dog
+          isGoodBoy: Boolean
+      }
+      union DogOrCat = Dog | Cat
+              
+    query: |2-
+
+      {
+          animal {
+              parent {
+                __typename
+              }
+          }
+      }
+              
+    expectedFields:
+      - '-Query.animal: Animal'
+      - '--[Cat, Dog].parent: Cat, Dog'
+      - '---[Cat, Dog].__typename: String!'
+  - id: 2235
+    name: shared defer through multiple fragments (label=OwnerField$defer$OwnerData, inline=false)
+    format: defer
+    query: |2-
+
+      query q {
+          dog {
+              name
+              ...Sidebar
+              ...Details
+          }
+      }
+      fragment Sidebar on Dog {
+          ...OwnerField
+      }
+      fragment Details on Dog {
+          ...OwnerField
+      }
+      fragment OwnerField on Dog {
+          owner {
+              ...OwnerData @defer(label: "OwnerField$defer$OwnerData")
+          }
+      }
+
+      fragment OwnerData on Person {
+          firstname
+          lastname
+      }
+              
+    expectedFields:
+      - Query.dog
+      - Dog.name
+      - Dog.owner
+      - Person.firstname defer{[label=OwnerField$defer$OwnerData;types=[Person]]}
+      - Person.lastname defer{[label=OwnerField$defer$OwnerData;types=[Person]]}
+    sharedDefers:
+      - 3:0 4:0
+    schema: {ref: shared-documents.yaml#normalized-selections-deferred-deferschema}
+  - id: 2236
+    name: shared defer through multiple fragments (label=null, inline=false)
+    format: defer
+    query: |2-
+
+      query q {
+          dog {
+              name
+              ...Sidebar
+              ...Details
+          }
+      }
+      fragment Sidebar on Dog {
+          ...OwnerField
+      }
+      fragment Details on Dog {
+          ...OwnerField
+      }
+      fragment OwnerField on Dog {
+          owner {
+              ...OwnerData @defer
+          }
+      }
+
+      fragment OwnerData on Person {
+          firstname
+          lastname
+      }
+              
+    expectedFields:
+      - Query.dog
+      - Dog.name
+      - Dog.owner
+      - Person.firstname defer{[label=null;types=[Person]]}
+      - Person.lastname defer{[label=null;types=[Person]]}
+    sharedDefers:
+      - 3:0 4:0
+    schema: {ref: shared-documents.yaml#normalized-selections-deferred-deferschema}
+  - id: 2237
+    name: shared defer through multiple fragments (label=owner-data, inline=true)
+    format: defer
+    query: |2-
+
+      query q {
+          dog {
+              name
+              ...Sidebar
+              ...Details
+          }
+      }
+      fragment Sidebar on Dog {
+          ...OwnerField
+      }
+      fragment Details on Dog {
+          ...OwnerField
+      }
+      fragment OwnerField on Dog {
+          owner {
+              ... @defer(label: "owner-data") { firstname lastname }
+          }
+      }
+              
+    expectedFields:
+      - Query.dog
+      - Dog.name
+      - Dog.owner
+      - Person.firstname defer{[label=owner-data;types=[Person]]}
+      - Person.lastname defer{[label=owner-data;types=[Person]]}
+    sharedDefers:
+      - 3:0 4:0
+    schema: {ref: shared-documents.yaml#normalized-selections-deferred-deferschema}
+  - id: 2238
+    name: shared defer through multiple fragments (label=null, inline=true)
+    format: defer
+    query: |2-
+
+      query q {
+          dog {
+              name
+              ...Sidebar
+              ...Details
+          }
+      }
+      fragment Sidebar on Dog {
+          ...OwnerField
+      }
+      fragment Details on Dog {
+          ...OwnerField
+      }
+      fragment OwnerField on Dog {
+          owner {
+              ... @defer { firstname lastname }
+          }
+      }
+              
+    expectedFields:
+      - Query.dog
+      - Dog.name
+      - Dog.owner
+      - Person.firstname defer{[label=null;types=[Person]]}
+      - Person.lastname defer{[label=null;types=[Person]]}
+    sharedDefers:
+      - 3:0 4:0
+    schema: {ref: shared-documents.yaml#normalized-selections-deferred-deferschema}
+  - id: 2239
+    name: shared defer is reused when distinct parent AST fields merge
+    format: defer
+    query: |2-
+
+      query q {
+          dog { owner { ...PersonFields } }
+          dog { owner { ...PersonFields } }
+      }
+      fragment PersonFields on Person {
+          ...PersonData @defer(label: "person-data")
+      }
+      fragment PersonData on Person {
+          firstname
+          lastname
+      }
+              
+    expectedFields:
+      - Query.dog
+      - Dog.owner
+      - Person.firstname defer{[label=person-data;types=[Person]]}
+      - Person.lastname defer{[label=person-data;types=[Person]]}
+    sharedDefers:
+      - 2:0 3:0
+    schema: {ref: shared-documents.yaml#normalized-selections-deferred-deferschema}
+  - id: 2240
+    name: shared defer has separate execution objects for different root aliases
+    format: defer
+    query: |2-
+
+      query q {
+          first: dog { ...DogFields }
+          second: dog { ...DogFields }
+      }
+      fragment DogFields on Dog {
+          ...DogData @defer(label: "dog-data")
+      }
+      fragment DogData on Dog {
+          name
+          age
+      }
+              
+    expectedFields:
+      - 'first: Query.dog'
+      - Dog.name defer{[label=dog-data;types=[Dog]]}
+      - Dog.age defer{[label=dog-data;types=[Dog]]}
+      - 'second: Query.dog'
+      - Dog.name defer{[label=dog-data;types=[Dog]]}
+      - Dog.age defer{[label=dog-data;types=[Dog]]}
+    sharedDefers:
+      - 1:0 2:0
+      - 4:0 5:0
+    schema: {ref: shared-documents.yaml#normalized-selections-deferred-deferschema}
+  - id: 2241
+    name: shared defer has separate execution objects at different nesting depths
+    format: defer
+    query: |2-
+
+      query q {
+          dog {
+              owner {
+                  ...PersonFields
+                  bestFriend { ...PersonFields }
+              }
+          }
+      }
+      fragment PersonFields on Person {
+          ...PersonData @defer(label: "person-data")
+      }
+      fragment PersonData on Person {
+          firstname
+          lastname
+      }
+              
+    expectedFields:
+      - Query.dog
+      - Dog.owner
+      - Person.firstname defer{[label=person-data;types=[Person]]}
+      - Person.lastname defer{[label=person-data;types=[Person]]}
+      - Person.bestFriend
+      - Person.firstname defer{[label=person-data;types=[Person]]}
+      - Person.lastname defer{[label=person-data;types=[Person]]}
+    sharedDefers:
+      - 2:0 3:0
+      - 5:0 6:0
+    schema: {ref: shared-documents.yaml#normalized-selections-deferred-deferschema}
+  - id: 2242
+    name: distinct defers of the same fragment (labels=first, second)
+    format: defer
+    query: |2-
+
+      query q {
+          dog {
+              ...DogData @defer(label: "first")
+              ...DogData @defer(label: "second")
+          }
+      }
+      fragment DogData on Dog {
+          name
+          age
+      }
+              
+    expectedFields:
+      - Query.dog
+      - Dog.name defer{[label=first;types=[Dog]],[label=second;types=[Dog]]}
+      - Dog.age defer{[label=first;types=[Dog]],[label=second;types=[Dog]]}
+    sharedDefers:
+      - 1:0 2:0
+      - 1:1 2:1
+    schema: {ref: shared-documents.yaml#normalized-selections-deferred-deferschema}
+  - id: 2243
+    name: distinct defers of the same fragment (labels=null, null)
+    format: defer
+    query: |2-
+
+      query q {
+          dog {
+              ...DogData @defer
+              ...DogData @defer
+          }
+      }
+      fragment DogData on Dog {
+          name
+          age
+      }
+              
+    expectedFields:
+      - Query.dog
+      - Dog.name defer{[label=null;types=[Dog]],[label=null;types=[Dog]]}
+      - Dog.age defer{[label=null;types=[Dog]],[label=null;types=[Dog]]}
+    sharedDefers:
+      - 1:0 2:0
+      - 1:1 2:1
+    schema: {ref: shared-documents.yaml#normalized-selections-deferred-deferschema}
+  - id: 2244
+    name: shared defer type coverage (Dog then Cat)
+    format: defer
+    sortTypes: true
+    query: |2-
+
+      query q {
+          animal {
+              ... on Dog { ...AnimalFields }
+              ... on Cat { ...AnimalFields }
+          }
+      }
+      fragment AnimalFields on Animal {
+          ...AnimalData @defer(label: "animal-data")
+      }
+      fragment AnimalData on Animal {
+          name
+          age
+      }
+              
+    expectedFields:
+      - Query.animal
+      - '[Cat, Dog].name defer{[label=animal-data;types=[Cat, Dog]]}'
+      - '[Cat, Dog].age defer{[label=animal-data;types=[Cat, Dog]]}'
+    sharedDefers:
+      - 1:0 2:0
+    schema: {ref: shared-documents.yaml#normalized-selections-deferred-deferschema}
+  - id: 2245
+    name: shared defer type coverage (Cat then Dog)
+    format: defer
+    sortTypes: true
+    query: |2-
+
+      query q {
+          animal {
+              ... on Cat { ...AnimalFields }
+              ... on Dog { ...AnimalFields }
+          }
+      }
+      fragment AnimalFields on Animal {
+          ...AnimalData @defer(label: "animal-data")
+      }
+      fragment AnimalData on Animal {
+          name
+          age
+      }
+              
+    expectedFields:
+      - Query.animal
+      - '[Cat, Dog].name defer{[label=animal-data;types=[Cat, Dog]]}'
+      - '[Cat, Dog].age defer{[label=animal-data;types=[Cat, Dog]]}'
+    sharedDefers:
+      - 1:0 2:0
+    schema: {ref: shared-documents.yaml#normalized-selections-deferred-deferschema}
+  - id: 2246
+    name: shared defer type coverage (Dog then Animal)
+    format: defer
+    sortTypes: true
+    query: |2-
+
+      query q {
+          animal {
+              ... on Dog { ...AnimalFields }
+              ... on Animal { ...AnimalFields }
+          }
+      }
+      fragment AnimalFields on Animal {
+          ...AnimalData @defer(label: "animal-data")
+      }
+      fragment AnimalData on Animal {
+          name
+          age
+      }
+              
+    expectedFields:
+      - Query.animal
+      - '[Cat, Dog, Fish].name defer{[label=animal-data;types=[Cat, Dog, Fish]]}'
+      - '[Cat, Dog, Fish].age defer{[label=animal-data;types=[Cat, Dog, Fish]]}'
+    sharedDefers:
+      - 1:0 2:0
+    schema: {ref: shared-documents.yaml#normalized-selections-deferred-deferschema}
+  - id: 2247
+    name: shared defer type coverage (Animal then Dog)
+    format: defer
+    sortTypes: true
+    query: |2-
+
+      query q {
+          animal {
+              ... on Animal { ...AnimalFields }
+              ... on Dog { ...AnimalFields }
+          }
+      }
+      fragment AnimalFields on Animal {
+          ...AnimalData @defer(label: "animal-data")
+      }
+      fragment AnimalData on Animal {
+          name
+          age
+      }
+              
+    expectedFields:
+      - Query.animal
+      - '[Cat, Dog, Fish].name defer{[label=animal-data;types=[Cat, Dog, Fish]]}'
+      - '[Cat, Dog, Fish].age defer{[label=animal-data;types=[Cat, Dog, Fish]]}'
+    sharedDefers:
+      - 1:0 2:0
+    schema: {ref: shared-documents.yaml#normalized-selections-deferred-deferschema}
+  - id: 2248
+    name: shared defer type coverage (Animal then Mammal)
+    format: defer
+    sortTypes: true
+    query: |2-
+
+      query q {
+          animal {
+              ... on Animal { ...AnimalFields }
+              ... on Mammal { ...AnimalFields }
+          }
+      }
+      fragment AnimalFields on Animal {
+          ...AnimalData @defer(label: "animal-data")
+      }
+      fragment AnimalData on Animal {
+          name
+          age
+      }
+              
+    expectedFields:
+      - Query.animal
+      - '[Cat, Dog, Fish].name defer{[label=animal-data;types=[Cat, Dog, Fish]]}'
+      - '[Cat, Dog, Fish].age defer{[label=animal-data;types=[Cat, Dog, Fish]]}'
+    sharedDefers:
+      - 1:0 2:0
+    schema: {ref: shared-documents.yaml#normalized-selections-deferred-deferschema}
+  - id: 2249
+    name: shared defer type coverage (Mammal then Animal)
+    format: defer
+    sortTypes: true
+    query: |2-
+
+      query q {
+          animal {
+              ... on Mammal { ...AnimalFields }
+              ... on Animal { ...AnimalFields }
+          }
+      }
+      fragment AnimalFields on Animal {
+          ...AnimalData @defer(label: "animal-data")
+      }
+      fragment AnimalData on Animal {
+          name
+          age
+      }
+              
+    expectedFields:
+      - Query.animal
+      - '[Cat, Dog, Fish].name defer{[label=animal-data;types=[Cat, Dog, Fish]]}'
+      - '[Cat, Dog, Fish].age defer{[label=animal-data;types=[Cat, Dog, Fish]]}'
+    sharedDefers:
+      - 1:0 2:0
+    schema: {ref: shared-documents.yaml#normalized-selections-deferred-deferschema}
+  - id: 2250
+    name: shared fragment merges eager and deferred selections (reversed=false)
+    format: defer
+    sortTypes: true
+    query: |2-
+
+      query q {
+          animal {
+              ... on Dog { ...Shared } ... on Cat { ...Shared @defer(label: "cat-data") }
+          }
+      }
+      fragment Shared on Animal {
+          name
+      }
+              
+    expectedFields:
+      - Query.animal
+      - '[Cat, Dog].name defer{[label=cat-data;types=[Cat]]}'
+    schema: {ref: shared-documents.yaml#normalized-selections-deferred-deferschema}
+  - id: 2251
+    name: shared fragment merges eager and deferred selections (reversed=true)
+    format: defer
+    sortTypes: true
+    query: |2-
+
+      query q {
+          animal {
+              ... on Cat { ...Shared @defer(label: "cat-data") } ... on Dog { ...Shared }
+          }
+      }
+      fragment Shared on Animal {
+          name
+      }
+              
+    expectedFields:
+      - Query.animal
+      - '[Cat, Dog].name defer{[label=cat-data;types=[Cat]]}'
+    schema: {ref: shared-documents.yaml#normalized-selections-deferred-deferschema}
+  - id: 2252
+    name: shared defer conditional collection (enabled=true, skipDog=false)
+    format: defer
+    sortTypes: true
+    query: |2-
+
+      query q($enabled: Boolean!, $skipDog: Boolean!) {
+          animal {
+              ... on Dog { ...AnimalFields @skip(if: $skipDog) }
+              ... on Cat { ...AnimalFields }
+          }
+      }
+      fragment AnimalFields on Animal {
+          ...AnimalData @defer(if: $enabled, label: "animal-data")
+      }
+      fragment AnimalData on Animal {
+          name
+          age
+      }
+              
+    variables:
+      enabled: true
+      skipDog: false
+    expectedFields:
+      - Query.animal
+      - '[Cat, Dog].name defer{[label=animal-data;types=[Cat, Dog]]}'
+      - '[Cat, Dog].age defer{[label=animal-data;types=[Cat, Dog]]}'
+    sharedDefers:
+      - 1:0 2:0
+    schema: {ref: shared-documents.yaml#normalized-selections-deferred-deferschema}
+  - id: 2253
+    name: shared defer conditional collection (enabled=true, skipDog=true)
+    format: defer
+    sortTypes: true
+    query: |2-
+
+      query q($enabled: Boolean!, $skipDog: Boolean!) {
+          animal {
+              ... on Dog { ...AnimalFields @skip(if: $skipDog) }
+              ... on Cat { ...AnimalFields }
+          }
+      }
+      fragment AnimalFields on Animal {
+          ...AnimalData @defer(if: $enabled, label: "animal-data")
+      }
+      fragment AnimalData on Animal {
+          name
+          age
+      }
+              
+    variables:
+      enabled: true
+      skipDog: true
+    expectedFields:
+      - Query.animal
+      - Cat.name defer{[label=animal-data;types=[Cat]]}
+      - Cat.age defer{[label=animal-data;types=[Cat]]}
+    sharedDefers:
+      - 1:0 2:0
+    schema: {ref: shared-documents.yaml#normalized-selections-deferred-deferschema}
+  - id: 2254
+    name: shared defer conditional collection (enabled=false, skipDog=false)
+    format: defer
+    sortTypes: true
+    query: |2-
+
+      query q($enabled: Boolean!, $skipDog: Boolean!) {
+          animal {
+              ... on Dog { ...AnimalFields @skip(if: $skipDog) }
+              ... on Cat { ...AnimalFields }
+          }
+      }
+      fragment AnimalFields on Animal {
+          ...AnimalData @defer(if: $enabled, label: "animal-data")
+      }
+      fragment AnimalData on Animal {
+          name
+          age
+      }
+              
+    variables:
+      enabled: false
+      skipDog: false
+    expectedFields:
+      - Query.animal
+      - '[Cat, Dog].name'
+      - '[Cat, Dog].age'
+    schema: {ref: shared-documents.yaml#normalized-selections-deferred-deferschema}
+  - id: 2255
+    name: shared defer conditional collection (enabled=false, skipDog=true)
+    format: defer
+    sortTypes: true
+    query: |2-
+
+      query q($enabled: Boolean!, $skipDog: Boolean!) {
+          animal {
+              ... on Dog { ...AnimalFields @skip(if: $skipDog) }
+              ... on Cat { ...AnimalFields }
+          }
+      }
+      fragment AnimalFields on Animal {
+          ...AnimalData @defer(if: $enabled, label: "animal-data")
+      }
+      fragment AnimalData on Animal {
+          name
+          age
+      }
+              
+    variables:
+      enabled: false
+      skipDog: true
+    expectedFields:
+      - Query.animal
+      - Cat.name
+      - Cat.age
+    schema: {ref: shared-documents.yaml#normalized-selections-deferred-deferschema}
+  - id: 2256
+    name: field merging preserves shared defer identity across common and type specific fields
+    format: defer
+    sortTypes: true
+    query: |2-
+
+      query q {
+          animal {
+              ...DogFields
+              ...DogFields
+              ...CatFields
+              ...CatFields
+          }
+      }
+      fragment DogFields on Dog {
+          ...DogData @defer(label: "dog-data")
+      }
+      fragment DogData on Dog {
+          name
+          breed
+      }
+      fragment CatFields on Cat {
+          ...CatData @defer(label: "cat-data")
+      }
+      fragment CatData on Cat {
+          name
+          breed
+      }
+              
+    expectedFields:
+      - Query.animal
+      - '[Cat, Dog].name defer{[label=cat-data;types=[Cat]],[label=dog-data;types=[Dog]]}'
+      - Dog.breed defer{[label=dog-data;types=[Dog]]}
+      - Cat.breed defer{[label=cat-data;types=[Cat]]}
+    sharedDefers:
+      - 1:0 3:0
+      - 1:1 2:0
+    schema: {ref: shared-documents.yaml#normalized-selections-deferred-deferschema}
+  - id: 2257
+    name: shared defer keeps type coverage separate between parent fields
+    format: defer
+    sortTypes: true
+    query: |2-
+
+      query q {
+          dog { ...AnimalFields }
+          animal { ...AnimalFields }
+      }
+      fragment AnimalFields on Animal {
+          ...AnimalData @defer(label: "animal-data")
+      }
+      fragment AnimalData on Animal {
+          name
+          age
+      }
+              
+    expectedFields:
+      - Query.dog
+      - Dog.name defer{[label=animal-data;types=[Dog]]}
+      - Dog.age defer{[label=animal-data;types=[Dog]]}
+      - Query.animal
+      - '[Cat, Dog, Fish].name defer{[label=animal-data;types=[Cat, Dog, Fish]]}'
+      - '[Cat, Dog, Fish].age defer{[label=animal-data;types=[Cat, Dog, Fish]]}'
+    sharedDefers:
+      - 1:0 2:0
+      - 4:0 5:0
+    schema: {ref: shared-documents.yaml#normalized-selections-deferred-deferschema}

@@ -1,0 +1,128 @@
+operation-normalization-rejects-duplicate-deferred-labels-schema: |
+  type Query { dog: Dog }
+  type Dog { name: String breed: String }
+operation-normalization-rejects-duplicate-deferred-labels-query: |
+  query q {
+    dog {
+      ...DogData @defer(label: "DogField$defer$DogData")
+      ...DogData @defer(label: "DogField$defer$DogData")
+    }
+  }
+  fragment DogData on Dog { name breed }
+request-indexes-the-same-fragment-field-at-every-response-position-schema: |
+  type Query { foo: Foo }
+  type Foo { subFoo: String moreFoos: Foo }
+request-indexes-the-same-fragment-field-at-every-response-position-query: |
+  { foo { ...fooData moreFoos { ...fooData } } }
+  fragment fooData on Foo { subFoo }
+normalized-index-consolidates-interface-selections-and-filters-children-by-object-type-schema: |
+  type Query { pets: [Pet] }
+  interface Pet { id: ID name: String! }
+  type Cat implements Pet { id: ID name: String! meow: String }
+  type Dog implements Pet { id: ID name: String! woof: String }
+normalized-index-consolidates-interface-selections-and-filters-children-by-object-type-query: '{ pets { id } }'
+normalized-index-consolidates-interface-selections-and-filters-children-by-object-type-query-2: '{ pets { id name ... on Dog { woof } ... on Cat { meow
+  } } }'
+normalized-index-uses-schema-introspection-field-definitions-schema: 'type Query { foo: String }'
+normalized-index-uses-schema-introspection-field-definitions-query: |
+  {
+    __typename alias: __typename __schema { queryType { name } } __type(name: "Query") { name }
+    ...F
+  }
+  fragment F on Query {
+    __typename alias: __typename __schema { queryType { name } } __type(name: "Query") { name }
+  }
+normalized-index-reuses-selections-on-recursive-interfaces-schema: |
+  type Query { foo: Foo }
+  interface Foo { field: Foo id: ID }
+  type O1 implements Foo { field: Foo id: ID }
+  type O2 implements Foo { field: Foo id: ID }
+  type O3 implements Foo { field: Foo id: ID }
+  type O4 implements Foo { field: Foo id: ID }
+  type O5 implements Foo { field: Foo id: ID }
+normalized-index-reuses-selections-on-recursive-interfaces-query: '{ foo { field { id } } foo { field { id } } }'
+operation-normalization-uses-virtual-fields-supplied-by-field-visibility-schema: 'type Query { pet: Pet } type Pet { id: ID name: String }'
+operation-normalization-uses-virtual-fields-supplied-by-field-visibility-query: '{ pet { id name age } }'
+operation-records-normalization-depth-and-field-count-schema: |
+  type Query { foo: Foo }
+  type Foo { stop: String bar: Bar }
+  type Bar { stop: String foo: Foo }
+operation-records-normalization-depth-and-field-count-query: '{ foo { bar { foo { bar { foo { stop bar { stop } } } } } } }'
+normalization-captures-each-ast-directive-once-across-repeated-fragment-spreads-schema: 'type Query { foo: String nest: Foo } type Foo { hello: String }'
+normalization-captures-each-ast-directive-once-across-repeated-fragment-spreads-query: '{ ...F1 ...F1 } fragment F1 on Query { foo @include(if: true) }'
+normalization-captures-each-ast-directive-once-across-repeated-fragment-spreads-query-2: |
+  { nest { ...F1 ...F1 } }
+  fragment F1 on Foo { hello @include(if: true) hello @include(if: true) }
+limit-cases-schema: |
+  type Query { animal: Animal }
+  interface Animal { name: String friends: [Animal] }
+  type Bird implements Animal { name: String friends: [Animal] }
+  type Cat implements Animal { name: String friends: [Animal] breed: String }
+  type Dog implements Animal { name: String friends: [Animal] breed: String }
+limit-cases-schema-2: |
+  type Query { animal: Animal }
+  interface Animal { name: String friends: [Friend] }
+  union Pet = Dog | Cat
+  type Friend { name: String isBirdOwner: Boolean isCatOwner: Boolean pets: [Pet] }
+  type Bird implements Animal { name: String friends: [Friend] }
+  type Cat implements Animal { name: String friends: [Friend] breed: String }
+  type Dog implements Animal { name: String friends: [Friend] breed: String }
+limit-cases-schema-3: 'type Query { hello: String }'
+limit-cases-schema-4: 'type Query { foo: Foo } type Foo { foo: Foo name: String }'
+limit-cases-query: '{ hello a1: hello }'
+limit-cases-schema-5: 'type Query { dogs: [Dog] } type Dog { name: String breed: String }'
+limit-cases-query-2: '{ dogs { name breed } }'
+limit-cases-query-3: '{ foo { foo { name } } }'
+depth-case-query: '{ animal { '
+depth-case-query-2: ' friends {'
+depth-case-query-3: ' }'
+wide-normalized-query-query: |
+  {
+    animal {
+      name
+      otherName: name
+      ... on Animal { name }
+      ... on Cat { name friends { ... on Friend { isCatOwner pets { ... on Dog { name } } } } }
+      ... on Bird { friends { isBirdOwner } friends { name pets { ... on Cat { breed } } } }
+      ... on Dog { name }
+      %s
+    }
+  }
+expanding-fragments-query: |
+  { foo { ...F1 } }
+expanding-fragments-query-2: fragment F12 on Foo { name }
+argument-cases-schema: |
+  input Input1 { foo: String input2: Input2 }
+  input Input2 { bar: Int }
+argument-cases-schema-2: |
+  type Query { hello(arg: Arg, otherArg: String = "otherValue"): String }
+  input Arg { ids: [ID] = ["defaultId"] }
+argument-cases-query: |
+  query myQuery($varIds: [ID], $otherVar: String) {
+    hello(arg: {ids: $varIds}, otherArg: $otherVar)
+  }
+argument-cases-schema-3: 'type Query { dog(id: ID): Dog } type Dog { search(arg1: Input1, arg2: Input1, arg3: Input1): Boolean }'
+argument-cases-query-2: |
+  query($var1: Input2, $var2: Input1) {
+    dog(id: "123") {
+      search(arg1: {foo: "foo", input2: {bar: 123}},
+             arg2: {foo: "foo", input2: $var1}, arg3: $var2)
+    }
+  }
+argument-cases-schema-4: 'type Query { search(arg1: [ID!], arg2: [[Input1]], arg3: [Input1]): Boolean }'
+argument-cases-query-3: |
+  query($var1: [Input1], $var2: ID!) {
+    search(arg1: ["1", $var2], arg2: [[{foo: "foo1", input2: {bar: 123}}, {foo: "foo2", input2: {bar: 456}}]],
+           arg3: $var1)
+  }
+argument-cases-schema-5: 'type Query { search(arg1: [[Input1]], arg2: [[ID!]!]): Boolean }'
+argument-cases-query-4: |
+  query($var1: [Input1], $var2: [ID!]!) {
+    search(arg1: [$var1], arg2: [["1"], $var2])
+  }
+expanding-fragment-definition: |
+  fragment F%d on Foo {
+    foo { ...F%d } a: foo { ...F%d } b: foo { ...F%d }
+  }
+wide-query-field-template: 'test_%s: friends { name }'
+standard-introspection-query: {ref: /graphql/contract/schema/introspection-query-documents.yaml#reference-query}

@@ -1,0 +1,1828 @@
+cases:
+  - id: 4016
+    name: existing constructor retains interface implementation relationships
+    roundTrip: false
+    allowPrivate: true
+    sdl: |-
+      type Query {
+          node: Node
+      }
+
+      interface Node {
+          id: ID!
+      }
+
+      type Account implements Node {
+          id: ID!
+      }
+    interfaces:
+      - type: Account
+        names: Node
+    implementations:
+      - type: Node
+        names: Account
+  - id: 4017
+    name: removes an interface and its relationship when all interface fields are hidden
+    roundTrip: false
+    sdl: |-
+      directive @private on FIELD_DEFINITION
+
+      type Query {
+          account: Account
+      }
+
+      interface Node {
+          id: ID! @private
+      }
+
+      type Account implements Node {
+          id: ID!
+      }
+    interfaces:
+      - type: Account
+        names: ''
+    missingTypes:
+      - type: Node
+        names: ''
+  - id: 4018
+    name: removes an object interface relationship independently of field visibility
+    roundTrip: false
+    allowPrivate: true
+    denyRelationship: true
+    relationshipOwner: Account
+    relationshipTarget: Node
+    sdl: |-
+      type Query {
+          account: Account
+          node: Node
+      }
+
+      interface Node {
+          id: ID!
+      }
+
+      type Account implements Node {
+          id: ID!
+          name: String
+      }
+    interfaces:
+      - type: Account
+        names: ''
+    fieldsByType:
+      - type: Account
+        names: id,name
+    implementations:
+      - type: Node
+        names: ''
+  - id: 4019
+    name: removes one object interface relationship while retaining another
+    roundTrip: false
+    allowPrivate: true
+    denyRelationship: true
+    relationshipOwner: ''
+    relationshipTarget: Restricted
+    sdl: |-
+      type Query {
+          account: Account
+          restricted: Restricted
+      }
+
+      interface Public {
+          id: ID!
+      }
+
+      interface Restricted {
+          secret: String
+      }
+
+      type Account implements Public & Restricted {
+          id: ID!
+          secret: String
+      }
+    interfaces:
+      - type: Account
+        names: Public
+    implementations:
+      - type: Restricted
+        names: ''
+  - id: 4020
+    name: removes an interface interface relationship
+    roundTrip: false
+    allowPrivate: true
+    denyRelationship: true
+    relationshipOwner: Child
+    relationshipTarget: Parent
+    sdl: |-
+      type Query {
+          child: Child
+      }
+
+      interface Parent {
+          id: ID!
+      }
+
+      interface Child implements Parent {
+          id: ID!
+      }
+
+      type Item implements Child & Parent {
+          id: ID!
+      }
+    interfaces:
+      - type: Child
+        names: ''
+      - type: Item
+        names: Child,Parent
+  - id: 4021
+    name: removes a field and its interface relationship atomically
+    roundTrip: false
+    denyRelationship: true
+    relationshipOwner: Account
+    relationshipTarget: Node
+    sdl: |-
+      directive @private on FIELD_DEFINITION
+
+      type Query {
+          account: Account
+      }
+
+      interface Node {
+          id: ID!
+      }
+
+      type Account implements Node {
+          id: ID! @private
+          name: String
+      }
+    interfaces:
+      - type: Account
+        names: ''
+    fieldsByType:
+      - type: Account
+        names: name
+    missingTypes:
+      - type: Node
+        names: ''
+  - id: 4022
+    name: removes an interface type when its removed relationship was the only path to it
+    roundTrip: false
+    allowPrivate: true
+    denyRelationship: true
+    relationshipOwner: ''
+    relationshipTarget: ''
+    sdl: |-
+      type Query {
+          account: Account
+      }
+
+      interface Node {
+          id: ID!
+      }
+
+      type Account implements Node {
+          id: ID!
+      }
+    interfaces:
+      - type: Account
+        names: ''
+    missingTypes:
+      - type: Node
+        names: ''
+  - id: 4024
+    name: runs lifecycle hooks with interface relationship visibility
+    roundTrip: false
+    callbacks: true
+    allowPrivate: true
+    sdl: |-
+      type Query {
+          value: String
+      }
+  - id: 4025
+    name: can remove a private field
+    roundTrip: true
+    sdl: |-
+      directive @private on FIELD_DEFINITION
+
+      type Query {
+          account: Account
+      }
+
+      type Account {
+          name: String
+          billingStatus: BillingStatus @private
+      }
+
+      type BillingStatus {
+          accountNumber: String
+      }
+    fields:
+      - type: Account
+        name: billingStatus
+        present: false
+    types:
+      - name: BillingStatus
+        present: false
+  - id: 4026
+    name: can remove a type associated with a private field
+    roundTrip: true
+    sdl: |-
+      directive @private on FIELD_DEFINITION
+
+      type Query {
+          account: Account
+      }
+
+      type Account {
+          name: String
+          billingStatus: BillingStatus @private
+      }
+
+      type BillingStatus {
+          accountNumber: String
+          secrets: SuperSecretCustomerData
+          otherBillingStatus: BillingStatus
+      }
+
+      type SuperSecretCustomerData {
+          cardLast4: Int
+      }
+    types:
+      - name: BillingStatus
+        present: false
+      - name: SuperSecretCustomerData
+        present: false
+  - id: 4027
+    name: removes concrete types referenced only by interface
+    roundTrip: true
+    sdl: |-
+      directive @private on FIELD_DEFINITION
+
+      type Query {
+          account: Account
+      }
+
+      type Account {
+          name: String
+          billingStatus: SuperSecretCustomerData @private
+      }
+
+      type BillingStatus implements SuperSecretCustomerData {
+          accountNumber: String
+          secrets: SuperSecretCustomerData
+          otherBillingStatus: BillingStatus
+          cardLast4: Int
+      }
+
+      interface SuperSecretCustomerData {
+          cardLast4: Int
+      }
+    types:
+      - name: BillingStatus
+        present: false
+      - name: SuperSecretCustomerData
+        present: false
+  - id: 4028
+    name: interface and its implementations that have both private and public reference is retained
+    roundTrip: true
+    sdl: |-
+      directive @private on FIELD_DEFINITION
+
+      type Query {
+          account: Account
+      }
+
+      type Account {
+          name: String
+          billingStatus: SuperSecretCustomerData @private
+          billingStatus2: SuperSecretCustomerData 
+      }
+
+      type BillingStatus implements SuperSecretCustomerData {
+          accountNumber: String
+          secrets: SuperSecretCustomerData
+          otherBillingStatus: BillingStatus
+          cardLast4: Int
+      }
+
+      interface SuperSecretCustomerData {
+          cardLast4: Int
+      }
+    types:
+      - name: SuperSecretCustomerData
+        present: true
+      - name: BillingStatus
+        present: true
+  - id: 4029
+    name: types with both private and public references are retained
+    roundTrip: true
+    sdl: |-
+      directive @private on FIELD_DEFINITION
+
+      type Query {
+          public: Foo
+          private: Bar @private
+      }
+
+      type Foo {
+          x: X
+      }
+
+      type Bar {
+          x: X
+          bar2: Bar2
+      }
+
+      type Bar2 {
+          id: Int
+      }
+
+      type X {
+          x2: X2
+      }
+
+      type X2 {
+          id: Int 
+      }
+    types:
+      - name: Bar
+        present: false
+      - name: Bar2
+        present: false
+      - name: X
+        present: true
+      - name: Foo
+        present: true
+      - name: X2
+        present: true
+  - id: 4030
+    name: union types
+    roundTrip: true
+    sdl: |-
+      directive @private on FIELD_DEFINITION
+
+      type Query {
+          privateFooOrBar: FooOrBar @private
+          privateBar: Bar @private
+          privateFoo: Foo @private
+          public: Foo
+      }
+
+      union FooOrBar = Foo | Bar
+
+      type Foo {
+          id: ID
+      }
+
+      type Bar {
+          id: ID
+      }
+    fields:
+      - type: Query
+        name: privateFooOrBar
+        present: false
+      - type: Query
+        name: privateBar
+        present: false
+      - type: Query
+        name: privateFoo
+        present: false
+      - type: Query
+        name: public
+        present: true
+    types:
+      - name: FooOrBar
+        present: false
+      - name: Bar
+        present: false
+      - name: Foo
+        present: true
+  - id: 4031
+    name: union type with reference by private interface removed
+    roundTrip: true
+    sdl: |-
+      directive @private on FIELD_DEFINITION
+
+      type Query {
+          public: Bar
+          private: Baz @private
+      }
+
+      type Bar {
+          id: ID
+      }
+
+      interface Baz {
+          fooOrBar: FooOrBar
+      }
+
+      type Bing implements Baz {
+          fooOrBar: FooOrBar
+      }
+      union FooOrBar = Foo | Bar
+
+      type Foo {
+          id: ID
+      }
+    fields:
+      - type: Query
+        name: private
+        present: false
+    types:
+      - name: Bar
+        present: true
+      - name: Foo
+        present: false
+      - name: Baz
+        present: false
+      - name: Bing
+        present: false
+      - name: FooOrBar
+        present: false
+  - id: 4032
+    name: leaves concrete types referenced only by interfaces
+    roundTrip: true
+    sdl: |-
+      directive @private on FIELD_DEFINITION
+
+      type Query {
+          account: Account
+      }
+
+      type Account {
+          name: String
+          billingStatus: SuperSecretCustomerData 
+      }
+
+      type BillingStatus implements SuperSecretCustomerData {
+          accountNumber: String
+          cardLast4: Int
+      }
+
+      interface SuperSecretCustomerData {
+          cardLast4: Int
+      }
+    types:
+      - name: BillingStatus
+        present: true
+      - name: SuperSecretCustomerData
+        present: true
+  - id: 4033
+    name: leaves interface types referenced only by concrete types
+    roundTrip: false
+    sdl: |-
+      directive @private on FIELD_DEFINITION
+
+      type Query {
+          account: Account
+      }
+
+      type Account {
+          name: String
+          billingStatus: BillingStatus
+      }
+
+      type BillingStatus implements SuperSecretCustomerData {
+          accountNumber: String
+          cardLast4: Int
+      }
+
+      interface SuperSecretCustomerData {
+          cardLast4: Int
+      }
+    types:
+      - name: BillingStatus
+        present: true
+      - name: SuperSecretCustomerData
+        present: true
+  - id: 4034
+    name: removes interface types implemented by types used in a private field
+    roundTrip: true
+    sdl: |-
+      directive @private on FIELD_DEFINITION
+
+      type Query {
+          account: Account
+      }
+
+      type Account {
+          name: String
+          billingStatus: BillingStatus @private
+      }
+
+      type BillingStatus implements SuperSecretCustomerData {
+          accountNumber: String
+          cardLast4: Int
+      }
+
+      interface SuperSecretCustomerData {
+          cardLast4: Int
+      }
+    types:
+      - name: BillingStatus
+        present: false
+      - name: SuperSecretCustomerData
+        present: false
+  - id: 4035
+    name: leaves interface type if has private and public reference
+    roundTrip: true
+    sdl: |-
+      directive @private on FIELD_DEFINITION
+
+      type Query {
+          account: Account
+      }
+
+      type Account {
+          name: String
+          billingStatus: BillingStatus @private
+          accountStatus: AccountStatus 
+      }
+
+      type BillingStatus implements SuperSecretCustomerData {
+          accountNumber: String
+          cardLast4: Int
+      }
+
+      type AccountStatus implements SuperSecretCustomerData {
+          accountNumber: String
+          inGoodStanding: Boolean
+      }
+
+      interface SuperSecretCustomerData {
+          accountNumber: String
+      }
+    fields:
+      - type: Account
+        name: billingStatus
+        present: false
+    types:
+      - name: BillingStatus
+        present: false
+      - name: SuperSecretCustomerData
+        present: true
+  - id: 4036
+    name: leaves concrete type if has public and private
+    roundTrip: true
+    sdl: |-
+      directive @private on FIELD_DEFINITION
+
+      type Query {
+          account: Account
+      }
+
+      type Account {
+          name: String
+          billingStatus: BillingStatus @private
+          publicBillingStatus: BillingStatus
+      }
+
+      type BillingStatus implements SuperSecretCustomerData {
+          accountNumber: String
+          cardLast4: Int
+      }
+
+      interface SuperSecretCustomerData {
+          accountNumber: String
+      }
+    fields:
+      - type: Account
+        name: billingStatus
+        present: false
+      - type: Account
+        name: publicBillingStatus
+        present: true
+    types:
+      - name: BillingStatus
+        present: true
+  - id: 4037
+    name: removes interface type if only private reference with multiple interfaces
+    roundTrip: true
+    sdl: |-
+      directive @private on FIELD_DEFINITION
+
+      type Query {
+          account: Account
+      }
+
+      type Account implements PublicView {
+          name: String
+          billingStatus: BillingStatus @private
+          country: String
+      }
+
+      type BillingStatus implements SuperSecretCustomerData & Billable & PublicView {
+          accountNumber: String
+          cardLast4: Int
+          country: String
+      }
+
+      interface SuperSecretCustomerData {
+          accountNumber: String
+      }
+
+      interface Billable {
+          cardLast4: Int
+      }
+
+      interface PublicView {
+          country: String
+      }
+    types:
+      - name: BillingStatus
+        present: false
+      - name: SuperSecretCustomerData
+        present: false
+      - name: Billable
+        present: false
+      - name: PublicView
+        present: true
+  - id: 4038
+    name: primitive types are retained
+    roundTrip: true
+    sdl: |-
+      directive @private on FIELD_DEFINITION
+
+      # only String and Boolean types have other references (in the introspection query)
+      type Query {
+          bar: String @private
+          baz: Boolean @private
+          placeholderField: Int
+      }
+    types:
+      - name: String
+        present: true
+      - name: Boolean
+        present: true
+  - id: 4039
+    name: root types with different names are supported
+    roundTrip: true
+    sdl: |-
+      directive @private on FIELD_DEFINITION
+
+      schema {
+         query: FooQuery
+      }
+
+      type FooQuery {
+          account: Account
+      }
+
+      type Account {
+          name: String
+          billingStatus: BillingStatus @private
+      }
+
+      type BillingStatus {
+          accountNumber: String
+      }
+    fields:
+      - type: Account
+        name: billingStatus
+        present: false
+  - id: 4040
+    name: fields and types are removed from subscriptions and mutations
+    roundTrip: true
+    sdl: |-
+      directive @private on FIELD_DEFINITION
+
+      schema {
+         query: Query
+         mutation: Mutation
+         subscription: Subscription
+      }
+
+      type Query {
+          something: String
+      }
+
+      type Mutation {
+          setFoo(foo: String): Foo @private
+          placeholderField: Int
+      }
+
+      type Subscription {
+          barAdded: Bar @private
+          placeholderField: Int
+      }
+
+      type Foo {
+          foo: String
+      }
+
+      type Bar {
+          bar: String
+      }
+    types:
+      - name: Foo
+        present: false
+      - name: Bar
+        present: false
+  - id: 4041
+    name: type with both private and public transitive references is retained
+    roundTrip: true
+    sdl: |-
+      directive @private on FIELD_DEFINITION
+
+      type Query {
+          private: Foo # calls Baz privately
+          public: Bar # calls Baz publicly
+      }
+
+      type Foo {
+          baz: Baz @private
+          placeholderField: Int
+      }
+
+      type Bar {
+          baz: Baz
+      }
+
+      type Baz {
+          bing: String
+      }
+    fields:
+      - type: Foo
+        name: baz
+        present: false
+    types:
+      - name: Baz
+        present: true
+  - id: 4042
+    name: type with multiple private parent references is removed
+    roundTrip: true
+    sdl: |-
+      directive @private on FIELD_DEFINITION
+
+      type Query {
+          foo: Foo
+          bar: Bar
+      }
+
+      type Foo {
+          baz: Baz @private
+          placeholderField: Int
+      }
+
+      type Bar {
+          baz: Baz @private
+          placeholderField: Int
+      }
+
+      type Baz {
+          bing: String
+      }
+    fields:
+      - type: Foo
+        name: baz
+        present: false
+      - type: Bar
+        name: baz
+        present: false
+    types:
+      - name: Baz
+        present: false
+  - id: 4043
+    name: type with multiple private grandparent references is removed
+    roundTrip: true
+    sdl: |-
+      directive @private on FIELD_DEFINITION
+
+      type Query {
+          foo: Foo @private
+          bar: Bar @private
+          placeholderField: Int
+      }
+
+      type Foo {
+          baz: Baz 
+      }
+
+      type Bar {
+          baz: Baz
+      }
+
+      type Baz {
+          bing: String
+      }
+    types:
+      - name: Foo
+        present: false
+      - name: Bar
+        present: false
+      - name: Baz
+        present: false
+  - id: 4044
+    name: type with circular reference can be traversed
+    roundTrip: true
+    sdl: |-
+      directive @private on FIELD_DEFINITION
+
+      type Query {
+          foo: Foo 
+      }
+
+      type Foo {
+          foo2: Foo @private
+          bar: String
+      }
+    fields:
+      - type: Foo
+        name: foo2
+        present: false
+    types:
+      - name: Foo
+        present: true
+  - id: 4045
+    name: input types can have private fields
+    roundTrip: true
+    sdl: |-
+      directive @private on FIELD_DEFINITION | INPUT_FIELD_DEFINITION
+
+      type Query {
+          foo: Foo 
+      }
+
+      type Mutation {
+          setFoo(fooInput: FooInput): Foo 
+      }
+
+      type Foo {
+          id: ID
+      }
+
+      input FooInput {
+          foo: BarInput @private
+          bar: String
+      }
+
+      input BarInput {
+          id: ID
+      }
+    fields:
+      - type: FooInput
+        name: foo
+        present: false
+    types:
+      - name: FooInput
+        present: true
+      - name: BarInput
+        present: false
+  - id: 4046
+    name: enum types can be removed
+    roundTrip: true
+    sdl: |-
+      directive @private on FIELD_DEFINITION | INPUT_FIELD_DEFINITION
+
+      type Query {
+          foo: Foo 
+      }
+
+      type Mutation {
+          setFoo(fooInput: FooInput): Foo 
+      }
+
+      type Foo {
+          id: ID
+          fooEnum: FooEnum @private
+      }
+
+      input FooInput {
+          foo: BarEnum @private
+          bar: String
+      }
+
+      enum BarEnum {
+          FOO
+          BAR
+          BAZ
+      }
+
+      enum FooEnum {
+          BING
+          BOO
+      }
+    fields:
+      - type: FooInput
+        name: foo
+        present: false
+    types:
+      - name: FooInput
+        present: true
+      - name: BarEnum
+        present: false
+      - name: FooEnum
+        present: false
+  - id: 4047
+    name: unreferenced types can have fields removed, and the referenced types must be removed as well if they are not used
+    roundTrip: true
+    sdl: |-
+      directive @private on FIELD_DEFINITION
+
+      type Query {
+          foo: Foo 
+      }
+
+      type Foo {
+          id: ID
+      }
+
+      type Bar {
+          baz: String
+          bing: Bing @private
+      }
+
+      type Bing {
+          id: ID
+      }
+    types:
+      - name: Bar
+        present: true
+      - name: Bing
+        present: true
+    fields:
+      - type: Bar
+        name: bing
+        present: false
+  - id: 4048
+    name: unreferenced types can have fields removed, and referenced type must not be removed if used elsewhere in the connected graph
+    roundTrip: true
+    sdl: |-
+      directive @private on FIELD_DEFINITION
+
+      type Query {
+          foo: Foo 
+          zinc: Bing
+      }
+
+      type Foo {
+          id: ID
+      }
+
+      type Bar {
+          baz: String
+          bing: Bing @private
+      }
+
+      type Bing {
+          id: ID
+      }
+    types:
+      - name: Bar
+        present: true
+      - name: Bing
+        present: true
+    fields:
+      - type: Bar
+        name: bing
+        present: false
+  - id: 4049
+    name: unreferenced types can have fields removed, and referenced type must not be removed if used elsewhere
+    roundTrip: false
+    sdl: |-
+      directive @private on FIELD_DEFINITION
+
+      type Query {
+          foo: Foo 
+      }
+
+      type Foo {
+          id: ID
+      }
+
+      type Bar {
+          baz: String
+          foo: Bing
+          bing: Bing @private
+      }
+
+      type Bing {
+          id: ID
+      }
+    types:
+      - name: Bar
+        present: true
+      - name: Bing
+        present: true
+    fields:
+      - type: Bar
+        name: bing
+        present: false
+  - id: 4050
+    name: use type references - private field declared with interface type removes both concrete and interface
+    roundTrip: false
+    fields:
+      - type: Account
+        name: billingStatus
+        present: false
+    types:
+      - name: BillingStatus
+        present: false
+      - name: SuperSecretCustomerData
+        present: false
+  - id: 4051
+    name: use type references - private field declared with concrete type removes both concrete and interface
+    roundTrip: true
+    fields:
+      - type: Account
+        name: billingStatus
+        present: false
+    types:
+      - name: BillingStatus
+        present: false
+      - name: SuperSecretCustomerData
+        present: false
+  - id: 4052
+    name: use type references - unreferenced types are removed
+    roundTrip: true
+    fields:
+      - type: Account
+        name: billingStatus
+        present: false
+    types:
+      - name: BillingStatus
+        present: false
+  - id: 4053
+    name: before and after transformation hooks are run
+    roundTrip: false
+    callbacks: true
+    sdl: |-
+      directive @private on FIELD_DEFINITION
+
+      type Query {
+          account: Account
+      }
+
+      type Account {
+          name: String
+          billingStatus: BillingStatus @private
+      }
+
+      type BillingStatus {
+          accountNumber: String
+      }
+  - id: 4054
+    name: handles types that become visible via types reachable by interface only
+    roundTrip: true
+    sdl: |-
+      directive @private on FIELD_DEFINITION
+
+      type Query {
+          account: Account
+          node: Node
+      }
+
+      type Account {
+          name: String
+          billingStatus: BillingStatus @private
+      }
+
+      type BillingStatus {
+          accountNumber: String
+      }
+
+      interface Node {
+          id: ID!
+      } 
+
+      type Billing implements Node {
+          id: ID!
+          status: BillingStatus
+      }
+    fields:
+      - type: Account
+        name: billingStatus
+        present: false
+    types:
+      - name: BillingStatus
+        present: true
+  - id: 4055
+    name: handles types that become visible via types reachable by interface that implements interface
+    roundTrip: true
+    sdl: |-
+      directive @private on FIELD_DEFINITION
+
+      type Query {
+          account: Account
+          node: Node
+      }
+
+      type Account {
+          name: String
+          billingStatus: BillingStatus @private
+      }
+
+      type BillingStatus {
+          accountNumber: String
+      }
+
+      interface Node {
+          id: ID!
+      } 
+
+      interface NamedNode implements Node {
+          id: ID!
+          name: String 
+      }
+
+      type Billing implements Node & NamedNode {
+          id: ID!
+          name: String
+          status: BillingStatus
+      }
+    fields:
+      - type: Account
+        name: billingStatus
+        present: false
+    types:
+      - name: BillingStatus
+        present: true
+  - id: 4056
+    name: can remove a field with a directive containing enum argument
+    roundTrip: true
+    sdl: |-
+      directive @private(privateType: SecretType) on FIELD_DEFINITION
+      enum SecretType {
+          SUPER_SECRET
+          NOT_SO_SECRET
+      }
+
+      type Query {
+          account: Account
+      }
+
+      type Account {
+          name: String
+          billingStatus: BillingStatus @private(privateType: NOT_SO_SECRET)
+      }
+
+      type BillingStatus {
+          accountNumber: String
+      }
+    fields:
+      - type: Account
+        name: billingStatus
+        present: false
+    types:
+      - name: BillingStatus
+        present: false
+  - id: 4057
+    name: can remove a field with a directive containing type argument
+    roundTrip: true
+    sdl: |-
+      directive @private(privateType: SecretType) on FIELD_DEFINITION
+      input SecretType {
+          description: String
+      }
+
+      type Query {
+          account: Account
+      }
+
+      type Account {
+          name: String
+          billingStatus: BillingStatus @private(privateType: { description: "secret" })
+      }
+
+      type BillingStatus {
+          accountNumber: String
+      }
+    fields:
+      - type: Account
+        name: billingStatus
+        present: false
+    types:
+      - name: BillingStatus
+        present: false
+  - id: 4058
+    name: remove all fields from a type which is referenced via additional types
+    roundTrip: true
+    addTypes: true
+    sdl: |-
+      directive @private on FIELD_DEFINITION
+      type Query {
+       foo: Foo
+      }
+      type Foo {
+       foo: String
+       toDelete: ToDelete @private
+      } 
+      type ToDelete {
+       toDelete:String @private
+      }
+    fields:
+      - type: Foo
+        name: toDelete
+        present: false
+  - id: 4059
+    name: remove field from a type which is referenced via additional types and an additional not reachable child is deleted
+    roundTrip: false
+    addTypes: true
+    sdl: |-
+      directive @private on FIELD_DEFINITION
+      type Query {
+       foo: String
+       toDelete: ToDelete @private
+      }
+      type ToDelete {
+       bare: String @private
+       toDelete:[Indirect!] 
+      }
+      type Indirect {
+        foo: String
+      }
+    fields:
+      - type: Query
+        name: toDelete
+        present: false
+  - id: 4060
+    name: remove all fields from an input type which is referenced via additional types
+    roundTrip: false
+    addTypes: true
+    sdl: |-
+      directive @private on FIELD_DEFINITION | INPUT_FIELD_DEFINITION
+      type Query {
+       foo(input: Input): String
+      }
+      input Input {
+       foo: String
+       toDelete:ToDelete @private
+      }
+      input ToDelete {
+       toDelete:String @private
+      }
+    fields:
+      - type: Input
+        name: toDelete
+        present: false
+  - id: 4061
+    name: issue 4133 - circular references with private fields - fixed
+    roundTrip: true
+    sdl: |-
+      directive @private on FIELD_DEFINITION
+
+      type Query {
+          rental: Rental @private
+          customer: Customer
+      }
+
+      type Customer {
+          rental: Rental
+          payment: Payment @private
+      }
+
+      type Rental {
+          id: ID
+          customer: Customer @private
+      }
+
+      type Payment {
+          inventory: Inventory @private
+      }
+
+      type Inventory {
+          payment: Payment @private
+      }
+    fields:
+      - type: Query
+        name: rental
+        present: false
+      - type: Query
+        name: customer
+        present: true
+      - type: Customer
+        name: rental
+        present: true
+      - type: Customer
+        name: payment
+        present: false
+      - type: Rental
+        name: id
+        present: true
+      - type: Rental
+        name: customer
+        present: false
+  - id: 4062
+    name: originally unused type subgraph is fully preserved with private field removal
+    roundTrip: true
+    sdl: |-
+      directive @private on FIELD_DEFINITION
+
+      type Query {
+          account: Account
+      }
+
+      type Account {
+          name: String
+      }
+
+      # This is an originally unused subgraph - not reachable from Query
+      type UnusedRoot {
+          id: ID
+          child: UnusedChild
+          privateField: PrivateOnlyType @private
+      }
+
+      type UnusedChild {
+          value: String
+          grandchild: UnusedGrandchild
+      }
+
+      type UnusedGrandchild {
+          data: Int
+      }
+
+      type PrivateOnlyType {
+          secret: String
+      }
+    types:
+      - name: Query
+        present: true
+      - name: Account
+        present: true
+      - name: UnusedRoot
+        present: true
+      - name: UnusedChild
+        present: true
+      - name: UnusedGrandchild
+        present: true
+      - name: PrivateOnlyType
+        present: true
+    fields:
+      - type: UnusedRoot
+        name: privateField
+        present: false
+      - type: UnusedRoot
+        name: id
+        present: true
+      - type: UnusedRoot
+        name: child
+        present: true
+  - id: 4063
+    name: multiple originally unused type subgraphs are all preserved
+    roundTrip: true
+    sdl: |-
+      directive @private on FIELD_DEFINITION
+
+      type Query {
+          main: MainType
+      }
+
+      type MainType {
+          id: ID
+      }
+
+      # First unused subgraph
+      type UnusedA {
+          aValue: String
+          aChild: UnusedAChild
+      }
+
+      type UnusedAChild {
+          aChildValue: Int
+      }
+
+      # Second unused subgraph
+      type UnusedB {
+          bValue: String
+          bChild: UnusedBChild
+      }
+
+      type UnusedBChild {
+          bChildValue: Int
+      }
+    types:
+      - name: UnusedA
+        present: true
+      - name: UnusedAChild
+        present: true
+      - name: UnusedB
+        present: true
+      - name: UnusedBChild
+        present: true
+  - id: 4064
+    name: findRootUnusedTypes considers interface implementations as reachable from roots
+    roundTrip: true
+    sdl: |-
+      directive @private on FIELD_DEFINITION
+
+      type Query {
+          node: Node
+      }
+
+      interface Node {
+          id: ID!
+      }
+
+      # NodeImpl implements Node and is reachable via interface
+      # It should be considered reachable from roots, NOT a root unused type
+      type NodeImpl implements Node {
+          id: ID!
+          data: String
+      }
+
+      # TrulyUnused is not connected to Query at all - it IS a root unused type
+      type TrulyUnused {
+          value: String
+      }
+    types:
+      - name: Node
+        present: true
+      - name: NodeImpl
+        present: true
+      - name: TrulyUnused
+        present: true
+  - id: 4065
+    name: findRootUnusedTypes ignores special introspection types starting with underscore
+    roundTrip: true
+    introspectionDirectives: true
+    sdl: |-
+      directive @private on FIELD_DEFINITION
+      directive @example on FIELD_DEFINITION
+
+      type Query {
+          publicField: String @example
+          privateField: SecretData @private
+      }
+
+      type SecretData {
+          secret: String
+      }
+    fields:
+      - type: Query
+        name: privateField
+        present: false
+      - type: Query
+        name: publicField
+        present: true
+    types:
+      - name: SecretData
+        present: false
+      - name: _AppliedDirective
+        present: true
+      - name: _DirectiveArgument
+        present: true
+  - id: 4066
+    name: custom scalar types are removed when only referenced by private fields
+    roundTrip: true
+    sdl: |-
+      directive @private on FIELD_DEFINITION
+
+      scalar CustomDate
+      scalar SecretToken
+
+      type Query {
+          publicDate: CustomDate
+          secretToken: SecretToken @private
+      }
+    fields:
+      - type: Query
+        name: secretToken
+        present: false
+      - type: Query
+        name: publicDate
+        present: true
+    types:
+      - name: CustomDate
+        present: true
+      - name: SecretToken
+        present: false
+  - id: 4067
+    name: originally unused enum types are preserved
+    roundTrip: true
+    sdl: |-
+      directive @private on FIELD_DEFINITION
+
+      type Query {
+          status: Status
+      }
+
+      enum Status {
+          ACTIVE
+          INACTIVE
+      }
+
+      # UnusedEnum is not connected to Query - it's an additional type
+      enum UnusedEnum {
+          VALUE_A
+          VALUE_B
+      }
+    types:
+      - name: Status
+        present: true
+      - name: UnusedEnum
+        present: true
+  - id: 4068
+    name: originally unused scalar types are preserved
+    roundTrip: true
+    sdl: |-
+      directive @private on FIELD_DEFINITION
+
+      scalar UsedScalar
+      scalar UnusedScalar
+
+      type Query {
+          value: UsedScalar
+      }
+    types:
+      - name: UsedScalar
+        present: true
+      - name: UnusedScalar
+        present: true
+  - id: 4069
+    name: enum and scalar types only reachable via private fields are removed
+    roundTrip: true
+    sdl: |-
+      directive @private on FIELD_DEFINITION
+
+      scalar SecretScalar
+
+      enum SecretEnum {
+          SECRET_A
+          SECRET_B
+      }
+
+      type Query {
+          publicField: String
+          secretScalar: SecretScalar @private
+          secretEnum: SecretEnum @private
+      }
+    fields:
+      - type: Query
+        name: secretScalar
+        present: false
+      - type: Query
+        name: secretEnum
+        present: false
+      - type: Query
+        name: publicField
+        present: true
+    types:
+      - name: SecretScalar
+        present: false
+      - name: SecretEnum
+        present: false
+  - id: 4070
+    name: input object type only reachable via private field is removed along with nested inputs
+    roundTrip: true
+    sdl: |-
+      directive @private on FIELD_DEFINITION | INPUT_FIELD_DEFINITION
+
+      type Query {
+          getValue: String
+      }
+
+      type Mutation {
+          publicAction: String
+          privateAction(input: SecretInput): String @private
+      }
+
+      input SecretInput {
+          field1: String
+          nested: NestedSecretInput
+      }
+
+      input NestedSecretInput {
+          deepField: String
+      }
+    fields:
+      - type: Mutation
+        name: privateAction
+        present: false
+    types:
+      - name: SecretInput
+        present: false
+      - name: NestedSecretInput
+        present: false
+  - id: 4071
+    name: nested input types are removed when parent input field is private
+    roundTrip: true
+    sdl: |-
+      directive @private on FIELD_DEFINITION | INPUT_FIELD_DEFINITION
+
+      type Query {
+          getValue: String
+      }
+
+      type Mutation {
+          createItem(input: CreateItemInput): String
+      }
+
+      input CreateItemInput {
+          name: String
+          secretData: SecretDataInput @private
+      }
+
+      input SecretDataInput {
+          token: String
+          nested: DeepSecretInput
+      }
+
+      input DeepSecretInput {
+          deepSecret: String
+      }
+    types:
+      - name: CreateItemInput
+        present: true
+      - name: SecretDataInput
+        present: false
+      - name: DeepSecretInput
+        present: false
+    fields:
+      - type: CreateItemInput
+        name: name
+        present: true
+      - type: CreateItemInput
+        name: secretData
+        present: false
+  - id: 4072
+    name: originally unused input types are preserved
+    roundTrip: true
+    sdl: |-
+      directive @private on FIELD_DEFINITION | INPUT_FIELD_DEFINITION
+
+      type Query {
+          getValue(input: UsedInput): String
+      }
+
+      input UsedInput {
+          field: String
+      }
+
+      # UnusedInput is not connected to any operation - it's an additional type
+      input UnusedInput {
+          unusedField: String
+      }
+    types:
+      - name: UsedInput
+        present: true
+      - name: UnusedInput
+        present: true
+  - id: 4073
+    name: input types only reachable via private input fields are removed
+    roundTrip: true
+    sdl: |-
+      directive @private on FIELD_DEFINITION | INPUT_FIELD_DEFINITION
+
+      type Query {
+          getValue: String
+      }
+
+      type Mutation {
+          updateItem(input: UpdateInput): String
+      }
+
+      input UpdateInput {
+          publicField: String
+          privateRef: PrivateRefInput @private
+      }
+
+      input PrivateRefInput {
+          data: String
+      }
+    types:
+      - name: UpdateInput
+        present: true
+      - name: PrivateRefInput
+        present: false
+    fields:
+      - type: UpdateInput
+        name: publicField
+        present: true
+      - type: UpdateInput
+        name: privateRef
+        present: false
+  - id: 4074
+    name: input type used by both public and private fields is preserved
+    roundTrip: true
+    sdl: |-
+      directive @private on FIELD_DEFINITION | INPUT_FIELD_DEFINITION
+
+      type Query {
+          getValue: String
+      }
+
+      type Mutation {
+          publicAction(input: SharedInput): String
+          privateAction(input: SharedInput): String @private
+      }
+
+      input SharedInput {
+          data: String
+      }
+    fields:
+      - type: Mutation
+        name: privateAction
+        present: false
+      - type: Mutation
+        name: publicAction
+        present: true
+    types:
+      - name: SharedInput
+        present: true
+  - id: 4075
+    name: input field with nested input referencing enum and scalar
+    roundTrip: true
+    sdl: |-
+      directive @private on FIELD_DEFINITION | INPUT_FIELD_DEFINITION
+
+      scalar SecretToken
+
+      enum SecretLevel {
+          LOW
+          HIGH
+      }
+
+      type Query {
+          getValue: String
+      }
+
+      type Mutation {
+          createItem(input: ItemInput): String
+      }
+
+      input ItemInput {
+          name: String
+          secretConfig: SecretConfigInput @private
+      }
+
+      input SecretConfigInput {
+          token: SecretToken
+          level: SecretLevel
+      }
+    types:
+      - name: ItemInput
+        present: true
+      - name: SecretConfigInput
+        present: false
+      - name: SecretToken
+        present: false
+      - name: SecretLevel
+        present: false
+    fields:
+      - type: ItemInput
+        name: name
+        present: true
+      - type: ItemInput
+        name: secretConfig
+        present: false
+  - id: 4076
+    name: type is not deleted if remains a union member after its only private field path is removed
+    roundTrip: true
+    sdl: |-
+      directive @private on FIELD_DEFINITION
+
+      type Query {
+          hello: String
+          createPizzaTopping(name: String!): PizzaToppingCreationPayload @private
+          toBeRemoved: PizzaToBeRemoved @private
+      }
+
+      union PizzaPolicy =
+          | PizzaTopping
+          | PizzaCrust
+          | PizzaDiscount
+          | PizzaAllergen
+
+      interface Payload {
+          success: Boolean!
+      }
+
+      type PizzaToppingCreationPayload implements Payload {
+          topping: PizzaTopping
+          success: Boolean!
+      }
+
+      type PizzaTopping {
+          id: ID
+          name: String
+      }
+
+      type PizzaCrust {
+          id: ID
+          name: String
+      }
+
+      type PizzaDiscount {
+          id: ID
+          percentage: Float
+      }
+
+      type PizzaAllergen {
+          id: ID
+          allergen: String
+      }
+
+      type PizzaToBeRemoved {
+          id: ID
+      }
+    fields:
+      - type: Query
+        name: createPizzaTopping
+        present: false
+    types:
+      - name: PizzaToppingCreationPayload
+        present: false
+      - name: PizzaTopping
+        present: true
+      - name: PizzaToBeRemoved
+        present: false
