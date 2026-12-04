@@ -3,6 +3,8 @@ package graphql.execution.instrumentation
 import graphql.ExecutionInput
 import graphql.TestUtil
 import graphql.execution.ExecutionStepInfo
+import graphql.execution.ExecutionStrategyParameters
+import graphql.execution.ResultPath
 import graphql.execution.instrumentation.parameters.InstrumentationFieldFetchParameters
 import graphql.execution.instrumentation.parameters.InstrumentationFieldParameters
 import graphql.schema.DataFetchingEnvironment
@@ -56,6 +58,19 @@ class InstrumentationFieldFetchParametersTest extends Specification {
         callCount.get() == 1
     }
 
+    def "getPath reads the response path without invoking the environment supplier"() {
+        given:
+        def path = ResultPath.parse("/hero")
+        def strategyParameters = Stub(ExecutionStrategyParameters) {
+            getPath() >> path
+        }
+        Supplier<DataFetchingEnvironment> throwingSupplier = { throw new IllegalStateException("environment should not be built") }
+        def parameters = new InstrumentationFieldFetchParameters(null, throwingSupplier, strategyParameters, false)
+
+        expect:
+        parameters.getPath() == path
+    }
+
     def "InstrumentationFieldParameters getField does not invoke the step info supplier when the field definition is supplied"() {
         given:
         def fieldDef = newFieldDefinition().name("name").type(GraphQLString).build()
@@ -70,7 +85,7 @@ class InstrumentationFieldFetchParametersTest extends Specification {
         field.is(fieldDef)
     }
 
-    def "the engine supplies the field definition so an instrumentation can inspect the field type in beginFieldFetching"() {
+    def "instrumentation can inspect the field definition and response path in beginFieldFetching"() {
         given:
         def sdl = '''
             type Query {
@@ -85,6 +100,7 @@ class InstrumentationFieldFetchParametersTest extends Specification {
         def graphQL = TestUtil.graphQL(sdl).build()
 
         Map<String, Boolean> leafByField = [:]
+        Set<List<Object>> fetchedPaths = [] as Set
         List<Object> suppliedFieldDefinitions = []
         List<Boolean> stepInfoMatchesField = []
         def instrumentation = new SimplePerformantInstrumentation() {
@@ -101,17 +117,19 @@ class InstrumentationFieldFetchParametersTest extends Specification {
                 suppliedFieldDefinitions.add(suppliedFieldDefinition(parameters))
                 GraphQLFieldDefinition fieldDef = parameters.getField()
                 leafByField.put(fieldDef.getName(), GraphQLTypeUtil.isLeaf(fieldDef.getType()))
+                fetchedPaths.add(parameters.getPath().toList())
                 return FieldFetchingInstrumentationContext.NOOP
             }
         }
 
         when:
         def result = graphQL.transform({ it.instrumentation(instrumentation) })
-                .execute(ExecutionInput.newExecutionInput('{ hero { name friends { name } } }').root(root).build())
+                .execute(ExecutionInput.newExecutionInput('{ lead: hero { name friends { nickname: name } } }').root(root).build())
 
         then:
         result.errors.isEmpty()
         leafByField == [hero: false, name: true, friends: false]
+        fetchedPaths == ([['lead'], ['lead', 'name'], ['lead', 'friends'], ['lead', 'friends', 0, 'nickname']] as Set)
         // every field execution and field fetch was given the field definition eagerly by the engine
         !suppliedFieldDefinitions.isEmpty()
         suppliedFieldDefinitions.every { it != null }
