@@ -1,22 +1,22 @@
 {
   "tests": {
     "java17": {
-      "total": 6386,
-      "passed": 6331,
+      "total": 6393,
+      "passed": 6338,
       "failed": 0,
       "errors": 0,
       "skipped": 55
     },
     "java21": {
-      "total": 6386,
-      "passed": 6331,
+      "total": 6393,
+      "passed": 6338,
       "failed": 0,
       "errors": 0,
       "skipped": 55
     },
     "java25": {
-      "total": 6386,
-      "passed": 6331,
+      "total": 6393,
+      "passed": 6338,
       "failed": 0,
       "errors": 0,
       "skipped": 55
@@ -32,15 +32,15 @@
   "coverage": {
     "overall": {
       "branch": {
-        "covered": 7703,
+        "covered": 7705,
         "missed": 1170
       },
       "line": {
-        "covered": 26839,
+        "covered": 26850,
         "missed": 2695
       },
       "method": {
-        "covered": 7430,
+        "covered": 7435,
         "missed": 1090
       }
     },
@@ -155800,14 +155800,14 @@
           "missed": 1
         },
         "method": {
-          "covered": 13,
+          "covered": 15,
           "missed": 1
         },
         "methods": [
           {
             "name": "&lt;init&gt;",
             "desc": "(I)V",
-            "line": 260,
+            "line": 264,
             "counters": {
               "line": {
                 "covered": 5,
@@ -155826,7 +155826,7 @@
           {
             "name": "add",
             "desc": "(Ljava/util/concurrent/CompletableFuture;)V",
-            "line": 268,
+            "line": 272,
             "counters": {
               "line": {
                 "covered": 3,
@@ -155845,7 +155845,7 @@
           {
             "name": "addObject",
             "desc": "(Ljava/lang/Object;)V",
-            "line": 274,
+            "line": 278,
             "counters": {
               "line": {
                 "covered": 4,
@@ -155864,7 +155864,7 @@
           {
             "name": "await",
             "desc": "()Ljava/util/concurrent/CompletableFuture;",
-            "line": 283,
+            "line": 287,
             "counters": {
               "line": {
                 "covered": 8,
@@ -155883,7 +155883,7 @@
           {
             "name": "await",
             "desc": "(Ljava/util/concurrent/CompletableFuture;Lgraphql/execution/Async$CombinedBuilder$OnCancel;)Ljava/util/concurrent/CompletableFuture;",
-            "line": 322,
+            "line": 326,
             "counters": {
               "line": {
                 "covered": 9,
@@ -155902,7 +155902,7 @@
           {
             "name": "harvestResults",
             "desc": "([Ljava/lang/Object;)Ljava/util/List;",
-            "line": 362,
+            "line": 367,
             "counters": {
               "line": {
                 "covered": 8,
@@ -155921,7 +155921,7 @@
           {
             "name": "copyOnlyCFsToArray",
             "desc": "()[Ljava/util/concurrent/CompletableFuture;",
-            "line": 377,
+            "line": 382,
             "counters": {
               "line": {
                 "covered": 9,
@@ -155940,7 +155940,7 @@
           {
             "name": "awaitPolymorphic",
             "desc": "()Ljava/lang/Object;",
-            "line": 395,
+            "line": 400,
             "counters": {
               "line": {
                 "covered": 4,
@@ -155959,7 +155959,7 @@
           {
             "name": "materialisedList",
             "desc": "([Ljava/lang/Object;)Ljava/util/List;",
-            "line": 406,
+            "line": 411,
             "counters": {
               "line": {
                 "covered": 1,
@@ -155978,7 +155978,7 @@
           {
             "name": "commonSizeAssert",
             "desc": "()V",
-            "line": 410,
+            "line": 415,
             "counters": {
               "line": {
                 "covered": 2,
@@ -155997,7 +155997,7 @@
           {
             "name": "lambda$commonSizeAssert$0",
             "desc": "()Ljava/lang/String;",
-            "line": 410,
+            "line": 415,
             "counters": {
               "line": {
                 "covered": 0,
@@ -156016,7 +156016,7 @@
           {
             "name": "lambda$await$1",
             "desc": "(Ljava/util/concurrent/CompletableFuture;Lgraphql/execution/Async$CombinedBuilder$OnCancel;Ljava/util/concurrent/CompletableFuture;Ljava/lang/Object;Ljava/lang/Throwable;)V",
-            "line": 337,
+            "line": 341,
             "counters": {
               "line": {
                 "covered": 8,
@@ -156033,9 +156033,47 @@
             }
           },
           {
+            "name": "lambda$await$4",
+            "desc": "()Ljava/util/List;",
+            "line": 359,
+            "counters": {
+              "line": {
+                "covered": 1,
+                "missed": 0
+              },
+              "branch": {
+                "covered": 0,
+                "missed": 0
+              },
+              "method": {
+                "covered": 1,
+                "missed": 0
+              }
+            }
+          },
+          {
             "name": "lambda$await$2",
             "desc": "(Ljava/util/concurrent/CompletableFuture;Ljava/lang/Void;Ljava/lang/Throwable;)V",
-            "line": 347,
+            "line": 351,
+            "counters": {
+              "line": {
+                "covered": 1,
+                "missed": 0
+              },
+              "branch": {
+                "covered": 0,
+                "missed": 0
+              },
+              "method": {
+                "covered": 1,
+                "missed": 0
+              }
+            }
+          },
+          {
+            "name": "lambda$await$3",
+            "desc": "()Ljava/util/List;",
+            "line": 351,
             "counters": {
               "line": {
                 "covered": 1,
@@ -156054,7 +156092,7 @@
           {
             "name": "lambda$await$0",
             "desc": "(Ljava/util/concurrent/CompletableFuture;[Ljava/util/concurrent/CompletableFuture;Ljava/lang/Void;Ljava/lang/Throwable;)V",
-            "line": 292,
+            "line": 296,
             "counters": {
               "line": {
                 "covered": 15,
@@ -156740,15 +156778,15 @@
       },
       "graphql.execution.Async": {
         "line": {
-          "covered": 54,
+          "covered": 65,
           "missed": 16
         },
         "branch": {
-          "covered": 21,
+          "covered": 23,
           "missed": 1
         },
         "method": {
-          "covered": 11,
+          "covered": 12,
           "missed": 9
         },
         "methods": [
@@ -156774,7 +156812,7 @@
           {
             "name": "ofExpectedSize",
             "desc": "(I)Lgraphql/execution/Async$CombinedBuilder;",
-            "line": 125,
+            "line": 129,
             "counters": {
               "line": {
                 "covered": 5,
@@ -156791,16 +156829,35 @@
             }
           },
           {
-            "name": "doneOrNull",
-            "desc": "(Ljava/util/concurrent/CompletableFuture;)Ljava/lang/Object;",
-            "line": 416,
+            "name": "completeWithHarvest",
+            "desc": "(Ljava/util/concurrent/CompletableFuture;Ljava/util/function/Supplier;)V",
+            "line": 427,
             "counters": {
               "line": {
-                "covered": 1,
+                "covered": 5,
                 "missed": 0
               },
               "branch": {
-                "covered": 2,
+                "covered": 0,
+                "missed": 0
+              },
+              "method": {
+                "covered": 1,
+                "missed": 0
+              }
+            }
+          },
+          {
+            "name": "doneOrNull",
+            "desc": "(Ljava/util/concurrent/CompletableFuture;)Ljava/lang/Object;",
+            "line": 438,
+            "counters": {
+              "line": {
+                "covered": 7,
+                "missed": 0
+              },
+              "branch": {
+                "covered": 4,
                 "missed": 0
               },
               "method": {
@@ -156812,7 +156869,7 @@
           {
             "name": "each",
             "desc": "(Ljava/util/Collection;Ljava/util/function/Function;)Ljava/util/concurrent/CompletableFuture;",
-            "line": 421,
+            "line": 453,
             "counters": {
               "line": {
                 "covered": 3,
@@ -156831,7 +156888,7 @@
           {
             "name": "eachPolymorphic",
             "desc": "(Ljava/util/Collection;Ljava/util/function/Function;)Ljava/lang/Object;",
-            "line": 442,
+            "line": 474,
             "counters": {
               "line": {
                 "covered": 11,
@@ -156850,7 +156907,7 @@
           {
             "name": "eachSequentially",
             "desc": "(Ljava/lang/Iterable;Ljava/util/function/BiFunction;)Ljava/util/concurrent/CompletableFuture;",
-            "line": 458,
+            "line": 490,
             "counters": {
               "line": {
                 "covered": 3,
@@ -156869,7 +156926,7 @@
           {
             "name": "eachSequentiallyPolymorphicImpl",
             "desc": "(Ljava/util/Iterator;Ljava/util/function/BiFunction;Ljava/util/List;Ljava/util/concurrent/CompletableFuture;)V",
-            "line": 465,
+            "line": 497,
             "counters": {
               "line": {
                 "covered": 15,
@@ -156888,7 +156945,7 @@
           {
             "name": "toCompletableFuture",
             "desc": "(Ljava/lang/Object;)Ljava/util/concurrent/CompletableFuture;",
-            "line": 503,
+            "line": 535,
             "counters": {
               "line": {
                 "covered": 3,
@@ -156907,7 +156964,7 @@
           {
             "name": "toCompletableFutureOrMaterializedObject",
             "desc": "(Ljava/lang/Object;)Ljava/lang/Object;",
-            "line": 519,
+            "line": 551,
             "counters": {
               "line": {
                 "covered": 3,
@@ -156926,7 +156983,7 @@
           {
             "name": "tryCatch",
             "desc": "(Ljava/util/function/Supplier;)Ljava/util/concurrent/CompletableFuture;",
-            "line": 528,
+            "line": 560,
             "counters": {
               "line": {
                 "covered": 0,
@@ -156945,7 +157002,7 @@
           {
             "name": "exceptionallyCompletedFuture",
             "desc": "(Ljava/lang/Throwable;)Ljava/util/concurrent/CompletableFuture;",
-            "line": 537,
+            "line": 569,
             "counters": {
               "line": {
                 "covered": 3,
@@ -156964,7 +157021,7 @@
           {
             "name": "orNullCompletedFuture",
             "desc": "(Ljava/util/concurrent/CompletableFuture;)Ljava/util/concurrent/CompletableFuture;",
-            "line": 551,
+            "line": 583,
             "counters": {
               "line": {
                 "covered": 1,
@@ -156983,7 +157040,7 @@
           {
             "name": "allOf",
             "desc": "(Ljava/util/List;)Ljava/util/concurrent/CompletableFuture;",
-            "line": 555,
+            "line": 587,
             "counters": {
               "line": {
                 "covered": 0,
@@ -157002,7 +157059,7 @@
           {
             "name": "allOf",
             "desc": "(Ljava/util/Map;)Ljava/util/concurrent/CompletableFuture;",
-            "line": 563,
+            "line": 595,
             "counters": {
               "line": {
                 "covered": 0,
@@ -157021,7 +157078,7 @@
           {
             "name": "lambda$allOf$3",
             "desc": "(Ljava/util/Map;Ljava/lang/Void;)Ljava/util/Map;",
-            "line": 564,
+            "line": 596,
             "counters": {
               "line": {
                 "covered": 0,
@@ -157040,7 +157097,7 @@
           {
             "name": "lambda$allOf$4",
             "desc": "(Ljava/util/Map$Entry;)Ljava/lang/Object;",
-            "line": 568,
+            "line": 600,
             "counters": {
               "line": {
                 "covered": 0,
@@ -157059,7 +157116,7 @@
           {
             "name": "lambda$allOf$2",
             "desc": "(I)[Ljava/util/concurrent/CompletableFuture;",
-            "line": 563,
+            "line": 595,
             "counters": {
               "line": {
                 "covered": 0,
@@ -157078,7 +157135,7 @@
           {
             "name": "lambda$allOf$1",
             "desc": "(Ljava/util/List;Ljava/lang/Void;)Ljava/util/List;",
-            "line": 556,
+            "line": 588,
             "counters": {
               "line": {
                 "covered": 0,
@@ -157097,7 +157154,7 @@
           {
             "name": "lambda$allOf$0",
             "desc": "(I)[Ljava/util/concurrent/CompletableFuture;",
-            "line": 555,
+            "line": 587,
             "counters": {
               "line": {
                 "covered": 0,
@@ -157116,7 +157173,7 @@
           {
             "name": "lambda$eachSequentiallyPolymorphicImpl$0",
             "desc": "(Ljava/util/concurrent/CompletableFuture;Ljava/util/List;Ljava/util/Iterator;Ljava/util/function/BiFunction;Ljava/lang/Object;Ljava/lang/Throwable;)V",
-            "line": 479,
+            "line": 511,
             "counters": {
               "line": {
                 "covered": 6,
@@ -158317,7 +158374,7 @@
           {
             "name": "add",
             "desc": "(Ljava/util/concurrent/CompletableFuture;)V",
-            "line": 140,
+            "line": 144,
             "counters": {
               "line": {
                 "covered": 0,
@@ -158336,7 +158393,7 @@
           {
             "name": "addObject",
             "desc": "(Ljava/lang/Object;)V",
-            "line": 145,
+            "line": 149,
             "counters": {
               "line": {
                 "covered": 0,
@@ -158355,7 +158412,7 @@
           {
             "name": "await",
             "desc": "()Ljava/util/concurrent/CompletableFuture;",
-            "line": 150,
+            "line": 154,
             "counters": {
               "line": {
                 "covered": 2,
@@ -158374,7 +158431,7 @@
           {
             "name": "await",
             "desc": "(Ljava/util/concurrent/CompletableFuture;Lgraphql/execution/Async$CombinedBuilder$OnCancel;)Ljava/util/concurrent/CompletableFuture;",
-            "line": 156,
+            "line": 160,
             "counters": {
               "line": {
                 "covered": 1,
@@ -158393,7 +158450,7 @@
           {
             "name": "awaitPolymorphic",
             "desc": "()Ljava/lang/Object;",
-            "line": 161,
+            "line": 165,
             "counters": {
               "line": {
                 "covered": 2,
@@ -158412,7 +158469,7 @@
           {
             "name": "typedEmpty",
             "desc": "()Ljava/util/concurrent/CompletableFuture;",
-            "line": 170,
+            "line": 174,
             "counters": {
               "line": {
                 "covered": 1,
@@ -158431,7 +158488,7 @@
           {
             "name": "lambda$awaitPolymorphic$0",
             "desc": "()Ljava/lang/String;",
-            "line": 161,
+            "line": 165,
             "counters": {
               "line": {
                 "covered": 0,
@@ -158450,7 +158507,7 @@
           {
             "name": "&lt;clinit&gt;",
             "desc": "()V",
-            "line": 166,
+            "line": 170,
             "counters": {
               "line": {
                 "covered": 1,
@@ -164178,14 +164235,14 @@
           "missed": 1
         },
         "method": {
-          "covered": 9,
+          "covered": 11,
           "missed": 1
         },
         "methods": [
           {
             "name": "add",
             "desc": "(Ljava/util/concurrent/CompletableFuture;)V",
-            "line": 182,
+            "line": 186,
             "counters": {
               "line": {
                 "covered": 3,
@@ -164204,7 +164261,7 @@
           {
             "name": "addObject",
             "desc": "(Ljava/lang/Object;)V",
-            "line": 188,
+            "line": 192,
             "counters": {
               "line": {
                 "covered": 3,
@@ -164223,7 +164280,7 @@
           {
             "name": "await",
             "desc": "()Ljava/util/concurrent/CompletableFuture;",
-            "line": 194,
+            "line": 198,
             "counters": {
               "line": {
                 "covered": 5,
@@ -164242,7 +164299,7 @@
           {
             "name": "await",
             "desc": "(Ljava/util/concurrent/CompletableFuture;Lgraphql/execution/Async$CombinedBuilder$OnCancel;)Ljava/util/concurrent/CompletableFuture;",
-            "line": 205,
+            "line": 209,
             "counters": {
               "line": {
                 "covered": 9,
@@ -164261,7 +164318,7 @@
           {
             "name": "materialisedValue",
             "desc": "()Ljava/util/concurrent/CompletableFuture;",
-            "line": 234,
+            "line": 238,
             "counters": {
               "line": {
                 "covered": 1,
@@ -164280,7 +164337,7 @@
           {
             "name": "awaitPolymorphic",
             "desc": "()Ljava/lang/Object;",
-            "line": 239,
+            "line": 243,
             "counters": {
               "line": {
                 "covered": 5,
@@ -164299,7 +164356,7 @@
           {
             "name": "commonSizeAssert",
             "desc": "()V",
-            "line": 250,
+            "line": 254,
             "counters": {
               "line": {
                 "covered": 2,
@@ -164318,7 +164375,7 @@
           {
             "name": "lambda$commonSizeAssert$0",
             "desc": "()Ljava/lang/String;",
-            "line": 250,
+            "line": 254,
             "counters": {
               "line": {
                 "covered": 0,
@@ -164337,7 +164394,7 @@
           {
             "name": "lambda$await$0",
             "desc": "(Ljava/util/concurrent/CompletableFuture;Lgraphql/execution/Async$CombinedBuilder$OnCancel;Ljava/util/concurrent/CompletableFuture;Ljava/lang/Object;Ljava/lang/Throwable;)V",
-            "line": 215,
+            "line": 219,
             "counters": {
               "line": {
                 "covered": 8,
@@ -164354,9 +164411,47 @@
             }
           },
           {
+            "name": "lambda$await$3",
+            "desc": "(Ljava/util/concurrent/CompletableFuture;)Ljava/util/List;",
+            "line": 229,
+            "counters": {
+              "line": {
+                "covered": 1,
+                "missed": 0
+              },
+              "branch": {
+                "covered": 0,
+                "missed": 0
+              },
+              "method": {
+                "covered": 1,
+                "missed": 0
+              }
+            }
+          },
+          {
             "name": "lambda$await$1",
             "desc": "(Ljava/util/concurrent/CompletableFuture;Ljava/util/concurrent/CompletableFuture;Ljava/lang/Object;Ljava/lang/Throwable;)V",
-            "line": 222,
+            "line": 226,
+            "counters": {
+              "line": {
+                "covered": 1,
+                "missed": 0
+              },
+              "branch": {
+                "covered": 0,
+                "missed": 0
+              },
+              "method": {
+                "covered": 1,
+                "missed": 0
+              }
+            }
+          },
+          {
+            "name": "lambda$await$2",
+            "desc": "(Ljava/util/concurrent/CompletableFuture;)Ljava/util/List;",
+            "line": 226,
             "counters": {
               "line": {
                 "covered": 1,
