@@ -542,6 +542,121 @@ class AsyncTest extends Specification {
         list == ["A"]
     }
 
+    def "await with WAIT_FOR_PENDING still completes when a pending CF fails after cancellation"() {
+        // the futures being waited on usually settle by failing with the cancellation itself
+        when:
+        def cancelCF = new CompletableFuture<Void>()
+        def pending1 = new CompletableFuture<String>()
+        def pending2 = new CompletableFuture<String>()
+
+        def asyncBuilder = Async.ofExpectedSize(3)
+        asyncBuilder.add(completedFuture("A"))
+        asyncBuilder.add(pending1)
+        asyncBuilder.add(pending2)
+
+        def resultCF = asyncBuilder.await(cancelCF, WAIT_FOR_PENDING)
+        cancelCF.complete(null)
+        pending1.complete("B")
+        pending2.completeExceptionally(new AbortExecutionException("Execution has been asked to be cancelled"))
+
+        then: "the failed CF is harvested as null rather than leaving the result incomplete"
+        resultCF.isDone()
+        resultCF.join() == ["A", "B", null]
+    }
+
+    def "await with WAIT_FOR_PENDING on single builder still completes when the pending CF fails after cancellation"() {
+        when:
+        def cancelCF = new CompletableFuture<Void>()
+        def pending = new CompletableFuture<String>()
+
+        def asyncBuilder = Async.ofExpectedSize(1)
+        asyncBuilder.add(pending)
+
+        def resultCF = asyncBuilder.await(cancelCF, WAIT_FOR_PENDING)
+        cancelCF.complete(null)
+        pending.completeExceptionally(new AbortExecutionException("Execution has been asked to be cancelled"))
+
+        then:
+        resultCF.isDone()
+        resultCF.join() == [null]
+    }
+
+    def "await with WAIT_FOR_PENDING propagates a failure other than cancellation after cancellation"() {
+        when:
+        def cancelCF = new CompletableFuture<Void>()
+        def pending = new CompletableFuture<String>()
+
+        def asyncBuilder = Async.ofExpectedSize(2)
+        asyncBuilder.add(completedFuture("A"))
+        asyncBuilder.add(pending)
+
+        def resultCF = asyncBuilder.await(cancelCF, WAIT_FOR_PENDING)
+        cancelCF.complete(null)
+        pending.completeExceptionally(new RuntimeException("boom"))
+        resultCF.getNow(null) // not join(), so that an incomplete result fails the test rather than hanging it
+
+        then:
+        def e = thrown(CompletionException)
+        e.cause.message == "boom"
+    }
+
+    def "await with WAIT_FOR_PENDING on single builder propagates a failure other than cancellation after cancellation"() {
+        when:
+        def cancelCF = new CompletableFuture<Void>()
+        def pending = new CompletableFuture<String>()
+
+        def asyncBuilder = Async.ofExpectedSize(1)
+        asyncBuilder.add(pending)
+
+        def resultCF = asyncBuilder.await(cancelCF, WAIT_FOR_PENDING)
+        cancelCF.complete(null)
+        pending.completeExceptionally(new RuntimeException("boom"))
+        resultCF.getNow(null) // not join(), so that an incomplete result fails the test rather than hanging it
+
+        then:
+        def e = thrown(CompletionException)
+        e.cause.message == "boom"
+    }
+
+    def "await with DROP_PENDING harvests a CF that failed with cancellation while another was still pending"() {
+        when:
+        def cancelCF = new CompletableFuture<Void>()
+        def failed = new CompletableFuture<String>()
+        failed.completeExceptionally(new AbortExecutionException("Execution has been asked to be cancelled"))
+
+        def asyncBuilder = Async.ofExpectedSize(3)
+        asyncBuilder.add(completedFuture("A"))
+        asyncBuilder.add(failed)
+        asyncBuilder.add(new CompletableFuture<String>())
+
+        def resultCF = asyncBuilder.await(cancelCF, DROP_PENDING)
+        cancelCF.complete(null)
+
+        then: "the failed CF is harvested as null, like the pending one"
+        resultCF.isDone()
+        resultCF.join() == ["A", null, null]
+    }
+
+    def "await with DROP_PENDING propagates a failure other than cancellation when cancellation arrives while another CF is pending"() {
+        when:
+        def cancelCF = new CompletableFuture<Void>()
+        def failed = new CompletableFuture<String>()
+        failed.completeExceptionally(new RuntimeException("boom"))
+
+        def asyncBuilder = Async.ofExpectedSize(3)
+        asyncBuilder.add(completedFuture("A"))
+        asyncBuilder.add(failed)
+        asyncBuilder.add(new CompletableFuture<String>())
+
+        def resultCF = asyncBuilder.await(cancelCF, DROP_PENDING)
+        cancelCF.complete(null)
+        resultCF.getNow(null) // not join(), so that an incomplete result fails the test rather than hanging it
+
+        then:
+        def e = thrown(CompletionException)
+        e.cause.message == "boom"
+    }
+
     def "await with cancelCF returns partial results with mixed objects and CFs"() {
         when:
         def cancelCF = new CompletableFuture<Void>()

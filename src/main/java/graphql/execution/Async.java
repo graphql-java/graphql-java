@@ -95,6 +95,10 @@ public class Async {
          *     otherwise the returned future may never complete.</li>
          * </ul>
          *
+         * <p>When harvesting after cancellation, a tracked future that failed with an {@link AbortExecutionException}
+         * (as futures do once execution is cancelled) becomes {@code null} too. A tracked future that failed with
+         * anything else completes the returned future exceptionally, as it would without cancellation.
+         *
          * <p>If {@code cancellationFuture} is {@code null}, this behaves identically to {@link #await()}.
          *
          * @param cancellationFuture a future that, when completed, signals cancellation; may be {@code null}
@@ -219,10 +223,10 @@ public class Async {
                     if (onCancel == OnCancel.WAIT_FOR_PENDING && !valueCF.isDone()) {
                         // the tracked future is cancellation-aware and will complete promptly - wait for
                         // its partial data rather than harvesting a null for it (see interface javadoc)
-                        valueCF.whenComplete((v, ex) -> overallResult.complete(Collections.singletonList(doneOrNull(valueCF))));
+                        valueCF.whenComplete((v, ex) -> completeWithHarvest(overallResult, () -> Collections.singletonList(doneOrNull(valueCF))));
                         return;
                     }
-                    overallResult.complete(Collections.singletonList(doneOrNull(valueCF)));
+                    completeWithHarvest(overallResult, () -> Collections.singletonList(doneOrNull(valueCF)));
                 });
                 return overallResult;
             }
@@ -344,14 +348,15 @@ public class Async {
                     // nested object/list results that harvest their own partial data on cancel). Wait for
                     // them to settle so we capture that partial data instead of harvesting null for
                     // entries that are just about to complete.
-                    allOf.whenComplete((ig, ex) -> overallResult.complete(harvestResults(array)));
+                    allOf.whenComplete((ig, ex) -> completeWithHarvest(overallResult, () -> harvestResults(array)));
                     return;
                 }
                 // Either every field future is done (allOf completed first) or cancellation happened
                 // first. In both cases we harvest whatever has completed; field futures that are not yet
-                // done become null. join() is safe here: if allOf is not done then no field future has
-                // failed (a failure would have completed allOf exceptionally and taken the branch above).
-                overallResult.complete(harvestResults(array));
+                // done become null. If cancellation happened first, some field futures may already have
+                // failed: allOf completes only once every future has, so a failure while others are still
+                // pending does not take the branch above.
+                completeWithHarvest(overallResult, () -> harvestResults(array));
             });
 
             return overallResult;
@@ -412,8 +417,35 @@ public class Async {
 
     }
 
+    /**
+     * Completes {@code overallResult} with the harvested results, or exceptionally if harvesting throws. Harvesting
+     * runs inside a {@code whenComplete} callback, where an exception would only fail the callback's own dependent
+     * future and leave {@code overallResult} incomplete forever.
+     */
+    private static <T> void completeWithHarvest(CompletableFuture<List<T>> overallResult, Supplier<List<T>> harvest) {
+        try {
+            overallResult.complete(harvest.get());
+        } catch (Throwable e) {
+            overallResult.completeExceptionally(e);
+        }
+    }
+
+    /**
+     * Harvests a tracked future after cancellation: {@code null} if it is still pending, or if it failed with an
+     * {@link AbortExecutionException}, as futures do once execution is cancelled. Any other failure is thrown.
+     */
     private static <T> @Nullable T doneOrNull(CompletableFuture<T> valueCF) {
-        return valueCF.isDone() ? valueCF.join() : null;
+        if (!valueCF.isDone()) {
+            return null;
+        }
+        try {
+            return valueCF.join();
+        } catch (CompletionException e) {
+            if (e.getCause() instanceof AbortExecutionException) {
+                return null;
+            }
+            throw e;
+        }
     }
 
     @SuppressWarnings("unchecked")

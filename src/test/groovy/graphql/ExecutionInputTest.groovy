@@ -3,12 +3,14 @@ package graphql
 import graphql.execution.ExecutionId
 import graphql.execution.instrumentation.ExecuteObjectInstrumentationContext
 import graphql.execution.instrumentation.ExecutionStrategyInstrumentationContext
+import graphql.execution.instrumentation.FieldFetchingInstrumentationContext
 import graphql.execution.instrumentation.Instrumentation
 import graphql.execution.instrumentation.InstrumentationContext
 import graphql.execution.instrumentation.InstrumentationState
 import graphql.execution.instrumentation.SimplePerformantInstrumentation
 import graphql.execution.instrumentation.parameters.InstrumentationExecutionStrategyParameters
 import graphql.execution.instrumentation.parameters.InstrumentationFieldCompleteParameters
+import graphql.execution.instrumentation.parameters.InstrumentationFieldFetchParameters
 import graphql.execution.instrumentation.parameters.InstrumentationFieldParameters
 import graphql.execution.preparsed.persisted.PersistedQuerySupport
 import graphql.schema.DataFetcher
@@ -19,6 +21,7 @@ import spock.lang.Specification
 import java.time.Duration
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
 import static org.awaitility.Awaitility.*
 
@@ -572,6 +575,94 @@ class ExecutionInputTest extends Specification {
         er.data["fast"]["value"] == "fast-value"
         // slow field was cancelled — should be null
         er.data["slow"] == null
+    }
+
+    def "capturePartialResultsOnCancel completes when a field fails with the cancellation just before the partial-results harvest"() {
+        // A fetch that has passed its cancellation check, but whose field is completed after cancel() marks the
+        // execution cancelled, fails that field with an AbortExecutionException from executeObject. If that happens
+        // before cancel() runs the object's partial-results harvest, the harvest finds the failed field. It must
+        // treat it as cancelled rather than let the exception escape and leave the result incomplete forever.
+        //
+        // The latches put the fetch thread in that window. The fetch thread stops in the fetch instrumentation's
+        // onCompleted, which runs after the cancellation check. This thread then calls cancel(). Its first
+        // cancellation dependent releases the fetch thread and waits for the field to fail. CompletableFuture runs
+        // that dependent before the engine's harvest because it was registered after it. The pending field keeps
+        // the fields' allOf from completing, so only the harvest can complete the result.
+        def lateFetched = new CountDownLatch(1)
+        def cancelled = new CountDownLatch(1)
+        def lateCompleted = new CountDownLatch(1)
+
+        def instrumentation = new SimplePerformantInstrumentation() {
+            @Override
+            FieldFetchingInstrumentationContext beginFieldFetching(InstrumentationFieldFetchParameters parameters, InstrumentationState state) {
+                if (parameters.getField().getName() != "late") {
+                    return null
+                }
+                return new FieldFetchingInstrumentationContext() {
+                    @Override
+                    void onDispatched() {
+                    }
+
+                    @Override
+                    void onCompleted(Object result, Throwable t) {
+                        lateFetched.countDown()
+                        cancelled.await(10, TimeUnit.SECONDS)
+                    }
+                }
+            }
+        }
+
+        def sdl = '''
+            type Query {
+                fast : String
+                late : Inner
+                pending : String
+            }
+            type Inner {
+                value : String
+            }
+        '''
+
+        def lateResult = new CompletableFuture<Map>()
+        def pendingResult = new CompletableFuture<String>()
+        def fetcherMap = [
+                "Query": [
+                        "fast"   : { env -> "fast-value" } as DataFetcher,
+                        "late"   : { env -> lateResult } as DataFetcher,
+                        "pending": { env -> pendingResult } as DataFetcher,
+                ],
+                "Inner": ["value": { env -> env.source["value"] } as DataFetcher]
+        ]
+        def graphQL = GraphQL.newGraphQL(TestUtil.schema(sdl, fetcherMap)).instrumentation(instrumentation).build()
+
+        when:
+        ExecutionInput executionInput = ExecutionInput.newExecutionInput()
+                .query("{ fast late { value } pending }")
+                .graphQLContext({ c ->
+                    GraphQL.unusualConfiguration(c).cancellation().capturePartialResultsOnCancel(true)
+                })
+                .build()
+
+        def cf = graphQL.executeAsync(executionInput)
+        def fetchThread = Thread.start {
+            lateResult.complete([value: "late-value"])
+            lateCompleted.countDown()
+        }
+        lateFetched.await(10, TimeUnit.SECONDS)
+        executionInput.getCancellationFuture().thenRun({
+            cancelled.countDown()
+            lateCompleted.await(10, TimeUnit.SECONDS)
+        })
+        executionInput.cancel()
+        fetchThread.join()
+
+        await().atMost(Duration.ofSeconds(10)).until({ -> cf.isDone() })
+        def er = cf.join()
+
+        then:
+        !cf.isCompletedExceptionally()
+        er.errors.any { it["message"].contains("Execution has been asked to be cancelled") }
+        er.data == [fast: "fast-value", late: null, pending: null]
     }
 
     def "without capturePartialResultsOnCancel only the cancel error is returned"() {
