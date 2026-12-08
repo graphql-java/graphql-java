@@ -129,7 +129,10 @@ public interface DeferredExecutionSupport {
         private DeferredFragmentCall createDeferredFragmentCall(DeferredExecution deferredExecution) {
             int level = parameters.getPath().getLevel() + 1;
             List<MergedField> mergedFields = deferredExecutionToFields.get(deferredExecution);
-            AlternativeCallContext alternativeCallContext = new AlternativeCallContext(level, mergedFields.size());
+            // A field shared with an earlier sibling fragment resolves once, on that fragment's call context
+            // (see dfCache), so only the fields this fragment resolves itself count towards its dispatch.
+            int ownFields = (int) mergedFields.stream().filter(field -> !dfCache.containsKey(field.getResultKey())).count();
+            AlternativeCallContext alternativeCallContext = new AlternativeCallContext(level, ownFields);
 
             List<Supplier<CompletableFuture<DeferredFragmentCall.FieldWithExecutionResult>>> calls = FpKit.arrayListSizedTo(mergedFields);
             for (MergedField currentField : mergedFields) {
