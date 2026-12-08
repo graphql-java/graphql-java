@@ -3,6 +3,7 @@ package graphql.execution.instrumentation.parameters;
 import graphql.PublicApi;
 import graphql.execution.ExecutionContext;
 import graphql.execution.ExecutionStrategyParameters;
+import graphql.execution.ResultPath;
 import graphql.execution.instrumentation.Instrumentation;
 import graphql.schema.DataFetchingEnvironment;
 import graphql.schema.GraphQLFieldDefinition;
@@ -50,6 +51,15 @@ public class InstrumentationFieldFetchParameters extends InstrumentationFieldPar
      */
     public DataFetchingEnvironment getEnvironment() {
         return environment.get();
+    }
+
+    /**
+     * Reads the field's response path without building the {@link DataFetchingEnvironment}.
+     *
+     * @return the response path for this field fetch
+     */
+    public ResultPath getPath() {
+        return executionStrategyParameters.getPath();
     }
 
     public boolean isTrivialDataFetcher() {
