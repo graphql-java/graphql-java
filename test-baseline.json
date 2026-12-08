@@ -1,22 +1,22 @@
 {
   "tests": {
     "java17": {
-      "total": 6393,
-      "passed": 6338,
+      "total": 6394,
+      "passed": 6339,
       "failed": 0,
       "errors": 0,
       "skipped": 55
     },
     "java21": {
-      "total": 6393,
-      "passed": 6338,
+      "total": 6394,
+      "passed": 6339,
       "failed": 0,
       "errors": 0,
       "skipped": 55
     },
     "java25": {
-      "total": 6393,
-      "passed": 6338,
+      "total": 6394,
+      "passed": 6339,
       "failed": 0,
       "errors": 0,
       "skipped": 55
@@ -36,11 +36,11 @@
         "missed": 1170
       },
       "line": {
-        "covered": 26850,
+        "covered": 26851,
         "missed": 2695
       },
       "method": {
-        "covered": 7435,
+        "covered": 7436,
         "missed": 1090
       }
     },
@@ -153915,7 +153915,7 @@
       },
       "graphql.execution.instrumentation.parameters.InstrumentationFieldFetchParameters": {
         "line": {
-          "covered": 9,
+          "covered": 10,
           "missed": 0
         },
         "branch": {
@@ -153923,14 +153923,14 @@
           "missed": 0
         },
         "method": {
-          "covered": 5,
+          "covered": 6,
           "missed": 0
         },
         "methods": [
           {
             "name": "&lt;init&gt;",
             "desc": "(Lgraphql/execution/ExecutionContext;Ljava/util/function/Supplier;Lgraphql/execution/ExecutionStrategyParameters;Z)V",
-            "line": 25,
+            "line": 26,
             "counters": {
               "line": {
                 "covered": 2,
@@ -153949,7 +153949,7 @@
           {
             "name": "&lt;init&gt;",
             "desc": "(Lgraphql/execution/ExecutionContext;Lgraphql/schema/GraphQLFieldDefinition;Ljava/util/function/Supplier;Lgraphql/execution/ExecutionStrategyParameters;Z)V",
-            "line": 37,
+            "line": 38,
             "counters": {
               "line": {
                 "covered": 5,
@@ -153968,7 +153968,26 @@
           {
             "name": "getEnvironment",
             "desc": "()Lgraphql/schema/DataFetchingEnvironment;",
-            "line": 52,
+            "line": 53,
+            "counters": {
+              "line": {
+                "covered": 1,
+                "missed": 0
+              },
+              "branch": {
+                "covered": 0,
+                "missed": 0
+              },
+              "method": {
+                "covered": 1,
+                "missed": 0
+              }
+            }
+          },
+          {
+            "name": "getPath",
+            "desc": "()Lgraphql/execution/ResultPath;",
+            "line": 62,
             "counters": {
               "line": {
                 "covered": 1,
@@ -153987,7 +154006,7 @@
           {
             "name": "isTrivialDataFetcher",
             "desc": "()Z",
-            "line": 56,
+            "line": 66,
             "counters": {
               "line": {
                 "covered": 1,
@@ -154006,7 +154025,7 @@
           {
             "name": "lambda$new$0",
             "desc": "(Ljava/util/function/Supplier;)Lgraphql/execution/ExecutionStepInfo;",
-            "line": 37,
+            "line": 38,
             "counters": {
               "line": {
                 "covered": 1,
