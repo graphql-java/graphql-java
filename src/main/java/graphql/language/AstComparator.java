@@ -34,17 +34,39 @@ public class AstComparator {
         if (!node1.isEqualTo(node2)) {
             return false;
         }
-        List<Node> childs1 = node1.getChildren();
-        List<Node> childs2 = node2.getChildren();
-        if (childs1.size() != childs2.size()) {
+        if (node1 instanceof ObjectValue && node2 instanceof ObjectValue) {
+            return sameObjectFields((ObjectValue) node1, (ObjectValue) node2);
+        }
+        return isEqual(node1.getChildren(), node2.getChildren());
+    }
+
+    /**
+     * The fields of an input object literal are unordered: each field must match a distinct field
+     * with the same name and an equal value, wherever it is written.
+     */
+    private static boolean sameObjectFields(ObjectValue value1, ObjectValue value2) {
+        List<ObjectField> fields1 = value1.getObjectFields();
+        List<ObjectField> fields2 = value2.getObjectFields();
+        if (fields1.size() != fields2.size()) {
             return false;
         }
-        for (int i = 0; i < childs1.size(); i++) {
-            if (!isEqual(childs1.get(i), childs2.get(i))) {
+        boolean[] matchedFields = new boolean[fields2.size()];
+        for (ObjectField field1 : fields1) {
+            if (!hasMatchingField(field1, fields2, matchedFields)) {
                 return false;
             }
         }
         return true;
+    }
+
+    private static boolean hasMatchingField(ObjectField field1, List<ObjectField> fields2, boolean[] matchedFields) {
+        for (int i = 0; i < fields2.size(); i++) {
+            if (!matchedFields[i] && isEqual(field1, fields2.get(i))) {
+                matchedFields[i] = true;
+                return true;
+            }
+        }
+        return false;
     }
 
     public static boolean isEqual(List<Node> nodes1, List<Node> nodes2) {
