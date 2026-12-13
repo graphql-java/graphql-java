@@ -88,7 +88,13 @@ public interface DeferredExecutionSupport {
                     nonDeferredFieldNamesBuilder.add(mergedField.getSingleField().getResultKey());
                     return;
                 }
-                mergedField.getDeferredExecutions().forEach(de -> {
+                // A field selected more than once within the same deferred fragment (e.g.
+                // `... @defer { b { c } b { c } }`) merges into a single MergedField that lists
+                // the same DeferredExecution multiple times. It must map to that execution only
+                // once, otherwise AlternativeCallContext expects more field results than are
+                // actually produced (the field resolves once via dfCache) and the fragment never
+                // completes. Distinct executions (field deferred by several fragments) are kept.
+                mergedField.getDeferredExecutions().stream().distinct().forEach(de -> {
                     deferredExecutionToFieldsBuilder.put(de, mergedField);
                     deferredFieldsBuilder.add(mergedField);
                 });
