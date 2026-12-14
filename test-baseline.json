@@ -1,22 +1,22 @@
 {
   "tests": {
     "java17": {
-      "total": 6394,
-      "passed": 6339,
+      "total": 6396,
+      "passed": 6341,
       "failed": 0,
       "errors": 0,
       "skipped": 55
     },
     "java21": {
-      "total": 6394,
-      "passed": 6339,
+      "total": 6396,
+      "passed": 6341,
       "failed": 0,
       "errors": 0,
       "skipped": 55
     },
     "java25": {
-      "total": 6394,
-      "passed": 6339,
+      "total": 6396,
+      "passed": 6341,
       "failed": 0,
       "errors": 0,
       "skipped": 55
@@ -36,7 +36,7 @@
         "missed": 1170
       },
       "line": {
-        "covered": 26851,
+        "covered": 26855,
         "missed": 2695
       },
       "method": {
@@ -166710,7 +166710,7 @@
       },
       "graphql.execution.Execution": {
         "line": {
-          "covered": 144,
+          "covered": 148,
           "missed": 12
         },
         "branch": {
@@ -166804,7 +166804,7 @@
             "line": 184,
             "counters": {
               "line": {
-                "covered": 38,
+                "covered": 42,
                 "missed": 10
               },
               "branch": {
@@ -166820,7 +166820,7 @@
           {
             "name": "incrementalSupport",
             "desc": "(Lgraphql/execution/ExecutionContext;Ljava/util/concurrent/CompletableFuture;)Ljava/util/concurrent/CompletableFuture;",
-            "line": 267,
+            "line": 274,
             "counters": {
               "line": {
                 "covered": 1,
@@ -166839,7 +166839,7 @@
           {
             "name": "createDataLoaderDispatchStrategy",
             "desc": "(Lgraphql/execution/ExecutionContext;Lgraphql/execution/ExecutionStrategy;)Lgraphql/execution/DataLoaderDispatchStrategy;",
-            "line": 295,
+            "line": 302,
             "counters": {
               "line": {
                 "covered": 7,
@@ -166858,7 +166858,7 @@
           {
             "name": "addExtensionsBuilderNotPresent",
             "desc": "(Lgraphql/GraphQLContext;)V",
-            "line": 309,
+            "line": 316,
             "counters": {
               "line": {
                 "covered": 4,
@@ -166877,7 +166877,7 @@
           {
             "name": "mergeExtensionsBuilderIfPresent",
             "desc": "(Lgraphql/ExecutionResult;Lgraphql/GraphQLContext;)Lgraphql/ExecutionResult;",
-            "line": 316,
+            "line": 323,
             "counters": {
               "line": {
                 "covered": 7,
@@ -166896,7 +166896,7 @@
           {
             "name": "propagateErrorsOnNonNullContractFailure",
             "desc": "(Ljava/util/List;)Z",
-            "line": 329,
+            "line": 336,
             "counters": {
               "line": {
                 "covered": 5,
@@ -166915,7 +166915,7 @@
           {
             "name": "lambda$incrementalSupport$0",
             "desc": "(Lgraphql/execution/ExecutionContext;Lgraphql/ExecutionResult;)Lgraphql/ExecutionResult;",
-            "line": 268,
+            "line": 275,
             "counters": {
               "line": {
                 "covered": 12,
@@ -166934,7 +166934,7 @@
           {
             "name": "lambda$incrementalSupport$1",
             "desc": "(Lgraphql/execution/instrumentation/InstrumentationContext;Ljava/lang/Throwable;)V",
-            "line": 280,
+            "line": 287,
             "counters": {
               "line": {
                 "covered": 1,
@@ -166953,7 +166953,7 @@
           {
             "name": "lambda$executeOperation$0",
             "desc": "(Lgraphql/GraphQLContext;Lgraphql/ExecutionResult;)Lgraphql/ExecutionResult;",
-            "line": 256,
+            "line": 263,
             "counters": {
               "line": {
                 "covered": 1,
