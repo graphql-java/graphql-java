@@ -29,7 +29,7 @@ jobs:
       - uses: actions/checkout@v6.0.2
         with:
           persist-credentials: false
-      - uses: gradle/actions/wrapper-validation@v6
+      - uses: gradle/actions/wrapper-validation@v6.5.0
       - name: Set up JDK 25
         uses: actions/setup-java@v6.3.0
         with:
@@ -45,7 +45,7 @@ jobs:
             ./gradlew ${{matrix.gradle-argument}} --info --stacktrace
           fi
       - name: Upload Coverage XML Report
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v7.0.2
         if: always() && matrix.label == 'java25'
         with:
           name: coverage-report
@@ -93,7 +93,7 @@ jobs:
             > "/tmp/test-stats/${{ matrix.label }}.json"
       - name: Upload Test Stats
         if: always() && matrix.label != 'check'
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: test-stats-${{ matrix.label }}
           path: /tmp/test-stats/${{ matrix.label }}.json
@@ -107,19 +107,19 @@ jobs:
         with:
           token: ${{ secrets.ADMIN_PAT }}
       - name: Download Test Stats
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@v8.0.2
         with:
           pattern: test-stats-*
           merge-multiple: true
           path: test-stats/
       - name: Download Coverage Report
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@v8.0.2
         continue-on-error: true
         with:
           name: coverage-report
           path: coverage/
       - name: Update Baseline
-        uses: actions/github-script@v9
+        uses: actions/github-script@v9.0.0
         with:
           script: |
             const fs = require('fs');
@@ -169,7 +169,7 @@ jobs:
       - uses: actions/checkout@v6.0.2
         with:
           persist-credentials: false
-      - uses: gradle/actions/wrapper-validation@v6
+      - uses: gradle/actions/wrapper-validation@v6.5.0
       - name: Set up JDK 25
         uses: actions/setup-java@v6.3.0
         with:
@@ -219,7 +219,7 @@ jobs:
       - uses: actions/checkout@v6.0.2
         with:
           persist-credentials: false
-      - uses: gradle/actions/wrapper-validation@v6
+      - uses: gradle/actions/wrapper-validation@v6.5.0
       - name: Set up JDK 25
         uses: actions/setup-java@v6.3.0
         with:
