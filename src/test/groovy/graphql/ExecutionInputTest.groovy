@@ -7,7 +7,9 @@ import graphql.execution.instrumentation.FieldFetchingInstrumentationContext
 import graphql.execution.instrumentation.Instrumentation
 import graphql.execution.instrumentation.InstrumentationContext
 import graphql.execution.instrumentation.InstrumentationState
+import graphql.execution.instrumentation.SimpleInstrumentationContext
 import graphql.execution.instrumentation.SimplePerformantInstrumentation
+import graphql.execution.instrumentation.parameters.InstrumentationExecuteOperationParameters
 import graphql.execution.instrumentation.parameters.InstrumentationExecutionStrategyParameters
 import graphql.execution.instrumentation.parameters.InstrumentationFieldCompleteParameters
 import graphql.execution.instrumentation.parameters.InstrumentationFieldFetchParameters
@@ -858,6 +860,45 @@ class ExecutionInputTest extends Specification {
 
         cleanup:
         slowResult.complete("slow-value-1")
+    }
+
+    def "execute operation instrumentation completes when cancelled before the operation starts (capturePartialResults: #capturePartialResults)"() {
+        // An instrumentation that arms a deadline in beginExecuteOperation relies on that context completing.
+        // A cancel that lands before the root object executes makes the strategy throw synchronously.
+        def sdl = '''
+            type Query {
+                field1 : String
+            }
+        '''
+        DataFetcher df = { DataFetchingEnvironment env -> "value" }
+        def schema = TestUtil.schema(sdl, ["Query": ["field1": df]])
+
+        CompletableFuture<ExecutionResult> operationCompleted = new CompletableFuture<>()
+        def instrumentation = new SimplePerformantInstrumentation() {
+            @Override
+            InstrumentationContext<ExecutionResult> beginExecuteOperation(InstrumentationExecuteOperationParameters parameters, InstrumentationState state) {
+                parameters.getExecutionContext().getExecutionInput().cancel()
+                return SimpleInstrumentationContext.whenCompleted({ result, throwable -> operationCompleted.complete(result) })
+            }
+        }
+        def graphQL = GraphQL.newGraphQL(schema).instrumentation(instrumentation).build()
+
+        ExecutionInput executionInput = ExecutionInput.newExecutionInput()
+                .query("{ field1 }")
+                .graphQLContext({ c ->
+                    GraphQL.unusualConfiguration(c).cancellation().capturePartialResultsOnCancel(capturePartialResults)
+                })
+                .build()
+
+        when:
+        def er = graphQL.execute(executionInput)
+
+        then:
+        er.errors.any { it["message"].contains("Execution has been asked to be cancelled") }
+        operationCompleted.isDone()
+
+        where:
+        capturePartialResults << [true, false]
     }
 
     def "without capturePartialResultsOnCancel a late cancel discards even fully gathered nested data"() {

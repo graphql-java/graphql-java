@@ -247,6 +247,13 @@ public class Execution {
             // https://spec.graphql.org/October2021/#sec-Handling-Field-Errors
             //
             result = completedFuture(new ExecutionResultImpl(null, executionContext.getErrors()));
+        } catch (RuntimeException e) {
+            // for example an AbortExecutionException when the execution was cancelled before the root object
+            // started. The caller turns it into a result, so complete the operation context here, otherwise
+            // instrumentation never learns that the operation ended.
+            executeOperationCtx.onDispatched();
+            executeOperationCtx.onCompleted(null, e);
+            throw e;
         }
 
         // note this happens NOW - not when the result completes
