@@ -4,6 +4,7 @@ import graphql.GraphQLException;
 import graphql.Internal;
 import graphql.schema.fetching.LambdaFetchingSupport;
 import graphql.util.StringKit;
+import org.jspecify.annotations.Nullable;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
@@ -60,6 +61,13 @@ public class PropertyFetchingImpl {
         CachedLambdaFunction(Function<Object, Object> getter) {
             this.getter = getter;
         }
+    }
+
+    // Consult the same cache as the ordinary property fetcher. Never probe an application
+    // method, invoke a getter or change the configured reflection policy while planning.
+    public @Nullable Function<Object, @Nullable Object> cachedGetter(String propertyName, Object source) {
+        CachedLambdaFunction cached = LAMBDA_CACHE.get(mkCacheKey(source, propertyName));
+        return cached == null ? null : cached.getter;
     }
 
     public Object getPropertyValue(String propertyName, Object object, GraphQLType graphQLType, boolean dfeInUse, Supplier<?> singleArgumentValue) {

@@ -13,6 +13,7 @@ import graphql.execution.ExecutionContext;
 import graphql.execution.ExecutionId;
 import graphql.execution.ExecutionStepInfo;
 import graphql.execution.MergedField;
+import graphql.execution.PlannedEnvironment;
 import graphql.execution.directives.QueryDirectives;
 import graphql.execution.incremental.AlternativeCallContext;
 import graphql.execution.instrumentation.dataloader.DataLoaderDispatchingContextKeys;
@@ -60,6 +61,7 @@ public class DataFetchingEnvironmentImpl implements DataFetchingEnvironment {
     private final Document document;
     private final ImmutableMapWithNullValues<String, @Nullable Object> variables;
     private final QueryDirectives queryDirectives;
+    private final @Nullable PlannedEnvironment plannedEnvironment;
     private final int level;
 
     // used for internal() method
@@ -87,10 +89,47 @@ public class DataFetchingEnvironmentImpl implements DataFetchingEnvironment {
         this.document = builder.document;
         this.variables = builder.variables == null ? ImmutableMapWithNullValues.emptyMap() : builder.variables;
         this.queryDirectives = builder.queryDirectives;
+        this.plannedEnvironment = builder.plannedEnvironment;
         this.level = builder.level;
 
         // internal state
         this.dfeInternalState = new DFEInternalState(builder.dataLoaderDispatchStrategy, builder.alternativeCallContext, builder.profiler);
+    }
+
+    // A list cursor owns the prototype. Copy the stable request fields without retaining
+    // any of the prototype's row, resolver metadata or indexed path.
+    private DataFetchingEnvironmentImpl(DataFetchingEnvironmentImpl prototype, PlannedEnvironment metadata, MergedField field,
+                                        GraphQLFieldDefinition definition, @Nullable Object source, @Nullable Object localContext) {
+        this.source = source;
+        this.localContext = localContext;
+        this.fieldDefinition = definition;
+        this.mergedField = field;
+        this.fieldType = definition.getType();
+        this.executionStepInfo = metadata;
+        this.plannedEnvironment = metadata;
+        this.arguments = ImmutableKit::emptyMap;
+        this.context = prototype.context;
+        this.graphQLContext = prototype.graphQLContext;
+        this.root = prototype.root;
+        this.parentType = prototype.parentType;
+        this.graphQLSchema = prototype.graphQLSchema;
+        this.fragmentsByName = prototype.fragmentsByName;
+        this.executionId = prototype.executionId;
+        this.selectionSet = prototype.selectionSet;
+        this.queryDirectives = prototype.queryDirectives;
+        this.dataLoaderRegistry = prototype.dataLoaderRegistry;
+        this.locale = prototype.locale;
+        this.operationDefinition = prototype.operationDefinition;
+        this.document = prototype.document;
+        this.variables = prototype.variables;
+        this.level = prototype.level;
+        this.dfeInternalState = prototype.dfeInternalState;
+    }
+
+    @Internal
+    public DataFetchingEnvironmentImpl forListField(PlannedEnvironment metadata, MergedField field, GraphQLFieldDefinition definition,
+                                                     @Nullable Object source, @Nullable Object localContext) {
+        return new DataFetchingEnvironmentImpl(this, metadata, field, definition, source, localContext);
     }
 
     /**
@@ -215,12 +254,12 @@ public class DataFetchingEnvironmentImpl implements DataFetchingEnvironment {
 
     @Override
     public DataFetchingFieldSelectionSet getSelectionSet() {
-        return selectionSet;
+        return plannedEnvironment == null ? selectionSet : plannedEnvironment.selectionSet();
     }
 
     @Override
     public QueryDirectives getQueryDirectives() {
-        return queryDirectives;
+        return plannedEnvironment == null ? queryDirectives : plannedEnvironment.queryDirectives();
     }
 
     @Override
@@ -289,7 +328,7 @@ public class DataFetchingEnvironmentImpl implements DataFetchingEnvironment {
 
         private Object source;
         private Object context;
-        private GraphQLContext graphQLContext = GraphQLContext.newContext().build();
+        private GraphQLContext graphQLContext;
         private Object localContext;
         private Object root;
         private GraphQLFieldDefinition fieldDefinition;
@@ -308,6 +347,7 @@ public class DataFetchingEnvironmentImpl implements DataFetchingEnvironment {
         private ImmutableMap<String, FragmentDefinition> fragmentsByName;
         private ImmutableMapWithNullValues<String, @Nullable Object> variables;
         private QueryDirectives queryDirectives;
+        private PlannedEnvironment plannedEnvironment;
         private DataLoaderDispatchStrategy dataLoaderDispatchStrategy;
         private Profiler profiler;
         private AlternativeCallContext alternativeCallContext;
@@ -327,14 +367,14 @@ public class DataFetchingEnvironmentImpl implements DataFetchingEnvironment {
             this.graphQLSchema = env.graphQLSchema;
             this.fragmentsByName = env.fragmentsByName;
             this.executionId = env.executionId;
-            this.selectionSet = env.selectionSet;
+            this.selectionSet = env.getSelectionSet();
             this.executionStepInfo = env.executionStepInfo;
             this.dataLoaderRegistry = env.dataLoaderRegistry;
             this.locale = env.locale;
             this.operationDefinition = env.operationDefinition;
             this.document = env.document;
             this.variables = env.variables;
-            this.queryDirectives = env.queryDirectives;
+            this.queryDirectives = env.getQueryDirectives();
             this.dataLoaderDispatchStrategy = env.dfeInternalState.dataLoaderDispatchStrategy;
             this.profiler = env.dfeInternalState.profiler;
             this.alternativeCallContext = env.dfeInternalState.alternativeCallContext;
@@ -463,7 +503,18 @@ public class DataFetchingEnvironmentImpl implements DataFetchingEnvironment {
             return this;
         }
 
+        @Internal
+        public Builder plannedEnvironment(PlannedEnvironment metadata) {
+            this.plannedEnvironment = metadata;
+            this.executionStepInfo = metadata;
+            this.arguments = fieldDefinition.getArguments().isEmpty() ? ImmutableKit::emptyMap : () -> metadata.get().getArguments();
+            return this;
+        }
+
         public DataFetchingEnvironment build() {
+            if (graphQLContext == null) {
+                graphQLContext = GraphQLContext.newContext().build();
+            }
             return new DataFetchingEnvironmentImpl(this);
         }
 

@@ -32,6 +32,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
@@ -65,7 +66,7 @@ public class ExecutionContext {
     private final Set<ResultPath> errorPaths = new HashSet<>();
     private final DataLoaderRegistry dataLoaderRegistry;
     private final Locale locale;
-    private final IncrementalCallState incrementalCallState = new IncrementalCallState();
+    private final AtomicReference<@Nullable IncrementalCallState> incrementalCallState = new AtomicReference<>();
     private final ValueUnboxer valueUnboxer;
     private final ResponseMapFactory responseMapFactory;
 
@@ -362,7 +363,18 @@ public class ExecutionContext {
     }
 
     public IncrementalCallState getIncrementalCallState() {
-        return incrementalCallState;
+        IncrementalCallState current = incrementalCallState.get();
+        if (current != null) {
+            return current;
+        }
+        IncrementalCallState created = new IncrementalCallState();
+        current = incrementalCallState.compareAndExchange(null, created);
+        return current == null ? created : current;
+    }
+
+    @Internal
+    public @Nullable IncrementalCallState incrementalCallsIfPresent() {
+        return incrementalCallState.get();
     }
 
     public ExecutionStrategy getStrategy(OperationDefinition.Operation operation) {

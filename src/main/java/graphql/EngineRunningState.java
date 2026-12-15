@@ -51,6 +51,10 @@ public class EngineRunningState {
 
 
 
+    public boolean hasObserver() {
+        return engineRunningObserver != null;
+    }
+
     public <U extends @Nullable Object, T extends @Nullable Object> CompletableFuture<U> handle(CompletableFuture<T> src, BiFunction<? super @Nullable T, @Nullable Throwable, ? extends U> fn) {
         if (engineRunningObserver == null) {
             return src.handle(fn);

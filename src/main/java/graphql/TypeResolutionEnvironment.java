@@ -47,6 +47,23 @@ public class TypeResolutionEnvironment {
     }
 
 
+    private TypeResolutionEnvironment(TypeResolutionEnvironment list, @Nullable Object object, @Nullable Object localContext) {
+        this.object = object;
+        this.arguments = list.arguments;
+        this.field = list.field;
+        this.fieldType = list.fieldType;
+        this.schema = list.schema;
+        this.context = list.context;
+        this.graphQLContext = list.graphQLContext;
+        this.localContext = localContext;
+        this.fieldSelectionSet = list.fieldSelectionSet;
+    }
+
+    @Internal
+    public TypeResolutionEnvironment forListElement(@Nullable Object object, @Nullable Object localContext) {
+        return new TypeResolutionEnvironment(this, object, localContext);
+    }
+
     /**
      * You will be passed the specific source object that needs to be resolved into a concrete graphql object type
      *

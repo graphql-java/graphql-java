@@ -14,6 +14,7 @@ import graphql.schema.GraphQLOutputType;
 import graphql.schema.GraphQLType;
 import graphql.schema.GraphQLUnionType;
 import graphql.schema.TypeResolver;
+import org.jspecify.annotations.Nullable;
 
 import java.util.function.Supplier;
 
@@ -21,20 +22,29 @@ import java.util.function.Supplier;
 public class ResolveType {
 
     public GraphQLObjectType resolveType(ExecutionContext executionContext, MergedField field, Object source, ExecutionStepInfo executionStepInfo, GraphQLType fieldType, Object localContext) {
+        return resolveType(parameters(executionContext, field, executionStepInfo, fieldType)
+                .value(source).localContext(localContext).build());
+    }
+
+    /** One synchronous list can share its arguments and immutable selection metadata. */
+    @SuppressWarnings("deprecation")
+    public TypeResolutionParameters.Builder parameters(ExecutionContext executionContext, MergedField field,
+                                                       ExecutionStepInfo executionStepInfo, GraphQLType fieldType) {
         Assert.assertTrue(fieldType instanceof GraphQLInterfaceType || fieldType instanceof GraphQLUnionType,
                 () -> "The passed in fieldType MUST be an interface or union type : " + fieldType.getClass().getName());
         DataFetchingFieldSelectionSet fieldSelectionSet = buildSelectionSet(executionContext, field, (GraphQLOutputType) fieldType, executionStepInfo);
-        TypeResolutionEnvironment env = TypeResolutionParameters.newParameters()
+        return TypeResolutionParameters.newParameters()
                 .field(field)
                 .fieldType(fieldType)
-                .value(source)
                 .argumentValues(executionStepInfo::getArguments)
                 .selectionSet(fieldSelectionSet)
                 .context(executionContext.getContext())
                 .graphQLContext(executionContext.getGraphQLContext())
-                .localContext(localContext)
-                .schema(executionContext.getGraphQLSchema())
-                .build();
+                .schema(executionContext.getGraphQLSchema());
+    }
+
+    public GraphQLObjectType resolveType(TypeResolutionEnvironment env) {
+        GraphQLType fieldType = env.getFieldType();
         if (fieldType instanceof GraphQLInterfaceType) {
             return resolveTypeForInterface(env, (GraphQLInterfaceType) fieldType);
         } else {
@@ -50,20 +60,31 @@ public class ResolveType {
 
     public GraphQLObjectType resolveTypeForInterface(TypeResolutionEnvironment env, GraphQLInterfaceType abstractType) {
         TypeResolver typeResolver = env.getSchema().getCodeRegistry().getTypeResolver(abstractType);
-        return resolveAbstractType(env, typeResolver, abstractType);
+        return resolveAbstractType(env, typeResolver, abstractType, null, null);
     }
 
     public GraphQLObjectType resolveTypeForUnion(TypeResolutionEnvironment env, GraphQLUnionType abstractType) {
         TypeResolver typeResolver = env.getSchema().getCodeRegistry().getTypeResolver(abstractType);
-        return resolveAbstractType(env, typeResolver, abstractType);
+        return resolveAbstractType(env, typeResolver, abstractType, null, null);
     }
 
-    private GraphQLObjectType resolveAbstractType(TypeResolutionEnvironment env, TypeResolver typeResolver, GraphQLNamedOutputType abstractType) {
+    public TypeResolver listResolver(TypeResolutionEnvironment template) {
+        if (template.getFieldType() instanceof GraphQLInterfaceType interfaceType) {
+            return template.getSchema().getCodeRegistry().getTypeResolver(interfaceType);
+        }
+        return template.getSchema().getCodeRegistry().getTypeResolver((GraphQLUnionType) template.getFieldType());
+    }
+
+    public GraphQLObjectType resolveAbstractType(TypeResolutionEnvironment env, TypeResolver typeResolver,
+                                                GraphQLNamedOutputType abstractType, @Nullable GraphQLObjectType first,
+                                                @Nullable GraphQLObjectType second) {
         GraphQLObjectType result = typeResolver.getType(env);
         if (result == null) {
             throw new UnresolvedTypeException(abstractType);
         }
-        if (!env.getSchema().isPossibleType(abstractType, result)) {
+        // A repeated concrete type in one list has already passed membership validation.
+        // The resolver itself is still called once for every element.
+        if (result != first && result != second && !env.getSchema().isPossibleType(abstractType, result)) {
             throw new UnresolvedTypeException(abstractType, result);
         }
         return result;

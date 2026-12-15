@@ -2,7 +2,6 @@ package graphql.execution;
 
 import com.google.common.collect.ImmutableList;
 import graphql.DuckTyped;
-import graphql.EngineRunningState;
 import graphql.ExecutionResult;
 import graphql.ExecutionResultImpl;
 import graphql.GraphQLError;
@@ -12,8 +11,6 @@ import graphql.SerializationError;
 import graphql.TrivialDataFetcher;
 import graphql.TypeMismatchError;
 import graphql.UnresolvedTypeError;
-import graphql.execution.directives.QueryDirectives;
-import graphql.execution.directives.QueryDirectivesImpl;
 import graphql.execution.incremental.AlternativeCallContext;
 import graphql.execution.incremental.DeferredExecutionSupport;
 import graphql.execution.incremental.IncrementalExecutionContextKeys;
@@ -25,7 +22,6 @@ import graphql.execution.instrumentation.parameters.InstrumentationExecutionStra
 import graphql.execution.instrumentation.parameters.InstrumentationFieldCompleteParameters;
 import graphql.execution.instrumentation.parameters.InstrumentationFieldFetchParameters;
 import graphql.execution.instrumentation.parameters.InstrumentationFieldParameters;
-import graphql.execution.reactive.ReactiveSupport;
 import graphql.extensions.ExtensionsBuilder;
 import graphql.introspection.Introspection;
 import graphql.language.Field;
@@ -34,8 +30,6 @@ import graphql.normalized.ExecutableNormalizedOperation;
 import graphql.schema.CoercingSerializeException;
 import graphql.schema.DataFetcher;
 import graphql.schema.DataFetchingEnvironment;
-import graphql.schema.DataFetchingFieldSelectionSet;
-import graphql.schema.DataFetchingFieldSelectionSetImpl;
 import graphql.schema.GraphQLCodeRegistry;
 import graphql.schema.GraphQLEnumType;
 import graphql.schema.GraphQLFieldDefinition;
@@ -43,7 +37,6 @@ import graphql.schema.GraphQLObjectType;
 import graphql.schema.GraphQLScalarType;
 import graphql.schema.GraphQLSchema;
 import graphql.schema.GraphQLType;
-import graphql.schema.LightDataFetcher;
 import graphql.util.FpKit;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.NullMarked;
@@ -57,7 +50,6 @@ import java.util.OptionalInt;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.function.BiConsumer;
-import java.util.function.Function;
 import java.util.function.Supplier;
 
 import static graphql.Assert.assertNotNull;
@@ -72,9 +64,7 @@ import static graphql.execution.FieldValueInfo.CompleteValueType.LIST;
 import static graphql.execution.FieldValueInfo.CompleteValueType.NULL;
 import static graphql.execution.FieldValueInfo.CompleteValueType.OBJECT;
 import static graphql.execution.FieldValueInfo.CompleteValueType.SCALAR;
-import static graphql.execution.ResultNodesInfo.MAX_RESULT_NODES;
 import static graphql.execution.instrumentation.SimpleInstrumentationContext.nonNullCtx;
-import static graphql.schema.DataFetchingEnvironmentImpl.newDataFetchingEnvironment;
 import static graphql.schema.GraphQLTypeUtil.isEnum;
 import static graphql.schema.GraphQLTypeUtil.isList;
 import static graphql.schema.GraphQLTypeUtil.isScalar;
@@ -205,6 +195,11 @@ public abstract class ExecutionStrategy {
     @DuckTyped(shape = "CompletableFuture<Map<String, Object>> | Map<String, Object>")
     protected Object executeObject(ExecutionContext executionContext, ExecutionStrategyParameters parameters) throws NonNullableFieldWasNullException {
         executionContext.throwIfCancelled();
+
+        if (parameters.getFields() instanceof PlannedSelectionSet selection && selection.canScheduleObject(executionContext)
+                && !parameters.isInDeferredContext() && !capturePartialResults(executionContext)) {
+            return new PlannedExecution(executionContext, this).executeObject(parameters, selection);
+        }
 
         DataLoaderDispatchStrategy dataLoaderDispatcherStrategy = executionContext.getDataLoaderDispatcherStrategy();
         Instrumentation instrumentation = executionContext.getInstrumentation();
@@ -399,25 +394,19 @@ public abstract class ExecutionStrategy {
 
         MergedSelectionSet fields = parameters.getFields();
 
-        executionContext.getIncrementalCallState().enqueue(deferredExecutionSupport.createCalls());
+        if (deferredExecutionSupport != DeferredExecutionSupport.NOOP) {
+            executionContext.getIncrementalCallState().enqueue(deferredExecutionSupport.createCalls());
+        }
 
         // Only non-deferred fields should be considered for calculating the expected size of futures.
         Async.CombinedBuilder<FieldValueInfo> futures = Async
                 .ofExpectedSize(fields.size() - deferredExecutionSupport.deferredFieldsCount());
 
-        for (String fieldName : fields.getKeys()) {
-            executionContext.throwIfCancelled();
-
-            MergedField currentField = assertNotNull(fields.getSubField(fieldName), "Selection set must contain field %s", fieldName);
-
-            ResultPath fieldPath = parameters.getPath().segment(mkNameForPath(currentField));
-            ExecutionStrategyParameters newParameters = parameters.transform(currentField, fieldPath, parameters);
-
-            if (!deferredExecutionSupport.isDeferredField(currentField)) {
-                Object fieldValueInfo = resolveFieldWithInfo(executionContext, newParameters);
-                futures.addObject(fieldValueInfo);
-            }
-
+        if (fields instanceof PlannedSelectionSet selection) {
+            selection.resolveWithInfo(executionContext, deferredExecutionSupport, futures,
+                    field -> resolveFieldWithInfo(executionContext, field.parameters(parameters), field.getDefinition()));
+        } else {
+            resolveFields(executionContext, parameters, deferredExecutionSupport, futures);
         }
 
         if (executionContext.hasIncrementalSupport()
@@ -428,6 +417,19 @@ public abstract class ExecutionStrategy {
         }
 
         return futures;
+    }
+
+    private void resolveFields(ExecutionContext context, ExecutionStrategyParameters parameters,
+                               DeferredExecutionSupport deferred, Async.CombinedBuilder<FieldValueInfo> futures) {
+        MergedSelectionSet fields = parameters.getFields();
+        for (String fieldName : fields.getKeys()) {
+            context.throwIfCancelled();
+            MergedField field = assertNotNull(fields.getSubField(fieldName), "Selection set must contain field %s", fieldName);
+            if (!deferred.isDeferredField(field)) {
+                ResultPath path = parameters.getPath().segment(mkNameForPath(field));
+                futures.addObject(resolveFieldWithInfo(context, parameters.transform(field, path, parameters)));
+            }
+        }
     }
 
     /**
@@ -447,10 +449,15 @@ public abstract class ExecutionStrategy {
      * @throws NonNullableFieldWasNullException in the {@link FieldValueInfo#getFieldValueFuture()} future
      *                                          if a nonnull field resolves to a null value
      */
-    @SuppressWarnings("unchecked")
     @DuckTyped(shape = "CompletableFuture<FieldValueInfo> | FieldValueInfo")
     protected Object resolveFieldWithInfo(ExecutionContext executionContext, ExecutionStrategyParameters parameters) {
-        GraphQLFieldDefinition fieldDef = getFieldDef(executionContext, parameters, assertNotNull(parameters.getField(), "Field execution requires a merged field").getSingleField());
+        return resolveFieldWithInfo(executionContext, parameters, null);
+    }
+
+    @SuppressWarnings("unchecked")
+    private Object resolveFieldWithInfo(ExecutionContext executionContext, ExecutionStrategyParameters parameters, @Nullable GraphQLFieldDefinition plannedDefinition) {
+        GraphQLFieldDefinition fieldDef = plannedDefinition != null ? plannedDefinition
+                : getFieldDef(executionContext, parameters, assertNotNull(parameters.getField(), "Field execution requires a merged field").getSingleField());
         Supplier<ExecutionStepInfo> executionStepInfo = FpKit.intraThreadMemoize(() -> createExecutionStepInfo(executionContext, parameters, fieldDef, null));
 
         Instrumentation instrumentation = executionContext.getInstrumentation();
@@ -458,7 +465,7 @@ public abstract class ExecutionStrategy {
                 new InstrumentationFieldParameters(executionContext, fieldDef, executionStepInfo), executionContext.getInstrumentationState()
         ));
 
-        Object fetchedValueObj = fetchField(executionContext, parameters);
+        Object fetchedValueObj = plannedDefinition != null ? fetchField(fieldDef, executionContext, parameters) : fetchField(executionContext, parameters);
         if (fetchedValueObj instanceof CompletableFuture) {
             CompletableFuture<@Nullable Object> fetchFieldFuture = (CompletableFuture<@Nullable Object>) fetchedValueObj;
             CompletableFuture<FieldValueInfo> result = fetchFieldFuture.thenApply((fetchedValue) -> {
@@ -509,53 +516,14 @@ public abstract class ExecutionStrategy {
     private @Nullable Object fetchField(GraphQLFieldDefinition fieldDef, ExecutionContext executionContext, ExecutionStrategyParameters parameters) {
         executionContext.throwIfCancelled();
 
-        if (incrementAndCheckMaxNodesExceeded(executionContext)) {
+        if (FieldFetching.incrementAndCheckMaxNodesExceeded(executionContext)) {
             return null;
         }
 
-        MergedField field = assertNotNull(parameters.getField(), "Field execution requires a merged field");
         GraphQLObjectType parentType = parameters.getExecutionStepInfo().getUnwrappedNonNullTypeAs();
-
-        // Keep the environment lazy for lightweight fetchers on fields without arguments.
-
-        Supplier<DataFetchingEnvironment> dataFetchingEnvironment = FpKit.intraThreadMemoize(() -> {
-
-            Supplier<ExecutionStepInfo> executionStepInfo = FpKit.intraThreadMemoize(
-                    () -> createExecutionStepInfo(executionContext, parameters, fieldDef, parentType));
-
-            Supplier<Map<String, @Nullable Object>> argumentValues = () -> executionStepInfo.get().getArguments();
-
-            Supplier<ExecutableNormalizedField> normalizedFieldSupplier = getNormalizedField(executionContext, parameters, executionStepInfo);
-
-            // DataFetchingFieldSelectionSet and QueryDirectives is a supplier of sorts - eg a lazy pattern
-            DataFetchingFieldSelectionSet fieldCollector = DataFetchingFieldSelectionSetImpl.newCollector(executionContext.getGraphQLSchema(), fieldDef.getType(), normalizedFieldSupplier);
-            QueryDirectives queryDirectives = new QueryDirectivesImpl(field,
-                    executionContext.getGraphQLSchema(),
-                    executionContext.getCoercedVariables(),
-                    executionContext.getNormalizedVariables(),
-                    executionContext.getGraphQLContext(),
-                    executionContext.getLocale());
-
-
-            return newDataFetchingEnvironment(executionContext)
-                    .source(parameters.getSource())
-                    .localContext(parameters.getLocalContext())
-                    .arguments(argumentValues)
-                    .fieldDefinition(fieldDef)
-                    .mergedField(parameters.getField())
-                    .fieldType(fieldDef.getType())
-                    .executionStepInfo(executionStepInfo)
-                    .parentType(parentType)
-                    .selectionSet(fieldCollector)
-                    .queryDirectives(queryDirectives)
-                    .alternativeCallContext(parameters.getAlternativeCallContext())
-                    .level(parameters.getPath().getLevel())
-                    .build();
-        });
-
         GraphQLCodeRegistry codeRegistry = executionContext.getGraphQLSchema().getCodeRegistry();
         DataFetcher<?> originalDataFetcher = codeRegistry.getDataFetcher(parentType.getName(), fieldDef.getName(), fieldDef);
-
+        Supplier<DataFetchingEnvironment> dataFetchingEnvironment = FpKit.intraThreadMemoize(() -> FieldFetching.createEnvironment(this, fieldDef, executionContext, parameters));
         Instrumentation instrumentation = executionContext.getInstrumentation();
 
         InstrumentationFieldFetchParameters instrumentationFieldFetchParams = new InstrumentationFieldFetchParameters(executionContext, fieldDef, dataFetchingEnvironment, parameters, originalDataFetcher instanceof TrivialDataFetcher);
@@ -568,40 +536,7 @@ public abstract class ExecutionStrategy {
         executionContext.getDataLoaderDispatcherStrategy().fieldFetched(executionContext, parameters, dataFetcher, fetchedObject, dataFetchingEnvironment);
         fetchCtx.onDispatched();
         fetchCtx.onFetchedValue(fetchedObject);
-        // if it's a subscription, leave any reactive objects alone
-        if (!executionContext.isSubscriptionOperation()) {
-            // possible convert reactive objects into CompletableFutures
-            fetchedObject = ReactiveSupport.fetchedObject(fetchedObject);
-        }
-        if (fetchedObject instanceof CompletableFuture) {
-            @SuppressWarnings("unchecked")
-            CompletableFuture<@Nullable Object> fetchedValue = (CompletableFuture<@Nullable Object>) fetchedObject;
-            EngineRunningState engineRunningState = executionContext.getEngineRunningState();
-
-            CompletableFuture<CompletableFuture<@Nullable Object>> handleCF = engineRunningState.handle(fetchedValue, (result, exception) -> {
-                // because we added an artificial CF, we need to unwrap the exception
-                Throwable possibleWrappedException = engineRunningState.possibleCancellation(exception);
-
-                if (possibleWrappedException != null) {
-                    CompletableFuture<DataFetcherResult<Object>> handledExceptionResult = handleFetchingException(dataFetchingEnvironment.get(), parameters, possibleWrappedException);
-                    return handledExceptionResult.thenApply( handledResult -> {
-                        fetchCtx.onExceptionHandled(handledResult);
-                        fetchCtx.onCompleted(result, exception);
-                        return handledResult;
-                    });
-                } else {
-                    fetchCtx.onCompleted(result, exception);
-                    // we can simply return the fetched value CF and avoid a allocation
-                    return fetchedValue;
-                }
-            });
-            CompletableFuture<@Nullable Object> rawResultCF = engineRunningState.compose(handleCF, Function.identity());
-            return rawResultCF
-                    .thenApply(result -> unboxPossibleDataFetcherResult(executionContext, parameters, result));
-        } else {
-            fetchCtx.onCompleted(fetchedObject, null);
-            return unboxPossibleDataFetcherResult(executionContext, parameters, fetchedObject);
-        }
+        return FieldFetching.handleFetchedValue(this, executionContext, parameters, dataFetchingEnvironment, fetchCtx, fetchedObject);
     }
 
     /*
@@ -609,24 +544,7 @@ public abstract class ExecutionStrategy {
      */
     @SuppressWarnings("unused")
     private @Nullable Object invokeDataFetcher(ExecutionContext executionContext, ExecutionStrategyParameters parameters, GraphQLFieldDefinition fieldDef, Supplier<DataFetchingEnvironment> dataFetchingEnvironment, DataFetcher<?> originalDataFetcher, DataFetcher<?> dataFetcher) {
-        Object fetchedValue;
-        try {
-            // Coerce arguments before invoking user code, even when the fetcher never reads them.
-            if (!fieldDef.getArguments().isEmpty()) {
-                dataFetchingEnvironment.get().getArguments();
-            }
-            Object fetchedValueRaw;
-            if (dataFetcher instanceof LightDataFetcher) {
-                fetchedValueRaw = ((LightDataFetcher<?>) dataFetcher).get(fieldDef, parameters.getSource(), dataFetchingEnvironment);
-            } else {
-                fetchedValueRaw = dataFetcher.get(dataFetchingEnvironment.get());
-            }
-            executionContext.getProfiler().fieldFetched(fetchedValueRaw, originalDataFetcher, dataFetcher, parameters.getPath(), fieldDef, parameters.getExecutionStepInfo().getType());
-            fetchedValue = Async.toCompletableFutureOrMaterializedObject(fetchedValueRaw);
-        } catch (Exception e) {
-            fetchedValue = Async.exceptionallyCompletedFuture(e);
-        }
-        return fetchedValue;
+        return FieldFetching.invoke(executionContext, parameters, fieldDef, dataFetchingEnvironment, originalDataFetcher, dataFetcher);
     }
 
     protected Supplier<ExecutableNormalizedField> getNormalizedField(ExecutionContext executionContext, ExecutionStrategyParameters parameters, Supplier<ExecutionStepInfo> executionStepInfo) {
@@ -899,7 +817,7 @@ public abstract class ExecutionStrategy {
         List<FieldValueInfo> fieldValueInfos = new ArrayList<>(size.orElse(1));
         int index = 0;
         for (Object item : iterableValues) {
-            if (incrementAndCheckMaxNodesExceeded(executionContext)) {
+            if (FieldFetching.incrementAndCheckMaxNodesExceeded(executionContext)) {
                 return new FieldValueInfo(NULL, null, fieldValueInfos);
             }
 
@@ -1050,7 +968,18 @@ public abstract class ExecutionStrategy {
     @DuckTyped(shape = "CompletableFuture<Map<String, Object>> | Map<String, Object>")
     protected Object completeValueForObject(ExecutionContext executionContext, ExecutionStrategyParameters parameters, GraphQLObjectType resolvedObjectType, Object result) {
         ExecutionStepInfo executionStepInfo = parameters.getExecutionStepInfo();
+        MergedSelectionSet subFields = collectSubFields(executionContext, parameters, resolvedObjectType);
+        ExecutionStepInfo newExecutionStepInfo = executionStepInfo.changeTypeWithPreservedNonNull(resolvedObjectType);
+        ExecutionStrategyParameters newParameters = parameters.transform(newExecutionStepInfo, subFields, result);
 
+        // Mutations and subscriptions also use the query strategy for nested objects.
+        return executionContext.getQueryStrategy().executeObject(executionContext, newParameters);
+    }
+
+    private MergedSelectionSet collectSubFields(ExecutionContext executionContext, ExecutionStrategyParameters parameters, GraphQLObjectType resolvedObjectType) {
+        if (parameters.getFields() instanceof PlannedSelectionSet selection) {
+            return selection.children(executionContext, assertNotNull(parameters.getField()), resolvedObjectType, fieldCollector);
+        }
         FieldCollectorParameters collectorParameters = newParameters()
                 .schema(executionContext.getGraphQLSchema())
                 .objectType(resolvedObjectType)
@@ -1059,20 +988,7 @@ public abstract class ExecutionStrategy {
                 .graphQLContext(executionContext.getGraphQLContext())
                 .build();
 
-        MergedSelectionSet subFields = fieldCollector.collectFields(
-                collectorParameters,
-                parameters.getField(),
-                executionContext.hasIncrementalSupport()
-        );
-
-        ExecutionStepInfo newExecutionStepInfo = executionStepInfo.changeTypeWithPreservedNonNull(resolvedObjectType);
-
-        ExecutionStrategyParameters newParameters = parameters.transform(newExecutionStepInfo,
-                subFields,
-                result);
-
-        // Calling this from the executionContext to ensure we shift back from mutation strategy to the query strategy.
-        return executionContext.getQueryStrategy().executeObject(executionContext, newParameters);
+        return fieldCollector.collectFields(collectorParameters, parameters.getField(), executionContext.hasIncrementalSupport());
     }
 
     @SuppressWarnings("SameReturnValue")
@@ -1115,18 +1031,6 @@ public abstract class ExecutionStrategy {
      *
      * @return true if max nodes were exceeded
      */
-    private boolean incrementAndCheckMaxNodesExceeded(ExecutionContext executionContext) {
-        int resultNodesCount = executionContext.getResultNodesInfo().incrementAndGetResultNodesCount();
-        Integer maxNodes;
-        if ((maxNodes = executionContext.getGraphQLContext().get(MAX_RESULT_NODES)) != null) {
-            if (resultNodesCount > maxNodes) {
-                executionContext.getResultNodesInfo().maxResultNodesExceeded();
-                return true;
-            }
-        }
-        return false;
-    }
-
     /**
      * Called to discover the field definition give the current parameters and the AST {@link Field}
      *

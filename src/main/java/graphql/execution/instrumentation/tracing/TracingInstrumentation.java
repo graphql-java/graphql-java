@@ -4,6 +4,7 @@ import graphql.ExecutionResult;
 import graphql.ExecutionResultImpl;
 import graphql.PublicApi;
 import graphql.collect.ImmutableKit;
+import graphql.execution.PlannedSelectionSet;
 import graphql.execution.instrumentation.Instrumentation;
 import graphql.execution.instrumentation.InstrumentationContext;
 import graphql.execution.instrumentation.InstrumentationState;
@@ -92,7 +93,14 @@ public class TracingInstrumentation extends SimplePerformantInstrumentation {
     @Override
     public InstrumentationContext<Object> beginFieldFetch(InstrumentationFieldFetchParameters parameters, @Nullable InstrumentationState rawState) {
         TracingSupport tracingSupport = ofState(assertNotNull(rawState, "Instrumentation state must be created before callbacks"));
-        TracingSupport.TracingContext ctx = tracingSupport.beginField(parameters.getEnvironment(), parameters.isTrivialDataFetcher());
+        TracingSupport.TracingContext ctx;
+        if (parameters.getExecutionContext().getInstrumentation() == this && getClass() == TracingInstrumentation.class
+                && tracingSupport.getClass() == TracingSupport.class
+                && parameters.getExecutionStrategyParameters().getFields() instanceof PlannedSelectionSet) {
+            ctx = tracingSupport.beginPlannedField(parameters.getExecutionStrategyParameters(), parameters.getField(), parameters.isTrivialDataFetcher());
+        } else {
+            ctx = tracingSupport.beginField(parameters.getEnvironment(), parameters.isTrivialDataFetcher());
+        }
         return whenCompleted((result, t) -> ctx.onEnd());
     }
 

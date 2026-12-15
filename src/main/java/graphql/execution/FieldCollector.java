@@ -42,6 +42,10 @@ public class FieldCollector {
     }
 
     public MergedSelectionSet collectFields(FieldCollectorParameters parameters, MergedField mergedField, boolean incrementalSupport) {
+        return newMergedSelectionSet().subFields(collectSubFields(parameters, mergedField, incrementalSupport)).build();
+    }
+
+    public Map<String, MergedField> collectSubFields(FieldCollectorParameters parameters, MergedField mergedField, boolean incrementalSupport) {
         Map<String, MergedField> subFields = new LinkedHashMap<>();
         Set<String> visitedFragments = new LinkedHashSet<>();
         mergedField.forEach(field -> {
@@ -49,7 +53,7 @@ public class FieldCollector {
                 this.collectFields(parameters, field.getSelectionSet(), visitedFragments, subFields, null, incrementalSupport);
             }
         });
-        return newMergedSelectionSet().subFields(subFields).build();
+        return subFields;
     }
 
     /**

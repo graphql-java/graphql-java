@@ -2,7 +2,9 @@ package graphql.schema;
 
 import graphql.Internal;
 import graphql.VisibleForTesting;
+import org.jspecify.annotations.Nullable;
 
+import java.util.function.Function;
 import java.util.function.Supplier;
 
 /**
@@ -23,8 +25,19 @@ public class PropertyDataFetcherHelper {
         return impl.getPropertyValue(propertyName, object, graphQLType, true, environment);
     }
 
+    private static volatile Object generation = new Object();
+
+    public static Object cacheGeneration() {
+        return generation;
+    }
+
+    public static @Nullable Function<Object, @Nullable Object> cachedGetter(String propertyName, Object source) {
+        return impl.cachedGetter(propertyName, source);
+    }
+
     public static void clearReflectionCache() {
         impl.clearReflectionCache();
+        generation = new Object();
     }
 
     public static boolean setUseSetAccessible(boolean flag) {

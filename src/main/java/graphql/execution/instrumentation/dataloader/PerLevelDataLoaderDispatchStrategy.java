@@ -24,6 +24,8 @@ import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicLong;
+import java.util.concurrent.atomic.AtomicLongArray;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Supplier;
 
@@ -219,7 +221,12 @@ public class PerLevelDataLoaderDispatchStrategy implements DataLoaderDispatchStr
         private final AtomicInteger happenedFirstLevelFetchCount = new AtomicInteger();
 
 
-        private final Map<Integer, AtomicReference<StateForLevel>> stateForLevelMap = new ConcurrentHashMap<>();
+        // High 32 bits count starts, low 32 bits count completions. A single atomic read
+        // observes both counters together. Sparse or very deep operations use the overflow map.
+        private static final int DIRECT_LEVELS = 16;
+        private static final long START = 1L << 32;
+        private final AtomicLongArray levels = new AtomicLongArray(DIRECT_LEVELS);
+        private final Map<Integer, AtomicLong> overflow = new ConcurrentHashMap<>();
 
         @VisibleForTesting
         final Set<Integer> dispatchedLevels = ConcurrentHashMap.newKeySet();
@@ -232,20 +239,48 @@ public class PerLevelDataLoaderDispatchStrategy implements DataLoaderDispatchStr
         }
 
 
+        private AtomicLong overflowLevel(int level) {
+            return overflow.computeIfAbsent(level, ignored -> new AtomicLong());
+        }
+
+        private long counts(int level) {
+            return level < DIRECT_LEVELS ? levels.get(level) : overflowLevel(level).get();
+        }
+
+        private long add(int level, long change) {
+            return level < DIRECT_LEVELS ? levels.addAndGet(level, change) : overflowLevel(level).addAndGet(change);
+        }
+
+        private static boolean allCompleted(long counts) {
+            int started = (int) (counts >>> 32);
+            int completed = (int) counts;
+            return started > 0 && completed == started;
+        }
+
+        @VisibleForTesting
         public StateForLevel get(int level) {
-            AtomicReference<StateForLevel> dataPerLevelAtomicReference = stateForLevelMap.computeIfAbsent(level, __ -> new AtomicReference<>(new StateForLevel()));
-            return Assert.assertNotNull(dataPerLevelAtomicReference.get());
+            long counts = counts(level);
+            return new StateForLevel((int) counts, (int) (counts >>> 32));
         }
 
+        private static long encode(StateForLevel state) {
+            return (long) state.happenedExecuteObjectCalls << 32 | Integer.toUnsignedLong(state.happenedCompletionFinishedCount);
+        }
+
+        @VisibleForTesting
         public boolean tryUpdateLevel(int level, StateForLevel oldData, StateForLevel newData) {
-            AtomicReference<StateForLevel> dataPerLevelAtomicReference = Assert.assertNotNull(stateForLevelMap.get(level));
-            return dataPerLevelAtomicReference.compareAndSet(oldData, newData);
+            if (level < DIRECT_LEVELS) {
+                return levels.compareAndSet(level, encode(oldData), encode(newData));
+            }
+            return overflowLevel(level).compareAndSet(encode(oldData), encode(newData));
         }
-
 
         public void clear() {
             dispatchedLevels.clear();
-            stateForLevelMap.clear();
+            for (int i = 0; i < DIRECT_LEVELS; i++) {
+                levels.set(i, 0L);
+            }
+            overflow.clear();
             expectedFirstLevelFetchCount = 0;
             happenedFirstLevelFetchCount.set(0);
             deferredFragmentRootFieldsCompleted.set(0);
@@ -268,8 +303,7 @@ public class PerLevelDataLoaderDispatchStrategy implements DataLoaderDispatchStr
     public void executionStrategy(ExecutionContext executionContext, ExecutionStrategyParameters parameters, int fieldCount) {
         Assert.assertTrue(parameters.getExecutionStepInfo().getPath().isRootPath());
         // no concurrency access happening
-        CallStack.StateForLevel currentState = initialCallStack.get(0);
-        initialCallStack.tryUpdateLevel(0, currentState, new CallStack.StateForLevel(0, 1));
+        initialCallStack.levels.set(0, CallStack.START);
         initialCallStack.expectedFirstLevelFetchCount = fieldCount;
     }
 
@@ -277,8 +311,7 @@ public class PerLevelDataLoaderDispatchStrategy implements DataLoaderDispatchStr
     public void executionSerialStrategy(ExecutionContext executionContext, ExecutionStrategyParameters parameters) {
         CallStack callStack = getCallStack(parameters);
         callStack.clear();
-        CallStack.StateForLevel currentState = initialCallStack.get(0);
-        initialCallStack.tryUpdateLevel(0, currentState, new CallStack.StateForLevel(0, 1));
+        initialCallStack.levels.set(0, CallStack.START);
         // field count is always 1 for serial execution
         initialCallStack.expectedFirstLevelFetchCount = 1;
     }
@@ -301,12 +334,7 @@ public class PerLevelDataLoaderDispatchStrategy implements DataLoaderDispatchStr
     public void executeObject(ExecutionContext executionContext, ExecutionStrategyParameters parameters, int fieldCount) {
         CallStack callStack = getCallStack(parameters);
         int curLevel = parameters.getPath().getLevel();
-        while (true) {
-            CallStack.StateForLevel currentState = callStack.get(curLevel);
-            if (callStack.tryUpdateLevel(curLevel, currentState, currentState.increaseHappenedExecuteObjectCalls())) {
-                return;
-            }
-        }
+        callStack.add(curLevel, CallStack.START);
     }
 
     @Override
@@ -325,11 +353,8 @@ public class PerLevelDataLoaderDispatchStrategy implements DataLoaderDispatchStr
 
 
     private void onCompletionFinished(int level, CallStack callStack) {
-        while (true) {
-            CallStack.StateForLevel currentState = callStack.get(level);
-            if (callStack.tryUpdateLevel(level, currentState, currentState.increaseHappenedCompletionFinishedCount())) {
-                break;
-            }
+        if (!CallStack.allCompleted(callStack.add(level, 1L))) {
+            return;
         }
 
         // due to synchronous DataFetcher the completion calls on higher levels
@@ -386,12 +411,7 @@ public class PerLevelDataLoaderDispatchStrategy implements DataLoaderDispatchStr
         // this means the single root field is completed (it was never "fetched" because it is
         // the event payload) and we can mark level 1 (root fields) as dispatched and level 0 as completed
         callStack.dispatchedLevels.add(1);
-        while (true) {
-            CallStack.StateForLevel currentState = callStack.get(0);
-            if (callStack.tryUpdateLevel(0, currentState, currentState.increaseHappenedExecuteObjectCalls())) {
-                break;
-            }
-        }
+        callStack.add(0, CallStack.START);
         onCompletionFinished(0, callStack);
     }
 
@@ -434,13 +454,9 @@ public class PerLevelDataLoaderDispatchStrategy implements DataLoaderDispatchStr
                 if (startLevel > 1) {
                     // parent level is considered dispatched and all fields completed (meaning the grandparent level has all object completion call happened)
                     callStack.dispatchedLevels.add(startLevel - 1);
-                    CallStack.StateForLevel stateForLevel = callStack.get(startLevel - 2);
-                    CallStack.StateForLevel newStateForLevel = stateForLevel.increaseHappenedExecuteObjectCalls().increaseHappenedCompletionFinishedCount();
-                    callStack.tryUpdateLevel(startLevel - 2, stateForLevel, newStateForLevel);
+                    callStack.add(startLevel - 2, CallStack.START + 1);
                 }
-                // the parent will have one completion therefore we set the expectation to 1
-                CallStack.StateForLevel stateForLevel = callStack.get(startLevel - 1);
-                callStack.tryUpdateLevel(startLevel - 1, stateForLevel, stateForLevel.increaseHappenedExecuteObjectCalls());
+                callStack.add(startLevel - 1, CallStack.START);
 
                 // for the current level we set the fetch expectations
                 callStack.expectedFirstLevelFetchCount = fields;
@@ -468,9 +484,7 @@ public class PerLevelDataLoaderDispatchStrategy implements DataLoaderDispatchStr
         Assert.assertTrue(level > 1);
         // we expect that parent has been dispatched and that all parents fields are completed
         // all parent fields completed means all parent parent on completions finished calls must have happened
-        int happenedExecuteObjectCalls = callStack.get(level - 2).happenedExecuteObjectCalls;
-        return callStack.dispatchedLevels.contains(level - 1) &&
-               happenedExecuteObjectCalls > 0 && happenedExecuteObjectCalls == callStack.get(level - 2).happenedCompletionFinishedCount;
+        return callStack.dispatchedLevels.contains(level - 1) && CallStack.allCompleted(callStack.counts(level - 2));
 
     }
 

@@ -799,6 +799,13 @@ Map<String, Integer> testClassesAndTime = [:]
 int testCount = 0
 long testTime = 0L
 
+allprojects {
+    tasks.withType(Test).configureEach {
+        systemProperty 'graphql.execution.v2', providers.gradleProperty('executionV2').getOrElse('false')
+        systemProperty 'graphql.execution.v2.trace', providers.gradleProperty('executionV2Trace').getOrElse('false')
+    }
+}
+
 tasks.withType(Test) {
     if (!name.startsWith('testng')) {
         useJUnitPlatform()
