@@ -20,6 +20,7 @@ import graphql.execution.incremental.IncrementalCallState;
 import graphql.execution.instrumentation.Instrumentation;
 import graphql.execution.instrumentation.InstrumentationContext;
 import graphql.execution.instrumentation.InstrumentationState;
+import graphql.execution.instrumentation.SimpleInstrumentationContext;
 import graphql.execution.instrumentation.dataloader.DataLoaderDispatchingContextKeys;
 import graphql.execution.instrumentation.dataloader.ExhaustedDataLoaderDispatchStrategy;
 import graphql.execution.instrumentation.dataloader.PerLevelDataLoaderDispatchStrategy;
@@ -40,6 +41,7 @@ import graphql.schema.GraphQLSchema;
 import graphql.schema.impl.SchemaUtil;
 import graphql.util.FpKit;
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import org.reactivestreams.Publisher;
 
 import java.util.Collections;
@@ -59,6 +61,7 @@ import static java.util.concurrent.CompletableFuture.completedFuture;
 
 @Internal
 public class Execution {
+    private static final NormalizedVariables NO_VARIABLES = NormalizedVariables.emptyVariables();
     private final FieldCollector fieldCollector = new FieldCollector();
     private final OperationDirectivesResolver operationDirectivesResolver = new OperationDirectivesResolver();
     private final ExecutionStrategy queryStrategy;
@@ -67,6 +70,7 @@ public class Execution {
     private final Instrumentation instrumentation;
     private final ValueUnboxer valueUnboxer;
     private final boolean doNotAutomaticallyDispatchDataLoader;
+    private final @Nullable PlannedOperationCache plannedOperations;
 
 
     public Execution(ExecutionStrategy queryStrategy,
@@ -75,6 +79,17 @@ public class Execution {
                      Instrumentation instrumentation,
                      ValueUnboxer valueUnboxer,
                      boolean doNotAutomaticallyDispatchDataLoader) {
+        this(queryStrategy, mutationStrategy, subscriptionStrategy, instrumentation, valueUnboxer, doNotAutomaticallyDispatchDataLoader, null);
+    }
+
+    public Execution(ExecutionStrategy queryStrategy,
+                     ExecutionStrategy mutationStrategy,
+                     ExecutionStrategy subscriptionStrategy,
+                     Instrumentation instrumentation,
+                     ValueUnboxer valueUnboxer,
+                     boolean doNotAutomaticallyDispatchDataLoader,
+                     @Nullable PlannedOperationCache plannedOperations) {
+        this.plannedOperations = plannedOperations;
         this.queryStrategy = queryStrategy != null ? queryStrategy : new AsyncExecutionStrategy();
         this.mutationStrategy = mutationStrategy != null ? mutationStrategy : new AsyncSerialExecutionStrategy();
         this.subscriptionStrategy = subscriptionStrategy != null ? subscriptionStrategy : new AsyncExecutionStrategy();
@@ -88,7 +103,7 @@ public class Execution {
         CoercedVariables coercedVariables;
         Supplier<NormalizedVariables> normalizedVariableValues;
         try {
-            getOperationResult = NodeUtil.getOperation(document, executionInput.getOperationName());
+            getOperationResult = selectOperation(document, executionInput.getOperationName());
             coercedVariables = coerceVariableValues(graphQLSchema, executionInput, getOperationResult.operationDefinition);
             normalizedVariableValues = normalizedVariableValues(graphQLSchema, executionInput, getOperationResult);
         } catch (RuntimeException rte) {
@@ -155,13 +170,29 @@ public class Execution {
         InstrumentationExecutionParameters parameters = new InstrumentationExecutionParameters(
                 executionInput, graphQLSchema
         );
-        executionContext = instrumentation.instrumentExecutionContext(executionContext, parameters, instrumentationState);
-        return executeOperation(executionContext, executionInput.getRoot(), executionContext.getOperationDefinition());
+        ExecutionContext effectiveContext = instrumentation.instrumentExecutionContext(executionContext, parameters, instrumentationState);
+        return executeOperation(effectiveContext, executionInput.getRoot(), effectiveContext.getOperationDefinition(),
+                effectiveContext == executionContext ? plannedOperations : null);
+    }
+
+    // Common case for a persisted operation. No indexing maps are needed to choose one definition.
+    private static NodeUtil.GetOperationResult selectOperation(Document document, @Nullable String operationName) {
+        if (document.getDefinitions().size() != 1 || !(document.getDefinitions().get(0) instanceof OperationDefinition operation)
+                || (operationName != null && !operationName.isEmpty() && !operationName.equals(operation.getName()))) {
+            return NodeUtil.getOperation(document, operationName);
+        }
+        NodeUtil.GetOperationResult result = new NodeUtil.GetOperationResult();
+        result.operationDefinition = operation;
+        result.fragmentsByName = Collections.emptyMap();
+        return result;
     }
 
     private static @NonNull CoercedVariables coerceVariableValues(GraphQLSchema graphQLSchema, ExecutionInput executionInput, OperationDefinition operationDefinition) {
         RawVariables inputVariables = executionInput.getRawVariables();
         List<VariableDefinition> variableDefinitions = operationDefinition.getVariableDefinitions();
+        if (variableDefinitions.isEmpty()) {
+            return CoercedVariables.emptyVariables();
+        }
         return ValuesResolver.coerceVariableValues(graphQLSchema, variableDefinitions, inputVariables, executionInput.getGraphQLContext(), executionInput.getLocale());
     }
 
@@ -170,6 +201,9 @@ public class Execution {
         RawVariables inputVariables = executionInput.getRawVariables();
         List<VariableDefinition> variableDefinitions = getOperationResult.operationDefinition.getVariableDefinitions();
 
+        if (variableDefinitions.isEmpty()) {
+            return () -> NO_VARIABLES;
+        }
         normalizedVariableValues = FpKit.intraThreadMemoize(() ->
                 ValuesResolver.getNormalizedVariableValues(graphQLSchema,
                         variableDefinitions,
@@ -179,7 +213,8 @@ public class Execution {
     }
 
 
-    private CompletableFuture<ExecutionResult> executeOperation(ExecutionContext executionContext, Object root, OperationDefinition operationDefinition) {
+    private CompletableFuture<ExecutionResult> executeOperation(ExecutionContext executionContext, Object root, OperationDefinition operationDefinition,
+                                                                  @Nullable PlannedOperationCache cache) {
 
         GraphQLContext graphQLContext = executionContext.getGraphQLContext();
         addExtensionsBuilderNotPresent(graphQLContext);
@@ -204,19 +239,7 @@ public class Execution {
             throw rte;
         }
 
-        FieldCollectorParameters collectorParameters = FieldCollectorParameters.newParameters()
-                .schema(executionContext.getGraphQLSchema())
-                .objectType(operationRootType)
-                .fragments(executionContext.getFragmentsByName())
-                .variables(executionContext.getCoercedVariables().toMap())
-                .graphQLContext(graphQLContext)
-                .build();
-
-        MergedSelectionSet fields = fieldCollector.collectFields(
-                collectorParameters,
-                operationDefinition.getSelectionSet(),
-                executionContext.hasIncrementalSupport()
-        );
+        MergedSelectionSet fields = PlannedSelectionSet.forOperation(executionContext, operationRootType, fieldCollector, cache);
 
         ResultPath path = ResultPath.rootPath();
         ExecutionStepInfo executionStepInfo = newExecutionStepInfo().type(operationRootType).path(path).build();
@@ -255,6 +278,14 @@ public class Execution {
         // fill out extensions if we have them
         result = result.thenApply(er -> mergeExtensionsBuilderIfPresent(er, graphQLContext));
 
+        // The extensions callback has already run for a synchronous operation. Preserve
+        // dependent stages for custom futures, active instrumentation and incremental calls.
+        if (fields instanceof PlannedSelectionSet && executeOperationCtx == SimpleInstrumentationContext.<ExecutionResult>noOp()
+                && !executionContext.getEngineRunningState().hasObserver()
+                && result.getClass() == CompletableFuture.class && result.isDone() && !result.isCompletedExceptionally()
+                && executionContext.incrementalCallsIfPresent() == null) {
+            return result;
+        }
         result = result.whenComplete(executeOperationCtx::onCompleted);
 
         return incrementalSupport(executionContext, result);
@@ -265,8 +296,8 @@ public class Execution {
      */
     private CompletableFuture<ExecutionResult> incrementalSupport(ExecutionContext executionContext, CompletableFuture<ExecutionResult> result) {
         return result.thenApply(er -> {
-            IncrementalCallState incrementalCallState = executionContext.getIncrementalCallState();
-            if (incrementalCallState.getIncrementalCallsDetected()) {
+            IncrementalCallState incrementalCallState = executionContext.incrementalCallsIfPresent();
+            if (incrementalCallState != null && incrementalCallState.getIncrementalCallsDetected()) {
                 InstrumentationReactiveResultsParameters parameters = new InstrumentationReactiveResultsParameters(executionContext, InstrumentationReactiveResultsParameters.ResultType.DEFER);
                 InstrumentationContext<Void> ctx = nonNullCtx(executionContext.getInstrumentation().beginReactiveResults(parameters, executionContext.getInstrumentationState()));
 

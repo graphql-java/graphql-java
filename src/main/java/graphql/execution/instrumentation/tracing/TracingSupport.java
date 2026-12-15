@@ -1,10 +1,15 @@
 package graphql.execution.instrumentation.tracing;
 
 import com.google.common.collect.ImmutableList;
+import graphql.Internal;
 import graphql.PublicApi;
 import graphql.execution.ExecutionStepInfo;
+import graphql.execution.ExecutionStrategyParameters;
+import graphql.execution.ResultPath;
 import graphql.execution.instrumentation.InstrumentationState;
 import graphql.schema.DataFetchingEnvironment;
+import graphql.schema.GraphQLFieldDefinition;
+import graphql.schema.GraphQLType;
 import org.jspecify.annotations.NullMarked;
 
 import java.time.Instant;
@@ -87,6 +92,31 @@ public class TracingSupport implements InstrumentationState {
             fetchMap.put("startOffset", startOffset);
             fetchMap.put("duration", duration);
 
+            fieldData.add(fetchMap);
+        };
+    }
+
+    /** The planned fetch already knows the field, path and parent. It needs no resolver environment. */
+    @Internal
+    public TracingContext beginPlannedField(ExecutionStrategyParameters parameters, GraphQLFieldDefinition field, boolean trivial) {
+        return beginPlannedField(parameters.getPath(), parameters.getExecutionStepInfo().getUnwrappedNonNullType(), field, trivial);
+    }
+
+    @Internal
+    public TracingContext beginPlannedField(ResultPath path, GraphQLType parent, GraphQLFieldDefinition field, boolean trivial) {
+        if (!includeTrivialDataFetchers && trivial) {
+            return () -> {};
+        }
+        long start = System.nanoTime();
+        return () -> {
+            long duration = System.nanoTime() - start;
+            Map<String, Object> fetchMap = new LinkedHashMap<>(8);
+            fetchMap.put("path", path.toList());
+            fetchMap.put("parentType", simplePrint(parent));
+            fetchMap.put("returnType", simplePrint(field.getType()));
+            fetchMap.put("fieldName", field.getName());
+            fetchMap.put("startOffset", start - startRequestNanos);
+            fetchMap.put("duration", duration);
             fieldData.add(fetchMap);
         };
     }

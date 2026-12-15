@@ -9,6 +9,7 @@ import graphql.execution.Execution;
 import graphql.execution.ExecutionId;
 import graphql.execution.ExecutionIdProvider;
 import graphql.execution.ExecutionStrategy;
+import graphql.execution.PlannedOperationCache;
 import graphql.execution.SimpleDataFetcherExceptionHandler;
 import graphql.execution.SubscriptionExecutionStrategy;
 import graphql.execution.ValueUnboxer;
@@ -31,6 +32,7 @@ import graphql.validation.QueryComplexityLimits;
 import graphql.validation.ValidationError;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.NullUnmarked;
+import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 import java.util.Locale;
@@ -162,6 +164,7 @@ public class GraphQL {
     private final ExecutionIdProvider idProvider;
     private final Instrumentation instrumentation;
     private final PreparsedDocumentProvider preparsedDocumentProvider;
+    private final @Nullable PlannedOperationCache plannedOperations;
     private final ValueUnboxer valueUnboxer;
     private final boolean doNotAutomaticallyDispatchDataLoader;
 
@@ -174,6 +177,7 @@ public class GraphQL {
         this.idProvider = assertNotNull(builder.idProvider, "idProvider must be non null");
         this.instrumentation = assertNotNull(builder.instrumentation, "instrumentation must not be null");
         this.preparsedDocumentProvider = assertNotNull(builder.preparsedDocumentProvider, "preparsedDocumentProvider must be non null");
+        this.plannedOperations = preparsedDocumentProvider == NoOpPreparsedDocumentProvider.INSTANCE ? null : new PlannedOperationCache(graphQLSchema);
         this.valueUnboxer = assertNotNull(builder.valueUnboxer, "valueUnboxer must not be null");
         this.doNotAutomaticallyDispatchDataLoader = builder.doNotAutomaticallyDispatchDataLoader;
     }
@@ -505,7 +509,13 @@ public class GraphQL {
                     GraphQLSchema graphQLSchema = instrumentation.instrumentSchema(this.graphQLSchema, instrumentationParameters, instrumentationState);
 
                     CompletableFuture<ExecutionResult> executionResult = parseValidateAndExecute(instrumentedExecutionInput, graphQLSchema, instrumentationState, engineRunningState, profiler);
-                    //
+                    // Keep the outer composed future, including its cancellation and exception boundary.
+                    // These two callbacks are identities on the exact unobserved default path.
+                    if (instrumentation == SimplePerformantInstrumentation.INSTANCE && !engineRunningState.hasObserver()
+                            && executionResult.getClass() == CompletableFuture.class && executionResult.isDone()
+                            && !executionResult.isCompletedExceptionally()) {
+                        return executionResult;
+                    }
                     // finish up instrumentation
                     executionResult = executionResult.whenComplete(completeInstrumentationCtxCF(executionInstrumentation));
                     //
@@ -624,7 +634,7 @@ public class GraphQL {
                                                        Profiler profiler
     ) {
 
-        Execution execution = new Execution(queryStrategy, mutationStrategy, subscriptionStrategy, instrumentation, valueUnboxer, doNotAutomaticallyDispatchDataLoader);
+        Execution execution = new Execution(queryStrategy, mutationStrategy, subscriptionStrategy, instrumentation, valueUnboxer, doNotAutomaticallyDispatchDataLoader, plannedOperations);
         ExecutionId executionId = executionInput.getExecutionId();
 
         return execution.execute(document, graphQLSchema, executionId, executionInput, instrumentationState, engineRunningState, profiler);

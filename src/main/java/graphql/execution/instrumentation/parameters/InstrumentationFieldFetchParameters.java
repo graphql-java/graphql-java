@@ -1,5 +1,6 @@
 package graphql.execution.instrumentation.parameters;
 
+import graphql.Internal;
 import graphql.PublicApi;
 import graphql.execution.ExecutionContext;
 import graphql.execution.ExecutionStrategyParameters;
@@ -50,6 +51,11 @@ public class InstrumentationFieldFetchParameters extends InstrumentationFieldPar
      */
     public DataFetchingEnvironment getEnvironment() {
         return environment.get();
+    }
+
+    @Internal
+    public ExecutionStrategyParameters getExecutionStrategyParameters() {
+        return executionStrategyParameters;
     }
 
     public boolean isTrivialDataFetcher() {

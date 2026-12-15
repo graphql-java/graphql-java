@@ -113,19 +113,19 @@ public class GraphQLCodeRegistry {
      *
      * @return the DataFetcher associated with this field.  All fields have data fetchers
      */
-    @SuppressWarnings("deprecation")
     public DataFetcher<?> getDataFetcher(String parentTypeName, String fieldName, GraphQLFieldDefinition fieldDefinition) {
-        DataFetcherFactory<?> dataFetcherFactory = systemDataFetcherMap.get(fieldName);
-        if (dataFetcherFactory == null) {
-            Map<String, DataFetcherFactory<?>> byField = dataFetcherByNames.get(parentTypeName);
-            if (byField != null) {
-                dataFetcherFactory = byField.get(fieldName);
-            }
-            if (dataFetcherFactory == null) {
-                dataFetcherFactory = defaultDataFetcherFactory;
-            }
+        return resolveDataFetcher(factoryFor(parentTypeName, fieldName), fieldDefinition);
+    }
+
+    /** Plans bind a factory, and still ask it for the fetcher on every occurrence. */
+    @Internal
+    public DataFetcherFactory<?> factoryFor(String parentTypeName, String fieldName) {
+        DataFetcherFactory<?> system = systemDataFetcherMap.get(fieldName);
+        if (system != null) {
+            return system;
         }
-        return resolveDataFetcher(dataFetcherFactory, fieldDefinition);
+        Map<String, DataFetcherFactory<?>> byField = dataFetcherByNames.get(parentTypeName);
+        return byField == null ? defaultDataFetcherFactory : byField.getOrDefault(fieldName, defaultDataFetcherFactory);
     }
 
     @SuppressWarnings("deprecation")
@@ -144,7 +144,8 @@ public class GraphQLCodeRegistry {
     }
 
     @SuppressWarnings("deprecation")
-    private static DataFetcher<?> resolveDataFetcher(DataFetcherFactory<?> dataFetcherFactory, GraphQLFieldDefinition fieldDefinition) {
+    @Internal
+    public static DataFetcher<?> resolveDataFetcher(DataFetcherFactory<?> dataFetcherFactory, GraphQLFieldDefinition fieldDefinition) {
         // call direct from the field - cheaper to not make a new environment object
         DataFetcher<?> dataFetcher = dataFetcherFactory.get(fieldDefinition);
         if (dataFetcher == null) {

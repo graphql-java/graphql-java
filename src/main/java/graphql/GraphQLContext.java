@@ -1,5 +1,6 @@
 package graphql;
 
+import graphql.execution.conditional.ConditionalNodeDecision;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.NullUnmarked;
 import org.jspecify.annotations.Nullable;
@@ -9,12 +10,14 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.Stream;
 
 import static graphql.Assert.assertNotNull;
+import static graphql.execution.ResultNodesInfo.MAX_RESULT_NODES;
 
 
 /**
@@ -47,8 +50,24 @@ public class GraphQLContext {
 
     private final ConcurrentMap<Object, Object> map;
 
-    private GraphQLContext(ConcurrentMap<Object, Object> map) {
-        this.map = map;
+    private static final int NODE_LIMIT = 1;
+    private static final int DYNAMIC_FIELDS = 2;
+
+    // Contexts from one builder share their backing map. Publish the bit before writing
+    // the key through any alias. From then on consult the live map, including after removal.
+    private final AtomicInteger executionKeys;
+
+    private GraphQLContext(Builder builder) {
+        this.map = builder.map;
+        this.executionKeys = builder.executionKeys;
+    }
+
+    private static void beforeWrite(Object key, AtomicInteger executionKeys) {
+        if (MAX_RESULT_NODES.equals(key)) {
+            executionKeys.getAndUpdate(keys -> keys | NODE_LIMIT);
+        } else if (key == ConditionalNodeDecision.class || ExperimentalApi.ENABLE_INCREMENTAL_SUPPORT.equals(key)) {
+            executionKeys.getAndUpdate(keys -> keys | DYNAMIC_FIELDS);
+        }
     }
 
     /**
@@ -73,6 +92,16 @@ public class GraphQLContext {
      */
     public <T> @Nullable T get(Object key) {
         return (T) map.get(assertNotNull(key));
+    }
+
+    @Internal
+    public @Nullable Integer getMaxResultNodes() {
+        return (executionKeys.get() & NODE_LIMIT) != 0 ? get(MAX_RESULT_NODES) : null;
+    }
+
+    @Internal
+    public boolean mayHaveDynamicFields() {
+        return (executionKeys.get() & DYNAMIC_FIELDS) != 0;
     }
 
     /**
@@ -148,6 +177,7 @@ public class GraphQLContext {
      * @return this {@link GraphQLContext} object
      */
     public GraphQLContext put(Object key, Object value) {
+        beforeWrite(key, executionKeys);
         map.put(assertNotNull(key), assertNotNull(value));
         return this;
     }
@@ -217,6 +247,7 @@ public class GraphQLContext {
      */
     public <T> @Nullable T compute(Object key, BiFunction<Object, ? super T, ? extends T> remappingFunction) {
         assertNotNull(remappingFunction);
+        beforeWrite(key, executionKeys);
         return (T) map.compute(assertNotNull(key), (k, v) -> remappingFunction.apply(k, (T) v));
     }
 
@@ -232,6 +263,7 @@ public class GraphQLContext {
      */
 
     public <T> @Nullable T computeIfAbsent(Object key, Function<Object, ? extends T> mappingFunction) {
+        beforeWrite(key, executionKeys);
         return (T) map.computeIfAbsent(assertNotNull(key), assertNotNull(mappingFunction));
     }
 
@@ -248,6 +280,7 @@ public class GraphQLContext {
 
     public <T> @Nullable T computeIfPresent(Object key, BiFunction<Object, ? super T, ? extends T> remappingFunction) {
         assertNotNull(remappingFunction);
+        beforeWrite(key, executionKeys);
         return (T) map.computeIfPresent(assertNotNull(key), (k, v) -> remappingFunction.apply(k, (T) v));
     }
 
@@ -323,6 +356,7 @@ public class GraphQLContext {
     @NullUnmarked
     public static class Builder {
         private final ConcurrentMap<Object, Object> map = new ConcurrentHashMap<>();
+        private final AtomicInteger executionKeys = new AtomicInteger();
 
         public Builder put(
                 Object key1, Object value1
@@ -411,7 +445,9 @@ public class GraphQLContext {
         public Builder of(Map<?, Object> mapOfContext) {
             assertNotNull(mapOfContext);
             for (Map.Entry<?, Object> entry : mapOfContext.entrySet()) {
-                map.put(assertNotNull(entry.getKey()), assertNotNull(entry.getValue()));
+                Object key = assertNotNull(entry.getKey());
+                beforeWrite(key, executionKeys);
+                map.put(key, assertNotNull(entry.getValue()));
             }
             return this;
         }
@@ -455,13 +491,14 @@ public class GraphQLContext {
             for (int i = 0; i < kvs.length; i = i + 2) {
                 Object k = kvs[i];
                 Object v = kvs[i + 1];
+                beforeWrite(k, executionKeys);
                 map.put(assertNotNull(k), assertNotNull(v));
             }
             return this;
         }
 
         public GraphQLContext build() {
-            return new GraphQLContext(map);
+            return new GraphQLContext(this);
         }
     }
 }

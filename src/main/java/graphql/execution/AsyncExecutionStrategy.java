@@ -11,7 +11,6 @@ import graphql.execution.instrumentation.parameters.InstrumentationExecutionStra
 import graphql.introspection.Introspection;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 
 import static graphql.execution.Async.CombinedBuilder.OnCancel.DROP_PENDING;
@@ -52,11 +51,21 @@ public class AsyncExecutionStrategy extends AbstractAsyncExecutionStrategy {
         MergedSelectionSet fields = parameters.getFields();
         List<String> fieldNames = fields.getKeys();
 
-        Optional<ExecutionResult> isNotSensible = Introspection.isIntrospectionSensible(fields, executionContext);
-        if (isNotSensible.isPresent()) {
-            return CompletableFuture.completedFuture(isNotSensible.get());
+        if (!(fields instanceof PlannedSelectionSet plan) || plan.hasIntrospection()) {
+            var isNotSensible = Introspection.isIntrospectionSensible(fields, executionContext);
+            if (isNotSensible.isPresent()) {
+                return CompletableFuture.completedFuture(isNotSensible.get());
+            }
         }
 
+        if (fields instanceof PlannedSelectionSet selection && selection.canScheduleObject(executionContext)
+                && !capturePartialResults(executionContext)) {
+            return PlannedExecution.executeQuery(this, executionContext, parameters, selection);
+        }
+
+        if (fields instanceof PlannedSelectionSet) {
+            PlannedExecutionTrace.route(executionContext, "queryWithFieldInfo");
+        }
         DeferredExecutionSupport deferredExecutionSupport = createDeferredExecutionSupport(executionContext, parameters);
 
         dataLoaderDispatcherStrategy.executionStrategy(executionContext, parameters, deferredExecutionSupport.getNonDeferredFieldNames(fieldNames).size());
