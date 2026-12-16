@@ -211,6 +211,95 @@ variables: [skip:true, include:true]
     }
 
 
+    def "fields with input object arguments in a different field order are merged"() {
+        given:
+        GraphQLSchema graphQLSchema = TestUtil.schema('''
+        input Filter {
+            a: Int
+            b: Int
+        }
+        type Query {
+         pets: [Pet]
+        }
+        interface Pet {
+            name(filter: Filter): String
+        }
+        type Dog implements Pet{
+          name(filter: Filter): String
+        }
+        type Cat implements Pet{
+          name(filter: Filter): String
+        }
+        ''')
+        String query = '''
+        {
+          pets {
+            ... on Dog {
+                name(filter: {a: 1, b: 2})
+            }
+            ... on Cat {
+                name(filter: {b: 2, a: 1})
+            }
+          }
+        }
+        '''
+        assertValidQuery(graphQLSchema, query)
+
+        when:
+        def tree = NormalizedDocumentFactory.createNormalizedDocument(graphQLSchema, TestUtil.parseQuery(query))
+        def printedTree = printDocumentWithLevelInfo(tree, graphQLSchema)
+
+        then:
+        printedTree == ['-Query.pets: [Pet]',
+                        '--[Dog, Cat].name: String'
+        ]
+    }
+
+    def "fields with different input object arguments are not merged"() {
+        given:
+        GraphQLSchema graphQLSchema = TestUtil.schema('''
+        input Filter {
+            a: Int
+            b: Int
+        }
+        type Query {
+         pets: [Pet]
+        }
+        interface Pet {
+            name(filter: Filter): String
+        }
+        type Dog implements Pet{
+          name(filter: Filter): String
+        }
+        type Cat implements Pet{
+          name(filter: Filter): String
+        }
+        ''')
+        String query = '''
+        {
+          pets {
+            ... on Dog {
+                name(filter: {a: 1, b: 2})
+            }
+            ... on Cat {
+                name(filter: {b: 2, a: 3})
+            }
+          }
+        }
+        '''
+        assertValidQuery(graphQLSchema, query)
+
+        when:
+        def tree = NormalizedDocumentFactory.createNormalizedDocument(graphQLSchema, TestUtil.parseQuery(query))
+        def printedTree = printDocumentWithLevelInfo(tree, graphQLSchema)
+
+        then:
+        printedTree == ['-Query.pets: [Pet]',
+                        '--Dog.name: String',
+                        '--Cat.name: String'
+        ]
+    }
+
     private void assertValidQuery(GraphQLSchema graphQLSchema, String query, Map variables = [:]) {
         GraphQL graphQL = GraphQL.newGraphQL(graphQLSchema).build()
         def ei = ExecutionInput.newExecutionInput(query).variables(variables).build()

@@ -2272,6 +2272,97 @@ schema {
         ]
     }
 
+    def "fields with input object arguments in a different field order are merged"() {
+        given:
+        def schema = schema('''
+        input Filter {
+            a: Int
+            b: Int
+        }
+        type Query {
+         pets: [Pet]
+        }
+        interface Pet {
+            name(filter: Filter): String
+        }
+        type Dog implements Pet{
+          name(filter: Filter): String
+        }
+        type Cat implements Pet{
+          name(filter: Filter): String
+        }
+        ''')
+        def query = '''
+        {
+          pets {
+            ... on Dog {
+                name(filter: {a: 1, b: 2})
+            }
+            ... on Cat {
+                name(filter: {b: 2, a: 1})
+            }
+          }
+        }
+        '''
+        assertValidQuery(schema, query)
+        Document document = TestUtil.parseQuery(query)
+
+        when:
+        def tree = localCreateExecutableNormalizedOperationWithRawVariables(schema, document, null, RawVariables.emptyVariables())
+        def printedTree = printTreeWithLevelInfo(tree, schema)
+
+        then:
+        printedTree == ['-Query.pets: [Pet]',
+                        '--[Dog, Cat].name: String'
+        ]
+    }
+
+    def "fields with different input object arguments are not merged"() {
+        given:
+        def schema = schema('''
+        input Filter {
+            a: Int
+            b: Int
+        }
+        type Query {
+         pets: [Pet]
+        }
+        interface Pet {
+            name(filter: Filter): String
+        }
+        type Dog implements Pet{
+          name(filter: Filter): String
+        }
+        type Cat implements Pet{
+          name(filter: Filter): String
+        }
+        ''')
+        def query = '''
+        {
+          pets {
+            ... on Dog {
+                name(filter: {a: 1, b: 2})
+            }
+            ... on Cat {
+                name(filter: {b: 2, a: 3})
+            }
+          }
+        }
+        '''
+        assertValidQuery(schema, query)
+        Document document = TestUtil.parseQuery(query)
+
+        when:
+        def tree = localCreateExecutableNormalizedOperationWithRawVariables(schema, document, null, RawVariables.emptyVariables())
+        def printedTree = printTreeWithLevelInfo(tree, schema)
+
+        then:
+        printedTree == ['-Query.pets: [Pet]',
+                        '--Dog.name: String',
+                        '--Cat.name: String'
+        ]
+    }
+
     def "fields are merged together on multiple level"() {
         given:
         def schema = schema('''
