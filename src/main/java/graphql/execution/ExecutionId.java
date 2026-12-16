@@ -4,6 +4,7 @@ import graphql.Assert;
 import graphql.PublicApi;
 import graphql.util.IdGenerator;
 import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
 /**
  * This opaque identifier is used to identify a unique query execution
@@ -18,7 +19,7 @@ public class ExecutionId {
      * @return a query execution identifier
      */
     public static ExecutionId generate() {
-        return new ExecutionId(IdGenerator.uuid().toString());
+        return new ExecutionId(IdGenerator.uuid());
     }
 
     /**
@@ -32,15 +33,22 @@ public class ExecutionId {
         return new ExecutionId(id);
     }
 
-    private final String id;
+    // a string or a generated UUID
+    private final Object value;
+    // Turning a UUID into a string is only done when someone asks for it. A data race is harmless since every thread makes an equal string.
+    private @Nullable String id;
 
-    private ExecutionId(String id) {
-        Assert.assertNotNull(id, "You must provided a non null id");
-        this.id = id;
+    private ExecutionId(Object value) {
+        this.value = Assert.assertNotNull(value, "You must provided a non null id");
     }
 
     @Override
     public String toString() {
+        String id = this.id;
+        if (id == null) {
+            id = value.toString();
+            this.id = id;
+        }
         return id;
     }
 
@@ -51,11 +59,11 @@ public class ExecutionId {
 
         ExecutionId that = (ExecutionId) o;
 
-        return id.equals(that.id);
+        return toString().equals(that.toString());
     }
 
     @Override
     public int hashCode() {
-        return id.hashCode();
+        return toString().hashCode();
     }
 }

@@ -267,4 +267,12 @@ class ExecutionContextBuilderTest extends Specification {
         OperationDefinition.Operation.SUBSCRIPTION | false   | false      | true
     }
 
+    def "can be built and transformed without variables"() {
+        when:
+        def executionContext = new ExecutionContextBuilder().executionId(ExecutionId.generate()).coercedVariables(null).build()
+
+        then:
+        executionContext.coercedVariables == null
+        executionContext.transform({ it.root("root") }).root == "root"
+    }
 }

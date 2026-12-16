@@ -20,6 +20,7 @@ import graphql.execution.incremental.IncrementalCallState;
 import graphql.execution.instrumentation.Instrumentation;
 import graphql.execution.instrumentation.InstrumentationContext;
 import graphql.execution.instrumentation.InstrumentationState;
+import graphql.execution.instrumentation.SimpleInstrumentationContext;
 import graphql.execution.instrumentation.dataloader.DataLoaderDispatchingContextKeys;
 import graphql.execution.instrumentation.dataloader.ExhaustedDataLoaderDispatchStrategy;
 import graphql.execution.instrumentation.dataloader.PerLevelDataLoaderDispatchStrategy;
@@ -47,7 +48,9 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Function;
 import java.util.function.Supplier;
+import java.util.function.UnaryOperator;
 
 import static graphql.Directives.EXPERIMENTAL_DISABLE_ERROR_PROPAGATION_DIRECTIVE_DEFINITION;
 import static graphql.execution.ExecutionContextBuilder.newExecutionContextBuilder;
@@ -59,7 +62,6 @@ import static java.util.concurrent.CompletableFuture.completedFuture;
 
 @Internal
 public class Execution {
-    private final FieldCollector fieldCollector = new FieldCollector();
     private final OperationDirectivesResolver operationDirectivesResolver = new OperationDirectivesResolver();
     private final ExecutionStrategy queryStrategy;
     private final ExecutionStrategy mutationStrategy;
@@ -84,13 +86,19 @@ public class Execution {
     }
 
     public CompletableFuture<ExecutionResult> execute(Document document, GraphQLSchema graphQLSchema, ExecutionId executionId, ExecutionInput executionInput, InstrumentationState instrumentationState, EngineRunningState engineRunningState, Profiler profiler) {
-        NodeUtil.GetOperationResult getOperationResult;
+        return execute(new DocumentPlan(document, graphQLSchema), executionId, executionInput, instrumentationState, engineRunningState, profiler);
+    }
+
+    public CompletableFuture<ExecutionResult> execute(DocumentPlan documentPlan, ExecutionId executionId, ExecutionInput executionInput, InstrumentationState instrumentationState, EngineRunningState engineRunningState, Profiler profiler) {
+        Document document = documentPlan.getDocument();
+        GraphQLSchema graphQLSchema = documentPlan.getSchema();
+        OperationPlan operationPlan;
         CoercedVariables coercedVariables;
         Supplier<NormalizedVariables> normalizedVariableValues;
         try {
-            getOperationResult = NodeUtil.getOperation(document, executionInput.getOperationName());
-            coercedVariables = coerceVariableValues(graphQLSchema, executionInput, getOperationResult.operationDefinition);
-            normalizedVariableValues = normalizedVariableValues(graphQLSchema, executionInput, getOperationResult);
+            operationPlan = documentPlan.getOperation(executionInput.getOperationName());
+            coercedVariables = coerceVariableValues(graphQLSchema, executionInput, operationPlan.getOperationDefinition());
+            normalizedVariableValues = normalizedVariableValues(graphQLSchema, executionInput, operationPlan.getOperationDefinition());
         } catch (RuntimeException rte) {
             if (rte instanceof GraphQLError) {
                 return completedFuture(new ExecutionResultImpl((GraphQLError) rte));
@@ -104,7 +112,7 @@ public class Execution {
             return completedFuture(abortExecutionException.toExecutionResult());
         }
 
-        boolean propagateErrorsOnNonNullContractFailure = propagateErrorsOnNonNullContractFailure(getOperationResult.operationDefinition.getDirectives());
+        boolean propagateErrorsOnNonNullContractFailure = propagateErrorsOnNonNullContractFailure(operationPlan.getOperationDefinition().getDirectives());
 
         GraphQLContext graphQLContext = executionInput.getGraphQLContext();
         Locale locale = executionInput.getLocale();
@@ -112,8 +120,9 @@ public class Execution {
         ResponseMapFactory responseMapFactory = GraphQL.unusualConfiguration(graphQLContext)
                 .responseMapFactory().getOr(ResponseMapFactory.DEFAULT);
 
-        Supplier<Map<OperationDefinition, ImmutableList<QueryAppliedDirective>>> operationDirectives = FpKit.interThreadMemoize(() ->
-                operationDirectivesResolver.resolveDirectives(document, graphQLSchema, coercedVariables, graphQLContext, locale));
+        // the execution context memoizes this
+        Supplier<Map<OperationDefinition, ImmutableList<QueryAppliedDirective>>> operationDirectives = () ->
+                operationDirectivesResolver.resolveDirectives(document, graphQLSchema, coercedVariables, graphQLContext, locale);
 
         ExecutionContext executionContext = newExecutionContextBuilder()
                 .instrumentation(instrumentation)
@@ -127,11 +136,12 @@ public class Execution {
                 .graphQLContext(graphQLContext)
                 .localContext(executionInput.getLocalContext())
                 .root(executionInput.getRoot())
-                .fragmentsByName(getOperationResult.fragmentsByName)
+                .fragmentsByName(operationPlan.getFragmentsByName())
                 .coercedVariables(coercedVariables)
                 .normalizedVariableValues(normalizedVariableValues)
                 .document(document)
-                .operationDefinition(getOperationResult.operationDefinition)
+                .operationDefinition(operationPlan.getOperationDefinition())
+                .executionPlan(operationPlan.getExecutionPlan(coercedVariables))
                 .operationDirectives(operationDirectives)
                 .dataLoaderRegistry(executionInput.getDataLoaderRegistry())
                 .locale(locale)
@@ -143,7 +153,7 @@ public class Execution {
                 .profiler(profiler)
                 .build();
 
-        executionContext.getGraphQLContext().put(ResultNodesInfo.RESULT_NODES_INFO, executionContext.getResultNodesInfo());
+        executionContext.getGraphQLContext().putResultNodesInfo(executionContext.getResultNodesInfo());
 
         // When partial results on cancel is enabled, store the cancellation future in the context
         // so that Async.Many#await(GraphQLContext) can race against it
@@ -162,13 +172,16 @@ public class Execution {
     private static @NonNull CoercedVariables coerceVariableValues(GraphQLSchema graphQLSchema, ExecutionInput executionInput, OperationDefinition operationDefinition) {
         RawVariables inputVariables = executionInput.getRawVariables();
         List<VariableDefinition> variableDefinitions = operationDefinition.getVariableDefinitions();
+        if (variableDefinitions.isEmpty()) {
+            return CoercedVariables.emptyVariables();
+        }
         return ValuesResolver.coerceVariableValues(graphQLSchema, variableDefinitions, inputVariables, executionInput.getGraphQLContext(), executionInput.getLocale());
     }
 
-    private static @NonNull Supplier<NormalizedVariables> normalizedVariableValues(GraphQLSchema graphQLSchema, ExecutionInput executionInput, NodeUtil.GetOperationResult getOperationResult) {
+    private static @NonNull Supplier<NormalizedVariables> normalizedVariableValues(GraphQLSchema graphQLSchema, ExecutionInput executionInput, OperationDefinition operationDefinition) {
         Supplier<NormalizedVariables> normalizedVariableValues;
         RawVariables inputVariables = executionInput.getRawVariables();
-        List<VariableDefinition> variableDefinitions = getOperationResult.operationDefinition.getVariableDefinitions();
+        List<VariableDefinition> variableDefinitions = operationDefinition.getVariableDefinitions();
 
         normalizedVariableValues = FpKit.intraThreadMemoize(() ->
                 ValuesResolver.getNormalizedVariableValues(graphQLSchema,
@@ -182,7 +195,7 @@ public class Execution {
     private CompletableFuture<ExecutionResult> executeOperation(ExecutionContext executionContext, Object root, OperationDefinition operationDefinition) {
 
         GraphQLContext graphQLContext = executionContext.getGraphQLContext();
-        addExtensionsBuilderNotPresent(graphQLContext);
+        graphQLContext.addExtensionsBuilderIfAbsent();
 
         InstrumentationExecuteOperationParameters instrumentationParams = new InstrumentationExecuteOperationParameters(executionContext);
         InstrumentationContext<ExecutionResult> executeOperationCtx = nonNullCtx(instrumentation.beginExecuteOperation(instrumentationParams, executionContext.getInstrumentationState()));
@@ -204,19 +217,7 @@ public class Execution {
             throw rte;
         }
 
-        FieldCollectorParameters collectorParameters = FieldCollectorParameters.newParameters()
-                .schema(executionContext.getGraphQLSchema())
-                .objectType(operationRootType)
-                .fragments(executionContext.getFragmentsByName())
-                .variables(executionContext.getCoercedVariables().toMap())
-                .graphQLContext(graphQLContext)
-                .build();
-
-        MergedSelectionSet fields = fieldCollector.collectFields(
-                collectorParameters,
-                operationDefinition.getSelectionSet(),
-                executionContext.hasIncrementalSupport()
-        );
+        MergedSelectionSet fields = executionContext.getExecutionPlan().collectRootFields(executionContext, operationRootType, operationDefinition.getSelectionSet());
 
         ResultPath path = ResultPath.rootPath();
         ExecutionStepInfo executionStepInfo = newExecutionStepInfo().type(operationRootType).path(path).build();
@@ -237,6 +238,7 @@ public class Execution {
             ExecutionStrategy executionStrategy = executionContext.getStrategy(operation);
             DataLoaderDispatchStrategy dataLoaderDispatchStrategy = createDataLoaderDispatchStrategy(executionContext, executionStrategy);
             executionContext.setDataLoaderDispatcherStrategy(dataLoaderDispatchStrategy);
+            executionContext.getResultNodesInfo().startCountingApart();
             result = executionStrategy.execute(executionContext, parameters);
         } catch (NonNullableFieldWasNullException e) {
             // this means it was non-null types all the way from an offending non-null type
@@ -247,48 +249,66 @@ public class Execution {
             // https://spec.graphql.org/October2021/#sec-Handling-Field-Errors
             //
             result = completedFuture(new ExecutionResultImpl(null, executionContext.getErrors()));
+        } finally {
+            executionContext.getResultNodesInfo().stopCountingApart();
         }
 
         // note this happens NOW - not when the result completes
         executeOperationCtx.onDispatched();
 
         // fill out extensions if we have them
-        result = result.thenApply(er -> mergeExtensionsBuilderIfPresent(er, graphQLContext));
+        result = andThen(result, er -> mergeExtensionsBuilderIfPresent(er, graphQLContext));
 
-        result = result.whenComplete(executeOperationCtx::onCompleted);
+        if (executeOperationCtx != SimpleInstrumentationContext.<ExecutionResult>noOp()) {
+            result = result.whenComplete(executeOperationCtx::onCompleted);
+        }
+        return andThen(result, er -> incrementalSupport(executionContext, er));
+    }
 
-        return incrementalSupport(executionContext, result);
+    /**
+     * The same as {@link CompletableFuture#thenApply(Function)} but without another future if the result is there already.  A derived class,
+     * which a custom strategy can return, may do more than that.
+     */
+    private static CompletableFuture<ExecutionResult> andThen(CompletableFuture<ExecutionResult> result, UnaryOperator<ExecutionResult> next) {
+        if (!Async.isPlainValue(result)) {
+            return result.thenApply(next);
+        }
+        ExecutionResult current = result.join();
+        try {
+            ExecutionResult changed = next.apply(current);
+            return changed == current ? result : completedFuture(changed);
+        } catch (Throwable e) {
+            return CompletableFuture.failedFuture(Async.asCompletionException(e));
+        }
     }
 
     /*
      * Adds the deferred publisher if it's needed at the end of the query.  This is also a good time for the deferred code to start running
      */
-    private CompletableFuture<ExecutionResult> incrementalSupport(ExecutionContext executionContext, CompletableFuture<ExecutionResult> result) {
-        return result.thenApply(er -> {
+    private ExecutionResult incrementalSupport(ExecutionContext executionContext, ExecutionResult er) {
+        if (executionContext.hasIncrementalCalls()) {
             IncrementalCallState incrementalCallState = executionContext.getIncrementalCallState();
-            if (incrementalCallState.getIncrementalCallsDetected()) {
-                InstrumentationReactiveResultsParameters parameters = new InstrumentationReactiveResultsParameters(executionContext, InstrumentationReactiveResultsParameters.ResultType.DEFER);
-                InstrumentationContext<Void> ctx = nonNullCtx(executionContext.getInstrumentation().beginReactiveResults(parameters, executionContext.getInstrumentationState()));
+            InstrumentationReactiveResultsParameters parameters = new InstrumentationReactiveResultsParameters(executionContext, InstrumentationReactiveResultsParameters.ResultType.DEFER);
+            InstrumentationContext<Void> ctx = nonNullCtx(executionContext.getInstrumentation().beginReactiveResults(parameters, executionContext.getInstrumentationState()));
 
-                // we start the rest of the query now to maximize throughput.  We have the initial important results,
-                // and now we can start the rest of the calls as early as possible (even before someone subscribes)
-                Publisher<DelayedIncrementalPartialResult> publisher = incrementalCallState.startDeferredCalls();
-                ctx.onDispatched();
+            // we start the rest of the query now to maximize throughput.  We have the initial important results,
+            // and now we can start the rest of the calls as early as possible (even before someone subscribes)
+            Publisher<DelayedIncrementalPartialResult> publisher = incrementalCallState.startDeferredCalls();
+            ctx.onDispatched();
 
-                //
-                // wrap this Publisher into one that can call us back when the publishing is done either in error or successful
-                publisher = ReactiveSupport.whenPublisherFinishes(publisher, throwable -> ctx.onCompleted(null, throwable));
+            //
+            // wrap this Publisher into one that can call us back when the publishing is done either in error or successful
+            publisher = ReactiveSupport.whenPublisherFinishes(publisher, throwable -> ctx.onCompleted(null, throwable));
 
-                return IncrementalExecutionResultImpl.fromExecutionResult(er)
-                        // "hasNext" can, in theory, be "false" when all the incremental items are delivered in the
-                        // first response payload. However, the current implementation will never result in this.
-                        // The behaviour might change if we decide to make optimizations in the future.
-                        .hasNext(true)
-                        .incrementalItemPublisher(publisher)
-                        .build();
-            }
-            return er;
-        });
+            return IncrementalExecutionResultImpl.fromExecutionResult(er)
+                    // "hasNext" can, in theory, be "false" when all the incremental items are delivered in the
+                    // first response payload. However, the current implementation will never result in this.
+                    // The behaviour might change if we decide to make optimizations in the future.
+                    .hasNext(true)
+                    .incrementalItemPublisher(publisher)
+                    .build();
+        }
+        return er;
     }
 
     private DataLoaderDispatchStrategy createDataLoaderDispatchStrategy(ExecutionContext executionContext, ExecutionStrategy executionStrategy) {
@@ -305,14 +325,10 @@ public class Execution {
     }
 
 
-    private void addExtensionsBuilderNotPresent(GraphQLContext graphQLContext) {
-        Object builder = graphQLContext.get(ExtensionsBuilder.class);
-        if (builder == null) {
-            graphQLContext.put(ExtensionsBuilder.class, ExtensionsBuilder.newExtensionsBuilder());
-        }
-    }
-
     private ExecutionResult mergeExtensionsBuilderIfPresent(ExecutionResult executionResult, GraphQLContext graphQLContext) {
+        if (graphQLContext.hasUnusedExtensionsBuilder() && executionResult.getExtensions() == null) {
+            return executionResult;
+        }
         Object builder = graphQLContext.get(ExtensionsBuilder.class);
         if (builder instanceof ExtensionsBuilder) {
             ExtensionsBuilder extensionsBuilder = (ExtensionsBuilder) builder;

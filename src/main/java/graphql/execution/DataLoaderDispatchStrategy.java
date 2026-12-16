@@ -5,6 +5,8 @@ import graphql.execution.incremental.AlternativeCallContext;
 import graphql.schema.DataFetcher;
 import graphql.schema.DataFetchingEnvironment;
 
+import org.jspecify.annotations.Nullable;
+
 import java.util.List;
 import java.util.function.Supplier;
 
@@ -82,6 +84,32 @@ public interface DataLoaderDispatchStrategy {
     }
 
     default void stopComplete(ExecutionStrategyParameters parameters) {
+
+    }
+
+    // The same callbacks for an engine that keeps no ExecutionStrategyParameters. Per field and object, the only things that matter are the
+    // level and the alternative call context, which is present for deferred fields and subscription events.
+
+    default void executeObject(int level, @Nullable AlternativeCallContext alternativeCallContext) {
+
+    }
+
+    /**
+     * All fields of an object have been fetched and completed, whether successfully or not
+     */
+    default void executeObjectOnFieldValuesDone(int level, @Nullable AlternativeCallContext alternativeCallContext) {
+
+    }
+
+    default void fieldFetched(int level, @Nullable AlternativeCallContext alternativeCallContext) {
+
+    }
+
+    default void startComplete(@Nullable AlternativeCallContext alternativeCallContext) {
+
+    }
+
+    default void stopComplete(@Nullable AlternativeCallContext alternativeCallContext) {
 
     }
 }

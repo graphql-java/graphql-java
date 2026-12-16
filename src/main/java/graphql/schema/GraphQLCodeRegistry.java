@@ -6,6 +6,7 @@ import graphql.PublicApi;
 import graphql.schema.visibility.GraphqlFieldVisibility;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.NullUnmarked;
+import org.jspecify.annotations.Nullable;
 
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -115,6 +116,30 @@ public class GraphQLCodeRegistry {
      */
     @SuppressWarnings("deprecation")
     public DataFetcher<?> getDataFetcher(String parentTypeName, String fieldName, GraphQLFieldDefinition fieldDefinition) {
+        return resolveDataFetcher(findDataFetcherFactory(parentTypeName, fieldName), fieldDefinition);
+    }
+
+    /**
+     * Returns the data fetcher of a field if it is certain that {@link #getDataFetcher(String, String, GraphQLFieldDefinition)} will
+     * return that same data fetcher every time, which allows the engine to look it up once.  A field whose {@link DataFetcherFactory} is
+     * supplied by the user has to be asked on every fetch, and then this returns null.
+     *
+     * @param parentTypeName  the name of the parent object type
+     * @param fieldName       the name of the field
+     * @param fieldDefinition the field definition
+     *
+     * @return the constant data fetcher for this field or null if the data fetcher has to be looked up on each fetch
+     */
+    @Internal
+    public @Nullable DataFetcher<?> getConstantDataFetcher(String parentTypeName, String fieldName, GraphQLFieldDefinition fieldDefinition) {
+        DataFetcherFactory<?> dataFetcherFactory = findDataFetcherFactory(parentTypeName, fieldName);
+        if (dataFetcherFactory instanceof ConstantDataFetcherFactory) {
+            return ((ConstantDataFetcherFactory<?>) dataFetcherFactory).getDataFetcher();
+        }
+        return null;
+    }
+
+    private DataFetcherFactory<?> findDataFetcherFactory(String parentTypeName, String fieldName) {
         DataFetcherFactory<?> dataFetcherFactory = systemDataFetcherMap.get(fieldName);
         if (dataFetcherFactory == null) {
             Map<String, DataFetcherFactory<?>> byField = dataFetcherByNames.get(parentTypeName);
@@ -125,7 +150,7 @@ public class GraphQLCodeRegistry {
                 dataFetcherFactory = defaultDataFetcherFactory;
             }
         }
-        return resolveDataFetcher(dataFetcherFactory, fieldDefinition);
+        return dataFetcherFactory;
     }
 
     @SuppressWarnings("deprecation")

@@ -21,9 +21,9 @@ public class ValidationContext {
     private final GraphQLSchema schema;
     private final Document document;
 
-    private final Map<String, FragmentDefinition> fragmentDefinitionMap = new LinkedHashMap<>();
+    private @Nullable Map<String, FragmentDefinition> fragmentDefinitionMap;
     private final I18n i18n;
-    private final GraphQLContext graphQLContext;
+    private @Nullable GraphQLContext graphQLContext;
     private final QueryComplexityLimits queryComplexityLimits;
 
     public ValidationContext(GraphQLSchema schema, Document document, I18n i18n) {
@@ -38,12 +38,12 @@ public class ValidationContext {
         this.schema = schema;
         this.document = document;
         this.i18n = i18n;
-        this.graphQLContext = graphQLContext != null ? graphQLContext : GraphQLContext.newContext().of(Locale.class, i18n.getLocale()).build();
+        this.graphQLContext = graphQLContext;
         this.queryComplexityLimits = limits != null ? limits : QueryComplexityLimits.getDefaultLimits();
-        buildFragmentMap();
     }
 
-    private void buildFragmentMap() {
+    private Map<String, FragmentDefinition> buildFragmentMap() {
+        Map<String, FragmentDefinition> fragmentDefinitionMap = new LinkedHashMap<>();
         for (Definition<?> definition : document.getDefinitions()) {
             if (!(definition instanceof FragmentDefinition)) {
                 continue;
@@ -51,6 +51,7 @@ public class ValidationContext {
             FragmentDefinition fragmentDefinition = (FragmentDefinition) definition;
             fragmentDefinitionMap.put(fragmentDefinition.getName(), fragmentDefinition);
         }
+        return fragmentDefinitionMap;
     }
 
     public GraphQLSchema getSchema() {
@@ -62,6 +63,9 @@ public class ValidationContext {
     }
 
     public @Nullable FragmentDefinition getFragment(String name) {
+        if (fragmentDefinitionMap == null) {
+            fragmentDefinitionMap = buildFragmentMap();
+        }
         return fragmentDefinitionMap.get(name);
     }
 
@@ -70,6 +74,9 @@ public class ValidationContext {
     }
 
     public GraphQLContext getGraphQLContext() {
+        if (graphQLContext == null) {
+            graphQLContext = GraphQLContext.newContext().of(Locale.class, i18n.getLocale()).build();
+        }
         return graphQLContext;
     }
 

@@ -1,5 +1,7 @@
 package graphql
 
+import graphql.execution.ResultNodesInfo
+import graphql.extensions.ExtensionsBuilder
 import graphql.schema.DataFetcher
 import graphql.schema.DataFetchingEnvironment
 import spock.lang.Specification
@@ -291,5 +293,106 @@ class GraphQLContextTest extends Specification {
         !context.getBoolean("notABool")
         !context.getBoolean("missing")
         context.getBoolean("missing", true)
+    }
+
+    def "knows which settings of the engine it may have, however they get there"() {
+        given:
+        def builder = GraphQLContext.newContext()
+        def context = builder.build()
+        def limit = ResultNodesInfo.MAX_RESULT_NODES
+
+        expect:
+        !context.put("other", 1).mayHave(EngineKeys.MAX_RESULT_NODES)
+
+        when:
+        add(context, builder, limit)
+
+        then:
+        context.mayHave(EngineKeys.MAX_RESULT_NODES)
+        !context.mayHave(EngineKeys.CONDITIONAL_NODE_DECISION | EngineKeys.INPUT_INTERCEPTOR | EngineKeys.INCREMENTAL_SUPPORT)
+        context.get(limit) == 7
+
+        where:
+        add << [
+                { target, itsBuilder, key -> target.put(key, 7) },
+                { target, itsBuilder, key -> target.putAll([(key): 7]) },
+                { target, itsBuilder, key -> target.putAll(GraphQLContext.newContext().of(key, 7)) },
+                { target, itsBuilder, key -> target.compute(key, { k, v -> 7 }) },
+                { target, itsBuilder, key -> target.computeIfAbsent(key, { k -> 7 }) },
+                // a builder keeps sharing the values with the context it has built
+                { target, itsBuilder, key -> itsBuilder.put(key, 7) },
+                { target, itsBuilder, key -> itsBuilder.of("a", 1, key, 7) },
+                { target, itsBuilder, key -> itsBuilder.of([(key): 7]) },
+        ]
+    }
+
+    def "what the engine puts into the context is there however somebody looks: #look"() {
+        given:
+        def nodesInfo = new ResultNodesInfo()
+        def builder = GraphQLContext.newContext().of("user", 1)
+        def context = builder.build()
+
+        when:
+        context.putResultNodesInfo(nodesInfo)
+        context.addExtensionsBuilderIfAbsent()
+
+        then:
+        context.get("user") == 1
+        context.hasUnusedExtensionsBuilder()
+
+        when:
+        def seen = look(context, builder)
+
+        then:
+        seen
+        context.get(ResultNodesInfo.RESULT_NODES_INFO).is(nodesInfo)
+        context.get(ExtensionsBuilder).is(context.get(ExtensionsBuilder))
+        !context.hasUnusedExtensionsBuilder()
+
+        where:
+        look << [
+                { target, itsBuilder -> target.get(ExtensionsBuilder) instanceof ExtensionsBuilder },
+                { target, itsBuilder -> target.getOrDefault(ResultNodesInfo.RESULT_NODES_INFO, null) != null },
+                { target, itsBuilder -> target.getOrEmpty(ExtensionsBuilder).isPresent() },
+                { target, itsBuilder -> target.hasKey(ResultNodesInfo.RESULT_NODES_INFO) },
+                { target, itsBuilder -> target.stream().count() == 3 },
+                { target, itsBuilder -> target.toString().contains(ResultNodesInfo.RESULT_NODES_INFO) },
+                { target, itsBuilder -> target != GraphQLContext.newContext().of("user", 1).build() },
+                { target, itsBuilder -> target.computeIfAbsent(ExtensionsBuilder, { k -> null }) != null },
+                { target, itsBuilder -> target.computeIfPresent(ExtensionsBuilder, { k, v -> v }) != null },
+                { target, itsBuilder -> GraphQLContext.newContext().of(target).build().stream().count() == 3 },
+                { target, itsBuilder -> itsBuilder.get(ExtensionsBuilder) != null },
+        ]
+    }
+
+    def "the engine respects what others do with its entries"() {
+        given:
+        def context = GraphQLContext.getDefault()
+        def own = ExtensionsBuilder.newExtensionsBuilder()
+
+        when:
+        context.addExtensionsBuilderIfAbsent()
+        context.put(ExtensionsBuilder, own)
+        context.addExtensionsBuilderIfAbsent()
+
+        then:
+        context.get(ExtensionsBuilder).is(own)
+
+        when:
+        context.delete(ExtensionsBuilder)
+
+        then:
+        !context.hasKey(ExtensionsBuilder)
+
+        when: "a context is used for another request"
+        def nodesInfo = new ResultNodesInfo()
+        context.putResultNodesInfo(new ResultNodesInfo())
+        context.hasKey(ResultNodesInfo.RESULT_NODES_INFO)
+        context.putResultNodesInfo(nodesInfo)
+        context.addExtensionsBuilderIfAbsent()
+
+        then:
+        context.get(ResultNodesInfo.RESULT_NODES_INFO).is(nodesInfo)
+        context.hasKey(ExtensionsBuilder)
     }
 }

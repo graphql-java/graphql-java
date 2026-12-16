@@ -190,13 +190,22 @@ public class ExhaustedDataLoaderDispatchStrategy implements DataLoaderDispatchSt
 
     @Override
     public void startComplete(ExecutionStrategyParameters parameters) {
-        getCallStack(parameters).incrementObjectRunningCount();
+        startComplete(parameters.getAlternativeCallContext());
+    }
+
+    @Override
+    public void startComplete(@Nullable AlternativeCallContext alternativeCallContext) {
+        getCallStack(alternativeCallContext).incrementObjectRunningCount();
     }
 
     @Override
     public void stopComplete(ExecutionStrategyParameters parameters) {
-        CallStack callStack = getCallStack(parameters);
-        decrementObjectRunningAndMaybeDispatch(callStack);
+        stopComplete(parameters.getAlternativeCallContext());
+    }
+
+    @Override
+    public void stopComplete(@Nullable AlternativeCallContext alternativeCallContext) {
+        decrementObjectRunningAndMaybeDispatch(getCallStack(alternativeCallContext));
     }
 
     private CallStack getCallStack(ExecutionStrategyParameters parameters) {

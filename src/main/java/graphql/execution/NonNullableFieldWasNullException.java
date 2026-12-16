@@ -40,6 +40,31 @@ public class NonNullableFieldWasNullException extends RuntimeException {
     }
 
 
+    private NonNullableFieldWasNullException(ExecutionStepInfo executionStepInfo, NonNullableFieldWasNullException previousException, boolean writableStackTrace) {
+        super(null, previousException, false, writableStackTrace);
+        this.executionStepInfo = executionStepInfo;
+        this.path = executionStepInfo.getPath();
+    }
+
+    /**
+     * Makes an exception for use as a signal inside the engine, which does not need to know where in the engine it was made.
+     *
+     * @param executionStepInfo the place that was null
+     * @param previousException the exception for a place below it that made this one null, if there is one
+     *
+     * @return an exception without a stack trace
+     */
+    static NonNullableFieldWasNullException signal(ExecutionStepInfo executionStepInfo, NonNullableFieldWasNullException previousException) {
+        return new NonNullableFieldWasNullException(executionStepInfo, previousException, false);
+    }
+
+    @Override
+    public String getMessage() {
+        // a signal is seldom asked for its message, and the message takes longer to make than the signal
+        String message = super.getMessage();
+        return message != null ? message : mkMessage(executionStepInfo, path);
+    }
+
     private static String mkMessage(ExecutionStepInfo executionStepInfo, ResultPath path) {
         GraphQLType unwrappedTyped = executionStepInfo.getUnwrappedNonNullType();
         if (executionStepInfo.hasParent()) {

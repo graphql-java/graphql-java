@@ -6,6 +6,7 @@ import graphql.language.Document;
 import graphql.parser.Parser;
 import graphql.schema.GraphQLSchema;
 import graphql.schema.idl.SchemaGenerator;
+import graphql.validation.QueryComplexityLimits;
 import graphql.validation.Validator;
 import org.openjdk.jmh.annotations.Benchmark;
 import org.openjdk.jmh.annotations.BenchmarkMode;
@@ -50,6 +51,8 @@ public class ValidatorBenchmark {
 
         @Setup
         public void setup() {
+            // these documents exceed the default limits, which are not what is measured here
+            QueryComplexityLimits.setDefaultLimits(QueryComplexityLimits.DEFAULT.transform(limits -> limits.maxMergedFieldCount(1_000_000_000).maxFieldOccurrences(1_000_000_000).maxDepth(1_000)));
             largeSchema1 = load("large-schema-1.graphqls", "large-schema-1-query.graphql");
             largeSchema4 = load("large-schema-4.graphqls", "large-schema-4-query.graphql");
             manyFragments = load("many-fragments.graphqls", "many-fragments-query.graphql");

@@ -10,9 +10,11 @@ import graphql.GraphQLError;
 import graphql.Internal;
 import graphql.Profiler;
 import graphql.PublicApi;
+import graphql.collect.ImmutableMapWithNullValues;
 import graphql.execution.directives.OperationDirectivesResolver;
 import graphql.execution.directives.QueryAppliedDirective;
 import graphql.execution.incremental.IncrementalCallState;
+import graphql.execution.instrumentation.FieldCallbacks;
 import graphql.execution.instrumentation.Instrumentation;
 import graphql.execution.instrumentation.InstrumentationState;
 import graphql.language.Document;
@@ -32,6 +34,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicReferenceFieldUpdater;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
@@ -59,29 +63,35 @@ public class ExecutionContext {
     private final GraphQLContext graphQLContext;
     private final @Nullable Object localContext;
     private final Instrumentation instrumentation;
-    // errors and errorPaths are guarded by errorsLock
-    private final List<GraphQLError> errors = new ArrayList<>();
-    private final LockKit.ReentrantLock errorsLock = new LockKit.ReentrantLock();
-    private final Set<ResultPath> errorPaths = new HashSet<>();
     private final DataLoaderRegistry dataLoaderRegistry;
     private final Locale locale;
-    private final IncrementalCallState incrementalCallState = new IncrementalCallState();
     private final ValueUnboxer valueUnboxer;
     private final ResponseMapFactory responseMapFactory;
 
     private final ExecutionInput executionInput;
-    private final Supplier<ExecutableNormalizedOperation> queryTree;
     private final boolean propagateErrorsOnNonNullContractFailure;
 
-    // this is modified after creation so it needs to be volatile to ensure visibility across Threads
-    private volatile DataLoaderDispatchStrategy dataLoaderDispatcherStrategy = DataLoaderDispatchStrategy.NO_OP;
+    // this is modified after creation so it needs to be volatile to ensure visibility across Threads, but nobody waits for it to change
+    private static final AtomicReferenceFieldUpdater<ExecutionContext, DataLoaderDispatchStrategy> DISPATCHER_STRATEGY =
+            AtomicReferenceFieldUpdater.newUpdater(ExecutionContext.class, DataLoaderDispatchStrategy.class, "dataLoaderDispatcherStrategy");
+    private volatile DataLoaderDispatchStrategy dataLoaderDispatcherStrategy;
 
     private final ResultNodesInfo resultNodesInfo = new ResultNodesInfo();
     private final EngineRunningState engineRunningState;
 
     private final Supplier<Map<OperationDefinition, ImmutableList<QueryAppliedDirective>>> allOperationsDirectives;
-    private final Supplier<Map<String, ImmutableList<QueryAppliedDirective>>> operationDirectives;
     private final Profiler profiler;
+    private final ExecutionPlan executionPlan;
+    private final int fieldCallbacks;
+
+    // Most requests need none of these, so they are made when somebody asks for them, by one thread while it holds the monitor of this object.
+    // Making them does not block.
+    private volatile @Nullable Errors errors;
+    private volatile @Nullable Map<PlannedField, ImmutableMapWithNullValues<String, @Nullable Object>> argumentValues;
+    private volatile @Nullable IncrementalCallState incrementalCallState;
+    private volatile @Nullable Supplier<ExecutableNormalizedOperation> queryTree;
+    private volatile @Nullable Supplier<Map<OperationDefinition, ImmutableList<QueryAppliedDirective>>> memoizedAllOperationsDirectives;
+    private volatile @Nullable Supplier<Map<String, ImmutableList<QueryAppliedDirective>>> operationDirectives;
 
     ExecutionContext(ExecutionContextBuilder builder) {
         this.graphQLSchema = builder.graphQLSchema;
@@ -103,17 +113,22 @@ public class ExecutionContext {
         this.locale = builder.locale;
         this.valueUnboxer = builder.valueUnboxer;
         this.responseMapFactory = builder.responseMapFactory;
-        this.errors.addAll(builder.errors);
+        if (!builder.errors.isEmpty()) {
+            this.errors = new Errors(builder.errors);
+        }
         this.localContext = builder.localContext;
         this.executionInput = builder.executionInput;
         this.dataLoaderDispatcherStrategy = builder.dataLoaderDispatcherStrategy;
         this.propagateErrorsOnNonNullContractFailure = builder.propagateErrorsOnNonNullContractFailure;
         this.engineRunningState = builder.engineRunningState;
         this.profiler = builder.profiler;
-        // lazy loading for performance
-        this.queryTree = mkExecutableNormalizedOperation();
+        // a context that is not made to execute anything may have been given no variables
+        CoercedVariables planVariables = coercedVariables != null ? coercedVariables : CoercedVariables.emptyVariables();
+        this.executionPlan = builder.executionPlan != null && builder.executionPlan.isFor(graphQLSchema, operationDefinition, fragmentsByName, planVariables)
+                ? builder.executionPlan
+                : new ExecutionPlan(graphQLSchema, operationDefinition, fragmentsByName, planVariables.toMap(), null);
+        this.fieldCallbacks = instrumentation == null ? FieldCallbacks.ALL : FieldCallbacks.implementedBy(instrumentation);
         this.allOperationsDirectives = builder.allOperationsDirectives;
-        this.operationDirectives = mkOpDirectives(builder.allOperationsDirectives);
     }
 
     private Supplier<ExecutableNormalizedOperation> mkExecutableNormalizedOperation() {
@@ -123,9 +138,9 @@ public class ExecutionContext {
         });
     }
 
-    private Supplier<Map<String, ImmutableList<QueryAppliedDirective>>> mkOpDirectives(Supplier<Map<OperationDefinition, ImmutableList<QueryAppliedDirective>>> allOperationsDirectives) {
+    private Supplier<Map<String, ImmutableList<QueryAppliedDirective>>> mkOpDirectives() {
         return FpKit.interThreadMemoize(() -> {
-            List<QueryAppliedDirective> list = allOperationsDirectives.get().getOrDefault(operationDefinition, ImmutableList.of());
+            List<QueryAppliedDirective> list = getAllOperationDirectives().getOrDefault(operationDefinition, ImmutableList.of());
             return OperationDirectivesResolver.toAppliedDirectivesByName(list);
         });
     }
@@ -166,7 +181,16 @@ public class ExecutionContext {
      * @return the map of {@link QueryAppliedDirective}s by name that were on this executing operation
      */
     public Map<String, ImmutableList<QueryAppliedDirective>> getOperationDirectives() {
-        return operationDirectives.get();
+        Supplier<Map<String, ImmutableList<QueryAppliedDirective>>> directives = operationDirectives;
+        if (directives == null) {
+            synchronized (this) {
+                directives = operationDirectives;
+                if (directives == null) {
+                    operationDirectives = directives = mkOpDirectives();
+                }
+            }
+        }
+        return directives.get();
     }
 
     /**
@@ -174,7 +198,43 @@ public class ExecutionContext {
      * {@link OperationDefinition}s that are not currently executing.
      */
     public Map<OperationDefinition, ImmutableList<QueryAppliedDirective>> getAllOperationDirectives() {
-        return allOperationsDirectives.get();
+        Supplier<Map<OperationDefinition, ImmutableList<QueryAppliedDirective>>> directives = memoizedAllOperationsDirectives;
+        if (directives == null) {
+            synchronized (this) {
+                directives = memoizedAllOperationsDirectives;
+                if (directives == null) {
+                    memoizedAllOperationsDirectives = directives = FpKit.interThreadMemoize(allOperationsDirectives);
+                }
+            }
+        }
+        return directives.get();
+    }
+
+    /**
+     * Coerces the arguments of a field once per request.  Each field that is used has an entry, so this costs nothing for the rest of a document.
+     *
+     * @param field     the field
+     * @param arguments its arguments, which must {@link PreparedArguments#dependOnlyOnVariables(GraphQLContext)}
+     *
+     * @return the argument values
+     */
+    ImmutableMapWithNullValues<String, @Nullable Object> getArgumentValues(PlannedField field, PreparedArguments arguments) {
+        Map<PlannedField, ImmutableMapWithNullValues<String, @Nullable Object>> known = argumentValues;
+        if (known == null) {
+            synchronized (this) {
+                known = argumentValues;
+                if (known == null) {
+                    argumentValues = known = new ConcurrentHashMap<>();
+                }
+            }
+        }
+        ImmutableMapWithNullValues<String, @Nullable Object> values = known.get(field);
+        if (values == null) {
+            // the values are immutable, so when several threads do this at once then at worst something is coerced again
+            values = arguments.getValues(coercedVariables, graphQLContext, locale);
+            known.put(field, values);
+        }
+        return values;
     }
 
     public CoercedVariables getCoercedVariables() {
@@ -278,17 +338,7 @@ public class ExecutionContext {
      * @param fieldPath the field path to put it under
      */
     public void addError(GraphQLError error, ResultPath fieldPath) {
-        errorsLock.runLocked(() -> {
-            //
-            // see https://spec.graphql.org/October2021/#sec-Handling-Field-Errors about how per
-            // field errors should be handled - ie only once per field if it's already there for nullability
-            // but unclear if it's not that error path
-            //
-            if (!errorPaths.add(fieldPath)) {
-                return;
-            }
-            this.errors.add(error);
-        });
+        errorsToAddTo().add(error, fieldPath);
     }
 
     /**
@@ -298,16 +348,7 @@ public class ExecutionContext {
      * @param error the error to add
      */
     public void addError(GraphQLError error) {
-        errorsLock.runLocked(() -> {
-            // see https://github.com/graphql-java/graphql-java/issues/888 on how the spec is unclear
-            // on how exactly multiple errors should be handled - ie only once per field or not outside the nullability
-            // aspect.
-            if (error.getPath() != null) {
-                ResultPath path = ResultPath.fromList(error.getPath());
-                this.errorPaths.add(path);
-            }
-            this.errors.add(error);
-        });
+        errorsToAddTo().add(error);
     }
 
     /**
@@ -320,21 +361,20 @@ public class ExecutionContext {
         if (errors.isEmpty()) {
             return;
         }
-        // we are locked because we set two fields at once
-        errorsLock.runLocked(() -> {
-            Set<ResultPath> newErrorPaths = new HashSet<>();
-            for (GraphQLError error : errors) {
-                // see https://github.com/graphql-java/graphql-java/issues/888 on how the spec is unclear
-                // on how exactly multiple errors should be handled - ie only once per field or not outside the nullability
-                // aspect.
-                if (error.getPath() != null) {
-                    ResultPath path = ResultPath.fromList(error.getPath());
-                    newErrorPaths.add(path);
+        errorsToAddTo().addAll(errors);
+    }
+
+    private Errors errorsToAddTo() {
+        Errors errors = this.errors;
+        if (errors == null) {
+            synchronized (this) {
+                errors = this.errors;
+                if (errors == null) {
+                    this.errors = errors = new Errors(ImmutableList.of());
                 }
             }
-            this.errorPaths.addAll(newErrorPaths);
-            this.errors.addAll(errors);
-        });
+        }
+        return errors;
     }
 
     @Internal
@@ -346,7 +386,8 @@ public class ExecutionContext {
      * @return the total list of errors for this execution context
      */
     public List<GraphQLError> getErrors() {
-        return errorsLock.callLocked(() -> ImmutableList.copyOf(errors));
+        Errors errors = this.errors;
+        return errors == null ? ImmutableList.of() : errors.toList();
     }
 
     public ExecutionStrategy getQueryStrategy() {
@@ -362,7 +403,25 @@ public class ExecutionContext {
     }
 
     public IncrementalCallState getIncrementalCallState() {
-        return incrementalCallState;
+        IncrementalCallState state = incrementalCallState;
+        if (state == null) {
+            synchronized (this) {
+                state = incrementalCallState;
+                if (state == null) {
+                    incrementalCallState = state = new IncrementalCallState();
+                }
+            }
+        }
+        return state;
+    }
+
+    /**
+     * @return true if there are deferred calls, without making the state for them
+     */
+    @Internal
+    boolean hasIncrementalCalls() {
+        IncrementalCallState state = incrementalCallState;
+        return state != null && state.getIncrementalCallsDetected();
     }
 
     public ExecutionStrategy getStrategy(OperationDefinition.Operation operation) {
@@ -376,12 +435,21 @@ public class ExecutionContext {
     }
 
     public Supplier<ExecutableNormalizedOperation> getNormalizedQueryTree() {
+        Supplier<ExecutableNormalizedOperation> queryTree = this.queryTree;
+        if (queryTree == null) {
+            synchronized (this) {
+                queryTree = this.queryTree;
+                if (queryTree == null) {
+                    this.queryTree = queryTree = mkExecutableNormalizedOperation();
+                }
+            }
+        }
         return queryTree;
     }
 
     @Internal
     public void setDataLoaderDispatcherStrategy(DataLoaderDispatchStrategy dataLoaderDispatcherStrategy) {
-        this.dataLoaderDispatcherStrategy = dataLoaderDispatcherStrategy;
+        DISPATCHER_STRATEGY.lazySet(this, dataLoaderDispatcherStrategy);
     }
 
     @Internal
@@ -430,8 +498,81 @@ public class ExecutionContext {
         return profiler;
     }
 
+    /**
+     * @param callbacks some of the constants in {@link FieldCallbacks}
+     *
+     * @return false if the instrumentation of this request ignores all of these, so there is no need to call it
+     */
+    @Internal
+    boolean isObserved(int callbacks) {
+        return (fieldCallbacks & callbacks) != 0;
+    }
+
+    @Internal
+    ExecutionPlan getExecutionPlan() {
+        return executionPlan;
+    }
+
     @Internal
     void throwIfCancelled() throws AbortExecutionException {
         engineRunningState.throwIfCancelled();
+    }
+
+    /**
+     * The errors of a request that has any.
+     */
+    private static final class Errors {
+        // both are guarded by the lock
+        private final List<GraphQLError> errors;
+        private final Set<ResultPath> paths = new HashSet<>();
+        private final LockKit.ReentrantLock lock = new LockKit.ReentrantLock();
+
+        Errors(List<GraphQLError> errors) {
+            this.errors = new ArrayList<>(errors);
+        }
+
+        void add(GraphQLError error, ResultPath fieldPath) {
+            lock.runLocked(() -> {
+                //
+                // see https://spec.graphql.org/October2021/#sec-Handling-Field-Errors about how per
+                // field errors should be handled - ie only once per field if it's already there for nullability
+                // but unclear if it's not that error path
+                //
+                if (paths.add(fieldPath)) {
+                    errors.add(error);
+                }
+            });
+        }
+
+        void add(GraphQLError error) {
+            lock.runLocked(() -> {
+                // see https://github.com/graphql-java/graphql-java/issues/888 on how the spec is unclear
+                // on how exactly multiple errors should be handled - ie only once per field or not outside the nullability
+                // aspect.
+                if (error.getPath() != null) {
+                    paths.add(ResultPath.fromList(error.getPath()));
+                }
+                errors.add(error);
+            });
+        }
+
+        void addAll(List<GraphQLError> newErrors) {
+            // we are locked because we set two fields at once
+            lock.runLocked(() -> {
+                Set<ResultPath> newPaths = new HashSet<>();
+                for (GraphQLError error : newErrors) {
+                    // see add()
+                    if (error.getPath() != null) {
+                        newPaths.add(ResultPath.fromList(error.getPath()));
+                    }
+                }
+                paths.addAll(newPaths);
+                errors.addAll(newErrors);
+            });
+        }
+
+        List<GraphQLError> toList() {
+            return lock.callLocked(() -> ImmutableList.copyOf(errors));
+        }
     }
 }

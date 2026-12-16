@@ -33,24 +33,35 @@ public class I18n {
         }
     }
 
-    private final ResourceBundle resourceBundle;
+    private final BundleType bundleType;
+    /**
+     * Loaded when the first message is needed, since most requests never need one. Bundles are cached by the JDK, so it does
+     * not matter if threads load it twice.
+     */
+    private volatile ResourceBundle resourceBundle;
     private final Locale locale;
 
     @VisibleForTesting
     protected I18n(BundleType bundleType, Locale locale) {
         assertNotNull(bundleType);
         assertNotNull(locale);
+        this.bundleType = bundleType;
         this.locale = locale;
-        // load the resource bundle with this classes class loader - to help avoid confusion in complicated worlds
-        // like OSGI
-        this.resourceBundle = ResourceBundle.getBundle(bundleType.baseName, locale, I18n.class.getClassLoader());    }
+    }
 
     public Locale getLocale() {
         return locale;
     }
 
     public ResourceBundle getResourceBundle() {
-        return resourceBundle;
+        ResourceBundle bundle = resourceBundle;
+        if (bundle == null) {
+            // load the resource bundle with this classes class loader - to help avoid confusion in complicated worlds
+            // like OSGI
+            bundle = ResourceBundle.getBundle(bundleType.baseName, locale, I18n.class.getClassLoader());
+            resourceBundle = bundle;
+        }
+        return bundle;
     }
 
     public static I18n i18n(BundleType bundleType, Locale locale) {
@@ -85,7 +96,7 @@ public class I18n {
     private String msgImpl(String msgKey, Object[] msgArgs) {
         String msgPattern = null;
         try {
-            msgPattern = resourceBundle.getString(msgKey);
+            msgPattern = getResourceBundle().getString(msgKey);
         } catch (MissingResourceException e) {
             assertShouldNeverHappen("There must be a resource bundle key called %s", msgKey);
         }

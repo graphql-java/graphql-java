@@ -270,13 +270,15 @@ public class ResultPath {
         if (parent == null) {
             return ImmutableKit.emptyList();
         }
-        LinkedList<Object> list = new LinkedList<>();
-        ResultPath p = this;
-        while (p.segment != null) {
-            list.addFirst(p.segment);
-            p = assertNotNull(p.parent, "non-root ResultPath must have a non-null parent");
+        int size = 0;
+        for (ResultPath p = this; p.segment != null; p = assertNotNull(p.parent, "non-root ResultPath must have a non-null parent")) {
+            size++;
         }
-        return ImmutableList.copyOf(list);
+        Object[] segments = new Object[size];
+        for (ResultPath p = this; p.segment != null; p = assertNotNull(p.parent, "non-root ResultPath must have a non-null parent")) {
+            segments[--size] = p.segment;
+        }
+        return ImmutableList.copyOf(segments);
     }
 
     /**

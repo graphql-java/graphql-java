@@ -7,6 +7,8 @@ import graphql.execution.UnknownOperationException;
 import graphql.util.FpKit;
 import graphql.util.NodeLocation;
 
+import java.io.IOException;
+import java.io.ObjectOutputStream;
 import java.io.Serializable;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -111,16 +113,34 @@ public class NodeUtil {
      */
     @Internal
     static class DirectivesHolder implements Serializable {
+        // what it was when the map was always created, so that documents can be exchanged with builds from before that
+        private static final long serialVersionUID = -3584734331038858658L;
+
+        private static final DirectivesHolder NONE = new DirectivesHolder(ImmutableList.of());
+
         private final ImmutableList<Directive> directives;
-        private final ImmutableMap<String, List<Directive>> directivesByName;
+        // created when it is first needed. The map is immutable, so it does not matter if two threads create it.
+        private ImmutableMap<String, List<Directive>> directivesByName;
 
         static DirectivesHolder of(List<Directive> directives) {
-            return new DirectivesHolder(directives);
+            ImmutableList<Directive> copy = ImmutableList.copyOf(directives);
+            return copy.isEmpty() ? NONE : new DirectivesHolder(copy);
         }
 
-        DirectivesHolder(List<Directive> directives) {
-            this.directives = ImmutableList.copyOf(directives);
-            directivesByName = ImmutableMap.copyOf(allDirectivesByName(directives));
+        private DirectivesHolder(ImmutableList<Directive> directives) {
+            this.directives = directives;
+            for (Directive directive : directives) {
+                if (directive.getName() == null) {
+                    // the map does not allow this, and nodes have always been rejected when they are created
+                    getDirectivesByName();
+                }
+            }
+        }
+
+        private void writeObject(ObjectOutputStream out) throws IOException {
+            // builds that always create the map also expect to read one
+            getDirectivesByName();
+            out.defaultWriteObject();
         }
 
         ImmutableList<Directive> getDirectives() {
@@ -128,15 +148,20 @@ public class NodeUtil {
         }
 
         ImmutableMap<String, List<Directive>> getDirectivesByName() {
-            return directivesByName;
+            ImmutableMap<String, List<Directive>> result = directivesByName;
+            if (result == null) {
+                result = ImmutableMap.copyOf(allDirectivesByName(directives));
+                directivesByName = result;
+            }
+            return result;
         }
 
         ImmutableList<Directive> getDirectives(String directiveName) {
-            return ImmutableList.copyOf(requireNonNull(directivesByName.getOrDefault(directiveName, ImmutableList.of())));
+            return ImmutableList.copyOf(requireNonNull(getDirectivesByName().getOrDefault(directiveName, ImmutableList.of())));
         }
 
         boolean hasDirective(String directiveName) {
-            return directivesByName.containsKey(directiveName);
+            return getDirectivesByName().containsKey(directiveName);
         }
 
         @Override

@@ -9,6 +9,7 @@ import graphql.schema.GraphQLSchema;
 import graphql.schema.idl.SchemaGenerator;
 import graphql.validation.OperationValidationRule;
 import graphql.validation.OperationValidator;
+import graphql.validation.QueryComplexityLimits;
 import graphql.validation.ValidationContext;
 import graphql.validation.ValidationError;
 import graphql.validation.ValidationErrorCollector;
@@ -44,6 +45,8 @@ public class OverlappingFieldValidationBenchmark {
 
         @Setup
         public void setup() {
+            // these documents exceed the default limits, which are not what is measured here
+            QueryComplexityLimits.setDefaultLimits(QueryComplexityLimits.DEFAULT.transform(limits -> limits.maxMergedFieldCount(1_000_000_000).maxFieldOccurrences(1_000_000_000).maxDepth(1_000)));
             try {
                 String schemaString = BenchmarkUtils.loadResource("large-schema-4.graphqls");
                 String query = BenchmarkUtils.loadResource("large-schema-4-query.graphql");

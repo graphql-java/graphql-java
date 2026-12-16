@@ -24,6 +24,14 @@ public class MergedSelectionSet {
         this.keys =  ImmutableList.copyOf(this.subFields.keySet());
     }
 
+    /**
+     * For classes that have the fields in another form and override everything
+     */
+    MergedSelectionSet() {
+        this.subFields = ImmutableMap.of();
+        this.keys = ImmutableList.of();
+    }
+
     public Map<String, MergedField> getSubFields() {
         return subFields;
     }

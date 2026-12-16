@@ -1,7 +1,6 @@
 package graphql.validation;
 
 
-import com.google.common.collect.ImmutableSet;
 import graphql.Assert;
 import graphql.Directives;
 import graphql.GraphQLContext;
@@ -28,12 +27,13 @@ import graphql.schema.GraphQLScalarType;
 import graphql.schema.GraphQLSchema;
 import graphql.schema.GraphQLType;
 import graphql.schema.visibility.GraphqlFieldVisibility;
+import graphql.util.NodeLookup;
+import org.jspecify.annotations.Nullable;
 
-import java.util.LinkedHashMap;
+import java.util.Collections;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 
 import static graphql.schema.GraphQLTypeUtil.isList;
@@ -97,14 +97,18 @@ public class ValidationUtil {
         }
 
         if (type instanceof GraphQLScalarType) {
-            Optional<GraphQLError> invalid = parseLiteral(value, ((GraphQLScalarType) type).getCoercing(), graphQLContext, locale);
-            invalid.ifPresent(graphQLError -> handleScalarError(value, (GraphQLScalarType) type, graphQLError));
-            return invalid.isEmpty();
+            GraphQLError invalid = parseLiteral(value, ((GraphQLScalarType) type).getCoercing(), graphQLContext, locale);
+            if (invalid != null) {
+                handleScalarError(value, (GraphQLScalarType) type, invalid);
+            }
+            return invalid == null;
         }
         if (type instanceof GraphQLEnumType) {
-            Optional<GraphQLError> invalid = parseLiteralEnum(value, (GraphQLEnumType) type, graphQLContext, locale);
-            invalid.ifPresent(graphQLError -> handleEnumError(value, (GraphQLEnumType) type, graphQLError));
-            return invalid.isEmpty();
+            GraphQLError invalid = parseLiteralEnum(value, (GraphQLEnumType) type, graphQLContext, locale);
+            if (invalid != null) {
+                handleEnumError(value, (GraphQLEnumType) type, invalid);
+            }
+            return invalid == null;
         }
 
         if (isList(type)) {
@@ -114,21 +118,21 @@ public class ValidationUtil {
 
     }
 
-    private Optional<GraphQLError> parseLiteralEnum(Value<?> value, GraphQLEnumType graphQLEnumType, GraphQLContext graphQLContext, Locale locale) {
+    private static @Nullable GraphQLError parseLiteralEnum(Value<?> value, GraphQLEnumType graphQLEnumType, GraphQLContext graphQLContext, Locale locale) {
         try {
             graphQLEnumType.parseLiteral(value, graphQLContext, locale);
-            return Optional.empty();
+            return null;
         } catch (CoercingParseLiteralException e) {
-            return Optional.of(e);
+            return e;
         }
     }
 
-    private Optional<GraphQLError> parseLiteral(Value<?> value, Coercing<?, ?> coercing, GraphQLContext graphQLContext, Locale locale) {
+    private static @Nullable GraphQLError parseLiteral(Value<?> value, Coercing<?, ?> coercing, GraphQLContext graphQLContext, Locale locale) {
         try {
             coercing.parseLiteral(value, CoercedVariables.emptyVariables(), graphQLContext, locale);
-            return Optional.empty();
+            return null;
         } catch (CoercingParseLiteralException e) {
-            return Optional.of(e);
+            return e;
         }
     }
 
@@ -139,9 +143,7 @@ public class ValidationUtil {
         }
         GraphqlFieldVisibility fieldVisibility = schema.getCodeRegistry().getFieldVisibility();
         ObjectValue objectValue = (ObjectValue) value;
-        Map<String, ObjectField> objectFieldMap = fieldMap(objectValue);
-
-        Set<String> missingFields = getMissingFields(type, objectFieldMap, fieldVisibility);
+        Set<String> missingFields = getMissingFields(type, objectValue, fieldVisibility);
         if (!missingFields.isEmpty()) {
             handleMissingFieldsError(value, type, missingFields);
             return false;
@@ -161,7 +163,7 @@ public class ValidationUtil {
 
         }
         if (type.hasAppliedDirective(Directives.OneOfDirective.getName())) {
-            if (objectFieldMap.keySet().size() != 1) {
+            if (!hasOneFieldName(objectValue)) {
                 handleExtraOneOfFieldsError(type,value);
                 return false;
             }
@@ -170,20 +172,26 @@ public class ValidationUtil {
     }
 
 
-    private Set<String> getMissingFields(GraphQLInputObjectType type, Map<String, ObjectField> objectFieldMap, GraphqlFieldVisibility fieldVisibility) {
-        return fieldVisibility.getFieldDefinitions(type).stream()
-                .filter(field -> isNonNull(field.getType()))
-                .filter(value -> (value.getInputFieldDefaultValue().isNotSet()) && !objectFieldMap.containsKey(value.getName()))
-                .map(GraphQLInputObjectField::getName)
-                .collect(ImmutableSet.toImmutableSet());
+    private static Set<String> getMissingFields(GraphQLInputObjectType type, ObjectValue objectValue, GraphqlFieldVisibility fieldVisibility) {
+        NodeLookup<ObjectField> objectFields = new NodeLookup<>(objectValue.getObjectFields());
+        Set<String> missingFields = Collections.emptySet();
+        for (GraphQLInputObjectField field : fieldVisibility.getFieldDefinitions(type)) {
+            if (isNonNull(field.getType()) && field.getInputFieldDefaultValue().isNotSet() && objectFields.get(field.getName()) == null) {
+                missingFields = missingFields.isEmpty() ? new LinkedHashSet<>() : missingFields;
+                missingFields.add(field.getName());
+            }
+        }
+        return missingFields;
     }
 
-    private Map<String, ObjectField> fieldMap(ObjectValue objectValue) {
-        Map<String, ObjectField> result = new LinkedHashMap<>();
-        for (ObjectField objectField : objectValue.getObjectFields()) {
-            result.put(objectField.getName(), objectField);
+    private static boolean hasOneFieldName(ObjectValue objectValue) {
+        List<ObjectField> objectFields = objectValue.getObjectFields();
+        for (ObjectField objectField : objectFields) {
+            if (!objectField.getName().equals(objectFields.get(0).getName())) {
+                return false;
+            }
         }
-        return result;
+        return !objectFields.isEmpty();
     }
 
     private boolean isValidLiteralValue(Value<?> value, GraphQLList type, GraphQLSchema schema, GraphQLContext graphQLContext, Locale locale) {

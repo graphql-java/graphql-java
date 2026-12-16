@@ -248,23 +248,17 @@ public class ExecutionInput {
      * @return a new ExecutionInput object based on calling build on that builder
      */
     public ExecutionInput transform(Consumer<Builder> builderConsumer) {
-        Builder builder = new Builder()
-                .query(this.query)
-                .operationName(this.operationName)
-                .context(this.context)
-                .internalTransferContext(this.graphQLContext)
-                .internalTransferCancellationFuture(this.cancellationFuture)
-                .localContext(this.localContext)
-                .root(this.root)
-                .dataLoaderRegistry(this.dataLoaderRegistry)
-                .variables(this.rawVariables.toMap())
-                .extensions(this.extensions)
-                .executionId(this.executionId)
-                .locale(this.locale);
-
+        Builder builder = new Builder(this);
         builderConsumer.accept(builder);
 
         return builder.build();
+    }
+
+    /**
+     * Does what {@link #transform(Consumer)} does, for every request that has no id yet.
+     */
+    ExecutionInput withExecutionId(ExecutionId executionId) {
+        return new ExecutionInput(new Builder(this).executionId(executionId));
     }
 
     @Override
@@ -305,21 +299,47 @@ public class ExecutionInput {
 
         private String query;
         private String operationName;
-        private GraphQLContext graphQLContext = GraphQLContext.newContext().build();
-        private Object context = graphQLContext; // we make these the same object on purpose - legacy code will get the same object if this change nothing
+        private GraphQLContext graphQLContext;
+        private Object context;
         private Object localContext;
         private Object root;
-        private RawVariables rawVariables = RawVariables.emptyVariables();
-        private Map<String, Object> extensions = ImmutableKit.emptyMap();
-        //
-        // this is important - it allows code to later known if we never really set a dataloader and hence it can optimize
-        // dataloader field tracking away.
-        //
-        private DataLoaderRegistry dataLoaderRegistry = EMPTY_DATALOADER_REGISTRY;
-        private Locale locale = Locale.getDefault();
+        private RawVariables rawVariables;
+        private Map<String, Object> extensions;
+        private DataLoaderRegistry dataLoaderRegistry;
+        private Locale locale;
         private ExecutionId executionId;
-        private CompletableFuture<Void> cancellationFuture = new CompletableFuture<>();
+        private CompletableFuture<Void> cancellationFuture;
         private boolean profileExecution;
+
+        public Builder() {
+            this.graphQLContext = GraphQLContext.newContext().build();
+            this.context = graphQLContext; // we make these the same object on purpose - legacy code will get the same object if this change nothing
+            this.rawVariables = RawVariables.emptyVariables();
+            this.extensions = ImmutableKit.emptyMap();
+            //
+            // this is important - it allows code to later known if we never really set a dataloader and hence it can optimize
+            // dataloader field tracking away.
+            //
+            this.dataLoaderRegistry = EMPTY_DATALOADER_REGISTRY;
+            this.locale = Locale.getDefault();
+            this.cancellationFuture = new CompletableFuture<>();
+        }
+
+        // used to transform an input, which happens on every request.  Note that this has never carried over whether to profile the execution.
+        private Builder(ExecutionInput other) {
+            this.query = other.query;
+            this.operationName = other.operationName;
+            this.graphQLContext = other.graphQLContext;
+            this.context = other.context;
+            this.localContext = other.localContext;
+            this.root = other.root;
+            this.rawVariables = other.rawVariables;
+            this.extensions = other.extensions;
+            this.dataLoaderRegistry = other.dataLoaderRegistry;
+            this.locale = other.locale;
+            this.executionId = other.executionId;
+            this.cancellationFuture = other.cancellationFuture;
+        }
 
         /**
          * Package level access to the graphql context
@@ -417,18 +437,6 @@ public class ExecutionInput {
             this.graphQLContext.putAll(mapOfContext);
             return this;
         }
-
-        // hidden on purpose
-        private Builder internalTransferContext(GraphQLContext graphQLContext) {
-            this.graphQLContext = Assert.assertNotNull(graphQLContext);
-            return this;
-        }
-
-        private Builder internalTransferCancellationFuture(CompletableFuture<Void> cancellationFuture) {
-            this.cancellationFuture = cancellationFuture;
-            return this;
-        }
-
 
         public Builder root(Object root) {
             this.root = root;

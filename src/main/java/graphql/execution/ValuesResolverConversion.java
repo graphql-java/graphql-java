@@ -1,8 +1,10 @@
 package graphql.execution;
 
 import com.google.common.collect.ImmutableList;
+import com.google.common.collect.Maps;
 import graphql.GraphQLContext;
 import graphql.Internal;
+import graphql.collect.ImmutableMapWithNullValues;
 import graphql.execution.values.InputInterceptor;
 import graphql.language.ArrayValue;
 import graphql.language.NullValue;
@@ -26,6 +28,7 @@ import graphql.schema.InputValueWithState;
 import graphql.schema.visibility.DefaultGraphqlFieldVisibility;
 import graphql.schema.visibility.GraphqlFieldVisibility;
 import graphql.util.FpKit;
+import graphql.util.NodeLookup;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
@@ -46,6 +49,7 @@ import static graphql.language.ObjectField.newObjectField;
 import static graphql.schema.GraphQLTypeUtil.isList;
 import static graphql.schema.GraphQLTypeUtil.isNonNull;
 import static graphql.schema.GraphQLTypeUtil.simplePrint;
+import static graphql.schema.GraphQLTypeUtil.unwrapAll;
 import static graphql.schema.GraphQLTypeUtil.unwrapNonNull;
 import static graphql.schema.GraphQLTypeUtil.unwrapOneAs;
 import static graphql.schema.visibility.DefaultGraphqlFieldVisibility.DEFAULT_FIELD_VISIBILITY;
@@ -378,8 +382,11 @@ class ValuesResolverConversion {
             RawVariables rawVariables,
             GraphQLContext graphqlContext, Locale locale
     ) {
+        if (variableDefinitions.isEmpty()) {
+            return CoercedVariables.emptyVariables();
+        }
         GraphqlFieldVisibility fieldVisibility = schema.getCodeRegistry().getFieldVisibility();
-        Map<String, Object> coercedValues = new LinkedHashMap<>();
+        ImmutableMapWithNullValues.Builder<String, Object> coercedValues = ImmutableMapWithNullValues.builderWithExpectedSize(variableDefinitions.size());
         for (VariableDefinition variableDefinition : variableDefinitions) {
             try {
                 String variableName = variableDefinition.getName();
@@ -388,8 +395,8 @@ class ValuesResolverConversion {
                 GraphQLInputType variableInputType = (GraphQLInputType) variableType;
                 // can be NullValue
                 Value defaultValue = variableDefinition.getDefaultValue();
-                boolean hasValue = rawVariables.containsKey(variableName);
                 Object value = rawVariables.get(variableName);
+                boolean hasValue = value != null || rawVariables.containsKey(variableName);
                 if (!hasValue && defaultValue != null) {
                     Object coercedDefaultValue = literalToInternalValue(
                             inputInterceptor,
@@ -428,7 +435,7 @@ class ValuesResolverConversion {
             }
         }
 
-        return CoercedVariables.of(coercedValues);
+        return CoercedVariables.of(coercedValues.build());
     }
 
     static Object externalValueToInternalValueImpl(
@@ -509,7 +516,7 @@ class ValuesResolverConversion {
                 checkInputDepth(depth, maxDepth);
                 GraphQLInputObjectType inputObjectType = (GraphQLInputObjectType) graphQLType;
                 //noinspection unchecked
-                Map<String, Object> coercedMap = externalValueToInternalValueForObject(
+                return externalValueToInternalValueForObject(
                         inputInterceptor,
                         fieldVisibility,
                         inputObjectType,
@@ -518,9 +525,6 @@ class ValuesResolverConversion {
                         locale,
                         depth + 1,
                         maxDepth);
-
-                ValuesResolverOneOfValidation.validateOneOfInputTypes(inputObjectType, coercedMap, null, locale);
-                return coercedMap;
             } else {
                 throw CoercingParseValueException.newCoercingParseValueException()
                         .message("Expected type 'Map' but was '" + value.getClass().getSimpleName() +
@@ -546,22 +550,19 @@ class ValuesResolverConversion {
             int maxDepth
     ) throws NonNullableValueCoercedAsNullException, CoercingParseValueException {
         List<GraphQLInputObjectField> fieldDefinitions = fieldVisibility.getFieldDefinitions(inputObjectType);
-        List<String> fieldNames = map(fieldDefinitions, GraphQLInputObjectField::getName);
-        for (String providedFieldName : inputMap.keySet()) {
-            if (!fieldNames.contains(providedFieldName)) {
-                throw new InputMapDefinesTooManyFieldsException(inputObjectType, providedFieldName);
-            }
-        }
+        assertNoUndefinedFields(fieldVisibility, inputObjectType, fieldDefinitions, inputMap);
 
-        Map<String, Object> coercedValues = new LinkedHashMap<>();
+        Map<String, Object> coercedValues = Maps.newLinkedHashMapWithExpectedSize(inputMap.size());
+        // The objects inside this one have been validated when they were coerced. Only default values have not.
+        List<GraphQLInputObjectField> unvalidatedFields = null;
 
         for (GraphQLInputObjectField inputFieldDefinition : fieldDefinitions) {
             GraphQLInputType fieldType = inputFieldDefinition.getType();
             String fieldName = inputFieldDefinition.getName();
-            InputValueWithState defaultValue = inputFieldDefinition.getInputFieldDefaultValue();
             boolean hasValue = inputMap.containsKey(fieldName);
-            Object value = inputMap.getOrDefault(fieldName, null);
+            Object value = hasValue ? inputMap.get(fieldName) : null;
             if (!hasValue && inputFieldDefinition.hasSetDefaultValue()) {
+                InputValueWithState defaultValue = inputFieldDefinition.getInputFieldDefaultValue();
                 Object coercedDefaultValue = defaultValueToInternalValue(
                         inputInterceptor,
                         fieldVisibility,
@@ -570,7 +571,11 @@ class ValuesResolverConversion {
                         graphqlContext,
                         locale);
                 coercedValues.put(fieldName, coercedDefaultValue);
-            } else if (isNonNull(fieldType) && (!hasValue || value == null)) {
+                if (unwrapAll(fieldType) instanceof GraphQLInputObjectType) {
+                    unvalidatedFields = unvalidatedFields == null ? new ArrayList<>() : unvalidatedFields;
+                    unvalidatedFields.add(inputFieldDefinition);
+                }
+            } else if (value == null && isNonNull(fieldType)) {
                 throw new NonNullableValueCoercedAsNullException(fieldName, emptyList(), fieldType);
             } else if (hasValue) {
                 if (value == null) {
@@ -589,7 +594,33 @@ class ValuesResolverConversion {
                 }
             }
         }
+        ValuesResolverOneOfValidation.validateOneOfFields(inputObjectType, null, coercedValues, locale);
+        if (unvalidatedFields != null) {
+            for (GraphQLInputObjectField field : unvalidatedFields) {
+                ValuesResolverOneOfValidation.validateOneOfInputTypes(field.getType(), coercedValues.get(field.getName()), null, locale);
+            }
+        }
         return coercedValues;
+    }
+
+    private static void assertNoUndefinedFields(
+            GraphqlFieldVisibility fieldVisibility,
+            GraphQLInputObjectType inputObjectType,
+            List<GraphQLInputObjectField> fieldDefinitions,
+            Map<String, Object> inputMap
+    ) {
+        if (inputMap.isEmpty()) {
+            return;
+        }
+        // other visibilities may answer the lookup of one field differently, and what counts is the list
+        List<String> fieldNames = fieldVisibility == DEFAULT_FIELD_VISIBILITY ? null : map(fieldDefinitions, GraphQLInputObjectField::getName);
+        for (String providedFieldName : inputMap.keySet()) {
+            boolean defined = fieldNames != null ? fieldNames.contains(providedFieldName)
+                    : providedFieldName != null && inputObjectType.getField(providedFieldName) != null;
+            if (!defined) {
+                throw new InputMapDefinesTooManyFieldsException(inputObjectType, providedFieldName);
+            }
+        }
     }
 
     /**
@@ -796,7 +827,7 @@ class ValuesResolverConversion {
         GraphQLInputType inputType = (GraphQLInputType) graphQLList.getWrappedType();
         if (value instanceof ArrayValue) {
             ArrayValue arrayValue = (ArrayValue) value;
-            List<Object> result = new ArrayList<>();
+            List<Object> result = new ArrayList<>(arrayValue.getValues().size());
             for (Value singleValue : arrayValue.getValues()) {
                 result.add(literalToInternalValue(
                         inputInterceptor,
@@ -833,10 +864,8 @@ class ValuesResolverConversion {
             GraphQLContext graphqlContext,
             Locale locale
     ) {
-        Map<String, Object> coercedValues = new LinkedHashMap<>();
-
-        Map<String, ObjectField> inputFieldsByName = mapObjectValueFieldsByName(inputValue);
-
+        Map<String, Object> coercedValues = Maps.newLinkedHashMapWithExpectedSize(inputValue.getObjectFields().size());
+        NodeLookup<ObjectField> inputFieldsByName = new NodeLookup<>(inputValue.getObjectFields());
 
         List<GraphQLInputObjectField> inputFieldTypes = fieldVisibility.getFieldDefinitions(type);
         for (GraphQLInputObjectField inputFieldDefinition : inputFieldTypes) {
@@ -848,8 +877,8 @@ class ValuesResolverConversion {
             Value fieldValue = field != null ? field.getValue() : null;
             if (fieldValue instanceof VariableReference) {
                 String variableName = ((VariableReference) fieldValue).getName();
-                hasValue = coercedVariables.containsKey(variableName);
                 value = coercedVariables.get(variableName);
+                hasValue = value != null || coercedVariables.containsKey(variableName);
             } else {
                 value = fieldValue;
             }
@@ -894,14 +923,6 @@ class ValuesResolverConversion {
             return false;
         }
         return ((NormalizedInputValue) value).getValue() == null;
-    }
-
-    private static Map<String, ObjectField> mapObjectValueFieldsByName(ObjectValue inputValue) {
-        Map<String, ObjectField> inputValueFieldsByName = new LinkedHashMap<>();
-        for (ObjectField objectField : inputValue.getObjectFields()) {
-            inputValueFieldsByName.put(objectField.getName(), objectField);
-        }
-        return inputValueFieldsByName;
     }
 
     static Object defaultValueToInternalValue(

@@ -33,6 +33,9 @@ import static graphql.collect.ImmutableKit.emptyMap;
 @NullMarked
 public class Field extends AbstractNode<Field> implements Selection<Field>, SelectionSetContainer<Field>, DirectivesContainer<Field>, NamedNode<Field> {
 
+    // what it was before the constructor for the parser was added, so that documents can be exchanged with earlier builds
+    private static final long serialVersionUID = 261088949922084487L;
+
     private final String name;
     private final @Nullable String alias;
     private final ImmutableList<Argument> arguments;
@@ -58,6 +61,24 @@ public class Field extends AbstractNode<Field> implements Selection<Field>, Sele
         this.name = Interning.intern(name);
         this.alias = alias;
         this.arguments = ImmutableList.copyOf(arguments);
+        this.directives = NodeUtil.DirectivesHolder.of(directives);
+        this.selectionSet = selectionSet;
+    }
+
+    /**
+     * For {@link ParsedNodes}, which has already interned the name
+     */
+    Field(@Nullable SourceLocation sourceLocation,
+          ImmutableList<Comment> comments,
+          String internedName,
+          @Nullable String alias,
+          ImmutableList<Argument> arguments,
+          ImmutableList<Directive> directives,
+          @Nullable SelectionSet selectionSet) {
+        super(sourceLocation, comments, IgnoredChars.EMPTY, emptyMap());
+        this.name = internedName;
+        this.alias = alias;
+        this.arguments = arguments;
         this.directives = NodeUtil.DirectivesHolder.of(directives);
         this.selectionSet = selectionSet;
     }

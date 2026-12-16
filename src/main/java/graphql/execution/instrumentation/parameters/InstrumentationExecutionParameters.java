@@ -3,7 +3,6 @@ package graphql.execution.instrumentation.parameters;
 import graphql.ExecutionInput;
 import graphql.GraphQLContext;
 import graphql.PublicApi;
-import graphql.collect.ImmutableKit;
 import graphql.execution.instrumentation.Instrumentation;
 import graphql.schema.GraphQLSchema;
 import org.jspecify.annotations.NullMarked;
@@ -18,20 +17,10 @@ import java.util.Map;
 @PublicApi
 public class InstrumentationExecutionParameters {
     private final ExecutionInput executionInput;
-    private final String query;
-    private final @Nullable String operation;
-    private final @Nullable Object context;
-    private final GraphQLContext graphQLContext;
-    private final Map<String, Object> variables;
     private final GraphQLSchema schema;
 
     public InstrumentationExecutionParameters(ExecutionInput executionInput, GraphQLSchema schema) {
         this.executionInput = executionInput;
-        this.query = executionInput.getQuery();
-        this.operation = executionInput.getOperationName();
-        this.context = executionInput.getContext();
-        this.graphQLContext = executionInput.getGraphQLContext();
-        this.variables = executionInput.getVariables() != null ? executionInput.getVariables() : ImmutableKit.emptyMap();
         this.schema = schema;
     }
 
@@ -41,12 +30,12 @@ public class InstrumentationExecutionParameters {
     }
 
     public String getQuery() {
-        return query;
+        return executionInput.getQuery();
     }
 
     @Nullable
     public String getOperation() {
-        return operation;
+        return executionInput.getOperationName();
     }
 
     /**
@@ -59,15 +48,15 @@ public class InstrumentationExecutionParameters {
     @Deprecated(since = "2021-07-05")
     @SuppressWarnings({"unchecked", "TypeParameterUnusedInFormals"})
     public @Nullable <T> T getContext() {
-        return (T) context;
+        return (T) executionInput.getContext();
     }
 
     public GraphQLContext getGraphQLContext() {
-        return graphQLContext;
+        return executionInput.getGraphQLContext();
     }
 
     public Map<String, Object> getVariables() {
-        return variables;
+        return executionInput.getVariables();
     }
 
 

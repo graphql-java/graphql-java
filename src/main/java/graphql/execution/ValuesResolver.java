@@ -28,6 +28,7 @@ import graphql.schema.GraphQLSchema;
 import graphql.schema.GraphQLType;
 import graphql.schema.InputValueWithState;
 import graphql.schema.visibility.GraphqlFieldVisibility;
+import graphql.util.NodeLookup;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
@@ -333,19 +334,19 @@ public class ValuesResolver {
         }
 
         Map<String, Object> coercedValues = Maps.newLinkedHashMapWithExpectedSize(arguments.size());
-        Map<String, Argument> argumentMap = argumentMap(arguments);
+        NodeLookup<Argument> argumentLookup = new NodeLookup<>(arguments);
         for (GraphQLArgument argumentDefinition : argumentTypes) {
             GraphQLInputType argumentType = argumentDefinition.getType();
             String argumentName = argumentDefinition.getName();
-            Argument argument = argumentMap.get(argumentName);
+            Argument argument = argumentLookup.get(argumentName);
             InputValueWithState defaultValue = argumentDefinition.getArgumentDefaultValue();
             boolean hasValue = argument != null;
             Object value;
             Value argumentValue = argument != null ? argument.getValue() : null;
             if (argumentValue instanceof VariableReference) {
                 String variableName = ((VariableReference) argumentValue).getName();
-                hasValue = coercedVariables.containsKey(variableName);
                 value = coercedVariables.get(variableName);
+                hasValue = value != null || coercedVariables.containsKey(variableName);
             } else {
                 value = argumentValue;
             }

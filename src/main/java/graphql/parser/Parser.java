@@ -3,6 +3,7 @@ package graphql.parser;
 import com.google.common.collect.ImmutableList;
 import graphql.Internal;
 import graphql.PublicApi;
+import graphql.i18n.I18n;
 import graphql.language.Document;
 import graphql.language.FieldDefinition;
 import graphql.language.Node;
@@ -34,13 +35,14 @@ import org.jspecify.annotations.Nullable;
 
 import java.io.IOException;
 import java.io.Reader;
+import java.io.StringReader;
 import java.io.UncheckedIOException;
 import java.nio.CharBuffer;
 import java.util.List;
-import java.util.Optional;
 import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 import static graphql.Assert.assertNotNull;
 
@@ -68,6 +70,23 @@ public class Parser {
     public static final int CHANNEL_COMMENTS = 2;
     @Internal
     public static final int CHANNEL_WHITESPACE = 3;
+
+    private static final GrammarRule DOCUMENT_RULE = new GrammarRule(OperationParser::parseDocument, (parser, toLanguage) -> {
+        GraphqlParser.DocumentContext context = parser.document();
+        return new Object[]{context, toLanguage.createDocument(context)};
+    });
+    private static final GrammarRule VALUE_RULE = new GrammarRule(OperationParser::parseValue, (parser, toLanguage) -> {
+        GraphqlParser.ValueContext context = parser.value();
+        return new Object[]{context, toLanguage.createValue(context)};
+    });
+    private static final GrammarRule TYPE_RULE = new GrammarRule(OperationParser::parseType, (parser, toLanguage) -> {
+        GraphqlParser.TypeContext context = parser.type();
+        return new Object[]{context, toLanguage.createType(context)};
+    });
+    private static final GrammarRule FIELD_DEFINITION_RULE = new GrammarRule(null, (parser, toLanguage) -> {
+        GraphqlParser.FieldDefinitionContext context = parser.fieldDefinition();
+        return new Object[]{context, toLanguage.createFieldDefinition(context)};
+    });
 
     /**
      * Parses a string input into a graphql AST {@link Document}
@@ -158,15 +177,7 @@ public class Parser {
      * @throws InvalidSyntaxException if the input is not valid graphql syntax
      */
     public Document parseDocument(String input) throws InvalidSyntaxException {
-        MultiSourceReader multiSourceReader = MultiSourceReader.newMultiSourceReader()
-                .string(input, null)
-                .trackData(true)
-                .build();
-
-        ParserEnvironment parserEnvironment = ParserEnvironment.newParserEnvironment()
-                .document(multiSourceReader)
-                .build();
-        return parseDocumentImpl(parserEnvironment);
+        return (Document) parseImpl(environmentOf(input), true, DOCUMENT_RULE);
     }
 
     /**
@@ -186,78 +197,85 @@ public class Parser {
     }
 
     private Document parseDocumentImpl(ParserEnvironment environment) throws InvalidSyntaxException {
-        BiFunction<GraphqlParser, GraphqlAntlrToLanguage, Object[]> nodeFunction = (parser, toLanguage) -> {
-            GraphqlParser.DocumentContext documentContext = parser.document();
-            Document doc = toLanguage.createDocument(documentContext);
-            return new Object[]{documentContext, doc};
-        };
-        return (Document) parseImpl(environment, nodeFunction);
+        return (Document) parseImpl(environment, false, DOCUMENT_RULE);
     }
 
     private Value<?> parseValueImpl(String input) throws InvalidSyntaxException {
-        BiFunction<GraphqlParser, GraphqlAntlrToLanguage, Object[]> nodeFunction = (parser, toLanguage) -> {
-            GraphqlParser.ValueContext documentContext = parser.value();
-            Value<?> value = toLanguage.createValue(documentContext);
-            return new Object[]{documentContext, value};
-        };
-        MultiSourceReader multiSourceReader = MultiSourceReader.newMultiSourceReader()
-                .string(input, null)
-                .trackData(true)
-                .build();
-        ParserEnvironment parserEnvironment = ParserEnvironment.newParserEnvironment().document(multiSourceReader).build();
-        return (Value<?>) parseImpl(parserEnvironment, nodeFunction);
+        return (Value<?>) parseImpl(environmentOf(input), true, VALUE_RULE);
     }
 
     private Type<?> parseTypeImpl(String input) throws InvalidSyntaxException {
-        BiFunction<GraphqlParser, GraphqlAntlrToLanguage, Object[]> nodeFunction = (parser, toLanguage) -> {
-            final GraphqlParser.TypeContext documentContext = parser.type();
-            Type<?> value = toLanguage.createType(documentContext);
-            return new Object[]{documentContext, value};
-        };
-        MultiSourceReader multiSourceReader = MultiSourceReader.newMultiSourceReader()
-                .string(input, null)
-                .trackData(true)
-                .build();
-
-        ParserEnvironment parserEnvironment = ParserEnvironment.newParserEnvironment().document(multiSourceReader).build();
-        return (Type<?>) parseImpl(parserEnvironment, nodeFunction);
+        return (Type<?>) parseImpl(environmentOf(input), true, TYPE_RULE);
     }
 
     private FieldDefinition parseFieldDefinitionImpl(String input) throws InvalidSyntaxException {
-        BiFunction<GraphqlParser, GraphqlAntlrToLanguage, Object[]> nodeFunction = (parser, toLanguage) -> {
-            final GraphqlParser.FieldDefinitionContext documentContext = parser.fieldDefinition();
-            FieldDefinition value = toLanguage.createFieldDefinition(documentContext);
-            return new Object[]{documentContext, value};
-        };
+        return (FieldDefinition) parseImpl(environmentOf(input), true, FIELD_DEFINITION_RULE);
+    }
+
+    private ParserEnvironment environmentOf(String input) {
+        ParserEnvironment.Builder builder = ParserEnvironment.newParserEnvironment();
+        if (hasStandardAst()) {
+            return builder.document(input).build();
+        }
+        // subclasses can see the environment, and its document has always been one of these
         MultiSourceReader multiSourceReader = MultiSourceReader.newMultiSourceReader()
                 .string(input, null)
                 .trackData(true)
                 .build();
-
-        ParserEnvironment parserEnvironment = ParserEnvironment.newParserEnvironment().document(multiSourceReader).build();
-        return (FieldDefinition) parseImpl(parserEnvironment, nodeFunction);
+        return builder.document(multiSourceReader).build();
     }
 
-    private Node<?> parseImpl(ParserEnvironment environment, BiFunction<GraphqlParser, GraphqlAntlrToLanguage, Object[]> nodeFunction) throws InvalidSyntaxException {
+    /**
+     * Subclasses can replace the code that turns the ANTLR parse tree into an AST, so they always need the parse tree.
+     */
+    private boolean hasStandardAst() {
+        return getClass() == Parser.class;
+    }
+
+    private Node<?> parseImpl(ParserEnvironment environment, boolean alwaysTrackData, GrammarRule rule) throws InvalidSyntaxException {
         // default in the parser options if they are not set
         ParserOptions parserOptions = environment.getParserOptions();
-        parserOptions = Optional.ofNullable(parserOptions).orElse(ParserOptions.getDefaultParserOptions());
+        if (parserOptions == null) {
+            parserOptions = ParserOptions.getDefaultParserOptions();
+        }
+        OperationRule operationRule = hasStandardAst() && OperationParser.supports(parserOptions) ? rule.operationRule : null;
 
-        MultiSourceReader multiSourceReader = setupMultiSourceReader(environment, parserOptions);
+        Reader document = environment.getDocument();
+        if (operationRule != null && document instanceof DocumentTextReader) {
+            String text = ((DocumentTextReader) document).takeText();
+            if (text != null) {
+                Node<?> node = text.length() > parserOptions.getMaxCharacters() ? null
+                        : operationRule.parse(text, null, parserOptions, environment::getI18N);
+                if (node != null) {
+                    return node;
+                }
+                document = new StringReader(text);
+                operationRule = null;
+            }
+        }
+
+        MultiSourceReader multiSourceReader = setupMultiSourceReader(document, alwaysTrackData || parserOptions.isReaderTrackData());
+        Reader characters = setupSafeTokenReader(environment, parserOptions, multiSourceReader);
+        if (operationRule != null) {
+            String text = readText(characters);
+            Node<?> node = operationRule.parse(text, multiSourceReader, parserOptions, environment::getI18N);
+            if (node != null) {
+                return node;
+            }
+            characters = new StringReader(text);
+        }
 
         try {
-            return parseImpl(environment, nodeFunction, parserOptions, multiSourceReader);
+            return parseWithAntlr(environment, rule.antlrRule, parserOptions, multiSourceReader, characters);
         } catch (NumericLiteralTooLongException exception) {
             SourceLocation sourceLocation = AntlrHelper.createSourceLocation(multiSourceReader, exception.getLine(), exception.getColumn());
             throw new ParseCancelledTooManyNumericLiteralCharactersException(environment.getI18N(), sourceLocation, exception.getMaxCharacters());
         }
     }
 
-    private Node<?> parseImpl(ParserEnvironment environment, BiFunction<GraphqlParser, GraphqlAntlrToLanguage, Object[]> nodeFunction,
-                              ParserOptions parserOptions, MultiSourceReader multiSourceReader) {
-        SafeTokenReader safeTokenReader = setupSafeTokenReader(environment, parserOptions, multiSourceReader);
-
-        CodePointCharStream charStream = setupCharStream(safeTokenReader);
+    private Node<?> parseWithAntlr(ParserEnvironment environment, BiFunction<GraphqlParser, GraphqlAntlrToLanguage, Object[]> nodeFunction,
+                                   ParserOptions parserOptions, MultiSourceReader multiSourceReader, Reader characters) {
+        CodePointCharStream charStream = setupCharStream(characters);
 
         GraphqlLexer lexer = setupGraphqlLexer(environment, multiSourceReader, charStream);
 
@@ -303,18 +321,14 @@ public class Parser {
         return node;
     }
 
-    private static MultiSourceReader setupMultiSourceReader(ParserEnvironment environment, ParserOptions parserOptions) {
-        MultiSourceReader multiSourceReader;
-        Reader reader = environment.getDocument();
+    private static MultiSourceReader setupMultiSourceReader(Reader reader, boolean trackData) {
         if (reader instanceof MultiSourceReader) {
-            multiSourceReader = (MultiSourceReader) reader;
-        } else {
-            multiSourceReader = MultiSourceReader.newMultiSourceReader()
-                    .reader(reader, null)
-                    .trackData(parserOptions.isReaderTrackData())
-                    .build();
+            return (MultiSourceReader) reader;
         }
-        return multiSourceReader;
+        return MultiSourceReader.newMultiSourceReader()
+                .reader(reader, null)
+                .trackData(trackData)
+                .build();
     }
 
     private static SafeTokenReader setupSafeTokenReader(ParserEnvironment environment, ParserOptions parserOptions, MultiSourceReader multiSourceReader) {
@@ -328,9 +342,27 @@ public class Parser {
     // matches the chunk size ANTLR's CharStreams.fromReader() uses internally
     private static final int CHAR_STREAM_BUFFER_SIZE = 4096;
 
-    private static CodePointCharStream setupCharStream(SafeTokenReader safeTokenReader) {
+    private static CodePointCharStream setupCharStream(Reader reader) {
         try {
-            return readCodePointCharStream(safeTokenReader, CHAR_STREAM_BUFFER_SIZE);
+            return readCodePointCharStream(reader, CHAR_STREAM_BUFFER_SIZE);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    private static String readText(Reader reader) {
+        try {
+            StringBuilder text = new StringBuilder();
+            char[] buffer = new char[CHAR_STREAM_BUFFER_SIZE];
+            try {
+                int read;
+                while ((read = reader.read(buffer)) != -1) {
+                    text.append(buffer, 0, read);
+                }
+            } finally {
+                reader.close();
+            }
+            return text.toString();
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
@@ -509,5 +541,25 @@ public class Parser {
      */
     protected GraphqlAntlrToLanguage getAntlrToLanguage(CommonTokenStream tokens, MultiSourceReader multiSourceReader, ParserEnvironment environment) {
         return new GraphqlAntlrToLanguage(tokens, multiSourceReader, environment.getParserOptions(), environment.getI18N(), null);
+    }
+
+    private interface OperationRule {
+        /**
+         * @return the node or null if the text has to be parsed with ANTLR
+         */
+        @Nullable Node<?> parse(String text, @Nullable MultiSourceReader sources, ParserOptions options, Supplier<I18n> i18n);
+    }
+
+    /**
+     * What to parse, and the two ways to do that. The first one is much faster, but it does not support everything.
+     */
+    private static final class GrammarRule {
+        final @Nullable OperationRule operationRule;
+        final BiFunction<GraphqlParser, GraphqlAntlrToLanguage, Object[]> antlrRule;
+
+        GrammarRule(@Nullable OperationRule operationRule, BiFunction<GraphqlParser, GraphqlAntlrToLanguage, Object[]> antlrRule) {
+            this.operationRule = operationRule;
+            this.antlrRule = antlrRule;
+        }
     }
 }

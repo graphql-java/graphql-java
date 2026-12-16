@@ -1,8 +1,10 @@
 package graphql.execution.instrumentation.tracing;
 
 import com.google.common.collect.ImmutableList;
+import graphql.Internal;
 import graphql.PublicApi;
 import graphql.execution.ExecutionStepInfo;
+import graphql.execution.ResultPath;
 import graphql.execution.instrumentation.InstrumentationState;
 import graphql.schema.DataFetchingEnvironment;
 import org.jspecify.annotations.NullMarked;
@@ -75,20 +77,47 @@ public class TracingSupport implements InstrumentationState {
         long startFieldFetch = System.nanoTime();
         return () -> {
             long now = System.nanoTime();
-            long duration = now - startFieldFetch;
-            long startOffset = startFieldFetch - startRequestNanos;
             ExecutionStepInfo executionStepInfo = dataFetchingEnvironment.getExecutionStepInfo();
-
-            Map<String, Object> fetchMap = new LinkedHashMap<>();
-            fetchMap.put("path", executionStepInfo.getPath().toList());
-            fetchMap.put("parentType", simplePrint(assertNotNull(executionStepInfo.getParent(), "executionStepInfo parent must not be null").getUnwrappedNonNullType()));
-            fetchMap.put("returnType", executionStepInfo.simplePrint());
-            fetchMap.put("fieldName", assertNotNull(executionStepInfo.getFieldDefinition(), "fieldDefinition must not be null").getName());
-            fetchMap.put("startOffset", startOffset);
-            fetchMap.put("duration", duration);
-
-            fieldData.add(fetchMap);
+            addField(executionStepInfo.getPath(),
+                    simplePrint(assertNotNull(executionStepInfo.getParent(), "executionStepInfo parent must not be null").getUnwrappedNonNullType()),
+                    executionStepInfo.simplePrint(),
+                    assertNotNull(executionStepInfo.getFieldDefinition(), "fieldDefinition must not be null").getName(),
+                    startFieldFetch,
+                    now);
         };
+    }
+
+    /**
+     * Adds the trace of a field that has been fetched, for an engine that knows all of this without a {@link DataFetchingEnvironment}
+     *
+     * @param path       the path of the field
+     * @param parentType the printed type that has the field
+     * @param returnType the printed type of the field
+     * @param fieldName  the name of the field
+     * @param startNanos the {@link System#nanoTime()} before the field was fetched
+     * @param endNanos   the {@link System#nanoTime()} after it was fetched
+     */
+    @Internal
+    public void addField(ResultPath path, String parentType, String returnType, String fieldName, long startNanos, long endNanos) {
+        Map<String, Object> fetchMap = new LinkedHashMap<>();
+        fetchMap.put("path", path.toList());
+        fetchMap.put("parentType", parentType);
+        fetchMap.put("returnType", returnType);
+        fetchMap.put("fieldName", fieldName);
+        fetchMap.put("startOffset", startNanos - startRequestNanos);
+        fetchMap.put("duration", endNanos - startNanos);
+
+        fieldData.add(fetchMap);
+    }
+
+    /**
+     * @param trivialDataFetcher if the data fetcher is considered trivial
+     *
+     * @return true if such a field is to be traced
+     */
+    @Internal
+    public boolean isTraced(boolean trivialDataFetcher) {
+        return includeTrivialDataFetchers || !trivialDataFetcher;
     }
 
     /**

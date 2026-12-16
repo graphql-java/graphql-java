@@ -5,6 +5,8 @@ import graphql.execution.Async;
 import graphql.execution.AsyncExecutionStrategy;
 import graphql.execution.AsyncSerialExecutionStrategy;
 import graphql.execution.DataFetcherExceptionHandler;
+import graphql.execution.DocumentPlan;
+import graphql.execution.DocumentPlanCache;
 import graphql.execution.Execution;
 import graphql.execution.ExecutionId;
 import graphql.execution.ExecutionIdProvider;
@@ -16,6 +18,7 @@ import graphql.execution.instrumentation.DocumentAndVariables;
 import graphql.execution.instrumentation.Instrumentation;
 import graphql.execution.instrumentation.InstrumentationContext;
 import graphql.execution.instrumentation.InstrumentationState;
+import graphql.execution.instrumentation.SimpleInstrumentationContext;
 import graphql.execution.instrumentation.SimplePerformantInstrumentation;
 import graphql.execution.instrumentation.parameters.InstrumentationCreateStateParameters;
 import graphql.execution.instrumentation.parameters.InstrumentationExecutionParameters;
@@ -164,6 +167,8 @@ public class GraphQL {
     private final PreparsedDocumentProvider preparsedDocumentProvider;
     private final ValueUnboxer valueUnboxer;
     private final boolean doNotAutomaticallyDispatchDataLoader;
+    private final Execution execution;
+    private final DocumentPlanCache planCache;
 
 
     private GraphQL(Builder builder) {
@@ -176,6 +181,10 @@ public class GraphQL {
         this.preparsedDocumentProvider = assertNotNull(builder.preparsedDocumentProvider, "preparsedDocumentProvider must be non null");
         this.valueUnboxer = assertNotNull(builder.valueUnboxer, "valueUnboxer must not be null");
         this.doNotAutomaticallyDispatchDataLoader = builder.doNotAutomaticallyDispatchDataLoader;
+        this.execution = new Execution(queryStrategy, mutationStrategy, subscriptionStrategy, instrumentation, valueUnboxer, doNotAutomaticallyDispatchDataLoader);
+        // plans depend on the schema but on nothing else that can be transformed
+        DocumentPlanCache knownPlans = builder.planCache;
+        this.planCache = knownPlans != null && builder.planCacheSchema == graphQLSchema ? knownPlans : new DocumentPlanCache();
     }
 
     /**
@@ -266,6 +275,8 @@ public class GraphQL {
                 .executionIdProvider(this.idProvider)
                 .instrumentation(this.instrumentation)
                 .preparsedDocumentProvider(this.preparsedDocumentProvider);
+        builder.planCache = planCache;
+        builder.planCacheSchema = graphQLSchema;
 
         builderConsumer.accept(builder);
 
@@ -285,6 +296,8 @@ public class GraphQL {
         private PreparsedDocumentProvider preparsedDocumentProvider = NoOpPreparsedDocumentProvider.INSTANCE;
         private boolean doNotAutomaticallyDispatchDataLoader = false;
         private ValueUnboxer valueUnboxer = ValueUnboxer.DEFAULT;
+        private DocumentPlanCache planCache;
+        private GraphQLSchema planCacheSchema;
 
         public Builder(GraphQLSchema graphQLSchema) {
             this.graphQLSchema = graphQLSchema;
@@ -507,7 +520,9 @@ public class GraphQL {
                     CompletableFuture<ExecutionResult> executionResult = parseValidateAndExecute(instrumentedExecutionInput, graphQLSchema, instrumentationState, engineRunningState, profiler);
                     //
                     // finish up instrumentation
-                    executionResult = executionResult.whenComplete(completeInstrumentationCtxCF(executionInstrumentation));
+                    if (executionInstrumentation != SimpleInstrumentationContext.<ExecutionResult>noOp()) {
+                        executionResult = executionResult.whenComplete(completeInstrumentationCtxCF(executionInstrumentation));
+                    }
                     //
                     // allow instrumentation to tweak the result
                     executionResult = engineRunningState.compose(executionResult, (result -> instrumentation.instrumentExecutionResult(result, instrumentationParameters, instrumentationState)));
@@ -532,12 +547,15 @@ public class GraphQL {
         String queryString = executionInput.getQuery();
         String operationName = executionInput.getOperationName();
         Object context = executionInput.getGraphQLContext();
-        return executionInput.transform(builder -> builder.executionId(idProvider.provide(queryString, operationName, context)));
+        ExecutionId executionId = idProvider.provide(queryString, operationName, context);
+        return executionInput.withExecutionId(executionId);
     }
 
 
     private CompletableFuture<ExecutionResult> parseValidateAndExecute(ExecutionInput executionInput, GraphQLSchema graphQLSchema, InstrumentationState instrumentationState, EngineRunningState engineRunningState, Profiler profiler) {
-        AtomicReference<ExecutionInput> executionInputRef = new AtomicReference<>(executionInput);
+        AtomicReference<ExecutionInput> executionInputRef = new AtomicReference<>();
+        // nobody else has it yet
+        executionInputRef.lazySet(executionInput);
         Function<ExecutionInput, PreparsedDocumentEntry> computeFunction = transformedInput -> {
             // if they change the original query in the pre-parser, then we want to see it downstream from then on
             executionInputRef.set(transformedInput);
@@ -549,7 +567,8 @@ public class GraphQL {
                 return CompletableFuture.completedFuture(new ExecutionResultImpl(preparsedDocumentEntry.getErrors()));
             }
             try {
-                return execute(Assert.assertNotNull(executionInputRef.get()), assertNotNull(preparsedDocumentEntry.getDocument(), "document must not be null"), graphQLSchema, instrumentationState, engineRunningState, profiler);
+                Document document = assertNotNull(preparsedDocumentEntry.getDocument(), "document must not be null");
+                return execute(Assert.assertNotNull(executionInputRef.get()), preparsedDocumentEntry.getDocumentPlan(document, graphQLSchema, planCache), instrumentationState, engineRunningState, profiler);
             } catch (AbortExecutionException e) {
                 return CompletableFuture.completedFuture(e.toExecutionResult());
             }
@@ -617,17 +636,15 @@ public class GraphQL {
     }
 
     private CompletableFuture<ExecutionResult> execute(ExecutionInput executionInput,
-                                                       Document document,
-                                                       GraphQLSchema graphQLSchema,
+                                                       DocumentPlan documentPlan,
                                                        InstrumentationState instrumentationState,
                                                        EngineRunningState engineRunningState,
                                                        Profiler profiler
     ) {
 
-        Execution execution = new Execution(queryStrategy, mutationStrategy, subscriptionStrategy, instrumentation, valueUnboxer, doNotAutomaticallyDispatchDataLoader);
         ExecutionId executionId = executionInput.getExecutionId();
 
-        return execution.execute(document, graphQLSchema, executionId, executionInput, instrumentationState, engineRunningState, profiler);
+        return execution.execute(documentPlan, executionId, executionInput, instrumentationState, engineRunningState, profiler);
     }
 
 }

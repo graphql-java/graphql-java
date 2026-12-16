@@ -25,12 +25,12 @@ public class TypeResolutionParameters {
     private final MergedField field;
     private final GraphQLType fieldType;
     private final @Nullable Object value;
-    private final Supplier<ImmutableMapWithNullValues<String, Object>> argumentValues;
+    private final Supplier<Map<String, Object>> argumentValues;
     private final GraphQLSchema schema;
     private final @Nullable Object context;
     private final @Nullable Object localContext;
     private final GraphQLContext graphQLContext;
-    private final DataFetchingFieldSelectionSet selectionSet;
+    private final Supplier<DataFetchingFieldSelectionSet> selectionSet;
 
     private TypeResolutionParameters(Builder builder) {
         this.field = builder.field;
@@ -57,15 +57,23 @@ public class TypeResolutionParameters {
     }
 
     public Map<String, Object> getArgumentValues() {
-        return argumentValues.get();
+        return ImmutableMapWithNullValues.copyOf(argumentValues.get());
     }
 
     public GraphQLSchema getSchema() {
         return schema;
     }
 
-    public DataFetchingFieldSelectionSet getSelectionSet() {
+    public Supplier<Map<String, Object>> getArgumentValuesSupplier() {
+        return argumentValues;
+    }
+
+    public Supplier<DataFetchingFieldSelectionSet> getSelectionSetSupplier() {
         return selectionSet;
+    }
+
+    public DataFetchingFieldSelectionSet getSelectionSet() {
+        return selectionSet.get();
     }
 
     public static Builder newParameters() {
@@ -96,12 +104,12 @@ public class TypeResolutionParameters {
         private MergedField field;
         private GraphQLType fieldType;
         private Object value;
-        private Supplier<ImmutableMapWithNullValues<String, Object>> argumentValues;
+        private Supplier<Map<String, Object>> argumentValues;
         private GraphQLSchema schema;
         private Object context;
         private GraphQLContext graphQLContext;
         private Object localContext;
-        private DataFetchingFieldSelectionSet selectionSet;
+        private Supplier<DataFetchingFieldSelectionSet> selectionSet = () -> null;
 
         public Builder field(MergedField field) {
             this.field = field;
@@ -119,7 +127,7 @@ public class TypeResolutionParameters {
         }
 
         public Builder argumentValues(Supplier<Map<String, Object>> argumentValues) {
-            this.argumentValues = () -> ImmutableMapWithNullValues.copyOf(argumentValues.get());
+            this.argumentValues = argumentValues;
             return this;
         }
 
@@ -145,6 +153,15 @@ public class TypeResolutionParameters {
         }
 
         public Builder selectionSet(DataFetchingFieldSelectionSet selectionSet) {
+            return selectionSet(() -> selectionSet);
+        }
+
+        /**
+         * @param selectionSet makes the selection set, which few type resolvers look at
+         *
+         * @return this builder
+         */
+        public Builder selectionSet(Supplier<DataFetchingFieldSelectionSet> selectionSet) {
             this.selectionSet = selectionSet;
             return this;
         }
