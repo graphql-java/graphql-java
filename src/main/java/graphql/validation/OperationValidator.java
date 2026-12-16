@@ -52,14 +52,17 @@ import graphql.schema.GraphQLInputObjectField;
 import graphql.schema.GraphQLInputObjectType;
 import graphql.schema.GraphQLInputType;
 import graphql.schema.GraphQLInterfaceType;
-import graphql.schema.GraphQLNullableType;
+import graphql.schema.GraphQLNamedType;
 import graphql.schema.GraphQLObjectType;
 import graphql.schema.GraphQLOutputType;
+import graphql.schema.GraphQLSchema;
 import graphql.schema.GraphQLType;
 import graphql.schema.GraphQLTypeUtil;
 import graphql.schema.GraphQLUnionType;
 import graphql.schema.GraphQLUnmodifiedType;
 import graphql.schema.InputValueWithState;
+import graphql.schema.visibility.DefaultGraphqlFieldVisibility;
+import graphql.schema.visibility.GraphqlFieldVisibility;
 import graphql.util.SelectionSetTraversalFrame;
 import graphql.util.StringKit;
 import org.jspecify.annotations.NullMarked;
@@ -85,6 +88,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.function.Predicate;
 
+import static graphql.Assert.assertNotNull;
 import static graphql.schema.GraphQLTypeUtil.isEnum;
 import static graphql.schema.GraphQLTypeUtil.isInput;
 import static graphql.schema.GraphQLTypeUtil.isLeaf;
@@ -95,6 +99,7 @@ import static graphql.schema.GraphQLTypeUtil.isNullable;
 import static graphql.schema.GraphQLTypeUtil.isScalar;
 import static graphql.schema.GraphQLTypeUtil.simplePrint;
 import static graphql.schema.GraphQLTypeUtil.unwrapAll;
+import static graphql.schema.GraphQLTypeUtil.unwrapNonNull;
 import static graphql.schema.GraphQLTypeUtil.unwrapOne;
 
 import static graphql.validation.ValidationError.newValidationError;
@@ -155,52 +160,74 @@ public class OperationValidator {
     private final ValidationContext validationContext;
     private final ValidationErrorCollector errorCollector;
     private final ValidationUtil validationUtil;
-    private final Predicate<OperationValidationRule> rulePredicate;
 
     // --- Traversal context ---
-    private final List<@Nullable GraphQLCompositeType> parentTypeStack = new ArrayList<>();
-    private final List<@Nullable GraphQLFieldDefinition> fieldDefinitionStack = new ArrayList<>();
-    private final List<@Nullable GraphQLInputType> inputTypeStack = new ArrayList<>();
-    private final List<@Nullable InputValueWithState> defaultValueStack = new ArrayList<>();
-    private final List<String> queryPath = new ArrayList<>();
+    /**
+     * The type whose fields are being selected, or null if it is unknown or no selection set has been entered.
+     */
+    private @Nullable GraphQLCompositeType parentType;
+    /**
+     * The innermost field being visited, or null if it is unknown or no field has been entered.
+     */
+    private @Nullable GraphQLFieldDefinition fieldDefinition;
     private @Nullable GraphQLDirective directiveDefinition;
+    private boolean inVariableDefinitionDirective;
+    private final List<String> queryPath = new ArrayList<>();
+    private SelectionSetFrame frame = new SelectionSetFrame(null);
 
     /**
      * The operation currently being processed, including during fragment retraversal.
      */
     private @Nullable OperationDefinition currentOperation;
     /**
+     * Counts operations, so that each can tell which fragments it has visited already.
+     */
+    private int operationNumber;
+    /**
      * Number of active fragment expansions; 0 means primary document traversal.
      */
     private int fragmentRetraversalDepth = 0;
     /**
-     * Tracks which fragments have been traversed via spreads to avoid infinite loops.
+     * Counts what operation-scoped rules look at: directives, variables and fragments that contain them.
      */
-    private final Set<String> visitedFragmentSpreads = new HashSet<>();
+    private int operationScopedNodes;
+    /**
+     * The fragment definitions by name. If a name is repeated, the last one counts.
+     */
+    private final Map<String, ValidatedFragment> fragments;
+
+    private final GraphqlFieldVisibility fieldVisibility;
+    /**
+     * The answers of a field visibility that is not the default one. It is code of the application and can be slow, while several
+     * checks need the same field, and some meet it many times. Field names are interned, so they are compared by identity.
+     */
+    private final Map<GraphQLFieldsContainer, Map<String, @Nullable GraphQLFieldDefinition>> visibleFields;
 
     // --- State: NoFragmentCycles ---
-    private final Map<String, Set<String>> fragmentSpreadsMap = new LinkedHashMap<>();
-    private final Set<String> fragmentsWithCycleErrors = new HashSet<>();
+    private Set<String> fragmentsWithCycleErrors = Collections.emptySet();
 
     // --- State: NoUnusedFragments ---
-    private final List<FragmentDefinition> allDeclaredFragments = new ArrayList<>();
-    private List<String> unusedFragTracking_usedFragments = new ArrayList<>();
-    private final Map<String, List<String>> spreadsInDefinition = new LinkedHashMap<>();
-    private final List<List<String>> fragmentsUsedDirectlyInOperation = new ArrayList<>();
+    /**
+     * The fragments spread by the operation or fragment definition being visited.
+     */
+    private List<String> spreadsInCurrentDefinition = Collections.emptyList();
+    private final Map<String, List<String>> spreadsInFragment;
+    private List<String> spreadsInOperations = Collections.emptyList();
 
-    // --- State: NoUndefinedVariables ---
-    private final Set<String> definedVariableNames = new LinkedHashSet<>();
-
-    // --- State: NoUnusedVariables ---
-    private final List<VariableDefinition> unusedVars_variableDefinitions = new ArrayList<>();
-    private final Set<String> unusedVars_usedVariables = new LinkedHashSet<>();
-
-    // --- State: VariableTypesMatch ---
+    // --- State: NoUndefinedVariables, NoUnusedVariables, VariableTypesMatch ---
+    /**
+     * The variables of the current operation that have been visited, by name. If a name is repeated, the last one counts.
+     */
+    private Map<String, ValidatedVariable> variables = Collections.emptyMap();
+    /**
+     * Variables that were not defined when they were used. A definition can still follow if a variable directive used them.
+     */
+    private @Nullable Set<String> undefinedVariables;
     private final VariablesTypesMatcher variablesTypesMatcher = new VariablesTypesMatcher();
-    private @Nullable Map<String, VariableDefinition> variableDefinitionMap;
 
     // --- State: OverlappingFieldsCanBeMerged ---
-    private final Set<Set<Field>> conflictsReported = new LinkedHashSet<>();
+    private final @Nullable MergedFieldsPreCheck mergedFieldsPreCheck;
+    private final Set<Set<Field>> conflictsReported = new HashSet<>(0);
     private @Nullable Deque<SelectionSetTraversalFrame<GraphQLType>> fieldCollectionFrames;
 
     // --- State: LoneAnonymousOperation ---
@@ -208,24 +235,19 @@ public class OperationValidator {
     private int loneAnon_count = 0;
 
     // --- State: UniqueOperationNames ---
-    private final Set<String> operationNames = new LinkedHashSet<>();
+    private final Set<String> operationNames = new HashSet<>();
 
     // --- State: UniqueFragmentNames ---
-    private final Set<String> fragmentNames = new LinkedHashSet<>();
+    private final Set<String> fragmentNames;
 
     // --- State: DeferDirectiveLabel ---
-    private final Set<String> checkedDeferLabels = new LinkedHashSet<>();
-
-    // --- State: SubscriptionUniqueRootField ---
-    private final FieldCollector fieldCollector = new FieldCollector();
+    private @Nullable Set<String> checkedDeferLabels;
 
     private final QueryComplexityLimits complexityLimits;
     private final boolean generalMergedLimitsEnabled;
 
     private final int maxFieldOccurrences;
     private long fieldOccurrences;
-    // Completed fragment totals are shared across operations; each spread adds its total again.
-    private @Nullable Map<String, Long> fragmentFieldOccurrences;
     // Changes when a traversal encounters a cycle or missing fragment, whose total is incomplete.
     private int incompleteFragmentOccurrences;
 
@@ -252,236 +274,380 @@ public class OperationValidator {
     // This cache is scoped to one operation and is null when neither general nor Good Faith limits are active.
     private @Nullable Map<FieldValidationState<FieldAndType>, @Nullable MergedFieldComplexityCounts> mergedFieldCounts;
     private boolean introspectionQueryDetected = false;
+    // The operations before this definition have been checked by validateOverlappingFieldsCanBeMerged.
+    private int nextMergedDefinition;
+    private int mergedOperations;
 
-    // --- Track whether we're in a context where fragment spread rules should run ---
-    // Fragment expansions run operation-scoped rules; the primary AST walk also runs document-level rules.
-    // A current operation means fragment traversal and operation-scoped rules are active
-
-    private final boolean allRulesEnabled;
+    /**
+     * One bit for each enabled rule.
+     */
+    private final long enabledRules;
 
     public OperationValidator(ValidationContext validationContext, ValidationErrorCollector errorCollector, Predicate<OperationValidationRule> rulePredicate) {
         this.validationContext = validationContext;
         this.errorCollector = errorCollector;
         this.validationUtil = new ValidationUtil();
-        this.rulePredicate = rulePredicate;
-        this.allRulesEnabled = detectAllRulesEnabled(rulePredicate);
+        this.enabledRules = enabledRules(rulePredicate);
         this.complexityLimits = validationContext.getQueryComplexityLimits();
         this.generalMergedLimitsEnabled = complexityLimits.getMaxMergedFieldCount() != Integer.MAX_VALUE
                 || complexityLimits.getMaxDepth() != Integer.MAX_VALUE;
         this.maxFieldOccurrences = complexityLimits.getMaxFieldOccurrences();
+        this.fragments = findFragments(validationContext);
+        this.fieldVisibility = validationContext.getSchema().getCodeRegistry().getFieldVisibility();
+        this.visibleFields = fieldVisibility == DefaultGraphqlFieldVisibility.DEFAULT_FIELD_VISIBILITY ? Collections.emptyMap() : new IdentityHashMap<>();
+        this.spreadsInFragment = fragments.isEmpty() ? Collections.emptyMap() : new HashMap<>();
+        this.fragmentNames = fragments.isEmpty() ? Collections.emptySet() : new HashSet<>();
+        boolean checkMerging = isRuleEnabled(OperationValidationRule.OVERLAPPING_FIELDS_CAN_BE_MERGED);
+        this.mergedFieldsPreCheck = generalMergedLimitsEnabled || checkMerging || complexityLimits.isIntrospectionLimitsEnabled()
+                ? new MergedFieldsPreCheck(this, validationContext.getDocument(), validationContext.getSchema(), complexityLimits, checkMerging) : null;
+    }
+
+    private static Map<String, ValidatedFragment> findFragments(ValidationContext validationContext) {
+        Map<String, ValidatedFragment> result = Collections.emptyMap();
+        for (Definition<?> definition : validationContext.getDocument().getDefinitions()) {
+            if (definition instanceof FragmentDefinition) {
+                FragmentDefinition fragment = (FragmentDefinition) definition;
+                GraphQLType type = validationContext.getSchema().getType(fragment.getTypeCondition().getName());
+                result = result.isEmpty() ? new HashMap<>() : result;
+                result.put(fragment.getName(), new ValidatedFragment(fragment, type));
+            }
+        }
+        return result;
+    }
+
+    @Nullable ValidatedFragment getFragment(String name) {
+        return fragments.get(name);
     }
 
     public void validate() {
-        if (isRuleEnabled(OperationValidationRule.NO_FRAGMENT_CYCLES)) {
-            prepareFragmentSpreadsMap();
-            findFragmentCycles();
+        if (!fragments.isEmpty() && isRuleEnabled(OperationValidationRule.NO_FRAGMENT_CYCLES)) {
+            findFragmentCycles(findFragmentSpreads());
         }
-        List<Node> ancestors = new ArrayList<>();
-        Deque<OperationValidationFrame> frames = new ArrayDeque<>();
-        frames.push(new OperationValidationFrame(validationContext.getDocument()));
-        while (!frames.isEmpty()) {
-            visitFrame(frames, ancestors);
-        }
-    }
-
-    private void visitFrame(Deque<OperationValidationFrame> frames, List<Node> ancestors) {
-        OperationValidationFrame frame = frames.getFirst();
-        Node node = frame.getNode();
-        if (frame.enter()) {
-            enter(node, ancestors);
-            if (scheduleFragment(node, frames)) {
-                return;
+        Document document = validationContext.getDocument();
+        checkDocument(document);
+        for (Definition<?> definition : document.getDefinitions()) {
+            if (definition instanceof OperationDefinition) {
+                visitOperationDefinition((OperationDefinition) definition);
+            } else if (definition instanceof FragmentDefinition) {
+                visitFragmentDefinition((FragmentDefinition) definition);
+            } else {
+                visitOtherChildren(definition);
             }
         }
-        if (frame.startChildren()) {
-            ancestors.add(node);
+        documentFinished();
+    }
+
+    private void visitOperationDefinition(OperationDefinition operationDefinition) {
+        checkOperationDefinition(operationDefinition);
+        for (VariableDefinition variableDefinition : operationDefinition.getVariableDefinitions()) {
+            visitVariableDefinition(variableDefinition);
         }
-        Node child = frame.nextChild();
-        if (child != null) {
-            visitChild(child, frames, ancestors);
-            return;
-        }
-        ancestors.remove(ancestors.size() - 1);
-        leave(node);
-        frames.pop();
-        if (frame.isFragmentExpansion()) {
-            finishFragment(frame);
+        visitDirectives(operationDefinition.getDirectives(), operationDefinition);
+        SelectionSetFrame outermost = frame;
+        enterSelectionSet(operationDefinition.getSelectionSet(), getOperationType(operationDefinition), false);
+        visitSelectionSets(outermost);
+        leaveOperationDefinition(operationDefinition);
+    }
+
+    /**
+     * Visits a fragment where it is defined. Operations visit it again through spreads.
+     */
+    private void visitFragmentDefinition(FragmentDefinition fragmentDefinition) {
+        TypeName typeCondition = fragmentDefinition.getTypeCondition();
+        enterName(fragmentDefinition.getName());
+        checkFragmentDefinition(fragmentDefinition);
+        checkTypeName(typeCondition);
+        visitDirectives(fragmentDefinition.getDirectives(), fragmentDefinition);
+        SelectionSetFrame outermost = frame;
+        enterSelectionSet(fragmentDefinition.getSelectionSet(), validationContext.getSchema().getType(typeCondition.getName()), true);
+        visitSelectionSets(outermost);
+        if (isRuleEnabled(OperationValidationRule.NO_UNUSED_FRAGMENTS)) {
+            spreadsInFragment.put(fragmentDefinition.getName(), spreadsInCurrentDefinition);
         }
     }
 
-    private void visitChild(Node node, Deque<OperationValidationFrame> frames, List<Node> ancestors) {
-        if (node instanceof FragmentSpread && currentOperation != null
-                && !visitedFragmentSpreads.contains(((FragmentSpread) node).getName())) {
-            frames.push(new OperationValidationFrame(node));
-            return;
+    private void visitVariableDefinition(VariableDefinition variableDefinition) {
+        GraphQLType type = TypeFromAST.getTypeFromAST(validationContext.getSchema(), variableDefinition.getType());
+        GraphQLInputType inputType = type instanceof GraphQLInputType ? (GraphQLInputType) type : null;
+        checkVariableDefinition(variableDefinition, type, inputType);
+        checkTypeName(validationUtil.getUnmodifiedType(variableDefinition.getType()));
+        if (variableDefinition.getDefaultValue() != null) {
+            visitValue(variableDefinition.getDefaultValue(), inputType, null);
         }
-        enter(node, ancestors);
-        if (node instanceof FragmentSpread && currentOperation != null) {
-            addRepeatedFragmentOccurrences(((FragmentSpread) node).getName());
-        }
-        List<Node> children = node.getChildren();
-        if (children.isEmpty()) {
-            leave(node);
-            return;
-        }
-        frames.push(new OperationValidationFrame(node, children));
+        inVariableDefinitionDirective = true;
+        visitDirectives(variableDefinition.getDirectives(), variableDefinition);
+        inVariableDefinitionDirective = false;
     }
 
-    private boolean scheduleFragment(Node node, Deque<OperationValidationFrame> frames) {
-        if (!(node instanceof FragmentSpread) || currentOperation == null) {
-            return false;
+    /**
+     * Executable documents should not have other definitions, but the names, directives and values in them are checked.
+     */
+    private void visitOther(Node<?> node, Node<?> parent) {
+        if (node instanceof TypeName) {
+            checkTypeName((TypeName) node);
+        } else if (node instanceof Directive) {
+            visitDirective((Directive) node, parent);
+        } else if (node instanceof Value) {
+            visitValue((Value<?>) node, null, null);
+        } else {
+            visitOtherChildren(node);
         }
-        String fragmentName = ((FragmentSpread) node).getName();
-        visitedFragmentSpreads.add(fragmentName);
-        FragmentDefinition fragment = validationContext.getFragment(fragmentName);
+    }
+
+    private void visitOtherChildren(Node<?> node) {
+        for (Node<?> child : node.getChildren()) {
+            if (child != null) {
+                visitOther(child, node);
+            }
+        }
+    }
+
+    private void enterSelectionSet(SelectionSet selectionSet, @Nullable GraphQLType ownerType, boolean named) {
+        GraphQLUnmodifiedType unwrappedType = ownerType == null ? null : unwrapAll(ownerType);
+        SelectionSetFrame inner = frame.inner();
+        inner.selections = selectionSet.getSelections();
+        inner.nextSelection = 0;
+        inner.named = named;
+        inner.outerParentType = parentType;
+        inner.outerFieldDefinition = fieldDefinition;
+        inner.spread = null;
+        parentType = unwrappedType instanceof GraphQLCompositeType ? (GraphQLCompositeType) unwrappedType : null;
+        frame = inner;
+    }
+
+    /**
+     * Visits the selections of all frames inside the given one. Fragments are entered where they are spread, without nesting
+     * Java calls, because documents can chain any number of them.
+     */
+    private void visitSelectionSets(SelectionSetFrame outermost) {
+        while (frame != outermost) {
+            SelectionSetFrame current = frame;
+            if (current.nextSelection == current.selections.size()) {
+                leaveSelectionSet(current);
+                continue;
+            }
+            Selection<?> selection = current.selections.get(current.nextSelection++);
+            if (selection instanceof Field) {
+                visitField((Field) selection);
+            } else if (selection instanceof InlineFragment) {
+                visitInlineFragment((InlineFragment) selection);
+            } else {
+                visitFragmentSpread((FragmentSpread) selection);
+            }
+        }
+    }
+
+    private void leaveSelectionSet(SelectionSetFrame current) {
+        frame = assertNotNull(current.outer);
+        parentType = current.outerParentType;
+        fieldDefinition = current.outerFieldDefinition;
+        if (current.named) {
+            leaveName();
+        }
+        FragmentSpread spread = current.spread;
+        if (spread != null) {
+            finishFragment(current);
+            visitDirectives(spread.getDirectives(), spread);
+        }
+    }
+
+    private void visitField(Field field) {
+        SelectionSet selectionSet = field.getSelectionSet();
+        if (selectionSet == null && !shouldRunDocumentLevelRules() && field.getArguments().isEmpty() && field.getDirectives().isEmpty()) {
+            countField();
+            return;
+        }
+        GraphQLFieldDefinition outerFieldDefinition = fieldDefinition;
+        fieldDefinition = parentType == null ? null : getFieldDefinition(parentType, field.getName());
+        enterName(field.getName());
+        checkField(field);
+        for (Argument argument : field.getArguments()) {
+            visitArgument(argument);
+        }
+        visitDirectives(field.getDirectives(), field);
+        if (selectionSet != null) {
+            enterSelectionSet(selectionSet, fieldDefinition == null ? null : fieldDefinition.getType(), true);
+            frame.outerFieldDefinition = outerFieldDefinition;
+            return;
+        }
+        leaveName();
+        fieldDefinition = outerFieldDefinition;
+    }
+
+    private void visitInlineFragment(InlineFragment inlineFragment) {
+        checkInlineFragment(inlineFragment);
+        TypeName typeCondition = inlineFragment.getTypeCondition();
+        if (typeCondition != null) {
+            checkTypeName(typeCondition);
+        }
+        visitDirectives(inlineFragment.getDirectives(), inlineFragment);
+        GraphQLType type = typeCondition == null ? parentType : validationContext.getSchema().getType(typeCondition.getName());
+        enterSelectionSet(inlineFragment.getSelectionSet(), type, false);
+    }
+
+    private void visitFragmentSpread(FragmentSpread fragmentSpread) {
+        checkFragmentSpread(fragmentSpread);
+        if (currentOperation == null || !enterFragment(fragmentSpread)) {
+            visitDirectives(fragmentSpread.getDirectives(), fragmentSpread);
+        }
+    }
+
+    /**
+     * Starts to visit the fragment as part of the current operation, unless there is nothing left to find out.
+     *
+     * @return true if the fragment has been entered. The directives of the spread are visited after it.
+     */
+    private boolean enterFragment(FragmentSpread fragmentSpread) {
+        ValidatedFragment fragment = fragments.get(fragmentSpread.getName());
         if (fragment == null) {
             incompleteFragmentOccurrences++;
             return false;
         }
-        frames.push(new OperationValidationFrame(fragment, fieldOccurrences, incompleteFragmentOccurrences));
+        if (fragment.visitedInOperation == operationNumber) {
+            addRepeatedFragmentOccurrences(fragment);
+            return false;
+        }
+        fragment.visitedInOperation = operationNumber;
+        if (fragment.onlyFields && fieldOccurrences + fragment.fieldOccurrences <= maxFieldOccurrences) {
+            // an earlier operation has visited it, and the variables of this one make no difference
+            fieldOccurrences += fragment.fieldOccurrences;
+            return false;
+        }
+        FragmentDefinition definition = fragment.definition;
+        int operationScopedNodesBefore = operationScopedNodes;
         fragmentRetraversalDepth++;
+        enterName(definition.getName());
+        visitDirectives(definition.getDirectives(), definition);
+        enterSelectionSet(definition.getSelectionSet(), fragment.type, true);
+        frame.spread = fragmentSpread;
+        frame.fragment = fragment;
+        frame.fieldOccurrencesBefore = fieldOccurrences;
+        frame.incompleteOccurrencesBefore = incompleteFragmentOccurrences;
+        frame.operationScopedNodesBefore = operationScopedNodesBefore;
         return true;
     }
 
-    private void finishFragment(OperationValidationFrame frame) {
+    private void finishFragment(SelectionSetFrame current) {
         fragmentRetraversalDepth--;
-        if (maxFieldOccurrences != Integer.MAX_VALUE && frame.getIncompleteOccurrencesBefore() == incompleteFragmentOccurrences) {
-            String fragmentName = ((FragmentDefinition) frame.getNode()).getName();
-            cacheFragmentOccurrences(fragmentName, fieldOccurrences - frame.getFieldOccurrencesBefore());
+        if (current.incompleteOccurrencesBefore != incompleteFragmentOccurrences) {
+            return;
+        }
+        ValidatedFragment fragment = assertNotNull(current.fragment);
+        if (fragment.fieldOccurrences == ValidatedFragment.UNKNOWN_OCCURRENCES) {
+            fragment.fieldOccurrences = fieldOccurrences - current.fieldOccurrencesBefore;
+        }
+        fragment.onlyFields = current.operationScopedNodesBefore == operationScopedNodes;
+    }
+
+    private void visitDirectives(List<Directive> directives, Node<?> container) {
+        for (int i = 0; i < directives.size(); i++) {
+            visitDirective(directives.get(i), container);
         }
     }
 
-    private static boolean detectAllRulesEnabled(Predicate<OperationValidationRule> predicate) {
-        for (OperationValidationRule rule : VALIDATION_RULES) {
-            if (!predicate.test(rule)) {
-                return false;
-            }
+    private void visitDirective(Directive directive, Node<?> container) {
+        operationScopedNodes++;
+        directiveDefinition = validationContext.getSchema().getDirective(directive.getName());
+        checkDirective(directive, container);
+        for (Argument argument : directive.getArguments()) {
+            visitArgument(argument);
         }
-        return true;
+        directiveDefinition = null;
     }
 
-    private boolean isRuleEnabled(OperationValidationRule rule) {
-        return allRulesEnabled || rulePredicate.test(rule);
-    }
-
-    private void enterTraversal(Node node, List<Node> ancestors) {
-        if (node instanceof SelectionSet) {
-            parentTypeStack.add(resolveSelectionSetParent(ancestors));
-        } else if (node instanceof Field) {
-            enterField((Field) node);
-        } else if (node instanceof Directive) {
-            directiveDefinition = validationContext.getSchema().getDirective(((Directive) node).getName());
-        } else if (node instanceof FragmentDefinition) {
-            enterName(((FragmentDefinition) node).getName());
-        } else if (node instanceof VariableDefinition) {
-            enterVariableDefinition((VariableDefinition) node);
-        } else if (node instanceof Argument) {
-            enterArgument((Argument) node);
-        } else if (node instanceof ArrayValue) {
-            enterArrayValue();
-        } else if (node instanceof ObjectField) {
-            enterObjectField((ObjectField) node);
+    private void visitArgument(Argument argument) {
+        Value<?> value = argument.getValue();
+        if (!shouldRunDocumentLevelRules() && !(value instanceof VariableReference) && !hasChildren(value)) {
+            return;
         }
-    }
-
-    private void enterField(Field field) {
-        GraphQLCompositeType parentType = getParentType();
-        GraphQLFieldDefinition fieldDefinition = parentType == null
-                ? null
-                : getFieldDefinition(parentType, field.getName());
-        fieldDefinitionStack.add(fieldDefinition);
-        enterName(field.getName());
-    }
-
-    private void enterVariableDefinition(VariableDefinition variableDefinition) {
-        GraphQLType type = TypeFromAST.getTypeFromAST(
-                validationContext.getSchema(),
-                variableDefinition.getType());
-        inputTypeStack.add(type instanceof GraphQLInputType ? (GraphQLInputType) type : null);
-        defaultValueStack.add(null);
-    }
-
-    private void enterArgument(Argument argument) {
         GraphQLArgument argumentDefinition = getArgumentDefinition(argument.getName());
-        inputTypeStack.add(argumentDefinition == null ? null : argumentDefinition.getType());
-        defaultValueStack.add(
+        checkArgument(argument, argumentDefinition);
+        visitValue(value,
+                argumentDefinition == null ? null : argumentDefinition.getType(),
                 argumentDefinition == null ? null : argumentDefinition.getArgumentDefaultValue());
     }
 
-    private void enterArrayValue() {
-        GraphQLNullableType nullableType = getNullableType(getInputType());
-        GraphQLInputType inputType = null;
-        if (nullableType != null && isList(nullableType)) {
-            inputType = (GraphQLInputType) unwrapOne(nullableType);
-        }
-        inputTypeStack.add(inputType);
-        defaultValueStack.add(null);
+    private static boolean hasChildren(Value<?> value) {
+        return value instanceof ObjectValue || value instanceof ArrayValue;
     }
 
-    private void enterObjectField(ObjectField objectField) {
-        GraphQLInputType currentInputType = getInputType();
-        GraphQLUnmodifiedType unwrappedType =
-                currentInputType == null ? null : unwrapAll(currentInputType);
-        GraphQLInputObjectField inputField = null;
-        if (unwrappedType instanceof GraphQLInputObjectType) {
-            inputField = validationContext.getSchema()
-                    .getCodeRegistry()
-                    .getFieldVisibility()
-                    .getFieldDefinition(
-                            (GraphQLInputObjectType) unwrappedType,
-                            objectField.getName());
-        }
-        inputTypeStack.add(inputField == null ? null : inputField.getType());
-        defaultValueStack.add(
-                inputField == null ? null : inputField.getInputFieldDefaultValue());
-    }
-
-    private void leaveTraversal(Node node) {
-        if (node instanceof SelectionSet) {
-            pop(parentTypeStack);
-        } else if (node instanceof Field) {
-            leaveName(((Field) node).getName());
-            pop(fieldDefinitionStack);
-        } else if (node instanceof Directive) {
-            directiveDefinition = null;
-        } else if (node instanceof FragmentDefinition) {
-            leaveName(((FragmentDefinition) node).getName());
-        } else if (node instanceof VariableDefinition
-                || node instanceof Argument
-                || node instanceof ArrayValue
-                || node instanceof ObjectField) {
-            pop(inputTypeStack);
-            pop(defaultValueStack);
+    /**
+     * @param inputType    the type of the position the value is in, or null if it is unknown
+     * @param defaultValue the default value of that position, or null if it cannot have one
+     */
+    private void visitValue(Value<?> value, @Nullable GraphQLInputType inputType, @Nullable InputValueWithState defaultValue) {
+        if (value instanceof VariableReference) {
+            checkVariable((VariableReference) value, inputType, defaultValue);
+        } else if (hasChildren(value)) {
+            visitNestedValues(value, inputType);
         }
     }
 
-    private @Nullable GraphQLCompositeType resolveSelectionSetParent(List<Node> ancestors) {
-        Assert.assertNotEmpty(ancestors, "A selection set must have an owner");
-        Node owner = ancestors.get(ancestors.size() - 1);
-        GraphQLType type = getSelectionSetOwnerType(owner);
-        GraphQLUnmodifiedType unwrappedType = type == null ? null : unwrapAll(type);
-        return unwrappedType instanceof GraphQLCompositeType
-                ? (GraphQLCompositeType) unwrappedType
-                : null;
+    /**
+     * Visits a list or input object and everything in it, parents first and without nesting Java calls.
+     */
+    private void visitNestedValues(Value<?> outermost, @Nullable GraphQLInputType outermostType) {
+        // alternates nodes and the types of their positions
+        List<@Nullable Object> pending = new ArrayList<>();
+        pending.add(outermost);
+        pending.add(outermostType);
+        while (!pending.isEmpty()) {
+            GraphQLInputType inputType = (GraphQLInputType) pending.remove(pending.size() - 1);
+            Object node = pending.remove(pending.size() - 1);
+            if (node instanceof ArrayValue) {
+                addPending(pending, ((ArrayValue) node).getValues(), getElementType(inputType));
+            } else if (node instanceof ObjectValue) {
+                checkObjectValue((ObjectValue) node);
+                addPending(pending, ((ObjectValue) node).getObjectFields(), inputType);
+            } else if (node instanceof ObjectField) {
+                ObjectField objectField = (ObjectField) node;
+                Value<?> value = objectField.getValue();
+                GraphQLInputObjectField inputField = getInputField(inputType, objectField.getName());
+                GraphQLInputType fieldType = inputField == null ? null : inputField.getType();
+                if (hasChildren(value)) {
+                    pending.add(value);
+                    pending.add(fieldType);
+                } else {
+                    visitValue(value, fieldType, inputField == null ? null : inputField.getInputFieldDefaultValue());
+                }
+            } else if (node instanceof VariableReference) {
+                visitValue((VariableReference) node, inputType, null);
+            }
+        }
     }
 
-    private @Nullable GraphQLType getSelectionSetOwnerType(Node owner) {
-        if (owner instanceof OperationDefinition) {
-            return getOperationType((OperationDefinition) owner);
+    private static void addPending(List<@Nullable Object> pending, List<? extends Node> nodes, @Nullable GraphQLInputType inputType) {
+        for (int i = nodes.size() - 1; i >= 0; i--) {
+            pending.add(nodes.get(i));
+            pending.add(inputType);
         }
-        if (owner instanceof Field) {
-            GraphQLFieldDefinition fieldDefinition = getFieldDefinition();
-            return fieldDefinition == null ? null : fieldDefinition.getType();
+    }
+
+    private static @Nullable GraphQLInputType getElementType(@Nullable GraphQLInputType inputType) {
+        GraphQLType nullableType = inputType == null ? null : unwrapNonNull(inputType);
+        return nullableType != null && isList(nullableType) ? (GraphQLInputType) unwrapOne(nullableType) : null;
+    }
+
+    private @Nullable GraphQLInputObjectField getInputField(@Nullable GraphQLInputType inputType, String name) {
+        GraphQLUnmodifiedType unwrappedType = inputType == null ? null : unwrapAll(inputType);
+        if (!(unwrappedType instanceof GraphQLInputObjectType)) {
+            return null;
         }
-        if (owner instanceof InlineFragment) {
-            TypeName typeCondition = ((InlineFragment) owner).getTypeCondition();
-            return typeCondition == null
-                    ? getParentType()
-                    : validationContext.getSchema().getType(typeCondition.getName());
+        return validationContext.getSchema().getCodeRegistry().getFieldVisibility().getFieldDefinition((GraphQLInputObjectType) unwrappedType, name);
+    }
+
+    private static long enabledRules(Predicate<OperationValidationRule> predicate) {
+        long enabled = 0;
+        for (OperationValidationRule rule : VALIDATION_RULES) {
+            if (predicate.test(rule)) {
+                enabled |= 1L << rule.ordinal();
+            }
         }
-        FragmentDefinition fragmentDefinition = (FragmentDefinition) owner;
-        TypeName typeCondition = fragmentDefinition.getTypeCondition();
-        return validationContext.getSchema().getType(typeCondition.getName());
+        return enabled;
+    }
+
+    private boolean isRuleEnabled(OperationValidationRule rule) {
+        return (enabledRules & 1L << rule.ordinal()) != 0;
     }
 
     private @Nullable GraphQLObjectType getOperationType(
@@ -498,90 +664,59 @@ public class OperationValidator {
         return validationContext.getSchema().getSubscriptionType();
     }
 
-    private @Nullable GraphQLFieldDefinition getFieldDefinition(
-            GraphQLCompositeType parentType,
-            String fieldName) {
-        if (validationContext.getSchema().getQueryType().equals(parentType)) {
-            if (fieldName.equals(
-                    validationContext.getSchema()
-                            .getIntrospectionSchemaFieldDefinition()
-                            .getName())) {
-                return validationContext.getSchema().getIntrospectionSchemaFieldDefinition();
-            }
-            if (fieldName.equals(
-                    validationContext.getSchema()
-                            .getIntrospectionTypeFieldDefinition()
-                            .getName())) {
-                return validationContext.getSchema().getIntrospectionTypeFieldDefinition();
+    @Nullable GraphQLFieldDefinition getFieldDefinition(GraphQLCompositeType compositeType, String fieldName) {
+        if (fieldName.startsWith("__")) {
+            GraphQLFieldDefinition introspectionField = getIntrospectionField(compositeType, fieldName);
+            if (introspectionField != null) {
+                return introspectionField;
             }
         }
-        if (fieldName.equals(
-                validationContext.getSchema()
-                        .getIntrospectionTypenameFieldDefinition()
-                        .getName())) {
-            return validationContext.getSchema().getIntrospectionTypenameFieldDefinition();
-        }
-        if (parentType instanceof GraphQLFieldsContainer) {
-            return validationContext.getSchema()
-                    .getCodeRegistry()
-                    .getFieldVisibility()
-                    .getFieldDefinition((GraphQLFieldsContainer) parentType, fieldName);
+        if (compositeType instanceof GraphQLFieldsContainer) {
+            return getVisibleField((GraphQLFieldsContainer) compositeType, fieldName);
         }
         return null;
+    }
+
+    private @Nullable GraphQLFieldDefinition getVisibleField(GraphQLFieldsContainer container, String fieldName) {
+        if (fieldVisibility == DefaultGraphqlFieldVisibility.DEFAULT_FIELD_VISIBILITY) {
+            return container.getFieldDefinition(fieldName);
+        }
+        Map<String, @Nullable GraphQLFieldDefinition> known = visibleFields.computeIfAbsent(container, key -> new IdentityHashMap<>(4));
+        GraphQLFieldDefinition definition = known.get(fieldName);
+        if (definition == null && !known.containsKey(fieldName)) {
+            definition = fieldVisibility.getFieldDefinition(container, fieldName);
+            known.put(fieldName, definition);
+        }
+        return definition;
+    }
+
+    private @Nullable GraphQLFieldDefinition getIntrospectionField(GraphQLCompositeType compositeType, String fieldName) {
+        GraphQLSchema schema = validationContext.getSchema();
+        if (schema.getQueryType().equals(compositeType)) {
+            if (fieldName.equals(schema.getIntrospectionSchemaFieldDefinition().getName())) {
+                return schema.getIntrospectionSchemaFieldDefinition();
+            }
+            if (fieldName.equals(schema.getIntrospectionTypeFieldDefinition().getName())) {
+                return schema.getIntrospectionTypeFieldDefinition();
+            }
+        }
+        boolean isTypename = fieldName.equals(schema.getIntrospectionTypenameFieldDefinition().getName());
+        return isTypename ? schema.getIntrospectionTypenameFieldDefinition() : null;
     }
 
     private @Nullable GraphQLArgument getArgumentDefinition(String name) {
         if (directiveDefinition != null) {
             return directiveDefinition.getArgument(name);
         }
-        GraphQLFieldDefinition fieldDefinition = getFieldDefinition();
         return fieldDefinition == null ? null : fieldDefinition.getArgument(name);
-    }
-
-    private @Nullable GraphQLNullableType getNullableType(@Nullable GraphQLType type) {
-        if (type == null) {
-            return null;
-        }
-        return (GraphQLNullableType) (isNonNull(type) ? unwrapOne(type) : type);
-    }
-
-    private @Nullable GraphQLCompositeType getParentType() {
-        return lastElement(parentTypeStack);
-    }
-
-    private @Nullable GraphQLFieldDefinition getFieldDefinition() {
-        return lastElement(fieldDefinitionStack);
-    }
-
-    private @Nullable GraphQLInputType getInputType() {
-        return lastElement(inputTypeStack);
-    }
-
-    private @Nullable InputValueWithState getDefaultValue() {
-        return lastElement(defaultValueStack);
-    }
-
-    private @Nullable GraphQLDirective getDirectiveDefinition() {
-        return directiveDefinition;
     }
 
     private void enterName(String name) {
         queryPath.add(name);
     }
 
-    private void leaveName(String name) {
+    private void leaveName() {
         queryPath.remove(queryPath.size() - 1);
-    }
-
-    private <T> @Nullable T lastElement(List<@Nullable T> list) {
-        if (list.isEmpty()) {
-            return null;
-        }
-        return list.get(list.size() - 1);
-    }
-
-    private <T> @Nullable T pop(List<@Nullable T> list) {
-        return list.remove(list.size() - 1);
     }
 
     /**
@@ -614,52 +749,6 @@ public class OperationValidator {
      */
     private boolean shouldRunOperationScopedRules() {
         return currentOperation != null;
-    }
-
-    private void enter(Node node, List<Node> ancestors) {
-        enterTraversal(node, ancestors);
-
-        if (node instanceof Document) {
-            checkDocument((Document) node);
-        } else if (node instanceof Argument) {
-            checkArgument((Argument) node);
-        } else if (node instanceof TypeName) {
-            checkTypeName((TypeName) node);
-        } else if (node instanceof VariableDefinition) {
-            checkVariableDefinition((VariableDefinition) node);
-        } else if (node instanceof Field) {
-            checkField((Field) node);
-        } else if (node instanceof InlineFragment) {
-            checkInlineFragment((InlineFragment) node);
-        } else if (node instanceof Directive) {
-            checkDirective((Directive) node, ancestors);
-        } else if (node instanceof FragmentSpread) {
-            checkFragmentSpread((FragmentSpread) node);
-        } else if (node instanceof FragmentDefinition) {
-            checkFragmentDefinition((FragmentDefinition) node);
-        } else if (node instanceof OperationDefinition) {
-            checkOperationDefinition((OperationDefinition) node);
-        } else if (node instanceof VariableReference) {
-            checkVariable((VariableReference) node, ancestors);
-        } else if (node instanceof SelectionSet) {
-            checkSelectionSet();
-        } else if (node instanceof ObjectValue) {
-            checkObjectValue((ObjectValue) node);
-        }
-    }
-
-    private void leave(Node node) {
-        leaveTraversal(node);
-
-        if (node instanceof Document) {
-            documentFinished();
-        } else if (node instanceof OperationDefinition) {
-            leaveOperationDefinition();
-        } else if (node instanceof SelectionSet) {
-            leaveSelectionSet();
-        } else if (node instanceof FragmentDefinition) {
-            leaveFragmentDefinition();
-        }
     }
 
     private void addError(ValidationErrorType validationErrorType, Collection<? extends Node<?>> locations, String description) {
@@ -726,12 +815,12 @@ public class OperationValidator {
         }
     }
 
-    private void checkArgument(Argument argument) {
+    private void checkArgument(Argument argument, @Nullable GraphQLArgument argumentDefinition) {
         if (shouldRunDocumentLevelRules()) {
-            if (isRuleEnabled(OperationValidationRule.ARGUMENTS_OF_CORRECT_TYPE)) {
-                validateArgumentsOfCorrectType(argument);
+            if (argumentDefinition != null && isRuleEnabled(OperationValidationRule.ARGUMENTS_OF_CORRECT_TYPE)) {
+                validateArgumentsOfCorrectType(argument, argumentDefinition);
             }
-            if (isRuleEnabled(OperationValidationRule.KNOWN_ARGUMENT_NAMES)) {
+            if (argumentDefinition == null && isRuleEnabled(OperationValidationRule.KNOWN_ARGUMENT_NAMES)) {
                 validateKnownArgumentNames(argument);
             }
         }
@@ -745,30 +834,27 @@ public class OperationValidator {
         }
     }
 
-    private void checkVariableDefinition(VariableDefinition variableDefinition) {
+    private void checkVariableDefinition(VariableDefinition variableDefinition, @Nullable GraphQLType type, @Nullable GraphQLInputType inputType) {
         if (isRuleEnabled(OperationValidationRule.VARIABLE_DEFAULT_VALUES_OF_CORRECT_TYPE)) {
-            validateVariableDefaultValuesOfCorrectType(variableDefinition);
+            validateVariableDefaultValuesOfCorrectType(variableDefinition, inputType);
         }
         if (isRuleEnabled(OperationValidationRule.VARIABLES_ARE_INPUT_TYPES)) {
             validateVariablesAreInputTypes(variableDefinition);
         }
-        if (isRuleEnabled(OperationValidationRule.NO_UNDEFINED_VARIABLES)) {
-            definedVariableNames.add(variableDefinition.getName());
-        }
-        if (isRuleEnabled(OperationValidationRule.NO_UNUSED_VARIABLES)) {
-            unusedVars_variableDefinitions.add(variableDefinition);
-        }
-        if (isRuleEnabled(OperationValidationRule.VARIABLE_TYPES_MATCH)) {
-            if (variableDefinitionMap != null) {
-                variableDefinitionMap.put(variableDefinition.getName(), variableDefinition);
-            }
+        String name = variableDefinition.getName();
+        ValidatedVariable previous = variables.get(name);
+        boolean used = (previous != null && previous.used) || (undefinedVariables != null && undefinedVariables.contains(name));
+        variables.put(name, new ValidatedVariable(variableDefinition, type, used));
+    }
+
+    private void countField() {
+        if (maxFieldOccurrences != Integer.MAX_VALUE && currentOperation != null) {
+            addFieldOccurrences(1);
         }
     }
 
     private void checkField(Field field) {
-        if (maxFieldOccurrences != Integer.MAX_VALUE && currentOperation != null) {
-            addFieldOccurrences(1);
-        }
+        countField();
         if (shouldRunDocumentLevelRules()) {
             if (isRuleEnabled(OperationValidationRule.FIELDS_ON_CORRECT_TYPE)) {
                 validateFieldsOnCorrectType(field);
@@ -802,10 +888,10 @@ public class OperationValidator {
         }
     }
 
-    private void checkDirective(Directive directive, List<Node> ancestors) {
+    private void checkDirective(Directive directive, Node<?> container) {
         if (shouldRunDocumentLevelRules()) {
             if (isRuleEnabled(OperationValidationRule.KNOWN_DIRECTIVES)) {
-                validateKnownDirectives(directive, ancestors);
+                validateKnownDirectives(directive, container);
             }
             if (isRuleEnabled(OperationValidationRule.PROVIDED_NON_NULL_ARGUMENTS)) {
                 validateProvidedNonNullArguments_directive(directive);
@@ -836,7 +922,8 @@ public class OperationValidator {
                 validatePossibleFragmentSpreads_spread(node);
             }
             if (isRuleEnabled(OperationValidationRule.NO_UNUSED_FRAGMENTS)) {
-                unusedFragTracking_usedFragments.add(node.getName());
+                spreadsInCurrentDefinition = spreadsInCurrentDefinition.isEmpty() ? new ArrayList<>() : spreadsInCurrentDefinition;
+                spreadsInCurrentDefinition.add(node.getName());
             }
             if (isRuleEnabled(OperationValidationRule.UNIQUE_DIRECTIVE_NAMES_PER_LOCATION)) {
                 validateUniqueDirectiveNamesPerLocation(node, node.getDirectives());
@@ -852,23 +939,18 @@ public class OperationValidator {
         }
     }
 
-    private void addRepeatedFragmentOccurrences(String fragmentName) {
+    private void addRepeatedFragmentOccurrences(ValidatedFragment fragment) {
+        if (!fragment.onlyFields) {
+            operationScopedNodes++;
+        }
         if (maxFieldOccurrences == Integer.MAX_VALUE) {
             return;
         }
-        Long occurrences = fragmentFieldOccurrences == null ? null : fragmentFieldOccurrences.get(fragmentName);
-        if (occurrences == null) {
+        if (fragment.fieldOccurrences == ValidatedFragment.UNKNOWN_OCCURRENCES) {
             incompleteFragmentOccurrences++;
             return;
         }
-        addFieldOccurrences(occurrences);
-    }
-
-    private void cacheFragmentOccurrences(String fragmentName, long occurrences) {
-        if (fragmentFieldOccurrences == null) {
-            fragmentFieldOccurrences = new HashMap<>();
-        }
-        fragmentFieldOccurrences.putIfAbsent(fragmentName, occurrences);
+        addFieldOccurrences(fragment.fieldOccurrences);
     }
 
     private void checkFragmentDefinition(FragmentDefinition fragmentDefinition) {
@@ -879,11 +961,7 @@ public class OperationValidator {
             if (isRuleEnabled(OperationValidationRule.NO_FRAGMENT_CYCLES)) {
                 validateNoFragmentCycles(fragmentDefinition);
             }
-            if (isRuleEnabled(OperationValidationRule.NO_UNUSED_FRAGMENTS)) {
-                allDeclaredFragments.add(fragmentDefinition);
-                unusedFragTracking_usedFragments = new ArrayList<>();
-                spreadsInDefinition.put(fragmentDefinition.getName(), unusedFragTracking_usedFragments);
-            }
+            spreadsInCurrentDefinition = Collections.emptyList();
             if (isRuleEnabled(OperationValidationRule.UNIQUE_FRAGMENT_NAMES)) {
                 validateUniqueFragmentNames(fragmentDefinition);
             }
@@ -895,11 +973,11 @@ public class OperationValidator {
 
     private void checkOperationDefinition(OperationDefinition operationDefinition) {
         currentOperation = operationDefinition;
+        operationNumber++;
         fieldOccurrences = 0;
 
-        if (generalMergedLimitsEnabled || isRuleEnabled(OperationValidationRule.OVERLAPPING_FIELDS_CAN_BE_MERGED)
-                || complexityLimits.isIntrospectionLimitsEnabled()) {
-            validateOverlappingFieldsCanBeMerged(operationDefinition);
+        if (mergedFieldsPreCheck != null && !mergedFieldsPreCheck.passes(operationDefinition.getSelectionSet(), getOperationType(operationDefinition))) {
+            validateOverlappingFieldsCanBeMerged();
         }
         if (isRuleEnabled(OperationValidationRule.LONE_ANONYMOUS_OPERATION)) {
             validateLoneAnonymousOperation(operationDefinition);
@@ -919,43 +997,29 @@ public class OperationValidator {
         if (isRuleEnabled(OperationValidationRule.KNOWN_OPERATION_TYPES)) {
             validateKnownOperationTypes(operationDefinition);
         }
-        if (isRuleEnabled(OperationValidationRule.NO_UNUSED_FRAGMENTS)) {
-            unusedFragTracking_usedFragments = new ArrayList<>();
-            fragmentsUsedDirectlyInOperation.add(unusedFragTracking_usedFragments);
-        }
-        if (isRuleEnabled(OperationValidationRule.NO_UNDEFINED_VARIABLES)) {
-            definedVariableNames.clear();
-        }
-        if (isRuleEnabled(OperationValidationRule.NO_UNUSED_VARIABLES)) {
-            unusedVars_usedVariables.clear();
-            unusedVars_variableDefinitions.clear();
-        }
-        if (isRuleEnabled(OperationValidationRule.VARIABLE_TYPES_MATCH)) {
-            variableDefinitionMap = new LinkedHashMap<>();
-        }
+        spreadsInCurrentDefinition = Collections.emptyList();
+        variables = operationDefinition.getVariableDefinitions().isEmpty() ? Collections.emptyMap() : new HashMap<>();
+        undefinedVariables = null;
     }
 
-    private void checkVariable(VariableReference variableReference, List<Node> ancestors) {
+    private void checkVariable(VariableReference variableReference, @Nullable GraphQLInputType locationType, @Nullable InputValueWithState locationDefault) {
+        operationScopedNodes++;
         if (shouldRunDocumentLevelRules()) {
             if (isRuleEnabled(OperationValidationRule.VARIABLES_NOT_ALLOWED_IN_DIRECTIVES_ON_VARIABLE_DEFINITIONS)) {
-                validateVariableNotAllowedInConstantDirective(variableReference, ancestors);
+                validateVariableNotAllowedInConstantDirective(variableReference);
             }
         }
         if (shouldRunOperationScopedRules()) {
-            if (isRuleEnabled(OperationValidationRule.NO_UNDEFINED_VARIABLES)) {
-                validateNoUndefinedVariables(variableReference);
+            ValidatedVariable variable = variables.get(variableReference.getName());
+            if (variable == null) {
+                visitUndefinedVariable(variableReference);
+                return;
             }
             if (isRuleEnabled(OperationValidationRule.VARIABLE_TYPES_MATCH)) {
-                validateVariableTypesMatch(variableReference);
+                validateVariableTypesMatch(variableReference, variable, locationType, locationDefault);
             }
-            if (isRuleEnabled(OperationValidationRule.NO_UNUSED_VARIABLES)) {
-                unusedVars_usedVariables.add(variableReference.getName());
-            }
+            variable.used = true;
         }
-    }
-
-    private void checkSelectionSet() {
-        // No rules currently check selection set on enter
     }
 
     private void checkObjectValue(ObjectValue objectValue) {
@@ -966,14 +1030,16 @@ public class OperationValidator {
         }
     }
 
-    private void leaveOperationDefinition() {
-        // fragments should be revisited for each operation
-        visitedFragmentSpreads.clear();
+    private void leaveOperationDefinition(OperationDefinition operationDefinition) {
+        if (!spreadsInCurrentDefinition.isEmpty()) {
+            spreadsInOperations = spreadsInOperations.isEmpty() ? new ArrayList<>() : spreadsInOperations;
+            spreadsInOperations.addAll(spreadsInCurrentDefinition);
+        }
         currentOperation = null;
 
         if (isRuleEnabled(OperationValidationRule.NO_UNUSED_VARIABLES)) {
-            for (VariableDefinition variableDefinition : unusedVars_variableDefinitions) {
-                if (!unusedVars_usedVariables.contains(variableDefinition.getName())) {
+            for (VariableDefinition variableDefinition : operationDefinition.getVariableDefinitions()) {
+                if (!assertNotNull(variables.get(variableDefinition.getName())).used) {
                     String message = i18n(UnusedVariable, "NoUnusedVariables.unusedVariable", variableDefinition.getName());
                     addError(UnusedVariable, variableDefinition.getSourceLocation(), message);
                 }
@@ -984,21 +1050,9 @@ public class OperationValidator {
         mergedFieldCounts = null;
     }
 
-    private void leaveSelectionSet() {
-        // No rules currently use leaveSelectionSet
-    }
-
-    private void leaveFragmentDefinition() {
-        // No special handling needed - the fragment spread depth tracking
-        // is handled when its traversal frame finishes
-    }
-
     private void documentFinished() {
-        if (isRuleEnabled(OperationValidationRule.NO_UNUSED_FRAGMENTS)) {
+        if (!fragments.isEmpty() && isRuleEnabled(OperationValidationRule.NO_UNUSED_FRAGMENTS)) {
             validateNoUnusedFragments();
-        }
-        if (isRuleEnabled(OperationValidationRule.LONE_ANONYMOUS_OPERATION)) {
-            hasAnonymousOp = false;
         }
     }
 
@@ -1025,9 +1079,8 @@ public class OperationValidator {
     }
 
     // --- ArgumentsOfCorrectType ---
-    private void validateArgumentsOfCorrectType(Argument argument) {
-        GraphQLArgument fieldArgument = getArgumentDefinition(argument.getName());
-        if (fieldArgument == null) {
+    private void validateArgumentsOfCorrectType(Argument argument, GraphQLArgument fieldArgument) {
+        if (argument.getValue() instanceof VariableReference) {
             return;
         }
         ArgumentValidationUtil argValidationUtil = new ArgumentValidationUtil(argument);
@@ -1044,12 +1097,7 @@ public class OperationValidator {
 
     // --- FieldsOnCorrectType ---
     private void validateFieldsOnCorrectType(Field field) {
-        GraphQLCompositeType parentType = getParentType();
-        if (parentType == null) {
-            return;
-        }
-        GraphQLFieldDefinition fieldDef = getFieldDefinition();
-        if (fieldDef == null) {
+        if (parentType != null && fieldDefinition == null) {
             String message = i18n(FieldUndefined, "FieldsOnCorrectType.unknownField", field.getName(), parentType.getName());
             addError(FieldUndefined, field.getSourceLocation(), message);
         }
@@ -1083,36 +1131,24 @@ public class OperationValidator {
 
     // --- KnownArgumentNames ---
     private void validateKnownArgumentNames(Argument argument) {
-        GraphQLDirective directiveDef = getDirectiveDefinition();
-        if (directiveDef != null) {
-            GraphQLArgument directiveArgument = directiveDef.getArgument(argument.getName());
-            if (directiveArgument == null) {
-                String message = i18n(UnknownDirective, "KnownArgumentNames.unknownDirectiveArg", argument.getName());
-                addError(UnknownDirective, argument.getSourceLocation(), message);
-            }
-            return;
-        }
-        GraphQLFieldDefinition fieldDef = getFieldDefinition();
-        if (fieldDef == null) {
-            return;
-        }
-        GraphQLArgument fieldArgument = fieldDef.getArgument(argument.getName());
-        if (fieldArgument == null) {
+        if (directiveDefinition != null) {
+            String message = i18n(UnknownDirective, "KnownArgumentNames.unknownDirectiveArg", argument.getName());
+            addError(UnknownDirective, argument.getSourceLocation(), message);
+        } else if (fieldDefinition != null) {
             String message = i18n(UnknownArgument, "KnownArgumentNames.unknownFieldArg", argument.getName());
             addError(UnknownArgument, argument.getSourceLocation(), message);
         }
     }
 
     // --- KnownDirectives ---
-    private void validateKnownDirectives(Directive directive, List<Node> ancestors) {
-        GraphQLDirective graphQLDirective = validationContext.getSchema().getDirective(directive.getName());
+    private void validateKnownDirectives(Directive directive, Node<?> container) {
+        GraphQLDirective graphQLDirective = directiveDefinition;
         if (graphQLDirective == null) {
             String message = i18n(UnknownDirective, "KnownDirectives.unknownDirective", directive.getName());
             addError(UnknownDirective, directive.getSourceLocation(), message);
             return;
         }
-        Node ancestor = ancestors.get(ancestors.size() - 1);
-        if (hasInvalidLocation(graphQLDirective, ancestor)) {
+        if (hasInvalidLocation(graphQLDirective, container)) {
             String message = i18n(MisplacedDirective, "KnownDirectives.directiveNotAllowed", directive.getName());
             addError(MisplacedDirective, directive.getSourceLocation(), message);
         }
@@ -1145,8 +1181,7 @@ public class OperationValidator {
 
     // --- KnownFragmentNames ---
     private void validateKnownFragmentNames(FragmentSpread fragmentSpread) {
-        FragmentDefinition fragmentDefinition = validationContext.getFragment(fragmentSpread.getName());
-        if (fragmentDefinition == null) {
+        if (!fragments.containsKey(fragmentSpread.getName())) {
             String message = i18n(UndefinedFragment, "KnownFragmentNames.undefinedFragment", fragmentSpread.getName());
             addError(UndefinedFragment, fragmentSpread.getSourceLocation(), message);
         }
@@ -1161,36 +1196,47 @@ public class OperationValidator {
     }
 
     // --- NoFragmentCycles ---
-    private void prepareFragmentSpreadsMap() {
-        List<Definition> definitions = validationContext.getDocument().getDefinitions();
-        for (Definition definition : definitions) {
+    /**
+     * Returns the names of the fragments spread in each fragment, in document order.
+     */
+    private Map<String, Set<String>> findFragmentSpreads() {
+        Map<String, Set<String>> result = new LinkedHashMap<>();
+        Deque<Selection> pending = new ArrayDeque<>();
+        for (Definition<?> definition : validationContext.getDocument().getDefinitions()) {
             if (definition instanceof FragmentDefinition) {
                 FragmentDefinition fragmentDefinition = (FragmentDefinition) definition;
-                fragmentSpreadsMap.put(fragmentDefinition.getName(), gatherSpreads(fragmentDefinition));
+                result.put(fragmentDefinition.getName(), gatherSpreads(fragmentDefinition, pending));
             }
         }
+        return result;
     }
 
-    private Set<String> gatherSpreads(FragmentDefinition fragmentDefinition) {
-        Set<String> spreads = new LinkedHashSet<>();
-        Deque<Node> pending = new ArrayDeque<>();
-        pending.push(fragmentDefinition);
+    private static Set<String> gatherSpreads(FragmentDefinition fragmentDefinition, Deque<Selection> pending) {
+        Set<String> spreads = Collections.emptySet();
+        pushSelections(pending, fragmentDefinition.getSelectionSet());
         while (!pending.isEmpty()) {
-            Node node = pending.pop();
-            if (node instanceof FragmentSpread) {
-                spreads.add(((FragmentSpread) node).getName());
+            Selection<?> selection = pending.pop();
+            if (selection instanceof FragmentSpread) {
+                spreads = spreads.isEmpty() ? new LinkedHashSet<>() : spreads;
+                spreads.add(((FragmentSpread) selection).getName());
+            } else if (selection instanceof Field) {
+                pushSelections(pending, ((Field) selection).getSelectionSet());
+            } else {
+                pushSelections(pending, ((InlineFragment) selection).getSelectionSet());
             }
-            pushChildren(pending, node);
         }
         return spreads;
     }
 
-    private void pushChildren(Deque<Node> pending, Node node) {
-        List<Node> children = node.getChildren();
-        for (int index = children.size() - 1; index >= 0; index--) {
-            Node child = children.get(index);
-            if (child != null) {
-                pending.push(child);
+    private static void pushSelections(Deque<Selection> pending, @Nullable SelectionSet selectionSet) {
+        if (selectionSet == null) {
+            return;
+        }
+        List<Selection> selections = selectionSet.getSelections();
+        for (int index = selections.size() - 1; index >= 0; index--) {
+            Selection<?> selection = selections.get(index);
+            if (!(selection instanceof Field) || ((Field) selection).getSelectionSet() != null) {
+                pending.push(selection);
             }
         }
     }
@@ -1203,23 +1249,23 @@ public class OperationValidator {
         addError(FragmentCycle, Collections.singletonList(fragmentDefinition), message);
     }
 
-    private void findFragmentCycles() {
+    private void findFragmentCycles(Map<String, Set<String>> fragmentSpreads) {
         Set<String> visitedFragments = new HashSet<>();
-        for (Map.Entry<String, Set<String>> entry : fragmentSpreadsMap.entrySet()) {
-            if (!visitedFragments.add(entry.getKey())) {
+        for (Map.Entry<String, Set<String>> entry : fragmentSpreads.entrySet()) {
+            if (!visitedFragments.add(entry.getKey()) || entry.getValue().isEmpty()) {
                 continue;
             }
-            findFragmentCycles(entry.getKey(), entry.getValue(), visitedFragments);
+            findFragmentCycles(fragmentSpreads, entry.getKey(), visitedFragments);
         }
     }
 
-    private void findFragmentCycles(String firstFragment, Set<String> firstSpreads, Set<String> visitedFragments) {
+    private void findFragmentCycles(Map<String, Set<String>> fragmentSpreads, String firstFragment, Set<String> visitedFragments) {
         Set<String> visitingFragments = new HashSet<>();
         Deque<String> fragmentStack = new ArrayDeque<>();
         Deque<Iterator<String>> spreadIteratorStack = new ArrayDeque<>();
         visitingFragments.add(firstFragment);
         fragmentStack.push(firstFragment);
-        spreadIteratorStack.push(firstSpreads.iterator());
+        spreadIteratorStack.push(assertNotNull(fragmentSpreads.get(firstFragment)).iterator());
 
         while (!fragmentStack.isEmpty()) {
             Iterator<String> spreadIterator = spreadIteratorStack.getFirst();
@@ -1230,11 +1276,12 @@ public class OperationValidator {
             }
 
             String childFragment = spreadIterator.next();
-            Set<String> childSpreads = fragmentSpreadsMap.get(childFragment);
+            Set<String> childSpreads = fragmentSpreads.get(childFragment);
             if (childSpreads == null) {
                 continue;
             }
             if (visitingFragments.contains(childFragment)) {
+                fragmentsWithCycleErrors = fragmentsWithCycleErrors.isEmpty() ? new HashSet<>() : fragmentsWithCycleErrors;
                 fragmentsWithCycleErrors.add(childFragment);
                 fragmentsWithCycleErrors.add(fragmentStack.getFirst());
                 continue;
@@ -1250,8 +1297,10 @@ public class OperationValidator {
     }
 
     // --- NoUndefinedVariables ---
-    private void validateNoUndefinedVariables(VariableReference variableReference) {
-        if (!definedVariableNames.contains(variableReference.getName())) {
+    private void visitUndefinedVariable(VariableReference variableReference) {
+        undefinedVariables = undefinedVariables == null ? new HashSet<>() : undefinedVariables;
+        undefinedVariables.add(variableReference.getName());
+        if (isRuleEnabled(OperationValidationRule.NO_UNDEFINED_VARIABLES)) {
             String message = i18n(UndefinedVariable, "NoUndefinedVariables.undefinedVariable", variableReference.getName());
             addError(UndefinedVariable, variableReference.getSourceLocation(), message);
         }
@@ -1265,47 +1314,28 @@ public class OperationValidator {
      * <p>For example, {@code query ($v:Int @dir(arg:$v)) { ... }} is invalid because {@code $v}
      * is used in a directive argument on a variable definition.
      */
-    private void validateVariableNotAllowedInConstantDirective(VariableReference variableReference, List<Node> ancestors) {
-        // Walk the ancestor list to check if this variable reference is inside a directive
-        // that is applied to a variable definition.
-        // The ancestor path would be: ... > VariableDefinition > Directive > Argument > [ObjectValue > ObjectField >]* VariableReference
-        for (int i = ancestors.size() - 1; i > 0; i--) {
-            Node ancestor = ancestors.get(i);
-            if (ancestor instanceof Directive) {
-                if (ancestors.get(i - 1) instanceof VariableDefinition) {
-                    String message = i18n(VariableNotAllowed, "VariableNotAllowedInConstantDirective.variableNotAllowed", variableReference.getName());
-                    addError(VariableNotAllowed, variableReference.getSourceLocation(), message);
-                }
-                return;
-            }
+    private void validateVariableNotAllowedInConstantDirective(VariableReference variableReference) {
+        if (inVariableDefinitionDirective) {
+            String message = i18n(VariableNotAllowed, "VariableNotAllowedInConstantDirective.variableNotAllowed", variableReference.getName());
+            addError(VariableNotAllowed, variableReference.getSourceLocation(), message);
         }
     }
 
     // --- NoUnusedFragments ---
     private void validateNoUnusedFragments() {
-        Set<String> allUsedFragments = new HashSet<>();
-        for (List<String> fragmentsInOneOperation : fragmentsUsedDirectlyInOperation) {
-            for (String fragment : fragmentsInOneOperation) {
-                collectUsedFragmentsInDefinition(allUsedFragments, fragment);
-            }
-        }
-        for (FragmentDefinition fragmentDefinition : allDeclaredFragments) {
-            if (!allUsedFragments.contains(fragmentDefinition.getName())) {
-                String message = i18n(UnusedFragment, "NoUnusedFragments.unusedFragments", fragmentDefinition.getName());
-                addError(UnusedFragment, fragmentDefinition.getSourceLocation(), message);
-            }
-        }
-    }
-
-    private void collectUsedFragmentsInDefinition(Set<String> result, String fragmentName) {
-        Deque<String> pending = new ArrayDeque<>();
-        pending.push(fragmentName);
+        Set<String> usedFragments = new HashSet<>();
+        Deque<String> pending = new ArrayDeque<>(spreadsInOperations);
         while (!pending.isEmpty()) {
             String name = pending.pop();
-            if (!result.add(name)) {
-                continue;
+            if (usedFragments.add(name)) {
+                pending.addAll(spreadsInFragment.getOrDefault(name, Collections.emptyList()));
             }
-            pending.addAll(spreadsInDefinition.getOrDefault(name, Collections.emptyList()));
+        }
+        for (Definition<?> definition : validationContext.getDocument().getDefinitions()) {
+            if (definition instanceof FragmentDefinition && !usedFragments.contains(((FragmentDefinition) definition).getName())) {
+                String message = i18n(UnusedFragment, "NoUnusedFragments.unusedFragments", ((FragmentDefinition) definition).getName());
+                addError(UnusedFragment, definition.getSourceLocation(), message);
+            }
         }
     }
 
@@ -1351,10 +1381,24 @@ public class OperationValidator {
     }
 
     // --- OverlappingFieldsCanBeMerged ---
-    private void validateOverlappingFieldsCanBeMerged(OperationDefinition operationDefinition) {
-        overlappingFieldsImpl(
-                operationDefinition.getSelectionSet(),
-                getOperationType(operationDefinition));
+    /**
+     * Only for operations that do not pass {@link MergedFieldsPreCheck}. This finds the errors, if there are any.
+     * <p>
+     * A set of fields is checked once per document, with the types of the first operation that has it. A document built by hand
+     * can use the same nodes below different types, so the operations before this one, which passed, have to go first.
+     */
+    private void validateOverlappingFieldsCanBeMerged() {
+        List<Definition> definitions = validationContext.getDocument().getDefinitions();
+        while (mergedOperations < operationNumber) {
+            Definition<?> definition = definitions.get(nextMergedDefinition++);
+            if (definition instanceof OperationDefinition) {
+                mergedOperations++;
+                introspectionQueryDetected = false;
+                mergedFieldCounts = null;
+                OperationDefinition operationDefinition = (OperationDefinition) definition;
+                overlappingFieldsImpl(operationDefinition.getSelectionSet(), getOperationType(operationDefinition));
+            }
+        }
     }
 
     private void overlappingFieldsImpl(SelectionSet selectionSet, @Nullable GraphQLOutputType graphQLOutputType) {
@@ -1668,7 +1712,7 @@ public class OperationValidator {
             return false;
         }
         for (Argument argument : arguments1) {
-            Argument matchedArgument = findArgumentByName(argument.getName(), arguments2);
+            Argument matchedArgument = findArgumentByName(arguments2, argument.getName());
             if (matchedArgument == null) {
                 return false;
             }
@@ -1677,15 +1721,6 @@ public class OperationValidator {
             }
         }
         return true;
-    }
-
-    private @Nullable Argument findArgumentByName(String name, List<Argument> arguments) {
-        for (Argument argument : arguments) {
-            if (argument.getName().equals(name)) {
-                return argument;
-            }
-        }
-        return null;
     }
 
     private @Nullable Conflict requireSameOutputTypeShape(List<String> path, Set<FieldAndType> fieldAndTypes) {
@@ -1803,7 +1838,6 @@ public class OperationValidator {
     // --- PossibleFragmentSpreads ---
     private void validatePossibleFragmentSpreads_inline(InlineFragment inlineFragment) {
         GraphQLOutputType fragType = getInlineFragmentType(inlineFragment);
-        GraphQLCompositeType parentType = getParentType();
         if (fragType == null || parentType == null) {
             return;
         }
@@ -1815,12 +1849,11 @@ public class OperationValidator {
     }
 
     private void validatePossibleFragmentSpreads_spread(FragmentSpread fragmentSpread) {
-        FragmentDefinition fragment = validationContext.getFragment(fragmentSpread.getName());
+        ValidatedFragment fragment = fragments.get(fragmentSpread.getName());
         if (fragment == null) {
             return;
         }
-        GraphQLType typeCondition = TypeFromAST.getTypeFromAST(validationContext.getSchema(), fragment.getTypeCondition());
-        GraphQLCompositeType parentType = getParentType();
+        GraphQLType typeCondition = fragment.type;
         if (typeCondition == null || parentType == null) {
             return;
         }
@@ -1835,9 +1868,21 @@ public class OperationValidator {
         if (type == parent) {
             return false;
         }
+        if (type instanceof GraphQLObjectType && parent instanceof GraphQLInterfaceType) {
+            return !implementsInterface((GraphQLObjectType) type, (GraphQLInterfaceType) parent);
+        }
         List<? extends GraphQLType> possibleParentTypes = getPossibleType(parent);
         List<? extends GraphQLType> possibleConditionTypes = getPossibleType(type);
         return Collections.disjoint(possibleParentTypes, possibleConditionTypes);
+    }
+
+    private static boolean implementsInterface(GraphQLObjectType objectType, GraphQLInterfaceType interfaceType) {
+        for (GraphQLNamedType implemented : objectType.getInterfaces()) {
+            if (implemented.getName().equals(interfaceType.getName())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private List<? extends GraphQLType> getPossibleType(GraphQLType type) {
@@ -1862,7 +1907,7 @@ public class OperationValidator {
             InlineFragment inlineFragment) {
         TypeName typeCondition = inlineFragment.getTypeCondition();
         if (typeCondition == null) {
-            return getParentType();
+            return parentType;
         }
         GraphQLType type = validationContext.getSchema().getType(typeCondition.getName());
         return type instanceof GraphQLOutputType ? (GraphQLOutputType) type : null;
@@ -1870,13 +1915,12 @@ public class OperationValidator {
 
     // --- ProvidedNonNullArguments ---
     private void validateProvidedNonNullArguments_field(Field field) {
-        GraphQLFieldDefinition fieldDef = getFieldDefinition();
-        if (fieldDef == null) {
+        if (fieldDefinition == null || fieldDefinition.getArguments().isEmpty()) {
             return;
         }
         List<Argument> providedArguments = field.getArguments();
 
-        for (GraphQLArgument graphQLArgument : fieldDef.getArguments()) {
+        for (GraphQLArgument graphQLArgument : fieldDefinition.getArguments()) {
             Argument argument = findArgumentByName(providedArguments, graphQLArgument.getName());
             boolean nonNullType = isNonNull(graphQLArgument.getType());
             boolean noDefaultValue = graphQLArgument.getArgumentDefaultValue().isNotSet();
@@ -1895,7 +1939,7 @@ public class OperationValidator {
     }
 
     private void validateProvidedNonNullArguments_directive(Directive directive) {
-        GraphQLDirective graphQLDirective = getDirectiveDefinition();
+        GraphQLDirective graphQLDirective = directiveDefinition;
         if (graphQLDirective == null) {
             return;
         }
@@ -1912,7 +1956,7 @@ public class OperationValidator {
         }
     }
 
-    private static @Nullable Argument findArgumentByName(List<Argument> arguments, String name) {
+    static @Nullable Argument findArgumentByName(List<Argument> arguments, String name) {
         for (Argument argument : arguments) {
             if (argument.getName().equals(name)) {
                 return argument;
@@ -1923,7 +1967,6 @@ public class OperationValidator {
 
     // --- ScalarLeaves ---
     private void validateScalarLeaves(Field field) {
-        GraphQLFieldDefinition fieldDefinition = getFieldDefinition();
         if (fieldDefinition == null) {
             return;
         }
@@ -1942,8 +1985,7 @@ public class OperationValidator {
     }
 
     // --- VariableDefaultValuesOfCorrectType ---
-    private void validateVariableDefaultValuesOfCorrectType(VariableDefinition variableDefinition) {
-        GraphQLInputType inputType = getInputType();
+    private void validateVariableDefaultValuesOfCorrectType(VariableDefinition variableDefinition, @Nullable GraphQLInputType inputType) {
         if (inputType == null) {
             return;
         }
@@ -1969,23 +2011,15 @@ public class OperationValidator {
     }
 
     // --- VariableTypesMatch ---
-    private void validateVariableTypesMatch(VariableReference variableReference) {
-        if (variableDefinitionMap == null) {
+    private void validateVariableTypesMatch(VariableReference variableReference,
+                                            ValidatedVariable variable,
+                                            @Nullable GraphQLInputType locationType,
+                                            @Nullable InputValueWithState locationDefault) {
+        VariableDefinition variableDefinition = variable.definition;
+        GraphQLType variableType = variable.type;
+        if (variableType == null || locationType == null) {
             return;
         }
-        VariableDefinition variableDefinition = variableDefinitionMap.get(variableReference.getName());
-        if (variableDefinition == null) {
-            return;
-        }
-        GraphQLType variableType = TypeFromAST.getTypeFromAST(validationContext.getSchema(), variableDefinition.getType());
-        if (variableType == null) {
-            return;
-        }
-        GraphQLInputType locationType = getInputType();
-        if (locationType == null) {
-            return;
-        }
-        InputValueWithState locationDefault = getDefaultValue();
         Value<?> locationDefaultValue = null;
         if (locationDefault != null && locationDefault.isLiteral()) {
             locationDefaultValue = (Value<?>) locationDefault.getValue();
@@ -2052,7 +2086,10 @@ public class OperationValidator {
 
     // --- UniqueDirectiveNamesPerLocation ---
     private void validateUniqueDirectiveNamesPerLocation(Node<?> directivesContainer, List<Directive> directives) {
-        Set<String> directiveNames = new LinkedHashSet<>();
+        if (directives.size() <= 1) {
+            return;
+        }
+        Set<String> directiveNames = new HashSet<>();
         for (Directive directive : directives) {
             String name = directive.getName();
             GraphQLDirective graphQLDirective = validationContext.getSchema().getDirective(name);
@@ -2118,7 +2155,7 @@ public class OperationValidator {
                     .objectType(subscriptionType)
                     .graphQLContext(validationContext.getGraphQLContext())
                     .build();
-            MergedSelectionSet fields = fieldCollector.collectFields(collectorParameters, operationDef.getSelectionSet());
+            MergedSelectionSet fields = new FieldCollector().collectFields(collectorParameters, operationDef.getSelectionSet());
             if (fields.size() > 1) {
                 String message = i18n(SubscriptionMultipleRootFields, "SubscriptionUniqueRootField.multipleRootFields", Objects.toString(operationDef.getName(), ""));
                 addError(SubscriptionMultipleRootFields, operationDef.getSourceLocation(), message);
@@ -2138,6 +2175,9 @@ public class OperationValidator {
 
     // --- UniqueObjectFieldName ---
     private void validateUniqueObjectFieldName(ObjectValue objectValue) {
+        if (objectValue.getObjectFields().size() <= 1) {
+            return;
+        }
         Set<String> fieldNames = Sets.newHashSetWithExpectedSize(objectValue.getObjectFields().size());
         for (ObjectField field : objectValue.getObjectFields()) {
             String fieldName = field.getName();
@@ -2160,7 +2200,6 @@ public class OperationValidator {
         }
         GraphQLObjectType mutationType = validationContext.getSchema().getMutationType();
         GraphQLObjectType subscriptionType = validationContext.getSchema().getSubscriptionType();
-        GraphQLCompositeType parentType = getParentType();
         if (mutationType != null && parentType != null && parentType.getName().equals(mutationType.getName())) {
             String message = i18n(MisplacedDirective, "DeferDirective.notAllowedOperationRootLevelMutation", parentType.getName());
             addError(MisplacedDirective, directive.getSourceLocation(), message);
@@ -2214,6 +2253,7 @@ public class OperationValidator {
             addError(WrongType, directive.getSourceLocation(), message);
         } else {
             String labelValue = ((StringValue) labelArgumentValue).getValue();
+            checkedDeferLabels = checkedDeferLabels == null ? new HashSet<>() : checkedDeferLabels;
             if (labelValue != null && checkedDeferLabels.contains(labelValue)) {
                 String message = i18n(DuplicateIncrementalLabel, "IncrementalDirective.uniqueArgument", labelArgument.getName(), directive.getName());
                 addError(DuplicateIncrementalLabel, directive.getSourceLocation(), message);

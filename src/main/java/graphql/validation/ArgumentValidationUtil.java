@@ -19,10 +19,11 @@ import java.util.Set;
 @Internal
 public class ArgumentValidationUtil extends ValidationUtil {
 
-    private final List<String> argumentNames = new ArrayList<>();
+    // both lists are only filled when there is an error
+    private final List<String> argumentNames = new ArrayList<>(0);
     private Value<?> argumentValue;
     private String errMsgKey;
-    private final List<Object> arguments = new ArrayList<>();
+    private final List<Object> arguments = new ArrayList<>(0);
     private Map<String, Object> errorExtensions;
 
     private final String argumentName;
