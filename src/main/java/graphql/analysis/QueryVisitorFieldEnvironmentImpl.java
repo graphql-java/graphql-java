@@ -9,6 +9,7 @@ import graphql.schema.GraphQLFieldsContainer;
 import graphql.schema.GraphQLOutputType;
 import graphql.schema.GraphQLSchema;
 import graphql.util.TraverserContext;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Map;
 import java.util.Objects;
@@ -21,7 +22,7 @@ public class QueryVisitorFieldEnvironmentImpl implements QueryVisitorFieldEnviro
     private final GraphQLFieldDefinition fieldDefinition;
     private final GraphQLOutputType parentType;
     private final GraphQLFieldsContainer unmodifiedParentType;
-    private final Map<String, Object> arguments;
+    private final Map<String, @Nullable Object> arguments;
     private final QueryVisitorFieldEnvironment parentEnvironment;
     private final SelectionSetContainer selectionSetContainer;
     private final TraverserContext<Node> traverserContext;
@@ -33,7 +34,7 @@ public class QueryVisitorFieldEnvironmentImpl implements QueryVisitorFieldEnviro
                                             GraphQLOutputType parentType,
                                             GraphQLFieldsContainer unmodifiedParentType,
                                             QueryVisitorFieldEnvironment parentEnvironment,
-                                            Map<String, Object> arguments,
+                                            Map<String, @Nullable Object> arguments,
                                             SelectionSetContainer selectionSetContainer,
                                             TraverserContext<Node> traverserContext,
                                             GraphQLSchema schema) {
@@ -75,7 +76,7 @@ public class QueryVisitorFieldEnvironmentImpl implements QueryVisitorFieldEnviro
     }
 
     @Override
-    public Map<String, Object> getArguments() {
+    public Map<String, @Nullable Object> getArguments() {
         return arguments;
     }
 

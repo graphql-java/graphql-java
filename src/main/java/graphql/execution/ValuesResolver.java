@@ -148,7 +148,7 @@ public class ValuesResolver {
      *
      * @return a map of named argument values
      */
-    public static Map<String, Object> getArgumentValues(
+    public static Map<String, @Nullable Object> getArgumentValues(
             List<GraphQLArgument> argumentTypes,
             List<Argument> arguments,
             CoercedVariables coercedVariables,
@@ -199,7 +199,7 @@ public class ValuesResolver {
     }
 
     @NonNull
-    public static Map<String, Object> getArgumentValues(
+    public static Map<String, @Nullable Object> getArgumentValues(
             GraphQLCodeRegistry codeRegistry,
             List<GraphQLArgument> argumentTypes,
             List<Argument> arguments,
@@ -319,7 +319,7 @@ public class ValuesResolver {
 
 
     @NonNull
-    private static Map<String, Object> getArgumentValuesImpl(
+    private static Map<String, @Nullable Object> getArgumentValuesImpl(
             InputInterceptor inputInterceptor,
             GraphqlFieldVisibility fieldVisibility,
             List<GraphQLArgument> argumentTypes,
@@ -332,7 +332,7 @@ public class ValuesResolver {
             return ImmutableKit.emptyMap();
         }
 
-        Map<String, Object> coercedValues = Maps.newLinkedHashMapWithExpectedSize(arguments.size());
+        Map<String, @Nullable Object> coercedValues = Maps.newLinkedHashMapWithExpectedSize(arguments.size());
         Map<String, Argument> argumentMap = argumentMap(arguments);
         for (GraphQLArgument argumentDefinition : argumentTypes) {
             GraphQLInputType argumentType = argumentDefinition.getType();

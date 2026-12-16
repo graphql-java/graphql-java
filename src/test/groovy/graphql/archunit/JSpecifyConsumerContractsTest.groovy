@@ -1,10 +1,31 @@
 package graphql.archunit
 
+import graphql.ExecutionInput
+import graphql.GraphQL
+import graphql.TestUtil
+import graphql.analysis.FieldComplexityEnvironment
+import graphql.analysis.QueryComplexityCalculator
+import graphql.analysis.QueryTraverser
+import graphql.analysis.QueryVisitorFieldArgumentEnvironment
+import graphql.analysis.QueryVisitorFieldArgumentValueEnvironment
+import graphql.analysis.QueryVisitorFieldEnvironment
+import graphql.analysis.QueryVisitorStub
+import graphql.execution.CoercedVariables
+import graphql.execution.ExecutionStepInfo
+import graphql.execution.RawVariables
 import graphql.extensions.ExtensionsBuilder
 import graphql.incremental.StreamPayload
+import graphql.language.OperationDefinition
+import graphql.normalized.ExecutableNormalizedField
+import graphql.normalized.ExecutableNormalizedOperationFactory
+import graphql.normalized.ExecutableNormalizedOperationToAstCompiler
+import graphql.normalized.VariablePredicate
+import graphql.parser.Parser
 import graphql.schema.DataFetcher
 import graphql.schema.DataFetcherFactories
 import graphql.schema.DelegatingDataFetchingEnvironment
+import graphql.schema.SelectedField
+import graphql.util.TraversalControl
 import org.jspecify.annotations.Nullable
 import spock.lang.Specification
 import spock.lang.TempDir
@@ -74,10 +95,121 @@ class JSpecifyConsumerContractsTest extends Specification {
         type.annotatedActualTypeArguments[1].isAnnotationPresent(Nullable)
 
         where:
-        owner                             | methodName
-        ExtensionsBuilder                 | 'buildExtensions'
-        DelegatingDataFetchingEnvironment | 'getArguments'
-        DelegatingDataFetchingEnvironment | 'getVariables'
+        owner                                                               | methodName
+        ExtensionsBuilder                                                   | 'buildExtensions'
+        DelegatingDataFetchingEnvironment                                   | 'getArguments'
+        DelegatingDataFetchingEnvironment                                   | 'getVariables'
+        ExecutionStepInfo                                                   | 'getArguments'
+        SelectedField                                                       | 'getArguments'
+        ExecutableNormalizedField                                           | 'getResolvedArguments'
+        ExecutableNormalizedOperationToAstCompiler.CompilerResult           | 'getVariables'
+        FieldComplexityEnvironment                                          | 'getArguments'
+        QueryVisitorFieldEnvironment                                        | 'getArguments'
+        QueryVisitorFieldArgumentEnvironment                                | 'getVariables'
+        QueryVisitorFieldArgumentValueEnvironment                           | 'getVariables'
+    }
+
+    def "argument and variable maps preserve explicit null values at runtime"() {
+        given:
+        def sdl = '''
+            type Query {
+                parent(a: String, b: String): Child
+            }
+            type Child {
+                leaf(c: String): String
+            }
+        '''
+        def query = 'query($v: String) { parent(a: null, b: $v) { leaf(c: null) } }'
+        def variables = [v: null]
+        def document = Parser.parse(query)
+        Map<String, Object> stepArgs = null
+        Map<String, Object> selectedArgs = null
+
+        def schema = TestUtil.schema(sdl, [
+                Query: [
+                        parent: { env ->
+                            stepArgs = env.executionStepInfo.arguments
+                            selectedArgs = env.selectionSet.getFields('leaf').first().arguments
+                            [:]
+                        } as DataFetcher
+                ]
+        ])
+
+        when:
+        def execResult = GraphQL.newGraphQL(schema).build().execute(
+                ExecutionInput.newExecutionInput(query).variables(variables).build()
+        )
+        def normalizedOp = ExecutableNormalizedOperationFactory.createExecutableNormalizedOperationWithRawVariables(
+                schema, document, null, RawVariables.of(variables)
+        )
+        def normalizedParent = normalizedOp.topLevelFields.first()
+        def compiled = ExecutableNormalizedOperationToAstCompiler.compileToDocument(
+                schema, OperationDefinition.Operation.QUERY, null, normalizedOp.topLevelFields,
+                { enf, argName, normalizedInputValue -> true } as VariablePredicate
+        )
+
+        Map<String, Object> visitorFieldArgs = null
+        Map<String, Object> visitorArgVars = null
+        Map<String, Object> visitorArgValueVars = null
+        QueryTraverser.newQueryTraverser()
+                .schema(schema)
+                .document(document)
+                .coercedVariables(CoercedVariables.of(variables))
+                .build()
+                .visitPreOrder(new QueryVisitorStub() {
+                    @Override
+                    void visitField(QueryVisitorFieldEnvironment env) {
+                        if (env.field.name == 'parent') {
+                            visitorFieldArgs = env.arguments
+                        }
+                    }
+
+                    @Override
+                    TraversalControl visitArgument(QueryVisitorFieldArgumentEnvironment env) {
+                        if (env.argument.name == 'b') {
+                            visitorArgVars = env.variables
+                        }
+                        TraversalControl.CONTINUE
+                    }
+
+                    @Override
+                    TraversalControl visitArgumentValue(QueryVisitorFieldArgumentValueEnvironment env) {
+                        if (env.graphQLArgument.name == 'b') {
+                            visitorArgValueVars = env.variables
+                        }
+                        TraversalControl.CONTINUE
+                    }
+                })
+
+        Map<String, Object> complexityArgs = null
+        QueryComplexityCalculator.newCalculator()
+                .schema(schema)
+                .document(document)
+                .variables(CoercedVariables.of(variables))
+                .fieldComplexityCalculator { env, childComplexity ->
+                    if (env.field.name == 'parent') {
+                        complexityArgs = env.arguments
+                    }
+                    1 + childComplexity
+                }
+                .build()
+                .calculate()
+
+        then:
+        execResult.errors.isEmpty()
+        stepArgs.containsKey('a') && stepArgs['a'] == null
+        stepArgs.containsKey('b') && stepArgs['b'] == null
+        selectedArgs.containsKey('c') && selectedArgs['c'] == null
+        normalizedParent.resolvedArguments.containsKey('a') && normalizedParent.resolvedArguments['a'] == null
+        normalizedParent.resolvedArguments.containsKey('b') && normalizedParent.resolvedArguments['b'] == null
+        compiled.variables.size() >= 2
+        compiled.variables.values().every { it == null }
+        visitorFieldArgs.containsKey('a') && visitorFieldArgs['a'] == null
+        visitorFieldArgs.containsKey('b') && visitorFieldArgs['b'] == null
+        visitorArgVars.containsKey('v') && visitorArgVars['v'] == null
+        visitorArgValueVars.containsKey('v') && visitorArgValueVars['v'] == null
+        complexityArgs.containsKey('a') && complexityArgs['a'] == null
+        complexityArgs.containsKey('b') && complexityArgs['b'] == null
     }
 
     def "stream list and its elements are independently nullable"() {

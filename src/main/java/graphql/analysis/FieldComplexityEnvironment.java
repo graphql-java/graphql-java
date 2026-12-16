@@ -17,9 +17,9 @@ public class FieldComplexityEnvironment {
     private final GraphQLFieldDefinition fieldDefinition;
     private final GraphQLCompositeType parentType;
     private final @Nullable FieldComplexityEnvironment parentEnvironment;
-    private final Map<String, Object> arguments;
+    private final Map<String, @Nullable Object> arguments;
 
-    public FieldComplexityEnvironment(Field field, GraphQLFieldDefinition fieldDefinition, GraphQLCompositeType parentType, Map<String, Object> arguments, @Nullable FieldComplexityEnvironment parentEnvironment) {
+    public FieldComplexityEnvironment(Field field, GraphQLFieldDefinition fieldDefinition, GraphQLCompositeType parentType, Map<String, @Nullable Object> arguments, @Nullable FieldComplexityEnvironment parentEnvironment) {
         this.field = field;
         this.fieldDefinition = fieldDefinition;
         this.parentType = parentType;
@@ -43,7 +43,7 @@ public class FieldComplexityEnvironment {
         return parentEnvironment;
     }
 
-    public Map<String, Object> getArguments() {
+    public Map<String, @Nullable Object> getArguments() {
         return arguments;
     }
 

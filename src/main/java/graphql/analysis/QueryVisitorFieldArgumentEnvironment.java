@@ -26,7 +26,7 @@ public interface QueryVisitorFieldArgumentEnvironment {
 
     @Nullable Object getArgumentValue();
 
-    Map<String, Object> getVariables();
+    Map<String, @Nullable Object> getVariables();
 
     QueryVisitorFieldEnvironment getParentEnvironment();
 

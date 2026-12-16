@@ -6,6 +6,7 @@ import graphql.schema.GraphQLArgument;
 import graphql.schema.GraphQLFieldDefinition;
 import graphql.schema.GraphQLSchema;
 import graphql.util.TraverserContext;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Map;
 
@@ -17,9 +18,9 @@ public class QueryVisitorFieldArgumentValueEnvironmentImpl implements QueryVisit
     private final QueryVisitorFieldArgumentInputValue argumentInputValue;
     private final TraverserContext<Node> traverserContext;
     private final GraphQLSchema schema;
-    private final Map<String, Object> variables;
+    private final Map<String, @Nullable Object> variables;
 
-    public QueryVisitorFieldArgumentValueEnvironmentImpl(GraphQLSchema schema, GraphQLFieldDefinition fieldDefinition, GraphQLArgument graphQLArgument, QueryVisitorFieldArgumentInputValue argumentInputValue, TraverserContext<Node> traverserContext, Map<String, Object> variables) {
+    public QueryVisitorFieldArgumentValueEnvironmentImpl(GraphQLSchema schema, GraphQLFieldDefinition fieldDefinition, GraphQLArgument graphQLArgument, QueryVisitorFieldArgumentInputValue argumentInputValue, TraverserContext<Node> traverserContext, Map<String, @Nullable Object> variables) {
         this.fieldDefinition = fieldDefinition;
         this.graphQLArgument = graphQLArgument;
         this.argumentInputValue = argumentInputValue;
@@ -49,7 +50,7 @@ public class QueryVisitorFieldArgumentValueEnvironmentImpl implements QueryVisit
     }
 
     @Override
-    public Map<String, Object> getVariables() {
+    public Map<String, @Nullable Object> getVariables() {
         return variables;
     }
 

@@ -7,6 +7,7 @@ import graphql.schema.GraphQLFieldDefinition;
 import graphql.schema.GraphQLSchema;
 import graphql.util.TraverserContext;
 import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Map;
 
@@ -22,7 +23,7 @@ public interface QueryVisitorFieldArgumentValueEnvironment {
 
     QueryVisitorFieldArgumentInputValue getArgumentInputValue();
 
-    Map<String, Object> getVariables();
+    Map<String, @Nullable Object> getVariables();
 
     TraverserContext<Node> getTraverserContext();
 
