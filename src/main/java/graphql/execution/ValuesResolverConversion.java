@@ -425,6 +425,10 @@ class ValuesResolverConversion {
                         .build();
             } catch (NonNullableValueCoercedAsNullException e) {
                 throw new NonNullableValueCoercedAsNullException(variableDefinition, e.getMessage());
+            } catch (OneOfNullValueException e) {
+                throw new OneOfNullValueException(e.getMessage(), variableDefinition.getSourceLocation());
+            } catch (OneOfTooManyKeysException e) {
+                throw new OneOfTooManyKeysException(e.getMessage(), variableDefinition.getSourceLocation());
             }
         }
 
