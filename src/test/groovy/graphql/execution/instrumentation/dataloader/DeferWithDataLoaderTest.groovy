@@ -700,4 +700,124 @@ class DeferWithDataLoaderTest extends Specification {
 
     }
 
+    @Unroll
+    def "sibling defer fragments that select the same field all complete"() {
+        given:
+        // `a` is in both fragments, so it resolves once for both of them.
+        def query = '''
+            query {
+                ... @defer(label: "first") {
+                    a
+                }
+                ... @defer(label: "second") {
+                    a
+                    b {
+                        c
+                    }
+                }
+            }
+        '''
+
+        when:
+        IncrementalExecutionResult result = executeSharedFieldQuery(query, contextKey)
+
+        then:
+        result.toSpecification() == [data: [:], hasNext: true]
+
+        when:
+        def incrementalResults = getIncrementalResults(result)
+
+        then:
+        incrementalResults.last().hasNext == false
+        incrementalResults.collectMany { it.incremental }.collectEntries { [it.label, it.data] } == [
+                first : [a: "A"],
+                second: [a: "A", b: [c: "C"]]
+        ]
+
+        where:
+        contextKey << [ENABLE_DATA_LOADER_CHAINING, ENABLE_DATA_LOADER_EXHAUSTED_DISPATCHING, null]
+    }
+
+    @Unroll
+    def "defer fragment whose fields are all selected by earlier siblings completes"() {
+        given:
+        // `third` resolves nothing itself: `a` belongs to `first` and `b` to `second`.
+        def query = '''
+            query {
+                ... @defer(label: "first") {
+                    a
+                }
+                ... @defer(label: "second") {
+                    a
+                    b {
+                        c
+                    }
+                }
+                ... @defer(label: "third") {
+                    a
+                    b {
+                        c
+                    }
+                }
+            }
+        '''
+
+        when:
+        IncrementalExecutionResult result = executeSharedFieldQuery(query, contextKey)
+
+        then:
+        result.toSpecification() == [data: [:], hasNext: true]
+
+        when:
+        def incrementalResults = getIncrementalResults(result)
+
+        then:
+        incrementalResults.last().hasNext == false
+        incrementalResults.collectMany { it.incremental }.collectEntries { [it.label, it.data] } == [
+                first : [a: "A"],
+                second: [a: "A", b: [c: "C"]],
+                third : [a: "A", b: [c: "C"]]
+        ]
+
+        where:
+        contextKey << [ENABLE_DATA_LOADER_CHAINING, ENABLE_DATA_LOADER_EXHAUSTED_DISPATCHING, null]
+    }
+
+    private static IncrementalExecutionResult executeSharedFieldQuery(String query, String contextKey) {
+        def sdl = '''
+            type Query {
+                a: String
+                b: B
+            }
+            type B {
+                c: String
+            }
+        '''
+
+        BatchLoader cBatchLoader = { List<String> keys ->
+            return CompletableFuture.completedFuture(keys.collect { "C" })
+        }
+        DataLoaderRegistry dataLoaderRegistry = new DataLoaderRegistry()
+        dataLoaderRegistry.register("c", DataLoaderFactory.newDataLoader("c", cBatchLoader))
+
+        DataFetcher aDF = { env -> "A" }
+        DataFetcher bDF = { env ->
+            return CompletableFuture.supplyAsync {
+                Thread.sleep(50)
+                return [:]
+            }
+        }
+        DataFetcher cDF = { env -> env.getDataLoader("c").load("c-1") }
+
+        def schema = TestUtil.schema(sdl, [Query: [a: aDF, b: bDF],
+                                           B    : [c: cDF]])
+        def graphQL = GraphQL.newGraphQL(schema).build()
+        def ei = ExecutionInput.newExecutionInput(query).dataLoaderRegistry(dataLoaderRegistry).build()
+        ei.getGraphQLContext().put(ENABLE_INCREMENTAL_SUPPORT, true)
+        if (contextKey != null) {
+            ei.getGraphQLContext().put(contextKey, true)
+        }
+        return graphQL.execute(ei) as IncrementalExecutionResult
+    }
+
 }
