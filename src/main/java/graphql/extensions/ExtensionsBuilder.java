@@ -29,7 +29,8 @@ import static graphql.Assert.assertNotNull;
 public class ExtensionsBuilder {
 
     // thread safe since there can be many changes say in DFs across threads
-    private final List<Map<Object, @Nullable Object>> changes = new CopyOnWriteArrayList<>();
+    // and only made on the first change since every request has a builder but few have extensions
+    private volatile @Nullable List<Map<Object, @Nullable Object>> changes;
     private final ExtensionsMerger extensionsMerger;
 
 
@@ -59,7 +60,8 @@ public class ExtensionsBuilder {
      * @return how many extension changes have been made so far
      */
     public int getChangeCount() {
-        return changes.size();
+        List<Map<Object, @Nullable Object>> changes = this.changes;
+        return changes == null ? 0 : changes.size();
     }
 
     /**
@@ -72,9 +74,18 @@ public class ExtensionsBuilder {
     public ExtensionsBuilder addValues(Map<Object, @Nullable Object> newValues) {
         assertNotNull(newValues);
         if (!newValues.isEmpty()) {
-            changes.add(newValues);
+            changesToAddTo().add(newValues);
         }
         return this;
+    }
+
+    private synchronized List<Map<Object, @Nullable Object>> changesToAddTo() {
+        List<Map<Object, @Nullable Object>> changes = this.changes;
+        if (changes == null) {
+            changes = new CopyOnWriteArrayList<>();
+            this.changes = changes;
+        }
+        return changes;
     }
 
     /**
@@ -96,7 +107,8 @@ public class ExtensionsBuilder {
      * @return a new extensions map
      */
     public Map<Object, @Nullable Object> buildExtensions() {
-        if (changes.isEmpty()) {
+        List<Map<Object, @Nullable Object>> changes = this.changes;
+        if (changes == null || changes.isEmpty()) {
             return Collections.emptyMap();
         }
         Map<Object, @Nullable Object> firstChange = changes.get(0);

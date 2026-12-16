@@ -1,6 +1,7 @@
 package graphql;
 
 import graphql.execution.AbortExecutionException;
+import graphql.execution.Async;
 import graphql.execution.EngineRunningObserver;
 import graphql.execution.ExecutionId;
 import org.jspecify.annotations.NullMarked;
@@ -27,29 +28,34 @@ public class EngineRunningState {
 
     @Nullable
     private final EngineRunningObserver engineRunningObserver;
-    private volatile ExecutionInput executionInput;
+    // only changes before anything is handed to another thread
+    private ExecutionInput executionInput;
     private final GraphQLContext graphQLContext;
-
-    // will be null after updateExecutionInput is called
-    @Nullable
-    private volatile ExecutionId executionId;
 
     // if true the last decrementRunning() call will be ignored
     private volatile boolean finished;
 
-    private final AtomicInteger isRunning = new AtomicInteger(0);
+    // only used if there is an observer
+    private final @Nullable AtomicInteger isRunning;
 
 
     public EngineRunningState(ExecutionInput executionInput, Profiler profiler) {
         EngineRunningObserver engineRunningObserver = executionInput.getGraphQLContext().get(EngineRunningObserver.ENGINE_RUNNING_OBSERVER_KEY);
         EngineRunningObserver wrappedObserver = profiler.wrapEngineRunningObserver(engineRunningObserver);
         this.engineRunningObserver = wrappedObserver;
+        this.isRunning = wrappedObserver == null ? null : new AtomicInteger(0);
         this.executionInput = executionInput;
         this.graphQLContext = executionInput.getGraphQLContext();
-        this.executionId = executionInput.getExecutionId();
     }
 
 
+
+    /**
+     * @return true if somebody wants to know when the engine is running
+     */
+    public boolean isObserved() {
+        return engineRunningObserver != null;
+    }
 
     public <U extends @Nullable Object, T extends @Nullable Object> CompletableFuture<U> handle(CompletableFuture<T> src, BiFunction<? super @Nullable T, @Nullable Throwable, ? extends U> fn) {
         if (engineRunningObserver == null) {
@@ -88,7 +94,7 @@ public class EngineRunningState {
 
     public <U extends @Nullable Object, T extends @Nullable Object> CompletableFuture<U> compose(CompletableFuture<T> src, Function<? super T, ? extends CompletionStage<U>> fn) {
         if (engineRunningObserver == null) {
-            return src.thenCompose(fn);
+            return Async.isPlainValue(src) ? composeNow(src.join(), fn) : src.thenCompose(fn);
         }
         CompletableFuture<U> result = new CompletableFuture<>();
         src = observeCompletableFutureStart(src);
@@ -110,6 +116,22 @@ public class EngineRunningState {
         });
         observerCompletableFutureEnd(src);
         return result;
+    }
+
+
+    /**
+     * The same as {@link CompletableFuture#thenCompose(Function)} on a plain future that has this value.  As there, the caller gets a future
+     * of its own, since the next one can belong to user code.
+     */
+    private static <U extends @Nullable Object, T extends @Nullable Object> CompletableFuture<U> composeNow(T value, Function<? super T, ? extends CompletionStage<U>> fn) {
+        try {
+            CompletionStage<U> next = fn.apply(value);
+            return next != null && Async.isPlainValue(next)
+                    ? CompletableFuture.completedFuture(((CompletableFuture<U>) next).join())
+                    : CompletableFuture.completedFuture(value).thenCompose(ignored -> next);
+        } catch (Throwable e) {
+            return CompletableFuture.failedFuture(Async.asCompletionException(e));
+        }
     }
 
 
@@ -148,7 +170,7 @@ public class EngineRunningState {
     }
 
     private void decrementRunning() {
-        if (engineRunningObserver == null) {
+        if (engineRunningObserver == null || isRunning == null) {
             return;
         }
         assertTrue(isRunning.get() > 0);
@@ -159,7 +181,7 @@ public class EngineRunningState {
 
 
     private void incrementRunning() {
-        if (engineRunningObserver == null) {
+        if (engineRunningObserver == null || isRunning == null) {
             return;
         }
         assertTrue(isRunning.get() >= 0);
@@ -172,12 +194,12 @@ public class EngineRunningState {
 
     public void updateExecutionInput(ExecutionInput executionInput) {
         this.executionInput = executionInput;
-        this.executionId = executionInput.getExecutionIdNonNull();
+        executionInput.getExecutionIdNonNull();
     }
 
     private void changeOfState(EngineRunningObserver.RunningState runningState) {
         if (engineRunningObserver != null) {
-            engineRunningObserver.runningStateChanged(executionId, graphQLContext, runningState);
+            engineRunningObserver.runningStateChanged(executionInput.getExecutionId(), graphQLContext, runningState);
         }
     }
 
@@ -198,7 +220,7 @@ public class EngineRunningState {
      * Only used once outside of this class: when the execution starts
      */
     public CompletableFuture<ExecutionResult> engineRun(Supplier<CompletableFuture<ExecutionResult>> engineRun) {
-        if (engineRunningObserver == null) {
+        if (engineRunningObserver == null || isRunning == null) {
             return engineRun.get();
         }
         isRunning.incrementAndGet();

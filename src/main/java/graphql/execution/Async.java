@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
+import java.util.concurrent.CompletionException;
 import java.util.concurrent.CompletionStage;
 import java.util.function.BiFunction;
 import java.util.function.Function;
@@ -549,6 +550,25 @@ public class Async {
      */
     public static <T> @NonNull CompletableFuture<T> orNullCompletedFuture(@Nullable CompletableFuture<T> completableFuture) {
         return completableFuture != null ? completableFuture : CompletableFuture.completedFuture(null);
+    }
+
+    /**
+     * @param future any object
+     *
+     * @return true if it is a future that has a value and is not of a derived class, which can do anything when it is given a callback and
+     * decides about the class of the futures that depend on it
+     */
+    public static boolean isPlainValue(Object future) {
+        return future.getClass() == CompletableFuture.class && ((CompletableFuture<?>) future).isDone() && !((CompletableFuture<?>) future).isCompletedExceptionally();
+    }
+
+    /**
+     * @param exception the exception of a callback
+     *
+     * @return what a {@link CompletableFuture} that depends on the callback fails with
+     */
+    public static CompletionException asCompletionException(Throwable exception) {
+        return exception instanceof CompletionException ? (CompletionException) exception : new CompletionException(exception);
     }
 
     public static <T> CompletableFuture<List<T>> allOf(List<CompletableFuture<T>> cfs) {

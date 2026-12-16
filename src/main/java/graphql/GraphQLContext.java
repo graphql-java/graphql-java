@@ -1,5 +1,6 @@
 package graphql;
 
+import graphql.execution.ResultNodesInfo;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.NullUnmarked;
 import org.jspecify.annotations.Nullable;
@@ -7,8 +8,6 @@ import org.jspecify.annotations.Nullable;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ConcurrentMap;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -45,10 +44,10 @@ import static graphql.Assert.assertNotNull;
 @NullMarked
 public class GraphQLContext {
 
-    private final ConcurrentMap<Object, Object> map;
+    private final ContextEntries entries;
 
-    private GraphQLContext(ConcurrentMap<Object, Object> map) {
-        this.map = map;
+    private GraphQLContext(ContextEntries entries) {
+        this.entries = entries;
     }
 
     /**
@@ -59,7 +58,7 @@ public class GraphQLContext {
      * @return this GraphQLContext object
      */
     public GraphQLContext delete(Object key) {
-        map.remove(assertNotNull(key));
+        entries.map().remove(assertNotNull(key));
         return this;
     }
 
@@ -72,7 +71,7 @@ public class GraphQLContext {
      * @return a value or null
      */
     public <T> @Nullable T get(Object key) {
-        return (T) map.get(assertNotNull(key));
+        return (T) entries.get(assertNotNull(key));
     }
 
     /**
@@ -85,7 +84,8 @@ public class GraphQLContext {
      * @return a value or default value
      */
     public <T> T getOrDefault(Object key, T defaultValue) {
-        return (T) map.getOrDefault(assertNotNull(key), defaultValue);
+        T value = (T) entries.get(assertNotNull(key));
+        return value != null ? value : defaultValue;
     }
 
     /**
@@ -97,7 +97,7 @@ public class GraphQLContext {
      * @return a value or an empty optional value
      */
     public <T> Optional<T> getOrEmpty(Object key) {
-        T t = (T) map.get(assertNotNull(key));
+        T t = (T) entries.get(assertNotNull(key));
         return Optional.ofNullable(t);
     }
 
@@ -110,7 +110,7 @@ public class GraphQLContext {
      * @return true if the value is equal to {@link Boolean#TRUE}
      */
     public boolean getBoolean(Object key) {
-        Object val = map.get(assertNotNull(key));
+        Object val = entries.get(assertNotNull(key));
         return Boolean.TRUE.equals(val);
     }
 
@@ -124,7 +124,7 @@ public class GraphQLContext {
      * @return true if the value is equal to {@link Boolean#TRUE}
      */
     public boolean getBoolean(Object key, Boolean defaultValue) {
-        Object val = map.getOrDefault(assertNotNull(key), defaultValue);
+        Object val = getOrDefault(key, defaultValue);
         return Boolean.TRUE.equals(val);
     }
 
@@ -136,7 +136,7 @@ public class GraphQLContext {
      * @return true if there is a value for that key
      */
     public boolean hasKey(Object key) {
-        return map.containsKey(assertNotNull(key));
+        return entries.get(assertNotNull(key)) != null;
     }
 
     /**
@@ -148,7 +148,7 @@ public class GraphQLContext {
      * @return this {@link GraphQLContext} object
      */
     public GraphQLContext put(Object key, Object value) {
-        map.put(assertNotNull(key), assertNotNull(value));
+        entries.put(assertNotNull(key), assertNotNull(value));
         return this;
     }
 
@@ -176,7 +176,7 @@ public class GraphQLContext {
      */
     public GraphQLContext putAll(GraphQLContext context) {
         assertNotNull(context);
-        return putAll(context.map);
+        return putAll(context.entries.map());
     }
 
     /**
@@ -217,7 +217,8 @@ public class GraphQLContext {
      */
     public <T> @Nullable T compute(Object key, BiFunction<Object, ? super T, ? extends T> remappingFunction) {
         assertNotNull(remappingFunction);
-        return (T) map.compute(assertNotNull(key), (k, v) -> remappingFunction.apply(k, (T) v));
+        entries.beforeAdding(assertNotNull(key));
+        return (T) entries.map().compute(key, (k, v) -> remappingFunction.apply(k, (T) v));
     }
 
     /**
@@ -232,7 +233,8 @@ public class GraphQLContext {
      */
 
     public <T> @Nullable T computeIfAbsent(Object key, Function<Object, ? extends T> mappingFunction) {
-        return (T) map.computeIfAbsent(assertNotNull(key), assertNotNull(mappingFunction));
+        entries.beforeAdding(assertNotNull(key));
+        return (T) entries.map().computeIfAbsent(key, assertNotNull(mappingFunction));
     }
 
     /**
@@ -248,14 +250,50 @@ public class GraphQLContext {
 
     public <T> @Nullable T computeIfPresent(Object key, BiFunction<Object, ? super T, ? extends T> remappingFunction) {
         assertNotNull(remappingFunction);
-        return (T) map.computeIfPresent(assertNotNull(key), (k, v) -> remappingFunction.apply(k, (T) v));
+        return (T) entries.map().computeIfPresent(assertNotNull(key), (k, v) -> remappingFunction.apply(k, (T) v));
     }
 
     /**
      * @return a stream of entries in the context
      */
     public Stream<Map.Entry<Object, Object>> stream() {
-        return map.entrySet().stream();
+        return entries.map().entrySet().stream();
+    }
+
+    /**
+     * @param engineKeys some of the constants in {@link EngineKeys}
+     *
+     * @return false if none of these settings has ever been in this context, so there is no need to look for them
+     */
+    @Internal
+    public boolean mayHave(int engineKeys) {
+        return entries.mayHave(engineKeys);
+    }
+
+    /**
+     * Puts the information about a request under {@link ResultNodesInfo#RESULT_NODES_INFO}.
+     *
+     * @param nodesInfo the information
+     */
+    @Internal
+    public void putResultNodesInfo(ResultNodesInfo nodesInfo) {
+        entries.putNodesInfo(nodesInfo);
+    }
+
+    /**
+     * Makes sure that there is something under {@link graphql.extensions.ExtensionsBuilder}, by default a builder without any changes.
+     */
+    @Internal
+    public void addExtensionsBuilderIfAbsent() {
+        entries.addExtensionsBuilderIfAbsent();
+    }
+
+    /**
+     * @return true if there is only the default extensions builder and nobody has it yet, so there are no changes in it
+     */
+    @Internal
+    public boolean hasUnusedExtensionsBuilder() {
+        return entries.hasUnseenExtensionsBuilder();
     }
 
     @Override
@@ -267,17 +305,17 @@ public class GraphQLContext {
             return false;
         }
         GraphQLContext that = (GraphQLContext) o;
-        return map.equals(that.map);
+        return entries.map().equals(that.entries.map());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(map);
+        return Objects.hash(entries.map());
     }
 
     @Override
     public String toString() {
-        return map.toString();
+        return entries.map().toString();
     }
 
     /**
@@ -301,7 +339,7 @@ public class GraphQLContext {
     public static GraphQLContext of(Consumer<GraphQLContext.Builder> contextBuilderConsumer) {
         Builder builder = GraphQLContext.newContext();
         contextBuilderConsumer.accept(builder);
-        return of(builder.map);
+        return of(builder.entries.map());
     }
 
     /**
@@ -322,7 +360,7 @@ public class GraphQLContext {
 
     @NullUnmarked
     public static class Builder {
-        private final ConcurrentMap<Object, Object> map = new ConcurrentHashMap<>();
+        private final ContextEntries entries = new ContextEntries();
 
         public Builder put(
                 Object key1, Object value1
@@ -333,7 +371,7 @@ public class GraphQLContext {
         }
 
         public Object get(Object key) {
-            return map.get(key);
+            return entries.get(Objects.requireNonNull(key));
         }
 
         public boolean getBoolean(Object key) {
@@ -411,7 +449,7 @@ public class GraphQLContext {
         public Builder of(Map<?, Object> mapOfContext) {
             assertNotNull(mapOfContext);
             for (Map.Entry<?, Object> entry : mapOfContext.entrySet()) {
-                map.put(assertNotNull(entry.getKey()), assertNotNull(entry.getValue()));
+                entries.put(assertNotNull(entry.getKey()), assertNotNull(entry.getValue()));
             }
             return this;
         }
@@ -436,7 +474,7 @@ public class GraphQLContext {
          */
         public Builder of(GraphQLContext graphQLContext) {
             assertNotNull(graphQLContext);
-            return of(graphQLContext.map);
+            return of(graphQLContext.entries.map());
         }
 
         /**
@@ -455,13 +493,13 @@ public class GraphQLContext {
             for (int i = 0; i < kvs.length; i = i + 2) {
                 Object k = kvs[i];
                 Object v = kvs[i + 1];
-                map.put(assertNotNull(k), assertNotNull(v));
+                entries.put(assertNotNull(k), assertNotNull(v));
             }
             return this;
         }
 
         public GraphQLContext build() {
-            return new GraphQLContext(map);
+            return new GraphQLContext(entries);
         }
     }
 }
