@@ -48,5 +48,12 @@ class NodeUtilTest extends Specification {
         result == [d1: [d1], d2: [d2], d3: [d3r, d3r],]
     }
 
+    def "a node is not created if one of its directives has no name"() {
+        when:
+        Field.newField("f").directive(new Directive((String) null)).build()
 
+        then:
+        def ex = thrown(NullPointerException)
+        ex.message == "null key in entry: null=[Directive{name='null', arguments=[]}]"
+    }
 }

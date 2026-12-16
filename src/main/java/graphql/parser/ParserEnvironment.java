@@ -7,7 +7,6 @@ import org.jspecify.annotations.NullUnmarked;
 import org.jspecify.annotations.Nullable;
 
 import java.io.Reader;
-import java.io.StringReader;
 import java.util.Locale;
 
 import static graphql.Assert.assertNotNull;
@@ -61,7 +60,7 @@ public interface ParserEnvironment {
         }
 
         public Builder document(String documentText) {
-            return document(new StringReader(documentText));
+            return document(new DocumentTextReader(documentText));
         }
 
         public Builder parserOptions(ParserOptions parserOptions) {
@@ -75,8 +74,11 @@ public interface ParserEnvironment {
         }
 
         public ParserEnvironment build() {
-            I18n i18n = I18n.i18n(I18n.BundleType.Parsing, locale);
+            Locale messageLocale = locale;
             return new ParserEnvironment() {
+                // only error messages need it and looking up a resource bundle costs more than parsing a small operation
+                private volatile I18n i18n;
+
                 @Override
                 public Reader getDocument() {
                     return reader;
@@ -94,7 +96,12 @@ public interface ParserEnvironment {
 
                 @Override
                 public I18n getI18N() {
-                    return i18n;
+                    I18n result = i18n;
+                    if (result == null) {
+                        result = I18n.i18n(I18n.BundleType.Parsing, messageLocale);
+                        i18n = result;
+                    }
+                    return result;
                 }
             };
         }
