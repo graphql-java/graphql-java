@@ -1,22 +1,22 @@
 {
   "tests": {
     "java17": {
-      "total": 6396,
-      "passed": 6341,
+      "total": 6405,
+      "passed": 6350,
       "failed": 0,
       "errors": 0,
       "skipped": 55
     },
     "java21": {
-      "total": 6396,
-      "passed": 6341,
+      "total": 6405,
+      "passed": 6350,
       "failed": 0,
       "errors": 0,
       "skipped": 55
     },
     "java25": {
-      "total": 6396,
-      "passed": 6341,
+      "total": 6405,
+      "passed": 6350,
       "failed": 0,
       "errors": 0,
       "skipped": 55
@@ -36,12 +36,12 @@
         "missed": 1170
       },
       "line": {
-        "covered": 26855,
-        "missed": 2695
+        "covered": 26858,
+        "missed": 2692
       },
       "method": {
-        "covered": 7436,
-        "missed": 1090
+        "covered": 7439,
+        "missed": 1087
       }
     },
     "classes": {
@@ -95309,7 +95309,7 @@
           {
             "name": "&lt;init&gt;",
             "desc": "(Lgraphql/analysis/QueryVisitor;Lgraphql/analysis/QueryVisitor;Ljava/util/Map;Lgraphql/schema/GraphQLSchema;Ljava/util/Map;Lgraphql/analysis/QueryTraversalOptions;)V",
-            "line": 53,
+            "line": 54,
             "counters": {
               "line": {
                 "covered": 9,
@@ -95328,7 +95328,7 @@
           {
             "name": "visitDirective",
             "desc": "(Lgraphql/language/Directive;Lgraphql/util/TraverserContext;)Lgraphql/util/TraversalControl;",
-            "line": 73,
+            "line": 74,
             "counters": {
               "line": {
                 "covered": 1,
@@ -95347,7 +95347,7 @@
           {
             "name": "visitInlineFragment",
             "desc": "(Lgraphql/language/InlineFragment;Lgraphql/util/TraverserContext;)Lgraphql/util/TraversalControl;",
-            "line": 78,
+            "line": 79,
             "counters": {
               "line": {
                 "covered": 16,
@@ -95366,7 +95366,7 @@
           {
             "name": "visitFragmentDefinition",
             "desc": "(Lgraphql/language/FragmentDefinition;Lgraphql/util/TraverserContext;)Lgraphql/util/TraversalControl;",
-            "line": 109,
+            "line": 110,
             "counters": {
               "line": {
                 "covered": 11,
@@ -95385,7 +95385,7 @@
           {
             "name": "visitFragmentSpread",
             "desc": "(Lgraphql/language/FragmentSpread;Lgraphql/util/TraverserContext;)Lgraphql/util/TraversalControl;",
-            "line": 130,
+            "line": 131,
             "counters": {
               "line": {
                 "covered": 17,
@@ -95404,7 +95404,7 @@
           {
             "name": "visitField",
             "desc": "(Lgraphql/language/Field;Lgraphql/util/TraverserContext;)Lgraphql/util/TraversalControl;",
-            "line": 160,
+            "line": 161,
             "counters": {
               "line": {
                 "covered": 30,
@@ -95423,7 +95423,7 @@
           {
             "name": "visitArgument",
             "desc": "(Lgraphql/language/Argument;Lgraphql/util/TraverserContext;)Lgraphql/util/TraversalControl;",
-            "line": 213,
+            "line": 214,
             "counters": {
               "line": {
                 "covered": 16,
@@ -95442,7 +95442,7 @@
           {
             "name": "visitObjectField",
             "desc": "(Lgraphql/language/ObjectField;Lgraphql/util/TraverserContext;)Lgraphql/util/TraversalControl;",
-            "line": 242,
+            "line": 243,
             "counters": {
               "line": {
                 "covered": 8,
@@ -95461,7 +95461,7 @@
           {
             "name": "visitValue",
             "desc": "(Lgraphql/language/Value;Lgraphql/util/TraverserContext;)Lgraphql/util/TraversalControl;",
-            "line": 258,
+            "line": 259,
             "counters": {
               "line": {
                 "covered": 12,
@@ -96910,7 +96910,7 @@
           {
             "name": "&lt;init&gt;",
             "desc": "(ZLgraphql/language/Field;Lgraphql/schema/GraphQLFieldDefinition;Lgraphql/schema/GraphQLOutputType;Lgraphql/schema/GraphQLFieldsContainer;Lgraphql/analysis/QueryVisitorFieldEnvironment;Ljava/util/Map;Lgraphql/language/SelectionSetContainer;Lgraphql/util/TraverserContext;Lgraphql/schema/GraphQLSchema;)V",
-            "line": 39,
+            "line": 40,
             "counters": {
               "line": {
                 "covered": 12,
@@ -96929,7 +96929,7 @@
           {
             "name": "getSchema",
             "desc": "()Lgraphql/schema/GraphQLSchema;",
-            "line": 54,
+            "line": 55,
             "counters": {
               "line": {
                 "covered": 0,
@@ -96948,7 +96948,7 @@
           {
             "name": "getField",
             "desc": "()Lgraphql/language/Field;",
-            "line": 59,
+            "line": 60,
             "counters": {
               "line": {
                 "covered": 1,
@@ -96967,7 +96967,7 @@
           {
             "name": "getFieldDefinition",
             "desc": "()Lgraphql/schema/GraphQLFieldDefinition;",
-            "line": 64,
+            "line": 65,
             "counters": {
               "line": {
                 "covered": 1,
@@ -96986,7 +96986,7 @@
           {
             "name": "getParentType",
             "desc": "()Lgraphql/schema/GraphQLOutputType;",
-            "line": 69,
+            "line": 70,
             "counters": {
               "line": {
                 "covered": 1,
@@ -97005,7 +97005,7 @@
           {
             "name": "getParentEnvironment",
             "desc": "()Lgraphql/analysis/QueryVisitorFieldEnvironment;",
-            "line": 74,
+            "line": 75,
             "counters": {
               "line": {
                 "covered": 1,
@@ -97024,7 +97024,7 @@
           {
             "name": "getArguments",
             "desc": "()Ljava/util/Map;",
-            "line": 79,
+            "line": 80,
             "counters": {
               "line": {
                 "covered": 1,
@@ -97043,7 +97043,7 @@
           {
             "name": "getSelectionSetContainer",
             "desc": "()Lgraphql/language/SelectionSetContainer;",
-            "line": 84,
+            "line": 85,
             "counters": {
               "line": {
                 "covered": 1,
@@ -97062,7 +97062,7 @@
           {
             "name": "getFieldsContainer",
             "desc": "()Lgraphql/schema/GraphQLFieldsContainer;",
-            "line": 89,
+            "line": 90,
             "counters": {
               "line": {
                 "covered": 3,
@@ -97081,7 +97081,7 @@
           {
             "name": "isTypeNameIntrospectionField",
             "desc": "()Z",
-            "line": 97,
+            "line": 98,
             "counters": {
               "line": {
                 "covered": 1,
@@ -97100,7 +97100,7 @@
           {
             "name": "getTraverserContext",
             "desc": "()Lgraphql/util/TraverserContext;",
-            "line": 102,
+            "line": 103,
             "counters": {
               "line": {
                 "covered": 1,
@@ -97119,7 +97119,7 @@
           {
             "name": "toString",
             "desc": "()Ljava/lang/String;",
-            "line": 136,
+            "line": 137,
             "counters": {
               "line": {
                 "covered": 0,
@@ -97266,22 +97266,22 @@
       },
       "graphql.analysis.QueryVisitorFieldArgumentEnvironmentImpl": {
         "line": {
-          "covered": 13,
-          "missed": 6
+          "covered": 14,
+          "missed": 5
         },
         "branch": {
           "covered": 0,
           "missed": 0
         },
         "method": {
-          "covered": 4,
-          "missed": 6
+          "covered": 5,
+          "missed": 5
         },
         "methods": [
           {
             "name": "&lt;init&gt;",
             "desc": "(Lgraphql/schema/GraphQLFieldDefinition;Lgraphql/language/Argument;Lgraphql/schema/GraphQLArgument;Ljava/lang/Object;Ljava/util/Map;Lgraphql/analysis/QueryVisitorFieldEnvironment;Lgraphql/util/TraverserContext;Lgraphql/schema/GraphQLSchema;)V",
-            "line": 25,
+            "line": 26,
             "counters": {
               "line": {
                 "covered": 10,
@@ -97300,7 +97300,7 @@
           {
             "name": "getSchema",
             "desc": "()Lgraphql/schema/GraphQLSchema;",
-            "line": 38,
+            "line": 39,
             "counters": {
               "line": {
                 "covered": 0,
@@ -97319,7 +97319,7 @@
           {
             "name": "getArgument",
             "desc": "()Lgraphql/language/Argument;",
-            "line": 43,
+            "line": 44,
             "counters": {
               "line": {
                 "covered": 1,
@@ -97338,7 +97338,7 @@
           {
             "name": "getFieldDefinition",
             "desc": "()Lgraphql/schema/GraphQLFieldDefinition;",
-            "line": 47,
+            "line": 48,
             "counters": {
               "line": {
                 "covered": 1,
@@ -97357,7 +97357,7 @@
           {
             "name": "getGraphQLArgument",
             "desc": "()Lgraphql/schema/GraphQLArgument;",
-            "line": 52,
+            "line": 53,
             "counters": {
               "line": {
                 "covered": 1,
@@ -97376,7 +97376,7 @@
           {
             "name": "getArgumentValue",
             "desc": "()Ljava/lang/Object;",
-            "line": 57,
+            "line": 58,
             "counters": {
               "line": {
                 "covered": 0,
@@ -97395,26 +97395,26 @@
           {
             "name": "getVariables",
             "desc": "()Ljava/util/Map;",
-            "line": 62,
+            "line": 63,
             "counters": {
               "line": {
-                "covered": 0,
-                "missed": 1
+                "covered": 1,
+                "missed": 0
               },
               "branch": {
                 "covered": 0,
                 "missed": 0
               },
               "method": {
-                "covered": 0,
-                "missed": 1
+                "covered": 1,
+                "missed": 0
               }
             }
           },
           {
             "name": "getParentEnvironment",
             "desc": "()Lgraphql/analysis/QueryVisitorFieldEnvironment;",
-            "line": 67,
+            "line": 68,
             "counters": {
               "line": {
                 "covered": 0,
@@ -97433,7 +97433,7 @@
           {
             "name": "getTraverserContext",
             "desc": "()Lgraphql/util/TraverserContext;",
-            "line": 72,
+            "line": 73,
             "counters": {
               "line": {
                 "covered": 0,
@@ -97452,7 +97452,7 @@
           {
             "name": "toString",
             "desc": "()Ljava/lang/String;",
-            "line": 77,
+            "line": 78,
             "counters": {
               "line": {
                 "covered": 0,
@@ -97878,22 +97878,22 @@
       },
       "graphql.analysis.QueryVisitorFieldArgumentValueEnvironmentImpl": {
         "line": {
-          "covered": 10,
-          "missed": 5
+          "covered": 11,
+          "missed": 4
         },
         "branch": {
           "covered": 0,
           "missed": 0
         },
         "method": {
-          "covered": 3,
-          "missed": 5
+          "covered": 4,
+          "missed": 4
         },
         "methods": [
           {
             "name": "&lt;init&gt;",
             "desc": "(Lgraphql/schema/GraphQLSchema;Lgraphql/schema/GraphQLFieldDefinition;Lgraphql/schema/GraphQLArgument;Lgraphql/analysis/QueryVisitorFieldArgumentInputValue;Lgraphql/util/TraverserContext;Ljava/util/Map;)V",
-            "line": 22,
+            "line": 23,
             "counters": {
               "line": {
                 "covered": 8,
@@ -97912,7 +97912,7 @@
           {
             "name": "getSchema",
             "desc": "()Lgraphql/schema/GraphQLSchema;",
-            "line": 33,
+            "line": 34,
             "counters": {
               "line": {
                 "covered": 0,
@@ -97931,7 +97931,7 @@
           {
             "name": "getFieldDefinition",
             "desc": "()Lgraphql/schema/GraphQLFieldDefinition;",
-            "line": 38,
+            "line": 39,
             "counters": {
               "line": {
                 "covered": 0,
@@ -97950,7 +97950,7 @@
           {
             "name": "getGraphQLArgument",
             "desc": "()Lgraphql/schema/GraphQLArgument;",
-            "line": 43,
+            "line": 44,
             "counters": {
               "line": {
                 "covered": 1,
@@ -97969,7 +97969,7 @@
           {
             "name": "getArgumentInputValue",
             "desc": "()Lgraphql/analysis/QueryVisitorFieldArgumentInputValue;",
-            "line": 48,
+            "line": 49,
             "counters": {
               "line": {
                 "covered": 1,
@@ -97988,26 +97988,26 @@
           {
             "name": "getVariables",
             "desc": "()Ljava/util/Map;",
-            "line": 53,
+            "line": 54,
             "counters": {
               "line": {
-                "covered": 0,
-                "missed": 1
+                "covered": 1,
+                "missed": 0
               },
               "branch": {
                 "covered": 0,
                 "missed": 0
               },
               "method": {
-                "covered": 0,
-                "missed": 1
+                "covered": 1,
+                "missed": 0
               }
             }
           },
           {
             "name": "getTraverserContext",
             "desc": "()Lgraphql/util/TraverserContext;",
-            "line": 58,
+            "line": 59,
             "counters": {
               "line": {
                 "covered": 0,
@@ -98026,7 +98026,7 @@
           {
             "name": "toString",
             "desc": "()Ljava/lang/String;",
-            "line": 63,
+            "line": 64,
             "counters": {
               "line": {
                 "covered": 0,
@@ -108015,7 +108015,7 @@
           {
             "name": "&lt;init&gt;",
             "desc": "()V",
-            "line": 38,
+            "line": 39,
             "counters": {
               "line": {
                 "covered": 1,
@@ -108034,7 +108034,7 @@
           {
             "name": "contains",
             "desc": "(Ljava/lang/String;)Z",
-            "line": 42,
+            "line": 43,
             "counters": {
               "line": {
                 "covered": 0,
@@ -108053,7 +108053,7 @@
           {
             "name": "containsAnyOf",
             "desc": "(Ljava/lang/String;[Ljava/lang/String;)Z",
-            "line": 47,
+            "line": 48,
             "counters": {
               "line": {
                 "covered": 0,
@@ -108072,7 +108072,7 @@
           {
             "name": "containsAllOf",
             "desc": "(Ljava/lang/String;[Ljava/lang/String;)Z",
-            "line": 52,
+            "line": 53,
             "counters": {
               "line": {
                 "covered": 0,
@@ -108091,7 +108091,7 @@
           {
             "name": "getFields",
             "desc": "()Ljava/util/List;",
-            "line": 58,
+            "line": 59,
             "counters": {
               "line": {
                 "covered": 1,
@@ -108110,7 +108110,7 @@
           {
             "name": "getImmediateFields",
             "desc": "()Ljava/util/List;",
-            "line": 63,
+            "line": 64,
             "counters": {
               "line": {
                 "covered": 0,
@@ -108129,7 +108129,7 @@
           {
             "name": "getFields",
             "desc": "(Ljava/lang/String;[Ljava/lang/String;)Ljava/util/List;",
-            "line": 68,
+            "line": 69,
             "counters": {
               "line": {
                 "covered": 0,
@@ -108148,7 +108148,7 @@
           {
             "name": "getFieldsGroupedByResultKey",
             "desc": "()Ljava/util/Map;",
-            "line": 73,
+            "line": 74,
             "counters": {
               "line": {
                 "covered": 0,
@@ -108167,7 +108167,7 @@
           {
             "name": "getFieldsGroupedByResultKey",
             "desc": "(Ljava/lang/String;[Ljava/lang/String;)Ljava/util/Map;",
-            "line": 78,
+            "line": 79,
             "counters": {
               "line": {
                 "covered": 0,
@@ -118738,7 +118738,7 @@
           {
             "name": "newCollector",
             "desc": "(Lgraphql/schema/GraphQLSchema;Lgraphql/schema/GraphQLOutputType;Ljava/util/function/Supplier;)Lgraphql/schema/DataFetchingFieldSelectionSet;",
-            "line": 83,
+            "line": 84,
             "counters": {
               "line": {
                 "covered": 3,
@@ -118757,7 +118757,7 @@
           {
             "name": "&lt;init&gt;",
             "desc": "(Ljava/util/function/Supplier;Lgraphql/schema/GraphQLSchema;)V",
-            "line": 93,
+            "line": 94,
             "counters": {
               "line": {
                 "covered": 5,
@@ -118776,7 +118776,7 @@
           {
             "name": "contains",
             "desc": "(Ljava/lang/String;)Z",
-            "line": 112,
+            "line": 113,
             "counters": {
               "line": {
                 "covered": 12,
@@ -118795,7 +118795,7 @@
           {
             "name": "osAppropriate",
             "desc": "(Ljava/lang/String;)Ljava/lang/String;",
-            "line": 129,
+            "line": 130,
             "counters": {
               "line": {
                 "covered": 2,
@@ -118814,7 +118814,7 @@
           {
             "name": "containsAnyOf",
             "desc": "(Ljava/lang/String;[Ljava/lang/String;)Z",
-            "line": 138,
+            "line": 139,
             "counters": {
               "line": {
                 "covered": 7,
@@ -118833,7 +118833,7 @@
           {
             "name": "containsAllOf",
             "desc": "(Ljava/lang/String;[Ljava/lang/String;)Z",
-            "line": 150,
+            "line": 151,
             "counters": {
               "line": {
                 "covered": 7,
@@ -118852,7 +118852,7 @@
           {
             "name": "getFields",
             "desc": "(Ljava/lang/String;[Ljava/lang/String;)Ljava/util/List;",
-            "line": 162,
+            "line": 163,
             "counters": {
               "line": {
                 "covered": 13,
@@ -118871,7 +118871,7 @@
           {
             "name": "getFields",
             "desc": "()Ljava/util/List;",
-            "line": 184,
+            "line": 185,
             "counters": {
               "line": {
                 "covered": 3,
@@ -118890,7 +118890,7 @@
           {
             "name": "toSetSemanticsList",
             "desc": "(Ljava/util/stream/Stream;)Ljava/util/List;",
-            "line": 190,
+            "line": 191,
             "counters": {
               "line": {
                 "covered": 2,
@@ -118909,7 +118909,7 @@
           {
             "name": "getImmediateFields",
             "desc": "()Ljava/util/List;",
-            "line": 196,
+            "line": 197,
             "counters": {
               "line": {
                 "covered": 2,
@@ -118928,7 +118928,7 @@
           {
             "name": "getFieldsGroupedByResultKey",
             "desc": "()Ljava/util/Map;",
-            "line": 202,
+            "line": 203,
             "counters": {
               "line": {
                 "covered": 1,
@@ -118947,7 +118947,7 @@
           {
             "name": "getFieldsGroupedByResultKey",
             "desc": "(Ljava/lang/String;[Ljava/lang/String;)Ljava/util/Map;",
-            "line": 207,
+            "line": 208,
             "counters": {
               "line": {
                 "covered": 1,
@@ -118966,7 +118966,7 @@
           {
             "name": "computeValuesLazily",
             "desc": "(Z)V",
-            "line": 211,
+            "line": 212,
             "counters": {
               "line": {
                 "covered": 6,
@@ -118985,7 +118985,7 @@
           {
             "name": "traverseSubSelectedFields",
             "desc": "(Lgraphql/normalized/ExecutableNormalizedField;Lcom/google/common/collect/ImmutableList$Builder;Ljava/lang/String;Ljava/lang/String;ZZ)V",
-            "line": 244,
+            "line": 245,
             "counters": {
               "line": {
                 "covered": 17,
@@ -119004,7 +119004,7 @@
           {
             "name": "removeLeadingSlash",
             "desc": "(Ljava/lang/String;)Ljava/lang/String;",
-            "line": 271,
+            "line": 272,
             "counters": {
               "line": {
                 "covered": 2,
@@ -119023,7 +119023,7 @@
           {
             "name": "mkTypeQualifiedName",
             "desc": "(Lgraphql/normalized/ExecutableNormalizedField;)Ljava/lang/String;",
-            "line": 278,
+            "line": 279,
             "counters": {
               "line": {
                 "covered": 1,
@@ -119042,7 +119042,7 @@
           {
             "name": "mkFieldGlobName",
             "desc": "(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;",
-            "line": 282,
+            "line": 283,
             "counters": {
               "line": {
                 "covered": 1,
@@ -119061,7 +119061,7 @@
           {
             "name": "globMatcher",
             "desc": "(Ljava/lang/String;)Ljava/nio/file/PathMatcher;",
-            "line": 286,
+            "line": 287,
             "counters": {
               "line": {
                 "covered": 1,
@@ -119080,7 +119080,7 @@
           {
             "name": "mkIterable",
             "desc": "(Ljava/lang/String;[Ljava/lang/String;)Ljava/util/List;",
-            "line": 290,
+            "line": 291,
             "counters": {
               "line": {
                 "covered": 4,
@@ -119099,7 +119099,7 @@
           {
             "name": "toString",
             "desc": "()Ljava/lang/String;",
-            "line": 298,
+            "line": 299,
             "counters": {
               "line": {
                 "covered": 0,
@@ -119118,7 +119118,7 @@
           {
             "name": "lambda$computeValuesLazily$0",
             "desc": "(ZLgraphql/normalized/ExecutableNormalizedField;)V",
-            "line": 225,
+            "line": 226,
             "counters": {
               "line": {
                 "covered": 10,
@@ -119137,7 +119137,7 @@
           {
             "name": "lambda$getFields$0",
             "desc": "(Ljava/lang/String;)Ljava/util/stream/Stream;",
-            "line": 179,
+            "line": 180,
             "counters": {
               "line": {
                 "covered": 1,
@@ -119156,7 +119156,7 @@
           {
             "name": "&lt;clinit&gt;",
             "desc": "()V",
-            "line": 36,
+            "line": 37,
             "counters": {
               "line": {
                 "covered": 2,
@@ -122423,7 +122423,7 @@
           {
             "name": "&lt;init&gt;",
             "desc": "(Ljava/lang/String;Ljava/lang/String;Lgraphql/normalized/ExecutableNormalizedField;Lgraphql/schema/GraphQLSchema;)V",
-            "line": 312,
+            "line": 313,
             "counters": {
               "line": {
                 "covered": 7,
@@ -122442,7 +122442,7 @@
           {
             "name": "mkParent",
             "desc": "(Lgraphql/normalized/ExecutableNormalizedField;)Lgraphql/schema/SelectedField;",
-            "line": 321,
+            "line": 322,
             "counters": {
               "line": {
                 "covered": 4,
@@ -122461,7 +122461,7 @@
           {
             "name": "beforeLastSlash",
             "desc": "(Ljava/lang/String;)Ljava/lang/String;",
-            "line": 328,
+            "line": 329,
             "counters": {
               "line": {
                 "covered": 3,
@@ -122480,7 +122480,7 @@
           {
             "name": "getName",
             "desc": "()Ljava/lang/String;",
-            "line": 337,
+            "line": 338,
             "counters": {
               "line": {
                 "covered": 1,
@@ -122499,7 +122499,7 @@
           {
             "name": "getQualifiedName",
             "desc": "()Ljava/lang/String;",
-            "line": 342,
+            "line": 343,
             "counters": {
               "line": {
                 "covered": 1,
@@ -122518,7 +122518,7 @@
           {
             "name": "getFullyQualifiedName",
             "desc": "()Ljava/lang/String;",
-            "line": 347,
+            "line": 348,
             "counters": {
               "line": {
                 "covered": 1,
@@ -122537,7 +122537,7 @@
           {
             "name": "getFieldDefinitions",
             "desc": "()Ljava/util/List;",
-            "line": 352,
+            "line": 353,
             "counters": {
               "line": {
                 "covered": 0,
@@ -122556,7 +122556,7 @@
           {
             "name": "getType",
             "desc": "()Lgraphql/schema/GraphQLOutputType;",
-            "line": 357,
+            "line": 358,
             "counters": {
               "line": {
                 "covered": 1,
@@ -122575,7 +122575,7 @@
           {
             "name": "getObjectTypes",
             "desc": "()Ljava/util/List;",
-            "line": 362,
+            "line": 363,
             "counters": {
               "line": {
                 "covered": 0,
@@ -122594,7 +122594,7 @@
           {
             "name": "getObjectTypeNames",
             "desc": "()Ljava/util/List;",
-            "line": 367,
+            "line": 368,
             "counters": {
               "line": {
                 "covered": 1,
@@ -122613,7 +122613,7 @@
           {
             "name": "getArguments",
             "desc": "()Ljava/util/Map;",
-            "line": 372,
+            "line": 373,
             "counters": {
               "line": {
                 "covered": 1,
@@ -122632,7 +122632,7 @@
           {
             "name": "getLevel",
             "desc": "()I",
-            "line": 377,
+            "line": 378,
             "counters": {
               "line": {
                 "covered": 0,
@@ -122651,7 +122651,7 @@
           {
             "name": "isConditional",
             "desc": "()Z",
-            "line": 382,
+            "line": 383,
             "counters": {
               "line": {
                 "covered": 0,
@@ -122670,7 +122670,7 @@
           {
             "name": "getAlias",
             "desc": "()Ljava/lang/String;",
-            "line": 387,
+            "line": 388,
             "counters": {
               "line": {
                 "covered": 1,
@@ -122689,7 +122689,7 @@
           {
             "name": "getResultKey",
             "desc": "()Ljava/lang/String;",
-            "line": 392,
+            "line": 393,
             "counters": {
               "line": {
                 "covered": 1,
@@ -122708,7 +122708,7 @@
           {
             "name": "getParentField",
             "desc": "()Lgraphql/schema/SelectedField;",
-            "line": 398,
+            "line": 399,
             "counters": {
               "line": {
                 "covered": 1,
@@ -122727,7 +122727,7 @@
           {
             "name": "getSelectionSet",
             "desc": "()Lgraphql/schema/DataFetchingFieldSelectionSet;",
-            "line": 403,
+            "line": 404,
             "counters": {
               "line": {
                 "covered": 1,
@@ -122746,7 +122746,7 @@
           {
             "name": "toString",
             "desc": "()Ljava/lang/String;",
-            "line": 426,
+            "line": 427,
             "counters": {
               "line": {
                 "covered": 0,
@@ -122765,7 +122765,7 @@
           {
             "name": "lambda$new$0",
             "desc": "(Lgraphql/normalized/ExecutableNormalizedField;)Lgraphql/normalized/ExecutableNormalizedField;",
-            "line": 317,
+            "line": 318,
             "counters": {
               "line": {
                 "covered": 1,
@@ -148778,16 +148778,16 @@
       },
       "graphql.normalized.ExecutableNormalizedOperationToAstCompiler": {
         "line": {
-          "covered": 121,
-          "missed": 3
+          "covered": 122,
+          "missed": 2
         },
         "branch": {
           "covered": 34,
           "missed": 4
         },
         "method": {
-          "covered": 27,
-          "missed": 2
+          "covered": 28,
+          "missed": 1
         },
         "methods": [
           {
@@ -148815,16 +148815,16 @@
             "line": 105,
             "counters": {
               "line": {
-                "covered": 0,
-                "missed": 1
+                "covered": 1,
+                "missed": 0
               },
               "branch": {
                 "covered": 0,
                 "missed": 0
               },
               "method": {
-                "covered": 0,
-                "missed": 1
+                "covered": 1,
+                "missed": 0
               }
             }
           },
