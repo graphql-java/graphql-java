@@ -70,7 +70,7 @@ public class ExecutionStepInfo {
     private final @Nullable MergedField field;
     private final @Nullable GraphQLFieldDefinition fieldDefinition;
     private final @Nullable GraphQLObjectType fieldContainer;
-    private final Supplier<ImmutableMapWithNullValues<String, Object>> arguments;
+    private final Supplier<ImmutableMapWithNullValues<String, @Nullable Object>> arguments;
 
     private ExecutionStepInfo(Builder builder) {
         this.fieldDefinition = builder.fieldDefinition;
@@ -91,7 +91,7 @@ public class ExecutionStepInfo {
                               @Nullable MergedField field,
                               @Nullable GraphQLFieldDefinition fieldDefinition,
                               @Nullable GraphQLObjectType fieldContainer,
-                              Supplier<ImmutableMapWithNullValues<String, Object>> arguments) {
+                              Supplier<ImmutableMapWithNullValues<String, @Nullable Object>> arguments) {
         this.type = assertNotNull(type, "you must provide a graphql type");
         this.path = path;
         this.parent = parent;
@@ -185,7 +185,7 @@ public class ExecutionStepInfo {
     /**
      * @return the resolved arguments that have been passed to this field
      */
-    public Map<String, Object> getArguments() {
+    public Map<String, @Nullable Object> getArguments() {
         return arguments.get();
     }
 
@@ -290,7 +290,7 @@ public class ExecutionStepInfo {
         GraphQLObjectType fieldContainer;
         MergedField field;
         ResultPath path;
-        Supplier<ImmutableMapWithNullValues<String, Object>> arguments;
+        Supplier<ImmutableMapWithNullValues<String, @Nullable Object>> arguments;
 
         /**
          * @see ExecutionStepInfo#newExecutionStepInfo()
@@ -334,7 +334,7 @@ public class ExecutionStepInfo {
             return this;
         }
 
-        public Builder arguments(Supplier<ImmutableMapWithNullValues<String, Object>> arguments) {
+        public Builder arguments(Supplier<ImmutableMapWithNullValues<String, @Nullable Object>> arguments) {
             this.arguments = arguments;
             return this;
         }

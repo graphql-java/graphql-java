@@ -56,7 +56,7 @@ import static java.util.stream.Collectors.toSet;
 public class ExecutableNormalizedField {
     private final @Nullable String alias;
     private final ImmutableMap<String, NormalizedInputValue> normalizedArguments;
-    private final LinkedHashMap<String, Object> resolvedArguments;
+    private final LinkedHashMap<String, @Nullable Object> resolvedArguments;
     private final ImmutableList<Argument> astArguments;
 
     // Mutable List on purpose: it is modified after creation
@@ -355,7 +355,7 @@ public class ExecutableNormalizedField {
     /**
      * @return a map of the resolved argument values
      */
-    public LinkedHashMap<String, Object> getResolvedArguments() {
+    public LinkedHashMap<String, @Nullable Object> getResolvedArguments() {
         return resolvedArguments;
     }
 
@@ -618,7 +618,7 @@ public class ExecutableNormalizedField {
         private ExecutableNormalizedField parent;
         private String alias;
         private ImmutableMap<String, NormalizedInputValue> normalizedArguments = ImmutableKit.emptyMap();
-        private LinkedHashMap<String, Object> resolvedArguments = new LinkedHashMap<>();
+        private LinkedHashMap<String, @Nullable Object> resolvedArguments = new LinkedHashMap<>();
         private ImmutableList<Argument> astArguments = ImmutableKit.emptyList();
 
         private LinkedHashSet<NormalizedDeferredExecution> deferredExecutions = new LinkedHashSet<>();
@@ -659,7 +659,7 @@ public class ExecutableNormalizedField {
             return this;
         }
 
-        public Builder resolvedArguments(@Nullable Map<String, Object> arguments) {
+        public Builder resolvedArguments(@Nullable Map<String, @Nullable Object> arguments) {
             this.resolvedArguments = arguments == null ? new LinkedHashMap<>() : new LinkedHashMap<>(arguments);
             return this;
         }

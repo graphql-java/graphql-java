@@ -59,8 +59,8 @@ public class VariableAccumulator {
     /**
      * @return the map of variable names to variable values
      */
-    public Map<String, Object> getVariablesMap() {
-        Map<String, Object> map = new LinkedHashMap<>();
+    public Map<String, @Nullable Object> getVariablesMap() {
+        Map<String, @Nullable Object> map = new LinkedHashMap<>();
         valueWithDefinitions.forEach(variableWithDefinition -> {
             String name = variableWithDefinition.getDefinition().getName();
             map.put(name, variableWithDefinition.getValue());

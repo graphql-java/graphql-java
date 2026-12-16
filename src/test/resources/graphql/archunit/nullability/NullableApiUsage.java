@@ -2,6 +2,7 @@ package nullability;
 
 import graphql.execution.CoercedVariables;
 import graphql.execution.ExecutionIdProvider;
+import graphql.execution.ExecutionStepInfo;
 import graphql.execution.ValueUnboxer;
 import graphql.execution.instrumentation.ExecuteObjectInstrumentationContext;
 import graphql.execution.instrumentation.ExecutionStrategyInstrumentationContext;
@@ -18,6 +19,7 @@ import graphql.schema.DataFetcherFactories;
 import graphql.schema.DataFetcherFactory;
 import graphql.schema.DataFetchingEnvironment;
 import graphql.schema.DelegatingDataFetchingEnvironment;
+import graphql.schema.SelectedField;
 import graphql.util.NodeZipper;
 import graphql.util.TraverserContext;
 import org.jspecify.annotations.NullMarked;
@@ -66,6 +68,14 @@ public class NullableApiUsage {
 
     public static Map<String, @Nullable Object> nullableArguments(DataFetchingEnvironment environment) {
         return environment.getArguments();
+    }
+
+    public static Map<String, @Nullable Object> nullableStepArguments(ExecutionStepInfo stepInfo) {
+        return stepInfo.getArguments();
+    }
+
+    public static Map<String, @Nullable Object> nullableSelectedFieldArguments(SelectedField selectedField) {
+        return selectedField.getArguments();
     }
 
     public static Map<String, @Nullable Object> nullableVariables(DelegatingDataFetchingEnvironment environment) {

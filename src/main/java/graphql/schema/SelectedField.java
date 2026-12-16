@@ -59,7 +59,7 @@ public interface SelectedField {
     /**
      * @return a map of the arguments to this selected field
      */
-    Map<String, Object> getArguments();
+    Map<String, @Nullable Object> getArguments();
 
     /**
      * @return the level of the selected field within the query

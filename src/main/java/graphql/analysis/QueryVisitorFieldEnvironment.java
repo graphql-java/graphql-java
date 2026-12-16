@@ -51,7 +51,7 @@ public interface QueryVisitorFieldEnvironment {
 
     @Nullable QueryVisitorFieldEnvironment getParentEnvironment();
 
-    Map<String, Object> getArguments();
+    Map<String, @Nullable Object> getArguments();
 
     @Nullable SelectionSetContainer<?> getSelectionSetContainer();
 

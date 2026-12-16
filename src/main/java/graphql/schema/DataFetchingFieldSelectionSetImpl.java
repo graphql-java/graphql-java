@@ -6,6 +6,7 @@ import graphql.Internal;
 import graphql.collect.ImmutableKit;
 import graphql.normalized.ExecutableNormalizedField;
 import graphql.util.LockKit;
+import org.jspecify.annotations.Nullable;
 
 import java.io.File;
 import java.nio.file.FileSystems;
@@ -368,7 +369,7 @@ public class DataFetchingFieldSelectionSetImpl implements DataFetchingFieldSelec
         }
 
         @Override
-        public Map<String, Object> getArguments() {
+        public Map<String, @Nullable Object> getArguments() {
             return executableNormalizedField.getResolvedArguments();
         }
 

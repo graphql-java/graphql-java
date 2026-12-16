@@ -49,7 +49,7 @@ public class ExecutionStepInfoFactory {
         ExecutionStepInfo parentStepInfo = parameters.getExecutionStepInfo();
         GraphQLOutputType fieldType = fieldDefinition.getType();
         List<GraphQLArgument> fieldArgDefs = fieldDefinition.getArguments();
-        Supplier<ImmutableMapWithNullValues<String, Object>> argumentValues = ImmutableMapWithNullValues::emptyMap;
+        Supplier<ImmutableMapWithNullValues<String, @Nullable Object>> argumentValues = ImmutableMapWithNullValues::emptyMap;
         //
         // no need to create args at all if there are none on the field def
         //
@@ -70,13 +70,13 @@ public class ExecutionStepInfoFactory {
     }
 
     @NonNull
-    private static Supplier<ImmutableMapWithNullValues<String, Object>> getArgumentValues(ExecutionContext executionContext,
+    private static Supplier<ImmutableMapWithNullValues<String, @Nullable Object>> getArgumentValues(ExecutionContext executionContext,
                                                                                           List<GraphQLArgument> fieldArgDefs,
                                                                                           List<Argument> fieldArgs) {
-        Supplier<ImmutableMapWithNullValues<String, Object>> argumentValues;
+        Supplier<ImmutableMapWithNullValues<String, @Nullable Object>> argumentValues;
         GraphQLCodeRegistry codeRegistry = executionContext.getGraphQLSchema().getCodeRegistry();
-        Supplier<ImmutableMapWithNullValues<String, Object>> argValuesSupplier = () -> {
-            Map<String, Object> resolvedValues = ValuesResolver.getArgumentValues(codeRegistry,
+        Supplier<ImmutableMapWithNullValues<String, @Nullable Object>> argValuesSupplier = () -> {
+            Map<String, @Nullable Object> resolvedValues = ValuesResolver.getArgumentValues(codeRegistry,
                     fieldArgDefs,
                     fieldArgs,
                     executionContext.getCoercedVariables(),

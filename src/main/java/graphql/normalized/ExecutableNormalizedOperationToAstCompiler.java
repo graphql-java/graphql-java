@@ -67,9 +67,9 @@ public class ExecutableNormalizedOperationToAstCompiler {
      */
     public static class CompilerResult {
         private final Document document;
-        private final Map<String, Object> variables;
+        private final Map<String, @Nullable Object> variables;
 
-        public CompilerResult(Document document, Map<String, Object> variables) {
+        public CompilerResult(Document document, Map<String, @Nullable Object> variables) {
             this.document = document;
             this.variables = variables;
         }
@@ -78,7 +78,7 @@ public class ExecutableNormalizedOperationToAstCompiler {
             return document;
         }
 
-        public Map<String, Object> getVariables() {
+        public Map<String, @Nullable Object> getVariables() {
             return variables;
         }
     }
