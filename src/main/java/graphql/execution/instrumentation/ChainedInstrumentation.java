@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableList;
 import graphql.ExecutionInput;
 import graphql.ExecutionResult;
 import graphql.ExperimentalApi;
+import graphql.Internal;
 import graphql.PublicApi;
 import graphql.execution.Async;
 import graphql.execution.DataFetcherResult;
@@ -31,8 +32,10 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
 import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
+import java.util.function.Function;
 
 import static graphql.Assert.assertNotNull;
 
@@ -51,9 +54,15 @@ public class ChainedInstrumentation implements Instrumentation {
     // This class is inspired from https://github.com/leangen/graphql-spqr/blob/master/src/main/java/io/leangen/graphql/GraphQLRuntime.java#L80
 
     protected final ImmutableList<Instrumentation> instrumentations;
+    private final int fieldCallbacksOfMembers;
 
     public ChainedInstrumentation(List<Instrumentation> instrumentations) {
         this.instrumentations = ImmutableList.copyOf(assertNotNull(instrumentations));
+        int callbacks = 0;
+        for (Instrumentation instrumentation : this.instrumentations) {
+            callbacks |= FieldCallbacks.implementedBy(instrumentation);
+        }
+        this.fieldCallbacksOfMembers = isPlainChain(this) ? callbacks : FieldCallbacks.ALL;
     }
 
     public ChainedInstrumentation(Instrumentation... instrumentations) {
@@ -65,6 +74,34 @@ public class ChainedInstrumentation implements Instrumentation {
      */
     public List<Instrumentation> getInstrumentations() {
         return instrumentations;
+    }
+
+    /**
+     * @return true if this is one of our own chains, which does nothing but call its members.  A derived class might override
+     * anything, including the protected methods that go over the members.
+     */
+    @Internal
+    static boolean isPlainChain(Instrumentation instrumentation) {
+        Class<?> type = instrumentation.getClass();
+        return type == ChainedInstrumentation.class || type == NoContextChainedInstrumentation.class;
+    }
+
+    @Internal
+    int fieldCallbacksOfMembers() {
+        return fieldCallbacksOfMembers;
+    }
+
+    /**
+     * @return true if calling the members would do nothing.  A missing state is a mistake of the caller that is reported either way.
+     */
+    private boolean noMemberImplements(int fieldCallback, @Nullable InstrumentationState state) {
+        if ((fieldCallbacksOfMembers & fieldCallback) != 0) {
+            return false;
+        }
+        if (!instrumentations.isEmpty()) {
+            asChainedState(state);
+        }
+        return true;
     }
 
     /**
@@ -82,11 +119,49 @@ public class ChainedInstrumentation implements Instrumentation {
         if (instrumentations.isEmpty()) {
             return SimpleInstrumentationContext.noOp();
         }
+        return chainedCtx(state, SimpleInstrumentationContext.<T>noOp(), mapper, ChainedInstrumentationContext::new);
+    }
+
+    /**
+     * Calls every member and combines the contexts they return into one, which is only needed if more than one of them does something
+     */
+    private <C> @Nullable C chainedCtx(@Nullable InstrumentationState state, C noOp,
+                                       BiFunction<Instrumentation, @Nullable InstrumentationState, @Nullable C> mapper,
+                                       Function<ImmutableList<C>, C> combiner) {
         ChainedInstrumentationState chainedInstrumentationState = asChainedState(state);
         if (instrumentations.size() == 1) {
             return mapper.apply(instrumentations.get(0), chainedInstrumentationState.getState(0));
         }
-        return new ChainedInstrumentationContext<>(chainedMapAndDropNulls(chainedInstrumentationState, mapper));
+        if (!isPlainChain(this)) {
+            return combiner.apply(chainedMapAndDropNulls(chainedInstrumentationState, mapper));
+        }
+        return combineContexts(chainedInstrumentationState, noOp, mapper, combiner);
+    }
+
+    private <C> C combineContexts(ChainedInstrumentationState chainedInstrumentationState, C noOp,
+                                  BiFunction<Instrumentation, @Nullable InstrumentationState, @Nullable C> mapper,
+                                  Function<ImmutableList<C>, C> combiner) {
+        @Nullable C firstContext = null;
+        ImmutableList.Builder<C> builder = null;
+        for (int i = 0; i < instrumentations.size(); i++) {
+            @Nullable C context = mapper.apply(instrumentations.get(i), chainedInstrumentationState.getState(i));
+            if (context == null || context == noOp) {
+                continue;
+            }
+            if (firstContext == null) {
+                firstContext = context;
+                continue;
+            }
+            if (builder == null) {
+                builder = ImmutableList.builder();
+                builder.add(firstContext);
+            }
+            builder.add(context);
+        }
+        if (builder != null) {
+            return combiner.apply(builder.build());
+        }
+        return firstContext != null ? firstContext : noOp;
     }
 
     private <T> T chainedInstrument(@Nullable InstrumentationState state, T input, ChainedInstrumentationFunction<Instrumentation, T, T> mapper) {
@@ -156,28 +231,22 @@ public class ChainedInstrumentation implements Instrumentation {
 
     @Override
     public @Nullable ExecutionStrategyInstrumentationContext beginExecutionStrategy(InstrumentationExecutionStrategyParameters parameters, @Nullable InstrumentationState state) {
-        if (instrumentations.isEmpty()) {
+        if (instrumentations.isEmpty() || noMemberImplements(FieldCallbacks.EXECUTION_STRATEGY, state)) {
             return ExecutionStrategyInstrumentationContext.NOOP;
         }
-        BiFunction<Instrumentation, @Nullable InstrumentationState, @Nullable ExecutionStrategyInstrumentationContext> mapper = (instrumentation, specificState) -> instrumentation.beginExecutionStrategy(parameters, specificState);
-        ChainedInstrumentationState chainedInstrumentationState = asChainedState(state);
-        if (instrumentations.size() == 1) {
-            return mapper.apply(instrumentations.get(0), chainedInstrumentationState.getState(0));
-        }
-        return new ChainedExecutionStrategyInstrumentationContext(chainedMapAndDropNulls(chainedInstrumentationState, mapper));
+        return chainedCtx(state, ExecutionStrategyInstrumentationContext.NOOP,
+                (instrumentation, specificState) -> instrumentation.beginExecutionStrategy(parameters, specificState),
+                ChainedExecutionStrategyInstrumentationContext::new);
     }
 
     @Override
     public @Nullable ExecuteObjectInstrumentationContext beginExecuteObject(InstrumentationExecutionStrategyParameters parameters, @Nullable InstrumentationState state) {
-        if (instrumentations.isEmpty()) {
+        if (instrumentations.isEmpty() || noMemberImplements(FieldCallbacks.EXECUTE_OBJECT, state)) {
             return ExecuteObjectInstrumentationContext.NOOP;
         }
-        BiFunction<Instrumentation, @Nullable InstrumentationState, @Nullable ExecuteObjectInstrumentationContext> mapper = (instrumentation, specificState) -> instrumentation.beginExecuteObject(parameters, specificState);
-        ChainedInstrumentationState chainedInstrumentationState = asChainedState(state);
-        if (instrumentations.size() == 1) {
-            return mapper.apply(instrumentations.get(0), chainedInstrumentationState.getState(0));
-        }
-        return new ChainedExecuteObjectInstrumentationContext(chainedMapAndDropNulls(chainedInstrumentationState, mapper));
+        return chainedCtx(state, ExecuteObjectInstrumentationContext.NOOP,
+                (instrumentation, specificState) -> instrumentation.beginExecuteObject(parameters, specificState),
+                ChainedExecuteObjectInstrumentationContext::new);
     }
 
     @ExperimentalApi
@@ -193,63 +262,50 @@ public class ChainedInstrumentation implements Instrumentation {
 
     @Override
     public @Nullable InstrumentationContext<Object> beginFieldExecution(InstrumentationFieldParameters parameters, @Nullable InstrumentationState state) {
+        if (noMemberImplements(FieldCallbacks.FIELD_EXECUTION, state)) {
+            return SimpleInstrumentationContext.noOp();
+        }
         return chainedCtx(state, (instrumentation, specificState) -> instrumentation.beginFieldExecution(parameters, specificState));
     }
 
     @SuppressWarnings("deprecation")
     @Override
     public @Nullable InstrumentationContext<Object> beginFieldFetch(InstrumentationFieldFetchParameters parameters, @Nullable InstrumentationState state) {
+        if (noMemberImplements(FieldCallbacks.FIELD_FETCH, state)) {
+            return SimpleInstrumentationContext.noOp();
+        }
         return chainedCtx(state, (instrumentation, specificState) -> instrumentation.beginFieldFetch(parameters, specificState));
     }
 
     @Override
     public @Nullable FieldFetchingInstrumentationContext beginFieldFetching(InstrumentationFieldFetchParameters parameters, @Nullable InstrumentationState state) {
-        if (instrumentations.isEmpty()) {
+        if (instrumentations.isEmpty() || noMemberImplements(FieldCallbacks.FIELD_FETCHING, state)) {
             return FieldFetchingInstrumentationContext.NOOP;
         }
         ChainedInstrumentationState chainedInstrumentationState = asChainedState(state);
         if (instrumentations.size() == 1) {
             return instrumentations.get(0).beginFieldFetching(parameters, chainedInstrumentationState.getState(0));
         }
-        return chainedFieldFetchingCtx(parameters, chainedInstrumentationState);
-    }
-
-    private FieldFetchingInstrumentationContext chainedFieldFetchingCtx(InstrumentationFieldFetchParameters parameters, ChainedInstrumentationState chainedInstrumentationState) {
-        @Nullable FieldFetchingInstrumentationContext firstContext = null;
-        ImmutableList.Builder<FieldFetchingInstrumentationContext> builder = null;
-        for (int i = 0; i < instrumentations.size(); i++) {
-            Instrumentation instrumentation = instrumentations.get(i);
-            @Nullable FieldFetchingInstrumentationContext context = instrumentation.beginFieldFetching(parameters, chainedInstrumentationState.getState(i));
-            if (context == null || context == FieldFetchingInstrumentationContext.NOOP) {
-                continue;
-            }
-            if (firstContext == null) {
-                firstContext = context;
-                continue;
-            }
-            if (builder == null) {
-                builder = ImmutableList.builder();
-                builder.add(firstContext);
-            }
-            builder.add(context);
-        }
-        if (builder != null) {
-            return new ChainedFieldFetchingInstrumentationContext(builder.build());
-        }
-        if (firstContext != null) {
-            return firstContext;
-        }
-        return FieldFetchingInstrumentationContext.NOOP;
+        // unlike the other callbacks this one has never gone through chainedMapAndDropNulls(), so derived classes don't expect it to
+        return combineContexts(chainedInstrumentationState, FieldFetchingInstrumentationContext.NOOP,
+                (instrumentation, specificState) -> instrumentation.beginFieldFetching(parameters, specificState),
+                ChainedFieldFetchingInstrumentationContext::new);
     }
 
     @Override
     public @Nullable InstrumentationContext<Object> beginFieldCompletion(InstrumentationFieldCompleteParameters parameters, @Nullable InstrumentationState state) {
+        if (noMemberImplements(FieldCallbacks.FIELD_COMPLETION, state)) {
+            return SimpleInstrumentationContext.noOp();
+        }
         return chainedCtx(state, (instrumentation, specificState) -> instrumentation.beginFieldCompletion(parameters, specificState));
     }
 
 
     @Override
     public @Nullable InstrumentationContext<Object> beginFieldListCompletion(InstrumentationFieldCompleteParameters parameters, @Nullable InstrumentationState state) {
+        if (noMemberImplements(FieldCallbacks.FIELD_LIST_COMPLETION, state)) {
+            return SimpleInstrumentationContext.noOp();
+        }
         return chainedCtx(state, (instrumentation, specificState) -> instrumentation.beginFieldListCompletion(parameters, specificState));
     }
 
@@ -278,12 +334,24 @@ public class ChainedInstrumentation implements Instrumentation {
 
     @Override
     public DataFetcher<?> instrumentDataFetcher(DataFetcher<?> dataFetcher, InstrumentationFieldFetchParameters parameters, @Nullable InstrumentationState state) {
+        // here even an empty chain needs a state
+        asChainedState(state);
+        if (noMemberImplements(FieldCallbacks.INSTRUMENT_DATA_FETCHER, state)) {
+            return dataFetcher;
+        }
         return chainedInstrument(state, dataFetcher, (Instrumentation instrumentation, @Nullable InstrumentationState specificState, DataFetcher<?> accumulator) ->
                 instrumentation.instrumentDataFetcher(accumulator, parameters, specificState));
     }
 
     @Override
     public CompletableFuture<ExecutionResult> instrumentExecutionResult(ExecutionResult executionResult, InstrumentationExecutionParameters parameters, @Nullable InstrumentationState state) {
+        if (!isPlainChain(this)) {
+            return instrumentExecutionResultViaMap(executionResult, parameters, state);
+        }
+        return instrumentExecutionResult(0, executionResult, parameters, asChainedState(state));
+    }
+
+    private CompletableFuture<ExecutionResult> instrumentExecutionResultViaMap(ExecutionResult executionResult, InstrumentationExecutionParameters parameters, @Nullable InstrumentationState state) {
         ImmutableList<Map.Entry<Instrumentation, @Nullable InstrumentationState>> entries = chainedMapAndDropNulls(state, AbstractMap.SimpleEntry::new);
         CompletableFuture<List<ExecutionResult>> resultsFuture = Async.eachSequentially(entries, (entry, prevResults) -> {
             Instrumentation instrumentation = entry.getKey();
@@ -292,6 +360,34 @@ public class ChainedInstrumentation implements Instrumentation {
             return instrumentation.instrumentExecutionResult(lastResult, parameters, specificState);
         });
         return resultsFuture.thenApply((results) -> results.isEmpty() ? executionResult : results.get(results.size() - 1));
+    }
+
+    /**
+     * Each member is given the result of the one before it, starting at the given member. As long as those results are there we don't need more futures.
+     */
+    @SuppressWarnings("NullAway") // a member should not return null, but we have always passed it on as a null result
+    private CompletableFuture<ExecutionResult> instrumentExecutionResult(int from, ExecutionResult executionResult, InstrumentationExecutionParameters parameters, ChainedInstrumentationState state) {
+        ExecutionResult lastResult = executionResult;
+        for (int i = from; i < instrumentations.size(); i++) {
+            CompletableFuture<ExecutionResult> resultCF;
+            try {
+                resultCF = instrumentations.get(i).instrumentExecutionResult(lastResult, parameters, state.getState(i));
+            } catch (Exception e) {
+                return CompletableFuture.failedFuture(new CompletionException(e));
+            }
+            if (!isNullOrPlainValue(resultCF)) {
+                int next = i + 1;
+                // a future of our own first, or else one of a derived class would decide about the class of ours
+                CompletableFuture<ExecutionResult> pendingCF = resultCF;
+                return CompletableFuture.completedFuture(executionResult).thenCompose(ignored -> pendingCF).thenCompose(result -> instrumentExecutionResult(next, result, parameters, state));
+            }
+            lastResult = resultCF == null ? null : resultCF.join();
+        }
+        return CompletableFuture.completedFuture(lastResult);
+    }
+
+    private static boolean isNullOrPlainValue(@Nullable CompletableFuture<?> future) {
+        return future == null || Async.isPlainValue(future);
     }
 
     static class ChainedInstrumentationState implements InstrumentationState {
@@ -306,13 +402,31 @@ public class ChainedInstrumentation implements Instrumentation {
         }
 
         private static CompletableFuture<InstrumentationState> combineAll(List<Instrumentation> instrumentations, InstrumentationCreateStateParameters parameters) {
-            Async.CombinedBuilder<@Nullable InstrumentationState> builder = Async.ofExpectedSize(instrumentations.size());
-            for (Instrumentation instrumentation : instrumentations) {
+            @SuppressWarnings("unchecked")
+            @Nullable CompletableFuture<InstrumentationState>[] stateCFs = new CompletableFuture[instrumentations.size()];
+            boolean allPresent = true;
+            for (int i = 0; i < stateCFs.length; i++) {
                 // state can be null including the CF so handle that
-                CompletableFuture<@Nullable InstrumentationState> stateCF = Async.<@Nullable InstrumentationState>orNullCompletedFuture(instrumentation.createStateAsync(parameters));
-                builder.add(stateCF);
+                stateCFs[i] = instrumentations.get(i).createStateAsync(parameters);
+                allPresent = allPresent && isNullOrPlainValue(stateCFs[i]);
+            }
+            if (allPresent) {
+                return CompletableFuture.completedFuture(new ChainedInstrumentationState(statesOf(stateCFs)));
+            }
+            Async.CombinedBuilder<@Nullable InstrumentationState> builder = Async.ofExpectedSize(stateCFs.length);
+            for (@Nullable CompletableFuture<InstrumentationState> stateCF : stateCFs) {
+                builder.add(Async.<@Nullable InstrumentationState>orNullCompletedFuture(stateCF));
             }
             return builder.await().thenApply(ChainedInstrumentationState::new);
+        }
+
+        private static List<@Nullable InstrumentationState> statesOf(@Nullable CompletableFuture<InstrumentationState>[] stateCFs) {
+            @Nullable InstrumentationState[] states = new InstrumentationState[stateCFs.length];
+            for (int i = 0; i < states.length; i++) {
+                CompletableFuture<InstrumentationState> stateCF = stateCFs[i];
+                states[i] = stateCF == null ? null : stateCF.join();
+            }
+            return Arrays.asList(states);
         }
     }
 

@@ -23,6 +23,7 @@ import org.dataloader.DataLoaderRegistry
 import spock.lang.Issue
 import spock.lang.Specification
 
+import java.util.concurrent.Callable
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
@@ -95,7 +96,6 @@ class PerLevelDataLoaderDispatchStrategyTest extends Specification {
     def "markLevelAsDispatchedIfReady returns false when level already dispatched"() {
         given:
         def callStack = strategy.initialCallStack
-        def dispatchedLevels = callStack.dispatchedLevels
 
         and: "set up level 0 via executionStrategy and dispatch level 1 via fieldFetched"
         def rootParams = paramsAtLevel(0)
@@ -107,18 +107,17 @@ class PerLevelDataLoaderDispatchStrategyTest extends Specification {
                 { -> null } as Supplier<DataFetchingEnvironment>)
 
         and: "make isLevelReady(2) return true by matching completionFinished to executeObjectCalls at level 0"
-        def state0 = callStack.get(0)
-        callStack.tryUpdateLevel(0, state0, state0.increaseHappenedCompletionFinishedCount())
+        callStack.completionFinishedHappened(0)
 
         expect:
-        dispatchedLevels.contains(1)
+        callStack.isDispatched(1)
 
         when: "first dispatch of level 2"
         def firstResult = strategy.markLevelAsDispatchedIfReady(2, callStack)
 
         then:
         firstResult
-        dispatchedLevels.contains(2)
+        callStack.isDispatched(2)
 
         when: "second dispatch of level 2 (simulates another thread arriving late)"
         def secondResult = strategy.markLevelAsDispatchedIfReady(2, callStack)
@@ -159,7 +158,7 @@ class PerLevelDataLoaderDispatchStrategyTest extends Specification {
         executor.awaitTermination(5, TimeUnit.SECONDS)
 
         then: "level 2 is dispatched exactly once (regardless of which thread won)"
-        strategy.initialCallStack.dispatchedLevels.contains(2)
+        strategy.initialCallStack.isDispatched(2)
     }
 
     def "executeObjectOnFieldValuesException calls onCompletionFinished"() {
@@ -194,6 +193,38 @@ class PerLevelDataLoaderDispatchStrategyTest extends Specification {
 
         then:
         strategy.initialCallStack.get(0).happenedCompletionFinishedCount > 0
+    }
+
+    def "counts and dispatched levels are kept per level, also when many threads are the first to use deep levels"() {
+        given:
+        def callStack = strategy.initialCallStack
+        def levels = 200
+        def threads = 8
+        def startLatch = new CountDownLatch(1)
+        def executor = Executors.newFixedThreadPool(threads)
+
+        when:
+        def dispatched = (1..threads).collect {
+            executor.submit({
+                startLatch.await()
+                (0..<levels).count { level ->
+                    callStack.executeObjectHappened(level)
+                    callStack.completionFinishedHappened(level)
+                    callStack.markAsDispatched(level)
+                }
+            } as Callable<Integer>)
+        }
+        startLatch.countDown()
+
+        then: "nothing is lost and each level is dispatched by one thread"
+        dispatched.sum { it.get() } == levels
+        (0..<levels).every {
+            callStack.get(it).happenedExecuteObjectCalls == threads && callStack.get(it).happenedCompletionFinishedCount == threads &&
+                    callStack.allObjectsCompleted(it) && callStack.isDispatched(it)
+        }
+
+        cleanup:
+        executor.shutdownNow()
     }
 
     private Map alternativeCallContextMap() {
