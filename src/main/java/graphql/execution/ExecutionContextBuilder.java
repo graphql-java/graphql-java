@@ -57,6 +57,7 @@ public class ExecutionContextBuilder {
     EngineRunningState engineRunningState;
     ResponseMapFactory responseMapFactory = ResponseMapFactory.DEFAULT;
     Profiler profiler;
+    ExecutionPlan executionPlan;
     Supplier<Map<OperationDefinition, ImmutableList<QueryAppliedDirective>>> allOperationsDirectives = Collections::emptyMap;
 
     /**
@@ -108,6 +109,7 @@ public class ExecutionContextBuilder {
         engineRunningState = other.getEngineRunningState();
         responseMapFactory = other.getResponseMapFactory();
         profiler = other.getProfiler();
+        executionPlan = other.getExecutionPlan();
     }
 
     public ExecutionContextBuilder instrumentation(Instrumentation instrumentation) {
@@ -257,6 +259,11 @@ public class ExecutionContextBuilder {
 
     public ExecutionContextBuilder profiler(Profiler profiler) {
         this.profiler = profiler;
+        return this;
+    }
+
+    ExecutionContextBuilder executionPlan(ExecutionPlan executionPlan) {
+        this.executionPlan = executionPlan;
         return this;
     }
 

@@ -2,7 +2,6 @@ package graphql.schema;
 
 
 import com.google.common.collect.ImmutableMap;
-import graphql.Assert;
 import graphql.GraphQLContext;
 import graphql.Internal;
 import graphql.Profiler;
@@ -14,12 +13,14 @@ import graphql.execution.ExecutionId;
 import graphql.execution.ExecutionStepInfo;
 import graphql.execution.MergedField;
 import graphql.execution.directives.QueryDirectives;
+import graphql.execution.directives.QueryDirectivesImpl;
 import graphql.execution.incremental.AlternativeCallContext;
 import graphql.execution.instrumentation.dataloader.DataLoaderDispatchingContextKeys;
 import graphql.language.Document;
 import graphql.language.Field;
 import graphql.language.FragmentDefinition;
 import graphql.language.OperationDefinition;
+import graphql.normalized.ExecutableNormalizedField;
 import org.dataloader.DataLoader;
 import org.dataloader.DataLoaderRegistry;
 import org.jspecify.annotations.NullMarked;
@@ -31,66 +32,81 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.function.Supplier;
 
+import static graphql.Assert.assertNotNull;
+
+/**
+ * Most of what an environment tells is the same for every field of a request. Those values are read from the {@link ExecutionContext},
+ * and only an environment that was built with other values has {@link RequestValues} of its own.
+ */
 @SuppressWarnings({"unchecked", "TypeParameterUnusedInFormals"})
 @Internal
 @NullMarked
 public class DataFetchingEnvironmentImpl implements DataFetchingEnvironment {
+
+    // one of these two is always present, and the request values win
+    private final @Nullable ExecutionContext executionContext;
+    private final @Nullable RequestValues requestValues;
+
     @Nullable
     private final Object source;
-    private final Supplier<Map<String, @Nullable Object>> arguments;
-    @Nullable
-    private final Object context;
-    private final GraphQLContext graphQLContext;
+    // if null then the arguments are those of the execution step info
+    private final @Nullable Supplier<Map<String, @Nullable Object>> arguments;
     @Nullable
     private final Object localContext;
-    @Nullable
-    private final Object root;
     private final GraphQLFieldDefinition fieldDefinition;
     private final MergedField mergedField;
     private final GraphQLOutputType fieldType;
     private final GraphQLType parentType;
-    private final GraphQLSchema graphQLSchema;
-    private final ImmutableMap<String, FragmentDefinition> fragmentsByName;
-    private final ExecutionId executionId;
-    private final DataFetchingFieldSelectionSet selectionSet;
     private final Supplier<ExecutionStepInfo> executionStepInfo;
-    private final DataLoaderRegistry dataLoaderRegistry;
-    private final Locale locale;
-    private final OperationDefinition operationDefinition;
-    private final Document document;
-    private final ImmutableMapWithNullValues<String, @Nullable Object> variables;
-    private final QueryDirectives queryDirectives;
     private final int level;
+    private final @Nullable AlternativeCallContext alternativeCallContext;
 
-    // used for internal() method
-    private final DFEInternalState dfeInternalState;
+    // if present then the next two are made from it when they are asked for
+    private final @Nullable Supplier<ExecutableNormalizedField> normalizedField;
+    private volatile @Nullable DataFetchingFieldSelectionSet selectionSet;
+    private volatile @Nullable QueryDirectives queryDirectives;
 
     private DataFetchingEnvironmentImpl(Builder builder) {
+        this.executionContext = builder.executionContext;
+        this.requestValues = builder.requestValues;
         this.source = builder.source;
         this.arguments = builder.arguments == null ? ImmutableKit::emptyMap : builder.arguments;
-        this.context = builder.context;
-        this.graphQLContext = Assert.assertNotNull(builder.graphQLContext);
         this.localContext = builder.localContext;
-        this.root = builder.root;
         this.fieldDefinition = builder.fieldDefinition;
         this.mergedField = builder.mergedField;
         this.fieldType = builder.fieldType;
         this.parentType = builder.parentType;
-        this.graphQLSchema = builder.graphQLSchema;
-        this.fragmentsByName = builder.fragmentsByName == null ? ImmutableKit.emptyMap() : builder.fragmentsByName;
-        this.executionId = builder.executionId;
         this.selectionSet = builder.selectionSet;
         this.executionStepInfo = builder.executionStepInfo;
-        this.dataLoaderRegistry = builder.dataLoaderRegistry;
-        this.locale = builder.locale;
-        this.operationDefinition = builder.operationDefinition;
-        this.document = builder.document;
-        this.variables = builder.variables == null ? ImmutableMapWithNullValues.emptyMap() : builder.variables;
         this.queryDirectives = builder.queryDirectives;
         this.level = builder.level;
+        this.alternativeCallContext = builder.alternativeCallContext;
+        this.normalizedField = null;
+    }
 
-        // internal state
-        this.dfeInternalState = new DFEInternalState(builder.dataLoaderDispatchStrategy, builder.alternativeCallContext, builder.profiler);
+    private DataFetchingEnvironmentImpl(ExecutionContext executionContext,
+                                        GraphQLFieldDefinition fieldDefinition,
+                                        GraphQLType parentType,
+                                        MergedField mergedField,
+                                        @Nullable Object source,
+                                        @Nullable Object localContext,
+                                        int level,
+                                        @Nullable AlternativeCallContext alternativeCallContext,
+                                        Supplier<ExecutionStepInfo> executionStepInfo,
+                                        Supplier<ExecutableNormalizedField> normalizedField) {
+        this.executionContext = executionContext;
+        this.requestValues = null;
+        this.source = source;
+        this.arguments = null;
+        this.localContext = localContext;
+        this.fieldDefinition = fieldDefinition;
+        this.mergedField = mergedField;
+        this.fieldType = fieldDefinition.getType();
+        this.parentType = parentType;
+        this.executionStepInfo = executionStepInfo;
+        this.level = level;
+        this.alternativeCallContext = alternativeCallContext;
+        this.normalizedField = normalizedField;
     }
 
     /**
@@ -105,21 +121,50 @@ public class DataFetchingEnvironmentImpl implements DataFetchingEnvironment {
     }
 
     public static Builder newDataFetchingEnvironment(ExecutionContext executionContext) {
-        return new Builder()
-                .context(executionContext.getContext())
-                .graphQLContext(executionContext.getGraphQLContext())
-                .root(executionContext.getRoot())
-                .graphQLSchema(executionContext.getGraphQLSchema())
-                .fragmentsByName(executionContext.getFragmentsByName())
-                .dataLoaderRegistry(executionContext.getDataLoaderRegistry())
-                .locale(executionContext.getLocale())
-                .document(executionContext.getDocument())
-                .operationDefinition(executionContext.getOperationDefinition())
-                .variables(executionContext.getCoercedVariables().toMap())
-                .executionId(executionContext.getExecutionId())
-                .dataLoaderDispatchStrategy(executionContext.getDataLoaderDispatcherStrategy())
-                .profiler(executionContext.getProfiler());
+        return new Builder(executionContext);
+    }
 
+    /**
+     * Makes the environment the engine gives to the data fetcher of a field.  The arguments come from the {@link ExecutionStepInfo}, and the
+     * {@link DataFetchingFieldSelectionSet} and the {@link QueryDirectives}, which few data fetchers look at, are only made when asked for.
+     *
+     * @param executionContext       the context of this request
+     * @param fieldDefinition        the field to fetch
+     * @param parentType             the type that has the field
+     * @param mergedField            the field in the operation
+     * @param source                 the source object
+     * @param localContext           the local context
+     * @param level                  the level of the field
+     * @param alternativeCallContext the context of a deferred field or a subscription event, or null
+     * @param executionStepInfo      a memoized supplier of the step info of the field
+     * @param normalizedField        a supplier of the normalized field
+     *
+     * @return a new environment
+     */
+    public static DataFetchingEnvironment newFieldEnvironment(ExecutionContext executionContext,
+                                                              GraphQLFieldDefinition fieldDefinition,
+                                                              GraphQLType parentType,
+                                                              MergedField mergedField,
+                                                              @Nullable Object source,
+                                                              @Nullable Object localContext,
+                                                              int level,
+                                                              @Nullable AlternativeCallContext alternativeCallContext,
+                                                              Supplier<ExecutionStepInfo> executionStepInfo,
+                                                              Supplier<ExecutableNormalizedField> normalizedField) {
+        return new DataFetchingEnvironmentImpl(executionContext, fieldDefinition, parentType, mergedField, source, localContext, level,
+                alternativeCallContext, executionStepInfo, normalizedField);
+    }
+
+    private ExecutionContext executionContext() {
+        return assertNotNull(executionContext);
+    }
+
+    @SuppressWarnings("NullAway") // the step info does not say so, but an argument can be null
+    private Map<String, @Nullable Object> argumentValues() {
+        if (arguments != null) {
+            return arguments.get();
+        }
+        return executionStepInfo.get().getArguments();
     }
 
     @Override
@@ -130,32 +175,32 @@ public class DataFetchingEnvironmentImpl implements DataFetchingEnvironment {
 
     @Override
     public Map<String, @Nullable Object> getArguments() {
-        return ImmutableMapWithNullValues.copyOf(arguments.get());
+        return ImmutableMapWithNullValues.copyOf(argumentValues());
     }
 
     @Override
     public boolean containsArgument(String name) {
-        return arguments.get().containsKey(name);
+        return argumentValues().containsKey(name);
     }
 
     @Override
     public @Nullable <T> T getArgument(String name) {
-        return (T) arguments.get().get(name);
+        return (T) argumentValues().get(name);
     }
 
     @Override
     public <T> @Nullable T getArgumentOrDefault(String name, @Nullable T defaultValue) {
-        return (T) arguments.get().getOrDefault(name, defaultValue);
+        return (T) argumentValues().getOrDefault(name, defaultValue);
     }
 
     @Override
     public @Nullable <T> T getContext() {
-        return (T) context;
+        return requestValues != null ? (T) requestValues.context : executionContext().getContext();
     }
 
     @Override
     public GraphQLContext getGraphQlContext() {
-        return graphQLContext;
+        return requestValues != null ? requestValues.graphQLContext : executionContext().getGraphQLContext();
     }
 
     @Override
@@ -165,7 +210,7 @@ public class DataFetchingEnvironmentImpl implements DataFetchingEnvironment {
 
     @Override
     public @Nullable <T> T getRoot() {
-        return (T) root;
+        return requestValues != null ? (T) requestValues.root : executionContext().getRoot();
     }
 
     @Override
@@ -200,27 +245,49 @@ public class DataFetchingEnvironmentImpl implements DataFetchingEnvironment {
 
     @Override
     public GraphQLSchema getGraphQLSchema() {
-        return graphQLSchema;
+        return requestValues != null ? requestValues.graphQLSchema : executionContext().getGraphQLSchema();
     }
 
     @Override
     public Map<String, FragmentDefinition> getFragmentsByName() {
-        return fragmentsByName;
+        return requestValues != null ? requestValues.fragmentsByName : executionContext().getFragmentsByName();
     }
 
     @Override
     public ExecutionId getExecutionId() {
-        return executionId;
+        return requestValues != null ? requestValues.executionId : executionContext().getExecutionId();
     }
 
+    @SuppressWarnings("NullAway") // only missing if it was left out when building an environment by hand
     @Override
     public DataFetchingFieldSelectionSet getSelectionSet() {
+        if (selectionSet == null && normalizedField != null) {
+            makeSelectionSet(normalizedField);
+        }
         return selectionSet;
     }
 
+    private synchronized void makeSelectionSet(Supplier<ExecutableNormalizedField> normalizedField) {
+        if (selectionSet == null) {
+            selectionSet = DataFetchingFieldSelectionSetImpl.newCollector(executionContext().getGraphQLSchema(), fieldType, normalizedField);
+        }
+    }
+
+    @SuppressWarnings("NullAway") // only missing if it was left out when building an environment by hand
     @Override
     public QueryDirectives getQueryDirectives() {
+        if (queryDirectives == null && normalizedField != null) {
+            makeQueryDirectives();
+        }
         return queryDirectives;
+    }
+
+    private synchronized void makeQueryDirectives() {
+        if (queryDirectives == null) {
+            ExecutionContext context = executionContext();
+            queryDirectives = new QueryDirectivesImpl(mergedField, context.getGraphQLSchema(), context.getCoercedVariables(),
+                    context.getNormalizedVariables(), context.getGraphQLContext(), context.getLocale());
+        }
     }
 
     @Override
@@ -231,10 +298,11 @@ public class DataFetchingEnvironmentImpl implements DataFetchingEnvironment {
 
     @Override
     public <K, V extends @Nullable Object> @Nullable DataLoader<K, V> getDataLoader(String dataLoaderName) {
-        DataLoader<K, V> dataLoader = dataLoaderRegistry.getDataLoader(dataLoaderName);
+        DataLoader<K, V> dataLoader = getDataLoaderRegistry().getDataLoader(dataLoaderName);
         if (dataLoader == null) {
             return null;
         }
+        GraphQLContext graphQLContext = getGraphQlContext();
         if (!graphQLContext.getBoolean(DataLoaderDispatchingContextKeys.ENABLE_DATA_LOADER_CHAINING, false)
             && !graphQLContext.getBoolean(DataLoaderDispatchingContextKeys.ENABLE_DATA_LOADER_EXHAUSTED_DISPATCHING, false)) {
             return dataLoader;
@@ -244,33 +312,35 @@ public class DataFetchingEnvironmentImpl implements DataFetchingEnvironment {
 
     @Override
     public DataLoaderRegistry getDataLoaderRegistry() {
-        return dataLoaderRegistry;
+        return requestValues != null ? requestValues.dataLoaderRegistry : executionContext().getDataLoaderRegistry();
     }
 
     @Override
     public Locale getLocale() {
-        return locale;
+        return requestValues != null ? requestValues.locale : executionContext().getLocale();
     }
 
     @Override
     public OperationDefinition getOperationDefinition() {
-        return operationDefinition;
+        return requestValues != null ? requestValues.operationDefinition : executionContext().getOperationDefinition();
     }
 
     @Override
     public Document getDocument() {
-        return document;
+        return requestValues != null ? requestValues.document : executionContext().getDocument();
     }
 
     @Override
     public Map<String, @Nullable Object> getVariables() {
-        return variables;
+        return requestValues != null ? requestValues.variables : executionContext().getCoercedVariables().toMap();
     }
 
 
     @Override
     public Object toInternal() {
-        return this.dfeInternalState;
+        return requestValues != null
+                ? new DFEInternalState(requestValues.dataLoaderDispatchStrategy, alternativeCallContext, requestValues.profiler)
+                : new DFEInternalState(executionContext().getDataLoaderDispatcherStrategy(), alternativeCallContext, executionContext().getProfiler());
     }
 
     @Override
@@ -284,64 +354,118 @@ public class DataFetchingEnvironmentImpl implements DataFetchingEnvironment {
         return level;
     }
 
+    /**
+     * The values that normally come from the {@link ExecutionContext}
+     */
     @NullUnmarked
-    public static class Builder {
-
-        private Object source;
+    private static final class RequestValues {
         private Object context;
-        private GraphQLContext graphQLContext = GraphQLContext.newContext().build();
-        private Object localContext;
+        private GraphQLContext graphQLContext;
         private Object root;
-        private GraphQLFieldDefinition fieldDefinition;
-        private MergedField mergedField;
-        private GraphQLOutputType fieldType;
-        private GraphQLType parentType;
         private GraphQLSchema graphQLSchema;
+        private ImmutableMap<String, FragmentDefinition> fragmentsByName;
         private ExecutionId executionId;
-        private DataFetchingFieldSelectionSet selectionSet;
-        private Supplier<ExecutionStepInfo> executionStepInfo;
         private DataLoaderRegistry dataLoaderRegistry;
         private Locale locale;
         private OperationDefinition operationDefinition;
         private Document document;
-        private Supplier<Map<String, @Nullable Object>> arguments;
-        private ImmutableMap<String, FragmentDefinition> fragmentsByName;
         private ImmutableMapWithNullValues<String, @Nullable Object> variables;
-        private QueryDirectives queryDirectives;
         private DataLoaderDispatchStrategy dataLoaderDispatchStrategy;
         private Profiler profiler;
+
+        RequestValues() {
+            this.graphQLContext = GraphQLContext.newContext().build();
+            this.fragmentsByName = ImmutableKit.emptyMap();
+            this.variables = ImmutableMapWithNullValues.emptyMap();
+        }
+
+        RequestValues(ExecutionContext executionContext) {
+            this.context = executionContext.getContext();
+            this.graphQLContext = executionContext.getGraphQLContext();
+            this.root = executionContext.getRoot();
+            this.graphQLSchema = executionContext.getGraphQLSchema();
+            this.fragmentsByName = ImmutableMap.copyOf(executionContext.getFragmentsByName());
+            this.executionId = executionContext.getExecutionId();
+            this.dataLoaderRegistry = executionContext.getDataLoaderRegistry();
+            this.locale = executionContext.getLocale();
+            this.operationDefinition = executionContext.getOperationDefinition();
+            this.document = executionContext.getDocument();
+            this.variables = ImmutableMapWithNullValues.copyOf(executionContext.getCoercedVariables().toMap());
+            this.dataLoaderDispatchStrategy = executionContext.getDataLoaderDispatcherStrategy();
+            this.profiler = executionContext.getProfiler();
+        }
+
+        RequestValues(RequestValues other) {
+            this.context = other.context;
+            this.graphQLContext = other.graphQLContext;
+            this.root = other.root;
+            this.graphQLSchema = other.graphQLSchema;
+            this.fragmentsByName = other.fragmentsByName;
+            this.executionId = other.executionId;
+            this.dataLoaderRegistry = other.dataLoaderRegistry;
+            this.locale = other.locale;
+            this.operationDefinition = other.operationDefinition;
+            this.document = other.document;
+            this.variables = other.variables;
+            this.dataLoaderDispatchStrategy = other.dataLoaderDispatchStrategy;
+            this.profiler = other.profiler;
+        }
+    }
+
+    @NullUnmarked
+    public static class Builder {
+
+        private ExecutionContext executionContext;
+        private RequestValues requestValues;
+        // an environment never changes, so its request values are copied before this builder changes them
+        private boolean ownsRequestValues;
+
+        private Object source;
+        private Object localContext;
+        private GraphQLFieldDefinition fieldDefinition;
+        private MergedField mergedField;
+        private GraphQLOutputType fieldType;
+        private GraphQLType parentType;
+        private DataFetchingFieldSelectionSet selectionSet;
+        private Supplier<ExecutionStepInfo> executionStepInfo;
+        private Supplier<Map<String, @Nullable Object>> arguments;
+        private QueryDirectives queryDirectives;
         private AlternativeCallContext alternativeCallContext;
         private int level;
 
         public Builder(DataFetchingEnvironmentImpl env) {
+            this.executionContext = env.executionContext;
+            this.requestValues = env.requestValues;
             this.source = env.source;
-            this.arguments = env.arguments;
-            this.context = env.context;
-            this.graphQLContext = env.graphQLContext;
+            this.arguments = env.arguments != null ? env.arguments : env::argumentValues;
             this.localContext = env.localContext;
-            this.root = env.root;
             this.fieldDefinition = env.fieldDefinition;
             this.mergedField = env.mergedField;
             this.fieldType = env.fieldType;
             this.parentType = env.parentType;
-            this.graphQLSchema = env.graphQLSchema;
-            this.fragmentsByName = env.fragmentsByName;
-            this.executionId = env.executionId;
-            this.selectionSet = env.selectionSet;
+            this.selectionSet = env.getSelectionSet();
             this.executionStepInfo = env.executionStepInfo;
-            this.dataLoaderRegistry = env.dataLoaderRegistry;
-            this.locale = env.locale;
-            this.operationDefinition = env.operationDefinition;
-            this.document = env.document;
-            this.variables = env.variables;
-            this.queryDirectives = env.queryDirectives;
-            this.dataLoaderDispatchStrategy = env.dfeInternalState.dataLoaderDispatchStrategy;
-            this.profiler = env.dfeInternalState.profiler;
-            this.alternativeCallContext = env.dfeInternalState.alternativeCallContext;
+            this.queryDirectives = env.getQueryDirectives();
+            this.alternativeCallContext = env.alternativeCallContext;
             this.level = env.level;
         }
 
+        private Builder(ExecutionContext executionContext) {
+            assertNotNull(executionContext.getGraphQLContext(), "GraphQLContext cannot be null");
+            this.executionContext = executionContext;
+        }
+
         public Builder() {
+            this.requestValues = new RequestValues();
+            this.ownsRequestValues = true;
+        }
+
+        private RequestValues changeRequestValues() {
+            if (!ownsRequestValues) {
+                this.requestValues = requestValues == null ? new RequestValues(executionContext) : new RequestValues(requestValues);
+                this.ownsRequestValues = true;
+            }
+            return requestValues;
         }
 
         public Builder source(Object source) {
@@ -360,12 +484,12 @@ public class DataFetchingEnvironmentImpl implements DataFetchingEnvironment {
 
         @Deprecated(since = "2021-07-05")
         public Builder context(@Nullable Object context) {
-            this.context = context;
+            changeRequestValues().context = context;
             return this;
         }
 
         public Builder graphQLContext(GraphQLContext context) {
-            this.graphQLContext = Assert.assertNotNull(context, "GraphQLContext cannot be null");
+            changeRequestValues().graphQLContext = assertNotNull(context, "GraphQLContext cannot be null");
             return this;
         }
 
@@ -375,7 +499,7 @@ public class DataFetchingEnvironmentImpl implements DataFetchingEnvironment {
         }
 
         public Builder root(Object root) {
-            this.root = root;
+            changeRequestValues().root = root;
             return this;
         }
 
@@ -400,17 +524,17 @@ public class DataFetchingEnvironmentImpl implements DataFetchingEnvironment {
         }
 
         public Builder graphQLSchema(GraphQLSchema graphQLSchema) {
-            this.graphQLSchema = graphQLSchema;
+            changeRequestValues().graphQLSchema = graphQLSchema;
             return this;
         }
 
         public Builder fragmentsByName(Map<String, FragmentDefinition> fragmentsByName) {
-            this.fragmentsByName = ImmutableMap.copyOf(fragmentsByName);
+            changeRequestValues().fragmentsByName = ImmutableMap.copyOf(fragmentsByName);
             return this;
         }
 
         public Builder executionId(ExecutionId executionId) {
-            this.executionId = executionId;
+            changeRequestValues().executionId = executionId;
             return this;
         }
 
@@ -429,27 +553,27 @@ public class DataFetchingEnvironmentImpl implements DataFetchingEnvironment {
         }
 
         public Builder dataLoaderRegistry(DataLoaderRegistry dataLoaderRegistry) {
-            this.dataLoaderRegistry = dataLoaderRegistry;
+            changeRequestValues().dataLoaderRegistry = dataLoaderRegistry;
             return this;
         }
 
         public Builder locale(Locale locale) {
-            this.locale = locale;
+            changeRequestValues().locale = locale;
             return this;
         }
 
         public Builder operationDefinition(OperationDefinition operationDefinition) {
-            this.operationDefinition = operationDefinition;
+            changeRequestValues().operationDefinition = operationDefinition;
             return this;
         }
 
         public Builder document(Document document) {
-            this.document = document;
+            changeRequestValues().document = document;
             return this;
         }
 
         public Builder variables(Map<String, Object> variables) {
-            this.variables = ImmutableMapWithNullValues.copyOf(variables);
+            changeRequestValues().variables = ImmutableMapWithNullValues.copyOf(variables);
             return this;
         }
 
@@ -464,16 +588,18 @@ public class DataFetchingEnvironmentImpl implements DataFetchingEnvironment {
         }
 
         public DataFetchingEnvironment build() {
+            // from here on the environment has the request values
+            this.ownsRequestValues = false;
             return new DataFetchingEnvironmentImpl(this);
         }
 
         public Builder dataLoaderDispatchStrategy(DataLoaderDispatchStrategy dataLoaderDispatcherStrategy) {
-            this.dataLoaderDispatchStrategy = dataLoaderDispatcherStrategy;
+            changeRequestValues().dataLoaderDispatchStrategy = dataLoaderDispatcherStrategy;
             return this;
         }
 
         public Builder profiler(Profiler profiler) {
-            this.profiler = profiler;
+            changeRequestValues().profiler = profiler;
             return this;
         }
 
@@ -487,9 +613,9 @@ public class DataFetchingEnvironmentImpl implements DataFetchingEnvironment {
     public static class DFEInternalState {
         final DataLoaderDispatchStrategy dataLoaderDispatchStrategy;
         final Profiler profiler;
-        final AlternativeCallContext alternativeCallContext;
+        final @Nullable AlternativeCallContext alternativeCallContext;
 
-        public DFEInternalState(DataLoaderDispatchStrategy dataLoaderDispatchStrategy, AlternativeCallContext alternativeCallContext, Profiler profiler) {
+        public DFEInternalState(DataLoaderDispatchStrategy dataLoaderDispatchStrategy, @Nullable AlternativeCallContext alternativeCallContext, Profiler profiler) {
             this.dataLoaderDispatchStrategy = dataLoaderDispatchStrategy;
             this.alternativeCallContext = alternativeCallContext;
             this.profiler = profiler;
@@ -499,7 +625,7 @@ public class DataFetchingEnvironmentImpl implements DataFetchingEnvironment {
             return dataLoaderDispatchStrategy;
         }
 
-        public AlternativeCallContext getAlternativeCallContext() {
+        public @Nullable AlternativeCallContext getAlternativeCallContext() {
             return alternativeCallContext;
         }
 

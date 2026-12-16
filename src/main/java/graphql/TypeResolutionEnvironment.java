@@ -24,26 +24,28 @@ import java.util.function.Supplier;
 public class TypeResolutionEnvironment {
 
     private final @Nullable Object object;
-    private final Supplier<ImmutableMapWithNullValues<String, Object>> arguments;
+    private final Supplier<Map<String, Object>> arguments;
     private final MergedField field;
     private final GraphQLType fieldType;
     private final GraphQLSchema schema;
     private final @Nullable Object context;
     private final GraphQLContext graphQLContext;
     private final @Nullable Object localContext;
-    private final DataFetchingFieldSelectionSet fieldSelectionSet;
+    private final Supplier<DataFetchingFieldSelectionSet> fieldSelectionSetSupplier;
+    // made when it is first asked for, which few type resolvers do
+    private volatile @Nullable DataFetchingFieldSelectionSet fieldSelectionSet;
 
     @Internal
     public TypeResolutionEnvironment(TypeResolutionParameters parameters) {
         this.object = parameters.getValue();
-        this.arguments = () -> ImmutableMapWithNullValues.copyOf(parameters.getArgumentValues());
+        this.arguments = parameters.getArgumentValuesSupplier();
         this.field = parameters.getField();
         this.fieldType = parameters.getFieldType();
         this.schema = parameters.getSchema();
         this.context = parameters.getContext();
         this.graphQLContext = parameters.getGraphQLContext();
         this.localContext = parameters.getLocalContext();
-        this.fieldSelectionSet = parameters.getSelectionSet();
+        this.fieldSelectionSetSupplier = parameters.getSelectionSetSupplier();
     }
 
 
@@ -63,7 +65,7 @@ public class TypeResolutionEnvironment {
      * @return the runtime arguments to this the graphql field
      */
     public Map<String, Object> getArguments() {
-        return arguments.get();
+        return ImmutableMapWithNullValues.copyOf(arguments.get());
     }
 
     /**
@@ -126,6 +128,10 @@ public class TypeResolutionEnvironment {
      * @return the {@link DataFetchingFieldSelectionSet} for the current field fetch that needs type resolution
      */
     public DataFetchingFieldSelectionSet getSelectionSet() {
-        return fieldSelectionSet;
+        DataFetchingFieldSelectionSet selectionSet = fieldSelectionSet;
+        if (selectionSet == null) {
+            fieldSelectionSet = selectionSet = fieldSelectionSetSupplier.get();
+        }
+        return selectionSet;
     }
 }

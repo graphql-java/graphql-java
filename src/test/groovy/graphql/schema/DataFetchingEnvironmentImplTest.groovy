@@ -162,4 +162,20 @@ class DataFetchingEnvironmentImplTest extends Specification {
         environment.fields == [field] // Retain deprecated method for test coverage
     }
 
+
+    def "changing a copy changes neither the original nor what was built before"() {
+        given:
+        def original = newDataFetchingEnvironment(executionContext).source("source").build()
+
+        when:
+        def builder = newDataFetchingEnvironment(original).root("root 2")
+        def first = builder.build()
+        def second = builder.root("root 3").variables([var: "changed"]).source("source 3").build()
+
+        then:
+        [original, first, second].collect { it.getRoot() } == ["root", "root 2", "root 3"]
+        [original, first, second].collect { it.getVariables() } == [[var: "able"], [var: "able"], [var: "changed"]]
+        [original, first, second].collect { it.getSource() } == ["source", "source", "source 3"]
+        [original, first, second].every { it.getExecutionId() == executionId && it.getDocument() == document && it.getFragmentsByName() == fragmentByName }
+    }
 }

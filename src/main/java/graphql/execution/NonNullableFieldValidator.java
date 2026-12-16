@@ -20,6 +20,13 @@ public class NonNullableFieldValidator {
     }
 
     /**
+     * @return the context that gets the errors and decides if they propagate.  A strategy can hand over another context together with this validator
+     */
+    ExecutionContext getExecutionContext() {
+        return executionContext;
+    }
+
+    /**
      * Called to check that a value is non-null if the type requires it to be non null
      *
      * @param parameters the execution strategy parameters

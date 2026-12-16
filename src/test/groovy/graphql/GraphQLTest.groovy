@@ -18,6 +18,7 @@ import graphql.execution.ValueUnboxer
 import graphql.execution.instrumentation.Instrumentation
 import graphql.execution.instrumentation.InstrumentationState
 import graphql.execution.instrumentation.SimplePerformantInstrumentation
+import graphql.execution.instrumentation.parameters.InstrumentationExecutionParameters
 import graphql.execution.instrumentation.parameters.InstrumentationCreateStateParameters
 import graphql.execution.preparsed.NoOpPreparsedDocumentProvider
 import graphql.language.SourceLocation
@@ -1604,5 +1605,43 @@ many lines''']
         then:
         !er.errors.isEmpty()
         er.errors[0].message.contains("Unknown operation named 'X'")
+    }
+
+    static class DerivedFuture<T> extends CompletableFuture<T> {
+        @Override
+        <U> CompletableFuture<U> newIncompleteFuture() {
+            return new DerivedFuture<U>()
+        }
+    }
+
+    @Unroll
+    def "the future that the caller gets is not the one of an instrumentation (#future.class.simpleName, #ready)"() {
+        given:
+        def instrumentationFuture = future
+        def completeNow = ready
+        def instrumentation = new SimplePerformantInstrumentation() {
+            @Override
+            CompletableFuture<ExecutionResult> instrumentExecutionResult(ExecutionResult executionResult, InstrumentationExecutionParameters parameters, InstrumentationState state) {
+                if (completeNow) {
+                    instrumentationFuture.complete(executionResult)
+                }
+                return instrumentationFuture
+            }
+        }
+
+        when:
+        def returned = GraphQL.newGraphQL(TestUtil.schema("type Query { a: String }")).instrumentation(instrumentation).build().executeAsync({ it.query("{ a }") } as UnaryOperator)
+        future.complete(ExecutionResult.newExecutionResult().data([a: null]).build())
+
+        then:
+        !returned.is(future)
+        returned.class == CompletableFuture
+        returned.join().data == [a: null]
+
+        where:
+        future                    | ready
+        new CompletableFuture<>() | true
+        new DerivedFuture<>()     | true
+        new DerivedFuture<>()     | false
     }
 }
