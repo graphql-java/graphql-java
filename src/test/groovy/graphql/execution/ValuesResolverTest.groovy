@@ -179,6 +179,73 @@ class ValuesResolverTest extends Specification {
         er.errors[0].message.contains("OneOf type field 'OneOf.a' must be non-null.")
     }
 
+    @Unroll
+    def "getVariableValues: @oneOf validation errors have the variable definition source location - #testCase"() {
+        given:
+        def inputType = newInputObject()
+                .name("Person")
+                .withAppliedDirective(Directives.OneOfDirective.toAppliedDirective())
+                .field(newInputObjectField().name("a").type(GraphQLString))
+                .field(newInputObjectField().name("b").type(GraphQLString))
+                .build()
+        def schema = TestUtil.schemaWithInputType(inputType)
+        def sourceLocation = new SourceLocation(3, 7)
+        def variableDefinition = VariableDefinition.newVariableDefinition()
+                .name("variable")
+                .type(new TypeName("Person"))
+                .sourceLocation(sourceLocation)
+                .build()
+
+        when:
+        ValuesResolver.coerceVariableValues(schema, [variableDefinition], RawVariables.of([variable: inputValue]), graphQLContext, locale)
+
+        then:
+        def e = thrown(expectedException)
+        e.message == expectedMessage
+        e.locations == [sourceLocation]
+
+        where:
+        testCase            | inputValue        || expectedException          | expectedMessage
+        "too many keys"     | [a: 'x', b: 'y']  || OneOfTooManyKeysException | "Exactly one key must be specified for OneOf type 'Person'."
+        "no keys"           | [:]               || OneOfTooManyKeysException | "Exactly one key must be specified for OneOf type 'Person'."
+        "null field value"  | [a: null]         || OneOfNullValueException   | "OneOf type field 'Person.a' must be non-null."
+    }
+
+    @Unroll
+    def "@oneOf variable coercion errors in the execution result have the variable definition source location - #testCase"() {
+        given:
+        def sdl = '''
+            input OneOf @oneOf { a: Int, b: Int }
+            type Query { q(oneof: OneOf!): Boolean }
+        '''
+        DataFetcher q = { env -> true }
+        def graphQL = TestUtil.graphQL(sdl, [Query: [q: q]]).build()
+        def query = '''query ($oneof: OneOf!) {
+            q(oneof: $oneof)
+        }'''
+
+        when:
+        def er = graphQL.execute(newExecutionInput(query).variables([oneof: variableValue]))
+
+        then:
+        er.errors.size() == 1
+        expectedException.isInstance(er.errors[0])
+        er.errors[0].message == expectedMessage
+        er.errors[0].locations == [new SourceLocation(1, 8)]
+
+        where:
+        testCase           | variableValue || expectedException          | expectedMessage
+        "too many keys"    | [a: 1, b: 2]  || OneOfTooManyKeysException | "Exactly one key must be specified for OneOf type 'OneOf'."
+        "no keys"          | [:]           || OneOfTooManyKeysException | "Exactly one key must be specified for OneOf type 'OneOf'."
+        "null field value" | [a: null]     || OneOfNullValueException   | "OneOf type field 'OneOf.a' must be non-null."
+    }
+
+    def "@oneOf exceptions without a source location still have no locations"() {
+        expect:
+        new OneOfTooManyKeysException("too many keys").locations == null
+        new OneOfNullValueException("null value").locations == null
+    }
+
 
     class Person {
         def name = ""

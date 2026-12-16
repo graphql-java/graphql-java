@@ -8,6 +8,7 @@ import graphql.language.SourceLocation;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -17,13 +18,24 @@ import java.util.List;
 @NullMarked
 public class OneOfNullValueException extends GraphQLException implements GraphQLError {
 
+    private final @Nullable List<SourceLocation> sourceLocations;
+
     public OneOfNullValueException(String message) {
+        this(message, null);
+    }
+
+    /**
+     * @param message        the error message
+     * @param sourceLocation the location of the offending value, or null if it is not known
+     */
+    public OneOfNullValueException(String message, @Nullable SourceLocation sourceLocation) {
         super(message);
+        this.sourceLocations = sourceLocation == null ? null : Collections.singletonList(sourceLocation);
     }
 
     @Override
     public @Nullable List<SourceLocation> getLocations() {
-        return null;
+        return sourceLocations;
     }
 
     @Override
