@@ -1,5 +1,6 @@
 package graphql.validation
 
+import graphql.language.SourceLocation
 import graphql.parser.Parser
 import graphql.validation.SpecValidationSchema
 import graphql.validation.ValidationError
@@ -286,6 +287,80 @@ class SubscriptionUniqueRootFieldTest extends Specification {
         then:
         validationErrors.empty
     }
+
+    def "5.2.3.1 subscription with multiple root fields including an introspection field fails both validations"() {
+        given:
+        def subscriptionMultipleRootsWithIntrospection = '''
+            subscription doggo {
+              dog {
+                name
+              }
+              __typename
+            }
+        '''
+        when:
+        def validationErrors = validate(subscriptionMultipleRootsWithIntrospection)
+
+        then:
+        validationErrors.size() == 2
+        validationErrors[0].validationErrorType == ValidationErrorType.SubscriptionMultipleRootFields
+        validationErrors[0].message == "Validation error (SubscriptionMultipleRootFields) : Subscription operation 'doggo' must have exactly one root field"
+        validationErrors[1].validationErrorType == ValidationErrorType.SubscriptionIntrospectionRootField
+        validationErrors[1].message == "Validation error (SubscriptionIntrospectionRootField) : Subscription operation 'doggo' root field '__typename' cannot be an introspection field"
+        validationErrors[1].locations == [new SourceLocation(6, 15)]
+    }
+
+    def "5.2.3.1 subscription with multiple root fields including an introspection field via fragment fails both validations"() {
+        given:
+        def subscriptionMultipleRootsWithIntrospectionFragment = '''
+            subscription doggo {
+              dog {
+                name
+              }
+              ...introspection
+            }
+
+            fragment introspection on SubscriptionRoot {
+              __typename
+            }
+        '''
+        when:
+        def validationErrors = validate(subscriptionMultipleRootsWithIntrospectionFragment)
+
+        then:
+        validationErrors.size() == 2
+        validationErrors[0].validationErrorType == ValidationErrorType.SubscriptionMultipleRootFields
+        validationErrors[0].message == "Validation error (SubscriptionMultipleRootFields) : Subscription operation 'doggo' must have exactly one root field"
+        validationErrors[1].validationErrorType == ValidationErrorType.SubscriptionIntrospectionRootField
+        validationErrors[1].message == "Validation error (SubscriptionIntrospectionRootField) : Subscription operation 'doggo' root field '__typename' cannot be an introspection field"
+        validationErrors[1].locations == [new SourceLocation(10, 15)]
+    }
+
+    def "5.2.3.1 subscription with multiple introspection root fields reports each one"() {
+        given:
+        def subscriptionMultipleIntrospectionRoots = '''
+            subscription doggo {
+              __typename
+              nickname: __typename
+              dog {
+                name
+              }
+            }
+        '''
+        when:
+        def validationErrors = validate(subscriptionMultipleIntrospectionRoots)
+
+        then:
+        validationErrors.size() == 3
+        validationErrors[0].validationErrorType == ValidationErrorType.SubscriptionMultipleRootFields
+        validationErrors[1].validationErrorType == ValidationErrorType.SubscriptionIntrospectionRootField
+        validationErrors[1].message == "Validation error (SubscriptionIntrospectionRootField) : Subscription operation 'doggo' root field '__typename' cannot be an introspection field"
+        validationErrors[1].locations == [new SourceLocation(3, 15)]
+        validationErrors[2].validationErrorType == ValidationErrorType.SubscriptionIntrospectionRootField
+        validationErrors[2].message == "Validation error (SubscriptionIntrospectionRootField) : Subscription operation 'doggo' root field '__typename' cannot be an introspection field"
+        validationErrors[2].locations == [new SourceLocation(4, 15)]
+    }
+
     static List<ValidationError> validate(String query) {
         def document = new Parser().parseDocument(query)
         return new Validator().validateDocument(SpecValidationSchema.specValidationSchema, document, Locale.ENGLISH)
