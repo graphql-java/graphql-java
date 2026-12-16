@@ -396,4 +396,22 @@ class GraphQLCodeRegistryTest extends Specification {
         then:
         newCodeRegistry.hasChanged()
     }
+
+    def "only data fetchers that never change are constant"() {
+        given:
+        def field = newFieldDefinition().name("f").type(GraphQLString).build()
+        def fixed = { env -> "fixed" } as DataFetcher
+        def codeRegistry = GraphQLCodeRegistry.newCodeRegistry()
+                .dataFetcher(FieldCoordinates.coordinates("A", "f"), fixed)
+                .dataFetcher(FieldCoordinates.coordinates("B", "f"), { env -> new PropertyDataFetcher("f") } as DataFetcherFactory)
+                .systemDataFetcher(FieldCoordinates.systemCoordinates("__f"), fixed)
+                .build()
+
+        expect:
+        codeRegistry.getConstantDataFetcher("A", "f", field).is(fixed)
+        codeRegistry.getConstantDataFetcher("Any", "__f", field).is(fixed)
+        codeRegistry.getConstantDataFetcher("B", "f", field) == null
+        codeRegistry.getConstantDataFetcher("NoFetcher", "f", field).is(SingletonPropertyDataFetcher.singleton())
+        codeRegistry.getDataFetcher("B", "f", field) instanceof PropertyDataFetcher
+    }
 }
