@@ -1231,7 +1231,6 @@ class DeferExecutionSupportIntegrationTest extends Specification {
                                         data  : [post: [dataAndError: "data"]],
                                         errors: [[
                                                          message   : "Bang!",
-                                                         locations : [],
                                                          extensions: [classification: "DataFetchingException"]
                                                  ]],
                                 ],
@@ -1277,7 +1276,6 @@ class DeferExecutionSupportIntegrationTest extends Specification {
                                         data  : [dataAndError: "data"],
                                         errors: [[
                                                          message   : "Bang!",
-                                                         locations : [],
                                                          extensions: [classification: "DataFetchingException"]
                                                  ]],
                                 ],
