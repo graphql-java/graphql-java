@@ -536,6 +536,58 @@ class SchemaDiffTest extends Specification {
         introspectionReporter.dangers[2].components.contains("type")
     }
 
+    def "changed default values on field arguments are detected"() {
+        given:
+        def oldSchema = TestUtil.schema(defaultValueSchema(argType, oldDefault))
+        def newSchema = TestUtil.schema(defaultValueSchema(argType, newDefault))
+
+        when:
+        compareDiff(oldSchema, newSchema)
+
+        then:
+        validateReportersAreEqual()
+        introspectionReporter.breakageCount == 0
+        introspectionReporter.dangerCount == expectedDangers
+        introspectionReporter.dangers.every { it.category == DiffCategory.DIFFERENT && it.fieldName == "search" && it.components.contains("arg") }
+
+        where:
+        argType   | oldDefault                          | newDefault                          | expectedDangers
+        "String"  | '"alpha"'                           | '"beta"'                            | 1
+        "String"  | '"alpha"'                           | '"alpha"'                           | 0
+        "[Int]"   | '[1, 2]'                            | '[1, 3]'                            | 1
+        "[Int]"   | '[1, 2]'                            | '[1, 2, 3]'                         | 1
+        "[Int]"   | '[1, 2]'                            | '[1]'                               | 1
+        "[Int]"   | '[1, 2]'                            | '[2, 1]'                            | 1
+        "[Int]"   | '[1, 2]'                            | '[1, 2]'                            | 0
+        "[Int]"   | '[]'                                | '[]'                                | 0
+        "Filter"  | '{name : "x", age : 1}'             | '{name : "x", age : 2}'             | 1
+        "Filter"  | '{name : "x", age : 1}'             | '{name : "y", age : 1}'             | 1
+        "Filter"  | '{name : "x"}'                      | '{name : "x", age : 1}'             | 1
+        "Filter"  | '{name : "x", age : 1}'             | '{name : "x"}'                      | 1
+        "Filter"  | '{name : "x", age : 1}'             | '{age : 1, name : "x"}'             | 0
+        "Filter"  | '{name : "x", age : 1}'             | '{name : "x", age : 1}'             | 0
+        "Filter"  | '{name : "x", tags : ["a", "b"]}'   | '{name : "x", tags : ["a", "c"]}'   | 1
+        "Filter"  | '{nested : {name : "x", age : 1}}'  | '{nested : {name : "x", age : 2}}'  | 1
+        "Filter"  | '{nested : {name : "x", age : 1}}'  | '{nested : {name : "x", age : 1}}'  | 0
+        "[Filter]" | '[{name : "x"}]'                    | '[{name : "y"}]'                    | 1
+        "[Filter]" | '[{name : "x"}]'                    | '[{name : "x"}]'                    | 0
+    }
+
+    static String defaultValueSchema(String argType, String defaultValue) {
+        return """
+        type Query {
+            search(arg : ${argType} = ${defaultValue}) : String
+        }
+
+        input Filter {
+            name : String
+            age : Int
+            tags : [String]
+            nested : Filter
+        }
+        """
+    }
+
     def "deprecated fields are unchanged"() {
         def schema = TestUtil.schemaFile("diff/" + "schema_deprecated_fields_new.graphqls", wireWithNoFetching())
         SchemaDiffSet introspectionSchemaDiffSet = SchemaDiffSet.diffSetFromIntrospection(schema, schema)
