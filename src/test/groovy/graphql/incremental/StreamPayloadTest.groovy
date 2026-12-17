@@ -47,12 +47,10 @@ class StreamPayloadTest extends Specification {
                 errors    : [
                         [
                                 message   : "wow",
-                                locations : [],
                                 extensions: [classification: "DataFetchingException"],
                         ],
                         [
                                 message   : "yep",
-                                locations : [],
                                 extensions: [classification: "DataFetchingException"],
                         ],
                 ],
@@ -87,7 +85,6 @@ class StreamPayloadTest extends Specification {
                 errors    : [
                         [
                                 message   : "yep",
-                                locations : [],
                                 extensions: [classification: "DataFetchingException"],
                         ],
                 ],
