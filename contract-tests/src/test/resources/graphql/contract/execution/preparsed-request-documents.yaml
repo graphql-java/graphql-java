@@ -1,0 +1,4 @@
+query: query Echo { ...Fields } fragment Fields on Query { hello }
+preset-persisted-queries-can-be-looked-up-by-their-hashes-query: '{ hello }'
+preset-persisted-queries-can-be-looked-up-by-their-hashes-query-2: '{ reply: hello }'
+graph-ql-schema: 'type Query { hello: String }'

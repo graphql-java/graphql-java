@@ -1,0 +1,7 @@
+query: '{ value }'
+incremental-support-uses-the-value-set-on-context-and-builder-schema: 'type Query { flag: Boolean }'
+incremental-support-uses-the-value-set-on-context-and-builder-query: '{ flag }'
+loader-chaining-uses-the-value-set-on-context-and-builder-query: '{ chaining }'
+large-schemas-reuse-one-default-property-fetcher-for-all-fields-query: '{ f0 f99999 }'
+graph-ql-schema: 'type Query { value: String }'
+chaining-graph-ql-schema: 'type Query { chaining: Boolean }'

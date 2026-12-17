@@ -1,0 +1,7 @@
+schema-4: {ref: /large-schema-4.graphqls}
+query-4: {ref: /large-schema-4-query.graphql}
+query-6: {ref: /large-schema-6-query.graphql}
+schema-6-part-1: {ref: /large-schema-6.graphqls.part1}
+schema-6-part-2: {ref: /large-schema-6.graphqls.part2}
+schema-6-part-3: {ref: /large-schema-6.graphqls.part3}
+schema-6-part-4: {ref: /large-schema-6.graphqls.part4}

@@ -1,0 +1,1415 @@
+cases:
+  - id: 3740
+    source: |2-
+
+                  type Query {
+                      field: String
+                  }
+
+                  type Mutation {
+                      field: String
+                  }
+
+                  type Subscription {
+                      field: String
+                  }
+              
+    expectations:
+      - options: none
+        output: |
+          type Mutation {
+            field: String
+          }
+
+          type Query {
+            field: String
+          }
+
+          type Subscription {
+            field: String
+          }
+  - id: 3741
+    source: |2-
+
+                  type Query {
+                      field: String
+                  }
+
+                  type Mutation {
+                      field: String
+                  }
+
+                  type Subscription {
+                      field: String
+                  }
+              
+    expectations:
+      - options: none-schema
+        output: |
+          schema {
+            query: Query
+            mutation: Mutation
+            subscription: Subscription
+          }
+
+          type Mutation {
+            field: String
+          }
+
+          type Query {
+            field: String
+          }
+
+          type Subscription {
+            field: String
+          }
+  - id: 3742
+    source: |2-
+
+                  type Query {
+                      field: String
+                  }
+
+                  type MutationX {
+                      field: String
+                  }
+
+                  type Subscription {
+                      field: String
+                  }
+                  
+                  schema {
+                      query: Query
+                      mutation: MutationX
+                      subscription: Subscription
+                  } 
+                  
+              
+    expectations:
+      - options: none
+        output: |
+          schema {
+            query: Query
+            mutation: MutationX
+            subscription: Subscription
+          }
+
+          type MutationX {
+            field: String
+          }
+
+          type Query {
+            field: String
+          }
+
+          type Subscription {
+            field: String
+          }
+  - id: 3755
+    source: |2-
+
+                  type Query {
+                      fieldB(argZ : String, argY : Int, argX : String) : String
+                      fieldA(argZ : String, argY : Int, argX : String) : String
+                      fieldC(argZ : String, argY : Int, argX : String) : String
+                      fieldE : TypeE
+                      fieldD : TypeD
+                  }
+                  
+                  type TypeE {
+                      fieldA : String
+                      fieldC : String
+                      fieldB : String
+                  }
+
+                  type TypeD {
+                      fieldB : String
+                      fieldA : String
+                      fieldC : String
+                  }
+              
+    expectations:
+      - options: none
+        output: |
+          type Query {
+            fieldA(argX: String, argY: Int, argZ: String): String
+            fieldB(argX: String, argY: Int, argZ: String): String
+            fieldC(argX: String, argY: Int, argZ: String): String
+            fieldD: TypeD
+            fieldE: TypeE
+          }
+
+          type TypeD {
+            fieldA: String
+            fieldB: String
+            fieldC: String
+          }
+
+          type TypeE {
+            fieldA: String
+            fieldB: String
+            fieldC: String
+          }
+  - id: 3757
+    source: |2-
+
+                  # comments up here
+                  """
+                      doc
+                       string"""
+                  # and comments as well down here
+                  type Query {
+                      "field single desc"
+                      field: String
+                  }
+              
+    expectations:
+      - options: none
+        output: |
+          """
+          doc
+           string
+          """
+          type Query {
+            "field single desc"
+            field: String
+          }
+  - id: 3758
+    scalar: SomeScalar
+    source: {ref: shared-documents.yaml#schema-printer-cases-3758-source}
+    expectations:
+      - options: scalars
+        output: |
+          directive @argDirective on ARGUMENT_DEFINITION
+
+          "This directive allows results to be deferred during execution"
+          directive @defer(
+              "Deferred behaviour is controlled by this argument"
+              if: Boolean! = true,
+              "A unique label that represents the fragment being deferred"
+              label: String
+            ) on FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+          "Marks an element of a GraphQL schema as no longer supported."
+          directive @deprecated(
+              "The reason for the deprecation"
+              reason: String! = "No longer supported"
+            ) on FIELD_DEFINITION | ARGUMENT_DEFINITION | ENUM_VALUE | INPUT_FIELD_DEFINITION | DIRECTIVE_DEFINITION
+
+          directive @enumTypeDirective on ENUM
+
+          directive @enumValueDirective on ENUM_VALUE
+
+          "This directive disables error propagation when a non nullable field returns null for the given operation."
+          directive @experimental_disableErrorPropagation on QUERY | MUTATION | SUBSCRIPTION
+
+          directive @fieldDirective1 on FIELD_DEFINITION
+
+          directive @fieldDirective2(argBool: Boolean, argFloat: Float, argInt: Int, argStr: String) on FIELD_DEFINITION
+
+          "Directs the executor to include this field or fragment only when the `if` argument is true"
+          directive @include(
+              "Included when true."
+              if: Boolean!
+            ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+          directive @inputFieldDirective on INPUT_FIELD_DEFINITION
+
+          directive @inputTypeDirective on INPUT_OBJECT
+
+          directive @interfaceFieldDirective on FIELD_DEFINITION
+
+          directive @interfaceImplementingFieldDirective on FIELD_DEFINITION
+
+          directive @interfaceImplementingTypeDirective on OBJECT
+
+          directive @interfaceTypeDirective on INTERFACE
+
+          "Indicates an Input Object is a OneOf Input Object."
+          directive @oneOf on INPUT_OBJECT
+
+          directive @query1 repeatable on OBJECT
+
+          directive @query2(arg1: String) on OBJECT
+
+          directive @repeatableDirective repeatable on SCALAR
+
+          directive @scalarDirective on SCALAR
+
+          directive @single on OBJECT
+
+          directive @singleField on FIELD_DEFINITION
+
+          "Directs the executor to skip this field or fragment when the `if` argument is true."
+          directive @skip(
+              "Skipped when true."
+              if: Boolean!
+            ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+          "Exposes a URL that specifies the behaviour of this scalar."
+          directive @specifiedBy(
+              "The URL that specifies the behaviour of this scalar."
+              url: String!
+            ) on SCALAR
+
+          directive @unionTypeDirective on UNION
+
+          interface SomeInterface @interfaceTypeDirective {
+            fieldA: String @interfaceFieldDirective
+          }
+
+          union SomeUnion @unionTypeDirective = Single | SomeImplementingType
+
+          type Query @query1 @query2(arg1 : "x") {
+            fieldA: String @fieldDirective1 @fieldDirective2(argBool : false, argFloat : 1.0, argInt : 1, argStr : "str")
+            fieldB(input: SomeInput): SomeScalar
+            fieldC: SomeEnum
+            fieldD: SomeInterface
+            fieldE: SomeUnion
+            fieldF(argWithDirective: String @argDirective): String
+          }
+
+          type Single @single {
+            fieldA: String @singleField
+          }
+
+          type SomeImplementingType implements SomeInterface @interfaceImplementingTypeDirective {
+            fieldA: String @interfaceImplementingFieldDirective
+          }
+
+          enum SomeEnum @enumTypeDirective {
+            SOME_ENUM_VALUE @enumValueDirective
+          }
+
+          scalar SomeScalar @repeatableDirective @repeatableDirective @scalarDirective
+
+          input SomeInput @inputTypeDirective {
+            fieldA: String @inputFieldDirective
+          }
+      - options: scalars-none
+        output: |
+          interface SomeInterface {
+            fieldA: String
+          }
+
+          union SomeUnion = Single | SomeImplementingType
+
+          type Query {
+            fieldA: String
+            fieldB(input: SomeInput): SomeScalar
+            fieldC: SomeEnum
+            fieldD: SomeInterface
+            fieldE: SomeUnion
+            fieldF(argWithDirective: String): String
+          }
+
+          type Single {
+            fieldA: String
+          }
+
+          type SomeImplementingType implements SomeInterface {
+            fieldA: String
+          }
+
+          enum SomeEnum {
+            SOME_ENUM_VALUE
+          }
+
+          scalar SomeScalar
+
+          input SomeInput {
+            fieldA: String
+          }
+  - id: 3759
+    source: |2-
+
+
+                  type Field {
+                    active : Enum
+                    deprecated : Enum @deprecated
+                    deprecatedWithReason : Enum @deprecated(reason : "Custom reason 1")
+                    deprecatedFieldArgument( arg1 : String, arg2 : Int @deprecated) : Enum
+                    deprecatedFieldArgumentWithReason( arg1 : String, arg2 : Int @deprecated(reason : "Custom arg reason 1")) : Enum
+                  }
+                  
+                  type Query {
+                      field : Field
+                  }
+                  
+                  enum Enum {
+                    ACTIVE
+                    DEPRECATED @deprecated
+                    DEPRECATED_WITH_REASON @deprecated(reason : "Custom reason 2")
+                  }
+                  
+                  input Input {
+                    active : Enum
+                    deprecated : Enum @deprecated
+                    deprecatedWithReason : Enum @deprecated(reason : "Custom reason 3")
+                }
+              
+    expectations:
+      - options: scalars
+        output: |
+          "This directive allows results to be deferred during execution"
+          directive @defer(
+              "Deferred behaviour is controlled by this argument"
+              if: Boolean! = true,
+              "A unique label that represents the fragment being deferred"
+              label: String
+            ) on FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+          "Marks an element of a GraphQL schema as no longer supported."
+          directive @deprecated(
+              "The reason for the deprecation"
+              reason: String! = "No longer supported"
+            ) on FIELD_DEFINITION | ARGUMENT_DEFINITION | ENUM_VALUE | INPUT_FIELD_DEFINITION | DIRECTIVE_DEFINITION
+
+          "This directive disables error propagation when a non nullable field returns null for the given operation."
+          directive @experimental_disableErrorPropagation on QUERY | MUTATION | SUBSCRIPTION
+
+          "Directs the executor to include this field or fragment only when the `if` argument is true"
+          directive @include(
+              "Included when true."
+              if: Boolean!
+            ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+          "Indicates an Input Object is a OneOf Input Object."
+          directive @oneOf on INPUT_OBJECT
+
+          "Directs the executor to skip this field or fragment when the `if` argument is true."
+          directive @skip(
+              "Skipped when true."
+              if: Boolean!
+            ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+          "Exposes a URL that specifies the behaviour of this scalar."
+          directive @specifiedBy(
+              "The URL that specifies the behaviour of this scalar."
+              url: String!
+            ) on SCALAR
+
+          type Field {
+            active: Enum
+            deprecated: Enum @deprecated(reason : "No longer supported")
+            deprecatedFieldArgument(arg1: String, arg2: Int @deprecated(reason : "No longer supported")): Enum
+            deprecatedFieldArgumentWithReason(arg1: String, arg2: Int @deprecated(reason : "Custom arg reason 1")): Enum
+            deprecatedWithReason: Enum @deprecated(reason : "Custom reason 1")
+          }
+
+          type Query {
+            field: Field
+          }
+
+          enum Enum {
+            ACTIVE
+            DEPRECATED @deprecated(reason : "No longer supported")
+            DEPRECATED_WITH_REASON @deprecated(reason : "Custom reason 2")
+          }
+
+          input Input {
+            active: Enum
+            deprecated: Enum @deprecated(reason : "No longer supported")
+            deprecatedWithReason: Enum @deprecated(reason : "Custom reason 3")
+          }
+  - id: 3760
+    source: |2-
+
+                      directive @example on FIELD_DEFINITION
+                      
+                      directive @moreComplex(arg1 : String = "default", arg2 : Int) 
+                          on FIELD_DEFINITION | 
+                              INPUT_FIELD_DEFINITION
+                     
+                      type Query {
+                          fieldA : String @example @moreComplex(arg2 : 666)
+                      }
+                  
+    expectations:
+      - options: none
+        output: |
+          type Query {
+            fieldA: String
+          }
+      - options: example
+        output: |
+          directive @example on FIELD_DEFINITION
+
+          type Query {
+            fieldA: String @example
+          }
+      - options: default
+        output: {ref: shared-documents.yaml#schema-printer-default-namespace}
+  - id: 3761
+    source: |2-
+
+                      directive @example on FIELD_DEFINITION
+                      
+                      directive @moreComplex(arg1 : String = "default", arg2 : Int) 
+                          on FIELD_DEFINITION | 
+                              INPUT_FIELD_DEFINITION
+                     
+                      type Query {
+                          fieldA : String @example @moreComplex(arg2 : 666)
+                      }
+                  
+    expectations:
+      - options: no-definitions
+        output: |
+          type Query {
+            fieldA: String @example @moreComplex(arg1 : "default", arg2 : 666)
+          }
+      - options: default
+        output: {ref: shared-documents.yaml#schema-printer-default-namespace}
+  - id: 3762
+    source: |2-
+
+                  directive @schemaDirective on SCHEMA
+                  
+                  """
+                  My schema block description
+                  """
+                  schema {
+                      mutation: MyMutation
+                  }
+                  
+                  extend schema @schemaDirective {
+                      query: MyQuery
+                  }
+                  
+                  extend schema {
+                      subscription: MySubscription
+                  }
+                  
+                  type MyQuery {
+                      foo: String
+                  }
+                  
+                  type MyMutation {
+                      pizza: String
+                  }
+                  
+                  type MySubscription {
+                      chippies: String
+                  }
+              
+    expectations:
+      - options: ast-schema
+        output: |
+          """
+          My schema block description
+          """
+          schema {
+            mutation: MyMutation
+          }
+
+          extend schema @schemaDirective {
+            query: MyQuery
+          }
+
+          extend schema {
+            subscription: MySubscription
+          }
+
+          "This directive allows results to be deferred during execution"
+          directive @defer(
+              "Deferred behaviour is controlled by this argument"
+              if: Boolean! = true,
+              "A unique label that represents the fragment being deferred"
+              label: String
+            ) on FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+          "Marks an element of a GraphQL schema as no longer supported."
+          directive @deprecated(
+              "The reason for the deprecation"
+              reason: String! = "No longer supported"
+            ) on FIELD_DEFINITION | ARGUMENT_DEFINITION | ENUM_VALUE | INPUT_FIELD_DEFINITION | DIRECTIVE_DEFINITION
+
+          "This directive disables error propagation when a non nullable field returns null for the given operation."
+          directive @experimental_disableErrorPropagation on QUERY | MUTATION | SUBSCRIPTION
+
+          "Directs the executor to include this field or fragment only when the `if` argument is true"
+          directive @include(
+              "Included when true."
+              if: Boolean!
+            ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+          "Indicates an Input Object is a OneOf Input Object."
+          directive @oneOf on INPUT_OBJECT
+
+          directive @schemaDirective on SCHEMA
+
+          "Directs the executor to skip this field or fragment when the `if` argument is true."
+          directive @skip(
+              "Skipped when true."
+              if: Boolean!
+            ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+          "Exposes a URL that specifies the behaviour of this scalar."
+          directive @specifiedBy(
+              "The URL that specifies the behaviour of this scalar."
+              url: String!
+            ) on SCALAR
+
+          type MyMutation {
+            pizza: String
+          }
+
+          type MyQuery {
+            foo: String
+          }
+
+          type MySubscription {
+            chippies: String
+          }
+  - id: 3763
+    source: |2-
+
+                  directive @schemaDirective on SCHEMA
+                  
+                  """
+                  My schema block description
+                  """
+                  schema {
+                      mutation: MyMutation
+                  }
+                  
+                  extend schema @schemaDirective {
+                      query: MyQuery
+                  }
+                  
+                  type MyQuery {
+                      foo: String
+                  }
+                  
+                  type MyMutation {
+                      pizza: String
+                  }
+              
+    expectations:
+      - options: schema
+        output: |
+          "My schema block description"
+          schema @schemaDirective{
+            query: MyQuery
+            mutation: MyMutation
+          }
+
+          "This directive allows results to be deferred during execution"
+          directive @defer(
+              "Deferred behaviour is controlled by this argument"
+              if: Boolean! = true,
+              "A unique label that represents the fragment being deferred"
+              label: String
+            ) on FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+          "Marks an element of a GraphQL schema as no longer supported."
+          directive @deprecated(
+              "The reason for the deprecation"
+              reason: String! = "No longer supported"
+            ) on FIELD_DEFINITION | ARGUMENT_DEFINITION | ENUM_VALUE | INPUT_FIELD_DEFINITION | DIRECTIVE_DEFINITION
+
+          "This directive disables error propagation when a non nullable field returns null for the given operation."
+          directive @experimental_disableErrorPropagation on QUERY | MUTATION | SUBSCRIPTION
+
+          "Directs the executor to include this field or fragment only when the `if` argument is true"
+          directive @include(
+              "Included when true."
+              if: Boolean!
+            ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+          "Indicates an Input Object is a OneOf Input Object."
+          directive @oneOf on INPUT_OBJECT
+
+          directive @schemaDirective on SCHEMA
+
+          "Directs the executor to skip this field or fragment when the `if` argument is true."
+          directive @skip(
+              "Skipped when true."
+              if: Boolean!
+            ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+          "Exposes a URL that specifies the behaviour of this scalar."
+          directive @specifiedBy(
+              "The URL that specifies the behaviour of this scalar."
+              url: String!
+            ) on SCALAR
+
+          type MyMutation {
+            pizza: String
+          }
+
+          type MyQuery {
+            foo: String
+          }
+  - id: 3764
+    source: |2-
+
+                  directive @directive1 on SCALAR
+                  
+                  type Query {
+                      foo : String
+                  }
+                  
+                  extend type Query {
+                      bar : String
+                  }
+
+                  extend type Query {
+                      baz : String
+                  }
+
+                  enum Enum {
+                      A
+                  }
+                  
+                  extend enum Enum {
+                      B
+                  }
+
+                  interface Interface {
+                      foo : String
+                  }
+
+                  extend interface Interface {
+                      bar : String
+                  }
+
+                  extend interface Interface {
+                      baz : String
+                  }
+                  
+                  type Foo {
+                      foo : String
+                  }
+                  
+                  type Bar {
+                      bar : Scalar
+                  }
+
+                  union Union = Foo
+                  
+                  extend union Union = Bar
+                  
+                  input Input {
+                      foo: String
+                  }
+                  
+                  extend input Input {
+                      bar: String
+                  }
+
+                  extend input Input {
+                      baz: String
+                  }
+
+                  extend input Input {
+                      faz: String
+                  }
+                  
+                  scalar Scalar
+                  
+                  extend scalar Scalar @directive1
+              
+    expectations:
+      - options: ast-scalars
+        output: |
+          "This directive allows results to be deferred during execution"
+          directive @defer(
+              "Deferred behaviour is controlled by this argument"
+              if: Boolean! = true,
+              "A unique label that represents the fragment being deferred"
+              label: String
+            ) on FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+          "Marks an element of a GraphQL schema as no longer supported."
+          directive @deprecated(
+              "The reason for the deprecation"
+              reason: String! = "No longer supported"
+            ) on FIELD_DEFINITION | ARGUMENT_DEFINITION | ENUM_VALUE | INPUT_FIELD_DEFINITION | DIRECTIVE_DEFINITION
+
+          directive @directive1 on SCALAR
+
+          "This directive disables error propagation when a non nullable field returns null for the given operation."
+          directive @experimental_disableErrorPropagation on QUERY | MUTATION | SUBSCRIPTION
+
+          "Directs the executor to include this field or fragment only when the `if` argument is true"
+          directive @include(
+              "Included when true."
+              if: Boolean!
+            ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+          "Indicates an Input Object is a OneOf Input Object."
+          directive @oneOf on INPUT_OBJECT
+
+          "Directs the executor to skip this field or fragment when the `if` argument is true."
+          directive @skip(
+              "Skipped when true."
+              if: Boolean!
+            ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+          "Exposes a URL that specifies the behaviour of this scalar."
+          directive @specifiedBy(
+              "The URL that specifies the behaviour of this scalar."
+              url: String!
+            ) on SCALAR
+
+          interface Interface {
+            foo: String
+          }
+
+          extend interface Interface {
+            bar: String
+          }
+
+          extend interface Interface {
+            baz: String
+          }
+
+          union Union = Foo
+
+          extend union Union = Bar
+
+          type Bar {
+            bar: Scalar
+          }
+
+          type Foo {
+            foo: String
+          }
+
+          type Query {
+            foo: String
+          }
+
+          extend type Query {
+            bar: String
+          }
+
+          extend type Query {
+            baz: String
+          }
+
+          enum Enum {
+            A
+          }
+
+          extend enum Enum {
+            B
+          }
+
+          scalar Scalar
+
+          extend scalar Scalar @directive1
+
+          input Input {
+            foo: String
+          }
+
+          extend input Input {
+            bar: String
+          }
+
+          extend input Input {
+            baz: String
+          }
+
+          extend input Input {
+            faz: String
+          }
+      - options: ast-scalars-query
+        output: |
+          type Query {
+            foo: String
+          }
+
+          extend type Query {
+            bar: String
+          }
+
+          extend type Query {
+            baz: String
+          }
+  - id: 3765
+    source: |2-
+
+
+                  directive @example on FIELD_DEFINITION
+
+                  type Field {
+                    deprecated : Enum @deprecated
+                  }
+                  
+                  type Query {
+                      field : Field
+                  }
+                  
+                  enum Enum {
+                    enumVal @deprecated
+                  }
+                  
+                  input Input {
+                      deprecated : String @deprecated(reason : "custom reason")
+                  }
+              
+    expectations:
+      - options: none
+        output: |
+          type Field {
+            deprecated: Enum
+          }
+
+          type Query {
+            field: Field
+          }
+
+          enum Enum {
+            enumVal
+          }
+
+          input Input {
+            deprecated: String
+          }
+  - id: 3766
+    source: |2-
+
+
+                  """
+                  This is the docstring of 
+                  the Query type
+                  """
+                  type Query {
+                      """
+                      This is the docstring of 
+                      the fieldX field
+                      """
+                    fieldX : String
+                  }
+                  
+              
+    expectations:
+      - options: comments
+        output: |
+          #This is the docstring of 
+          #the Query type
+          type Query {
+            #This is the docstring of 
+            #the fieldX field
+            fieldX: String
+          }
+  - id: 3767
+    source: |2-
+
+                  "x\rtype Injected { a: String }"
+                  type Query {
+                    fieldX : String
+                  }
+              
+    expectations:
+      - options: comments
+        output: |
+          #x
+          #type Injected { a: String }
+          type Query {
+            fieldX: String
+          }
+  - id: 3768
+    source: |2-
+
+
+                  type Query {
+                    fieldX : String @deprecated
+                  }
+                  
+              
+    expectations:
+      - options: none
+        output: |
+          type Query {
+            fieldX: String
+          }
+  - id: 3769
+    source: |2-
+
+
+                  type Query {
+                    fieldX : String @deprecated
+                  }
+                  
+              
+    expectations:
+      - options: deprecated
+        output: |
+          "Marks an element of a GraphQL schema as no longer supported."
+          directive @deprecated(
+              "The reason for the deprecation"
+              reason: String! = "No longer supported"
+            ) on FIELD_DEFINITION | ARGUMENT_DEFINITION | ENUM_VALUE | INPUT_FIELD_DEFINITION | DIRECTIVE_DEFINITION
+
+          type Query {
+            fieldX: String @deprecated(reason : "No longer supported")
+          }
+  - id: 3770
+    scalar: RandomScalar
+    source: 'type Query {scalarcustom : RandomScalar} scalar RandomScalar'
+    expectations:
+      - options: none
+        output: |
+          type Query {
+            scalarcustom: RandomScalar
+          }
+
+          "RandomScalar"
+          scalar RandomScalar
+  - id: 3771
+    scalar: CustomScalar
+    source: 'type Query {astring : String aInt : Int} "Some Scalar" scalar CustomScalar'
+    expectations:
+      - options: none
+        output: |
+          type Query {
+            aInt: Int
+            astring: String
+          }
+
+          "CustomScalar"
+          scalar CustomScalar
+  - id: 3780
+    source: |2-
+
+                  type Query {
+                      foo: Resource
+                  }
+                  
+                  interface Node {
+                    id: ID!
+                  }
+                  interface Node2 {
+                    id2: ID!
+                  }
+
+                  interface Resource implements Node & Node2 {
+                    id: ID!
+                    id2: ID!
+                  }
+                  
+    expectations:
+      - options: none
+        output: |
+          interface Node {
+            id: ID!
+          }
+
+          interface Node2 {
+            id2: ID!
+          }
+
+          interface Resource implements Node & Node2 {
+            id: ID!
+            id2: ID!
+          }
+
+          type Query {
+            foo: Resource
+          }
+  - id: 3781
+    source: |2-
+
+                  schema {
+                      query : PrintMeQuery
+                  }
+                  
+                  directive @directivePrintMe on ARGUMENT_DEFINITION
+                  directive @someOtherDirective on FIELD_DEFINITION
+                   
+                  type PrintMeQuery {
+                      field : PrintMeType
+                      fieldPrintMe : SomeType
+                      fieldPrintMeWithArgs(arg1 : String, arg2PrintMe : String @directivePrintMe) : SomeType @someOtherDirective
+                  }
+                  
+                  type PrintMeType {
+                      fieldPrintMe : String
+                  }
+                  
+                  type SomeType {
+                      fieldPrintMe : String
+                  }
+                  
+              
+    expectations:
+      - options: filter
+        output: |
+          schema {
+            query: PrintMeQuery
+          }
+
+          directive @directivePrintMe on ARGUMENT_DEFINITION
+
+          type PrintMeQuery {
+            fieldPrintMe: SomeType
+            fieldPrintMeWithArgs(arg2PrintMe: String @directivePrintMe): SomeType
+          }
+
+          type PrintMeType {
+            fieldPrintMe: String
+          }
+  - id: 3782
+    source: |2-
+
+                  directive @foo on SCHEMA
+                  type MyQuery { anything: String }
+                  schema @foo {
+                      query: MyQuery
+                  }
+              
+    expectations:
+      - options: default
+        output: |
+          schema @foo{
+            query: MyQuery
+          }
+
+          "This directive allows results to be deferred during execution"
+          directive @defer(
+              "Deferred behaviour is controlled by this argument"
+              if: Boolean! = true,
+              "A unique label that represents the fragment being deferred"
+              label: String
+            ) on FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+          "Marks an element of a GraphQL schema as no longer supported."
+          directive @deprecated(
+              "The reason for the deprecation"
+              reason: String! = "No longer supported"
+            ) on FIELD_DEFINITION | ARGUMENT_DEFINITION | ENUM_VALUE | INPUT_FIELD_DEFINITION | DIRECTIVE_DEFINITION
+
+          "This directive disables error propagation when a non nullable field returns null for the given operation."
+          directive @experimental_disableErrorPropagation on QUERY | MUTATION | SUBSCRIPTION
+
+          directive @foo on SCHEMA
+
+          "Directs the executor to include this field or fragment only when the `if` argument is true"
+          directive @include(
+              "Included when true."
+              if: Boolean!
+            ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+          "Indicates an Input Object is a OneOf Input Object."
+          directive @oneOf on INPUT_OBJECT
+
+          "Directs the executor to skip this field or fragment when the `if` argument is true."
+          directive @skip(
+              "Skipped when true."
+              if: Boolean!
+            ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+          "Exposes a URL that specifies the behaviour of this scalar."
+          directive @specifiedBy(
+              "The URL that specifies the behaviour of this scalar."
+              url: String!
+            ) on SCALAR
+
+          type MyQuery {
+            anything: String
+          }
+  - id: 3783
+    source: |2-
+
+                  directive @foo on FIELD_DEFINITION
+                  type Query { anything: String @foo }
+              
+    expectations:
+      - options: only-directive
+        output: directive @foo on FIELD_DEFINITION
+  - id: 3784
+    source: |2-
+
+                  directive @foo on | OBJECT | FIELD_DEFINITION
+                  type Query { anything: String @foo }
+              
+    expectations:
+      - options: only-directive
+        output: directive @foo on OBJECT | FIELD_DEFINITION
+  - id: 3786
+    source: |2-
+
+                  directive @foo(note:String) on FIELD_DEFINITION
+                  type Query { 
+                      anything: String @foo 
+                      anything2: String @foo(note: "foo")
+                  }
+              
+    expectations:
+      - options: specified
+        output: |
+          directive @foo(note: String) on FIELD_DEFINITION
+
+          type Query {
+            anything: String @foo
+            anything2: String @foo(note : "foo")
+          }
+  - id: 3793
+    ignoreCommentDescriptions: true
+    source: {ref: shared-documents.yaml#schema-printer-cases-3793-source}
+    expectations:
+      - options: ast-comments
+        output: |
+          #schema comment 1
+          #       schema comment 2 with leading spaces
+          schema {
+            query: Query
+            mutation: Mutation
+          }
+
+          "This directive allows results to be deferred during execution"
+          directive @defer(
+              "Deferred behaviour is controlled by this argument"
+              if: Boolean! = true,
+              "A unique label that represents the fragment being deferred"
+              label: String
+            ) on FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+          "Marks an element of a GraphQL schema as no longer supported."
+          directive @deprecated(
+              "The reason for the deprecation"
+              reason: String! = "No longer supported"
+            ) on FIELD_DEFINITION | ARGUMENT_DEFINITION | ENUM_VALUE | INPUT_FIELD_DEFINITION | DIRECTIVE_DEFINITION
+
+          " custom directive 'example' description 1"
+          directive @example on ENUM_VALUE
+
+          "This directive disables error propagation when a non nullable field returns null for the given operation."
+          directive @experimental_disableErrorPropagation on QUERY | MUTATION | SUBSCRIPTION
+
+          "Directs the executor to include this field or fragment only when the `if` argument is true"
+          directive @include(
+              "Included when true."
+              if: Boolean!
+            ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+          "Indicates an Input Object is a OneOf Input Object."
+          directive @oneOf on INPUT_OBJECT
+
+          "Directs the executor to skip this field or fragment when the `if` argument is true."
+          directive @skip(
+              "Skipped when true."
+              if: Boolean!
+            ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+          "Exposes a URL that specifies the behaviour of this scalar."
+          directive @specifiedBy(
+              "The URL that specifies the behaviour of this scalar."
+              url: String!
+            ) on SCALAR
+
+          # interface Character comment 1
+          # interface Character comment 2
+          interface Character implements Node {
+            appearsIn: [Episode]
+            friends: [Character]
+            id: ID!
+            name: String
+          }
+
+          interface Node {
+            id: ID!
+          }
+
+          # union type Humanoid comment 1
+          union Humanoid = Droid | Human
+
+          type Droid implements Character & Node {
+            appearsIn: [Episode]!
+            friends: [Character]
+            id: ID!
+            madeOn: Planet
+            name: String!
+            primaryFunction: String
+          }
+
+          type Human implements Character & Node {
+            appearsIn: [Episode]!
+            friends: [Character]
+            homePlanet: String
+            id: ID!
+            name: String!
+          }
+
+          type Mutation {
+            shoot(
+              # arg 'id'
+              id: String!,
+              # arg 'with'
+              with: Gun
+            ): Query
+          }
+
+          type Planet {
+            hitBy: Asteroid
+            name: String
+          }
+
+          # type query comment 1
+          # type query comment 2
+          type Query {
+            # query field 'hero' comment
+            hero(episode: Episode): Character
+            # query field 'humanoid' comment
+            humanoid(id: ID!): Humanoid
+          }
+
+          # enum Episode comment 1
+          # enum Episode comment 2
+          enum Episode {
+            # enum value EMPIRE comment 1
+            EMPIRE
+            JEDI
+            NEWHOPE @example
+          }
+
+          "desc"
+          scalar Asteroid
+
+          # input type Gun comment 1
+          input Gun {
+            # gun 'caliber' input value comment
+            caliber: Int
+            # gun 'name' input value comment
+            name: String
+          }
+  - id: 3796
+    source: |2-
+
+                  type Query {
+                      field: String @deprecated
+                  }
+              
+    expectations:
+      - options: without-skip
+        output: |
+          "This directive allows results to be deferred during execution"
+          directive @defer(
+              "Deferred behaviour is controlled by this argument"
+              if: Boolean! = true,
+              "A unique label that represents the fragment being deferred"
+              label: String
+            ) on FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+          "Marks an element of a GraphQL schema as no longer supported."
+          directive @deprecated(
+              "The reason for the deprecation"
+              reason: String! = "No longer supported"
+            ) on FIELD_DEFINITION | ARGUMENT_DEFINITION | ENUM_VALUE | INPUT_FIELD_DEFINITION | DIRECTIVE_DEFINITION
+
+          "This directive disables error propagation when a non nullable field returns null for the given operation."
+          directive @experimental_disableErrorPropagation on QUERY | MUTATION | SUBSCRIPTION
+
+          "Directs the executor to include this field or fragment only when the `if` argument is true"
+          directive @include(
+              "Included when true."
+              if: Boolean!
+            ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+          "Indicates an Input Object is a OneOf Input Object."
+          directive @oneOf on INPUT_OBJECT
+
+          "Exposes a URL that specifies the behaviour of this scalar."
+          directive @specifiedBy(
+              "The URL that specifies the behaviour of this scalar."
+              url: String!
+            ) on SCALAR
+
+          type Query {
+            field: String @deprecated(reason : "No longer supported")
+          }
+  - id: 3774
+    source: |2-
+
+                  type Query {
+                    "quotation-\""
+                    fieldX : String
+                  }
+              
+    expectations:
+      - options: none
+        output: |
+          type Query {
+            "quotation-\""
+            fieldX: String
+          }
+  - id: 3775
+    source: |2-
+
+                  type Query {
+                    "reverse-solidus-\\"
+                    fieldX : String
+                  }
+              
+    expectations:
+      - options: none
+        output: |
+          type Query {
+            "reverse-solidus-\\"
+            fieldX: String
+          }
+  - id: 3776
+    source: |2-
+
+                  type Query {
+                    "backspace-\b"
+                    fieldX : String
+                  }
+              
+    expectations:
+      - options: none
+        output: |
+          type Query {
+            "backspace-\b"
+            fieldX: String
+          }
+  - id: 3777
+    source: |2-
+
+                  type Query {
+                    "formfeed-\f"
+                    fieldX : String
+                  }
+              
+    expectations:
+      - options: none
+        output: |
+          type Query {
+            "formfeed-\f"
+            fieldX: String
+          }
+  - id: 3778
+    source: |2-
+
+                  type Query {
+                    "carriage-return-\r"
+                    fieldX : String
+                  }
+              
+    expectations:
+      - options: none
+        output: |
+          type Query {
+            "carriage-return-\r"
+            fieldX: String
+          }
+  - id: 3779
+    source: |2-
+
+                  type Query {
+                    "horizontal-tab-\t"
+                    fieldX : String
+                  }
+              
+    expectations:
+      - options: none
+        output: |
+          type Query {
+            "horizontal-tab-\t"
+            fieldX: String
+          }

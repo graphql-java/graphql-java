@@ -1,0 +1,6 @@
+records-manual-data-loader-dispatch-schema: 'type Query { dog: String }'
+records-manual-data-loader-dispatch-query: '{ dog }'
+records-all-cached-data-loader-loads-schema: 'type Query { dog: Dog } type Dog { name: String }'
+records-all-cached-data-loader-loads-query: '{ dog { name } }'
+records-immediate-and-delayed-chained-data-loader-usage-schema: 'type Query { dogName: String catName: String }'
+records-immediate-and-delayed-chained-data-loader-usage-query: '{ dogName catName }'

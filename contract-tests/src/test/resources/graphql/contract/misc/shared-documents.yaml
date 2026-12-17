@@ -1,0 +1,87 @@
+ast-sorting-2098-query: |2
+
+      {
+          unamedQueryY
+          unamedQueryZ
+          unamedQueryX
+      }
+      
+      query QZ {
+          fieldZ(z: "valz", x : "valx", y:"valy") {
+              subfieldz
+              subfieldx
+              subfieldy
+          }
+          fieldX(z: "valz", x : "valx", y:"valy") {
+              subfieldz
+              subfieldx
+              subfieldy
+          }
+      }
+
+      query QX {
+          ... inlineFragmentB
+          field(z: "valz", x : "valx", y:"valy") {
+              subfieldz
+              subfieldx(b : "valb", a : "vala", c : "valc")
+              subfieldy
+          }
+          ... on Z {
+              subfieldC
+              subfieldA
+              subfieldB
+          }
+          ... inlineFragmentA
+          ... on X {
+              subfieldC
+              subfieldA
+              subfieldB
+          }
+          ... inlineFragmentC
+      }
+
+      query QY($varZ : Int = 3, $varX : Int = 1, $varY : Int = 2) @directiveC @directiveA @directiveB {
+          ... on SomeTypeB {
+              fieldC
+              fieldB
+              fieldA @directiveSWithArgs(argZ : "valZ", argX : "valX", argY : "valY")
+          }
+          ... on SomeTypeA {
+              fieldC
+              fieldB
+              fieldA @directiveSWithArgs(argZ : "valZ", argX : "valX", argY : "valY")
+          }
+      }  
+
+      fragment FZ on SomeType {
+          fieldY(z: "valz", x : "valx", y:"valy") {
+              subfieldb
+              subfielda
+          }
+          fieldX(z: "valz", x : "valx", y:"valy") {
+              subfieldb
+              subfielda
+          }
+      }
+      fragment FX on SomeType {
+          fieldY(z: "valz", x : "valx", y:"valy") {
+              subfieldb
+              subfielda
+          }
+          fieldX(z: "valz", x : "valx", y:"valy") {
+              subfieldb
+              subfielda
+          }
+      }
+      fragment FY on SomeType {
+          fieldY(z: "valz", x : "valx", y:"valy") {
+              subfieldb
+              subfielda
+          }
+          fieldX(z: "valz", x : "valx", y:"valy") {
+              subfieldb
+              subfielda
+          }
+      }
+      
+      

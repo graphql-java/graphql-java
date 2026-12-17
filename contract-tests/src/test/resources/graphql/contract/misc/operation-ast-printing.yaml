@@ -1,0 +1,290 @@
+cases:
+  - id: 2005
+    source: |2-
+
+      {
+        empireHero: hero(episode: EMPIRE) {
+          name
+        }
+        jediHero: hero(episode: JEDI) {
+          name
+        }
+      }
+    printed: |
+      {
+        empireHero: hero(episode: EMPIRE) {
+          name
+        }
+        jediHero: hero(episode: JEDI) {
+          name
+        }
+      }
+  - id: 2006
+    source: |2
+
+      {
+        leftComparison: hero(episode: EMPIRE) {
+          ...comparisonFields
+        }
+        rightComparison: hero(episode: JEDI) {
+          ...comparisonFields
+        }
+      }
+
+      fragment comparisonFields on Character {
+        name
+        appearsIn
+        friends {
+          name
+        }
+      }
+    printed: |
+      {
+        leftComparison: hero(episode: EMPIRE) {
+          ...comparisonFields
+        }
+        rightComparison: hero(episode: JEDI) {
+          ...comparisonFields
+        }
+      }
+
+      fragment comparisonFields on Character {
+        name
+        appearsIn
+        friends {
+          name
+        }
+      }
+  - id: 2007
+    source: |2
+
+      query HeroNameAndFriends($episode: Episode) {
+        hero(episode: $episode) {
+          name
+        }
+      }
+    printed: |
+      query HeroNameAndFriends($episode: Episode) {
+        hero(episode: $episode) {
+          name
+        }
+      }
+  - id: 2008
+    source: |2
+
+      query Hero($episode: Episode, $withFriends: Boolean!) {
+        hero ( episode: $episode) {
+          name @repeatable @repeatable
+          friends @include (if : $withFriends) {
+            name
+          }
+        }
+      }
+    printed: |
+      query Hero($episode: Episode, $withFriends: Boolean!) {
+        hero(episode: $episode) {
+          name @repeatable @repeatable
+          friends @include(if: $withFriends) {
+            name
+          }
+        }
+      }
+  - id: 2009
+    source: |2-
+
+      query HeroForEpisode($ep: Episode!) {
+        hero(episode: $ep) {
+          name
+             ... on Droid {
+              primaryFunction
+           }
+               ... on Human {
+            height
+          }
+        }
+      }
+    printed: |
+      query HeroForEpisode($ep: Episode!) {
+        hero(episode: $ep) {
+          name
+          ... on Droid {
+            primaryFunction
+          }
+          ... on Human {
+            height
+          }
+        }
+      }
+  - id: 2010
+    source: |2-
+
+      query HeroForEpisode($ep: Episode!) {
+        hero(episode: $ep) {
+          name
+             ... on Droid {
+              primaryFunction
+              id
+           }
+               ... on Human {
+              height
+              id
+          }
+          age {
+            inMonths
+            inYears
+          }
+        }
+      }
+    compact: query HeroForEpisode($ep:Episode!){hero(episode:$ep){name ...on Droid{primaryFunction id}...on Human{height id}age{inMonths inYears}}}
+  - id: 2011
+    source: |2
+
+      query HeroNameAndFriends($episode: Episode = "JEDI") {
+        hero(episode: $episode) {
+          name
+          friends {
+            name
+          }
+        }
+      }
+    printed: |
+      query HeroNameAndFriends($episode: Episode = "JEDI") {
+        hero(episode: $episode) {
+          name
+          friends {
+            name
+          }
+        }
+      }
+  - id: 2012
+    source: |2
+
+      "Fetches a hero"
+      query getHero(
+        "The hero id"
+        $id: ID!
+      ) {
+        hero(id: $id) {
+          ...heroFields
+        }
+      }
+
+      "Reusable hero fields"
+      fragment heroFields on Hero {
+        name
+      }
+    printed: |
+      "Fetches a hero"
+      query getHero(
+        "The hero id"
+        $id: ID!
+      ) {
+        hero(id: $id) {
+          ...heroFields
+        }
+      }
+
+      "Reusable hero fields"
+      fragment heroFields on Hero {
+        name
+      }
+  - id: 2013
+    source: |2
+
+      query NullEpisodeQuery {
+        hero(episode: null) {
+          name
+        }
+      }
+    printed: |
+      query NullEpisodeQuery {
+        hero(episode: null) {
+          name
+        }
+      }
+  - id: 2014
+    source: |2
+
+      query NullEpisodeQuery {
+        human(id: "") {
+          name
+        }
+      }
+    printed: |
+      query NullEpisodeQuery {
+        human(id: "") {
+          name
+        }
+      }
+  - id: 2015
+    source: |2
+
+      query NullEpisodeQuery {
+        human(id: "     ") {
+          name
+        }
+      }
+    printed: |
+      query NullEpisodeQuery {
+        human(id: "     ") {
+          name
+        }
+      }
+  - id: 2016
+    source: |2
+
+      query NullVariableDefaultValueQuery($episode: Episode = null) {
+        hero(episode: $episode) {
+          name
+          friends {
+            name
+          }
+        }
+      }
+    printed: |
+      query NullVariableDefaultValueQuery($episode: Episode = null) {
+        hero(episode: $episode) {
+          name
+          friends {
+            name
+          }
+        }
+      }
+  - id: 2022
+    source: |2
+
+          { 
+              #comments go away
+              aliasOfFoo : foo(arg1 : "val1", args2 : "val2") @isCached @orIsItNotCached     { #   and this comment as well
+                  hello
+              } 
+              world @neverCache @youSaidCache @okThenCache 
+          }
+          
+          fragment FX on SomeType {
+              aliased : field(withArgs : "argVal", andMoreArgs : "andMoreVals")
+          }
+    compact: '{aliasOfFoo:foo(arg1:"val1",args2:"val2") @isCached@orIsItNotCached{hello}world @neverCache@youSaidCache@okThenCache} fragment FX on SomeType
+      {aliased:field(withArgs:"argVal",andMoreArgs:"andMoreVals")}'
+  - id: 2023
+    source: '{root { fooA{ midB{ leafB}} fooB{ midB{ leafB         }}}}'
+    compact: '{root{fooA{midB{leafB}}fooB{midB{leafB}}}}'
+  - id: 2024
+    source: |2
+
+          { 
+              foo {
+                  ... {
+                      hello
+                  }
+              }
+          }
+    compact: '{foo{...{hello}}}'
+    printed: |
+      {
+        foo {
+          ... {
+            hello
+          }
+        }
+      }

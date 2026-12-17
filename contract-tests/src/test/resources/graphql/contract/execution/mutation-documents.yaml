@@ -1,0 +1,57 @@
+plus-schema: |
+  type Query { placeholder: String }
+  type Mutation {
+      plus1(arg: Int): Int
+      plus2(arg: Int): Int
+      plus3(arg: Int): Int
+  }
+plus-query: 'mutation { plus1(arg: 10) plus2(arg: 10) plus3(arg: 10) }'
+complex-schema: |
+  type Query { placeholder: String }
+  type Mutation {
+      topLevelF1(arg: Int): ComplexType
+      topLevelF2(arg: Int): ComplexType
+      topLevelF3(arg: Int): ComplexType
+      topLevelF4(arg: Int): ComplexType
+  }
+  type ComplexType {
+      f1: ComplexType
+      f2: ComplexType
+      f3: ComplexType
+      f4: ComplexType
+      end: String
+  }
+complex-operation: |
+  mutation {
+      topLevelF1(arg: 10) { ...TopSelection }
+      topLevelF2(arg: 10) { ...TopSelection }
+      topLevelF3(arg: 10) { ...TopSelection }
+      topLevelF4(arg: 10) { ...TopSelection }
+  }
+  fragment TopSelection on ComplexType {
+      f1 { ...ChildSelection }
+      f2 { ...ChildSelection }
+      f3 { ...ChildSelection }
+      f4 { ...ChildSelection }
+  }
+  fragment ChildSelection on ComplexType {
+      f1 { end }
+      f2 { end }
+      f3 { end }
+      f4 { end }
+  }
+mutations-return-each-intermediate-value-and-continue-after-nullable-errors-schema: |
+  type Query { placeholder: String }
+  type Mutation {
+      changeTheNumber(newNumber: Int): NumberValue
+      failToChangeTheNumber(newNumber: Int): NumberValue
+  }
+  type NumberValue { theNumber: Int }
+mutations-return-each-intermediate-value-and-continue-after-nullable-errors-query: |
+  mutation {
+      first: changeTheNumber(newNumber: 1) { theNumber }
+      second: changeTheNumber(newNumber: 2) { theNumber }
+      third: %1$s(newNumber: 3) { theNumber }
+      fourth: changeTheNumber(newNumber: 4) { theNumber }
+      fifth: %1$s(newNumber: 5) { theNumber }
+  }

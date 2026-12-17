@@ -1,0 +1,1305 @@
+cases:
+  - label: ArgumentsOfCorrectTypeTest / error message uses locale of client (German), not server (English) [1]
+    schema: specification
+    locale: de
+    operation: getDog
+    query: |2-
+
+                  query getDog {
+                    dog @objectArgumentDirective(myObject: { id: "1" }) {
+                      name
+                    }
+                  }
+    errors:
+      - type: WrongType
+        path: dog
+        locations:
+          - '3:44'
+        message: 'Validierungsfehler (WrongType@[dog]) : Argument ''myObject'' mit Wert ''ObjectValue{objectFields=[ObjectField{name=''id'', value=StringValue{value=''1''}}]}''
+          fehlen Pflichtfelder ''[name]'''
+  - label: ArgumentsOfCorrectTypeTest / valid type results in no error [1]
+    schema: specification
+    locale: en
+    operation: getDog
+    query: |2-
+
+                  query getDog($cmd: DogCommand!) {
+                    dog {
+                      doesKnowCommand(dogCommand: $cmd)
+                    }
+                  }
+    variables:
+      - name: cmd
+        type: DogCommand!
+  - label: ArgumentsOfCorrectTypeTest / invalid type results in error [1]
+    schema: specification
+    locale: en
+    operation: getDog
+    query: |2-
+
+                  query getDog {
+                    dog {
+                      doesKnowCommand(dogCommand: "notAnEnum")
+                    }
+                  }
+    errors:
+      - type: WrongType
+        path: dog/doesKnowCommand
+        locations:
+          - '4:33'
+        message: 'Validation error (WrongType@[dog/doesKnowCommand]) : argument ''dogCommand'' with value ''StringValue{value=''notAnEnum''}'' is not a
+          valid ''DogCommand'' - Expected an AST type of ''EnumValue'' but it was a ''StringValue'''
+  - label: ArgumentsOfCorrectTypeTest / invalid type scalar results in error with message [1]
+    schema: specification
+    locale: en
+    operation: getDog
+    query: |2-
+
+                  query getDog {
+                    dog(arg1: 1) {
+                      name
+                    }
+                  }
+    errors:
+      - type: WrongType
+        path: dog
+        locations:
+          - '3:19'
+        message: 'Validation error (WrongType@[dog]) : argument ''arg1'' with value ''IntValue{value=1}'' is not a valid ''String'' - Expected an AST type
+          of ''StringValue'' but it was a ''IntValue'''
+  - label: ArgumentsOfCorrectTypeTest / type missing fields results in error with message [1]
+    schema: specification
+    locale: en
+    operation: getDog
+    query: |2-
+
+                  query getDog {
+                    dog @objectArgumentDirective(myObject: { id: "1" }) {
+                      name
+                    }
+                  }
+    errors:
+      - type: WrongType
+        path: dog
+        locations:
+          - '3:44'
+        message: 'Validation error (WrongType@[dog]) : argument ''myObject'' with value ''ObjectValue{objectFields=[ObjectField{name=''id'', value=StringValue{value=''1''}}]}''
+          is missing required fields ''[name]'''
+  - label: ArgumentsOfCorrectTypeTest / invalid not object type results in error with message [1]
+    schema: specification
+    locale: en
+    operation: getDog
+    query: |2-
+
+                  query getDog {
+                    dog @objectArgumentDirective(myObject: 1) {
+                      name
+                    }
+                  }
+    errors:
+      - type: WrongType
+        path: dog
+        locations:
+          - '3:44'
+        message: 'Validation error (WrongType@[dog]) : argument ''myObject'' with value ''IntValue{value=1}'' must be an object type'
+  - label: ArgumentsOfCorrectTypeTest / type null results in error with message [1]
+    schema: specification
+    locale: en
+    operation: getDog
+    query: |2-
+
+                  query getDog {
+                    dog {
+                        doesKnowCommand(dogCommand: null)
+                    }
+                  }
+    errors:
+      - type: NullValueForNonNullArgument
+        path: dog/doesKnowCommand
+        locations:
+          - '4:19'
+        message: 'Validation error (NullValueForNonNullArgument@[dog/doesKnowCommand]) : Null value for non-null field argument ''dogCommand'''
+      - type: WrongType
+        path: dog/doesKnowCommand
+        locations:
+          - '4:35'
+        message: 'Validation error (WrongType@[dog/doesKnowCommand]) : argument ''dogCommand'' with value ''NullValue{}'' must not be null'
+  - label: ArgumentsOfCorrectTypeTest / type with extra fields results in error with message [1]
+    schema: specification
+    locale: en
+    operation: getDog
+    query: |2-
+
+                  query getDog {
+                    dog @objectArgumentDirective(myObject: { name: "Gary", extraField: "ShouldNotBeHere" }) {
+                      name
+                    }
+                  }
+    errors:
+      - type: WrongType
+        path: dog
+        locations:
+          - '3:44'
+        message: 'Validation error (WrongType@[dog]) : argument ''myObject'' with value ''ObjectValue{objectFields=[ObjectField{name=''name'', value=StringValue{value=''Gary''}},
+          ObjectField{name=''extraField'', value=StringValue{value=''ShouldNotBeHere''}}]}'' contains a field not in ''Input'': ''extraField'''
+  - label: ArgumentsOfCorrectTypeTest / invalid enum type results in error with message [1]
+    schema: specification
+    locale: en
+    operation: getDog
+    query: |2-
+
+                  query getDog {
+                    dog {
+                        doesKnowCommand(dogCommand: PRETTY)
+                    }
+                  }
+    errors:
+      - type: WrongType
+        path: dog/doesKnowCommand
+        locations:
+          - '4:35'
+        message: 'Validation error (WrongType@[dog/doesKnowCommand]) : argument ''dogCommand'' with value ''EnumValue{name=''PRETTY''}'' is not a valid
+          ''DogCommand'' - Literal value not in allowable values for enum ''DogCommand'' - ''EnumValue{name=''PRETTY''}'''
+  - label: 'ArgumentsOfCorrectTypeTest / invalid @oneOf argument - has more than 1 key - case #why [1]'
+    schema: specification
+    locale: en
+    operation: q
+    query: |2-
+
+                  query q($v1 : String) {
+                    oneOfField(oneOfArg : { a : $v1, b : "y" })
+                  }
+    errors:
+      - type: WrongType
+        path: oneOfField
+        locations:
+          - '3:26'
+        message: 'Validation error (WrongType@[oneOfField]) : Exactly one key must be specified for OneOf type ''oneOfInputType''.'
+  - label: 'ArgumentsOfCorrectTypeTest / invalid @oneOf argument - has more than 1 key - case #why [2]'
+    schema: specification
+    locale: en
+    operation: q
+    query: |2-
+
+                  query q($v1 : String, $v2 : String) {
+                    oneOfField(oneOfArg : { a : $v1, b : $v2 })
+                  }
+    errors:
+      - type: WrongType
+        path: oneOfField
+        locations:
+          - '3:26'
+        message: 'Validation error (WrongType@[oneOfField]) : Exactly one key must be specified for OneOf type ''oneOfInputType''.'
+  - label: 'ArgumentsOfCorrectTypeTest / invalid @oneOf argument - has more than 1 key - case #why [3]'
+    schema: specification
+    locale: en
+    operation: q
+    query: |2-
+
+                  query q {
+                    oneOfField(oneOfArg : { a : "x", b : "y" })
+                  }
+    errors:
+      - type: WrongType
+        path: oneOfField
+        locations:
+          - '3:26'
+        message: 'Validation error (WrongType@[oneOfField]) : Exactly one key must be specified for OneOf type ''oneOfInputType''.'
+  - label: ArgumentsOfCorrectTypeTest / invalid input object field type results in error [1]
+    schema: arguments-of-correct-type-3
+    locale: en
+    query: '{ field(arg: { flag: "notABoolean" }) }'
+    errors:
+      - type: WrongType
+        path: field
+        locations:
+          - '1:9'
+        message: 'Validation error (WrongType@[field]) : argument ''arg.flag'' with value ''StringValue{value=''notABoolean''}'' is not a valid ''Boolean''
+          - Expected an AST type of ''BooleanValue'' but it was a ''StringValue'''
+  - label: ArgumentsOfCorrectTypeTest / invalid list of input objects results in error [1]
+    schema: arguments-of-correct-type
+    locale: en
+    query: '{ field(arg: [{ flag: true }, { flag: "wrong" }]) }'
+    errors:
+      - type: WrongType
+        path: field
+        locations:
+          - '1:9'
+        message: 'Validation error (WrongType@[field]) : argument ''arg[1].flag'' with value ''StringValue{value=''wrong''}'' is not a valid ''Boolean''
+          - Expected an AST type of ''BooleanValue'' but it was a ''StringValue'''
+  - label: ArgumentsOfCorrectTypeTest / invalid nested list inside input object results in error [1]
+    schema: arguments-of-correct-type-4
+    locale: en
+    query: '{ field(arg: [{ flags: [true, "wrong"] }]) }'
+    errors:
+      - type: WrongType
+        path: field
+        locations:
+          - '1:9'
+        message: 'Validation error (WrongType@[field]) : argument ''arg[0].flags[1]'' with value ''StringValue{value=''wrong''}'' is not a valid ''Boolean''
+          - Expected an AST type of ''BooleanValue'' but it was a ''StringValue'''
+  - label: ArgumentsOfCorrectTypeTest / invalid simple list type results in error [1]
+    schema: arguments-of-correct-type-2
+    locale: en
+    query: '{ field(arg: [true, "wrong"]) }'
+    errors:
+      - type: WrongType
+        path: field
+        locations:
+          - '1:9'
+        message: 'Validation error (WrongType@[field]) : argument ''arg[1]'' with value ''StringValue{value=''wrong''}'' is not a valid ''Boolean'' - Expected
+          an AST type of ''BooleanValue'' but it was a ''StringValue'''
+  - label: ArgumentsOfCorrectTypeTest / null value for non-null field in input object results in error [1]
+    schema: specification
+    locale: en
+    operation: getDog
+    query: |2-
+
+                  query getDog {
+                    dog @objectArgumentDirective(myObject: { id: "1", name: null }) {
+                      name
+                    }
+                  }
+    errors:
+      - type: WrongType
+        path: dog
+        locations:
+          - '3:44'
+        message: 'Validation error (WrongType@[dog]) : argument ''myObject.name'' with value ''NullValue{}'' must not be null'
+  - label: KnownArgumentNamesTest / unknown field argument [1]
+    schema: specification
+    locale: en
+    operation: getDog
+    query: |2-
+
+                  query getDog {
+                    dog {
+                      doesKnowCommand(dogCommand: SIT, unknownArg: false)
+                    }
+                  }
+    errors:
+      - type: UnknownArgument
+        path: dog/doesKnowCommand
+        locations:
+          - '4:50'
+        message: 'Validation error (UnknownArgument@[dog/doesKnowCommand]) : Unknown field argument ''unknownArg'''
+  - label: KnownArgumentNamesTest / known field argument [1]
+    schema: specification
+    locale: en
+    operation: getDog
+    query: |2-
+
+                  query getDog {
+                    dog {
+                      doesKnowCommand(dogCommand: SIT)
+                    }
+                  }
+  - label: KnownArgumentNamesTest / unknown directive argument [1]
+    schema: specification
+    locale: en
+    operation: getDogName
+    query: |2-
+
+                  query getDogName {
+                    dog @dogDirective(unknownArg: "value") {
+                      name
+                    }
+                  }
+    errors:
+      - type: UnknownDirective
+        path: dog
+        locations:
+          - '3:33'
+        message: 'Validation error (UnknownDirective@[dog]) : Unknown directive argument ''unknownArg'''
+  - label: KnownArgumentNamesTest / known directive argument results in no error [1]
+    schema: specification
+    locale: en
+    operation: getDogName
+    query: |2-
+
+                  query getDogName {
+                    dog {
+                      name
+                    }
+                  }
+  - label: KnownArgumentNamesTest / directive missing argument validation error with message [1]
+    schema: specification
+    locale: en
+    operation: getDogName
+    query: |2-
+
+                  query getDogName {
+                    dog @dogDirective(notArgument: "value"){
+                        name
+                    }
+                  }
+    errors:
+      - type: UnknownDirective
+        path: dog
+        locations:
+          - '3:33'
+        message: 'Validation error (UnknownDirective@[dog]) : Unknown directive argument ''notArgument'''
+  - label: KnownArgumentNamesTest / field missing argument validation error with message [1]
+    schema: specification
+    locale: en
+    operation: getDog
+    query: |2-
+
+                  query getDog {
+                    dog {
+                        doesKnowCommand(dogCommand: SIT, notArgument: false)
+                    }
+                  }
+    errors:
+      - type: UnknownArgument
+        path: dog/doesKnowCommand
+        locations:
+          - '4:52'
+        message: 'Validation error (UnknownArgument@[dog/doesKnowCommand]) : Unknown field argument ''notArgument'''
+  - label: KnownArgumentNamesTest / directive argument not validated against field arguments [1]
+    schema: specification
+    locale: en
+    operation: getDog
+    query: |2-
+
+                  query getDog {
+                    dog {
+                      doesKnowCommand(dogCommand: SIT) @dogDirective(dogCommand: SIT)
+                    }
+                  }
+    errors:
+      - type: UnknownDirective
+        path: dog/doesKnowCommand
+        locations:
+          - 4:64
+        message: 'Validation error (UnknownDirective@[dog/doesKnowCommand]) : Unknown directive argument ''dogCommand'''
+  - label: NoUndefinedVariablesTest / undefined variable [1]
+    schema: no-fragment-cycles
+    locale: en
+    operation: Foo
+    errorLimit: 10
+    rules:
+      - NO_UNDEFINED_VARIABLES
+    query: |2-
+
+                  query Foo($a: String, $b: String, $c: String) {
+                      field(a: $a, b: $b, c: $c, d: $d)
+                  }
+    errors:
+      - type: UndefinedVariable
+        path: field
+        locations:
+          - '3:47'
+        message: 'Validation error (UndefinedVariable@[field]) : Undefined variable ''d'''
+  - label: NoUndefinedVariablesTest / all variables defined [1]
+    schema: no-fragment-cycles
+    locale: en
+    operation: Foo
+    errorLimit: 10
+    rules:
+      - NO_UNDEFINED_VARIABLES
+    query: |2-
+
+                  query Foo($a: String, $b: String, $c: String) {
+                      field(a: $a, b: $b, c: $c)
+                  }
+    variables:
+      - name: a
+        type: String
+      - name: b
+        type: String
+      - name: c
+        type: String
+  - label: NoUndefinedVariablesTest / all variables in fragments deeply defined [1]
+    schema: variable-chain
+    locale: en
+    operation: Foo
+    errorLimit: 10
+    rules:
+      - NO_UNDEFINED_VARIABLES
+    query: |2-
+
+                  fragment FragA on Type {
+                      field(a: $a) {
+                          ...FragB
+                      }
+                  }
+                  fragment FragB on Type {
+                      field(b: $b) {
+                          ...FragC
+                      }
+                  }
+                  fragment FragC on Type {
+                      leaf(c: $c)
+                  }
+                  query Foo($a: String, $b: String, $c: String) {
+                      ...FragA
+                  }
+    variables:
+      - name: a
+        type: String
+      - name: b
+        type: String
+      - name: c
+        type: String
+  - label: NoUndefinedVariablesTest / variable in fragment not defined by operation [1]
+    schema: no-fragment-cycles
+    locale: en
+    operation: Foo
+    errorLimit: 10
+    rules:
+      - NO_UNDEFINED_VARIABLES
+    query: |2-
+
+              query Foo($a: String, $b: String) {
+                  ...FragA
+              }
+              fragment FragA on Type {
+                  field(a: $a) {
+                      ...FragB
+                  }
+              }
+              fragment FragB on Type {
+                  field(b: $b) {
+                      ...FragC
+                  }
+              }
+              fragment FragC on Type {
+                  field(c: $c)
+              }
+    errors:
+      - type: UndefinedVariable
+        path: FragA/field/FragB/field/FragC/field
+        locations:
+          - '16:22'
+        message: 'Validation error (UndefinedVariable@[FragA/field/FragB/field/FragC/field]) : Undefined variable ''c'''
+  - label: NoUndefinedVariablesTest / floating fragment with variables [1]
+    schema: variable-leaf
+    locale: en
+    errorLimit: 10
+    rules:
+      - NO_UNDEFINED_VARIABLES
+    query: |2-
+
+              fragment A on Type {
+                  field(a: $a)
+              }
+
+      query { field(a: "another case") }
+  - label: NoUndefinedVariablesTest / multiple operations and completely defined variables [1]
+    schema: variable-leaf
+    locale: en
+    operation: Foo
+    errorLimit: 10
+    rules:
+      - NO_UNDEFINED_VARIABLES
+    query: |2-
+
+              query Foo($a: String) { ...A }
+              query Bar($a: String) { ...A }
+
+              fragment A on Type {
+                  field(a: $a)
+              }
+    variables:
+      - name: a
+        type: String
+  - label: NoUndefinedVariablesTest / multiple operations and mixed variable definitions [1]
+    schema: no-fragment-cycles
+    locale: en
+    operation: Foo
+    errorLimit: 10
+    rules:
+      - NO_UNDEFINED_VARIABLES
+    query: |2-
+
+              query Foo($a: String) { ...A }
+              query Bar { ...A }
+
+              fragment A on Type {
+                  field(a: $a)
+              }
+    errors:
+      - type: UndefinedVariable
+        path: A/field
+        locations:
+          - '6:22'
+        message: 'Validation error (UndefinedVariable@[A/field]) : Undefined variable ''a'''
+  - label: NoUndefinedVariablesTest / multiple operations with undefined variables [1]
+    schema: no-fragment-cycles
+    locale: en
+    operation: Foo
+    errorLimit: 10
+    rules:
+      - NO_UNDEFINED_VARIABLES
+    query: |2-
+
+              query Foo { ...A }
+              query Bar { ...A }
+
+              fragment A on Type {
+                  field(a: $a)
+              }
+    errors:
+      - type: UndefinedVariable
+        path: A/field
+        locations:
+          - '6:22'
+        message: 'Validation error (UndefinedVariable@[A/field]) : Undefined variable ''a'''
+      - type: UndefinedVariable
+        path: A/field
+        locations:
+          - '6:22'
+        message: 'Validation error (UndefinedVariable@[A/field]) : Undefined variable ''a'''
+  - label: NoUnusedVariablesTest / uses all variables in fragments [1]
+    schema: variable-chain
+    locale: en
+    operation: Foo
+    errorLimit: 10
+    rules:
+      - NO_UNUSED_VARIABLES
+    query: |2-
+
+              fragment FragA on Type {
+                  field(a: $a) {
+                      ...FragB
+                  }
+              }
+              fragment FragB on Type {
+                  field(b: $b) {
+                      ...FragC
+                  }
+              }
+              fragment FragC on Type {
+                  leaf(c: $c)
+              }
+              query Foo($a: String, $b: String, $c: String) {
+                  ...FragA
+              }
+    variables:
+      - name: a
+        type: String
+      - name: b
+        type: String
+      - name: c
+        type: String
+  - label: NoUnusedVariablesTest / variable used by fragment in multiple operations [1]
+    schema: variable-leaf
+    locale: en
+    operation: Foo
+    errorLimit: 10
+    rules:
+      - NO_UNUSED_VARIABLES
+    query: |2-
+
+                query Foo($a: String) {
+                  ...FragA
+                }
+                query Bar($b: String) {
+                  ...FragB
+                }
+                fragment FragA on Type {
+                  field(a: $a)
+                }
+                fragment FragB on Type {
+                  field(b: $b)
+                }
+    variables:
+      - name: a
+        type: String
+  - label: NoUnusedVariablesTest / variables not used [1]
+    schema: no-fragment-cycles
+    locale: en
+    operation: Foo
+    errorLimit: 10
+    rules:
+      - NO_UNUSED_VARIABLES
+    query: |2-
+
+              query Foo($a: String, $b: String, $c: String) {
+                  field(a: $a, b: $b)
+              }
+    errors:
+      - type: UnusedVariable
+        locations:
+          - '2:43'
+        message: 'Validation error (UnusedVariable) : Unused variable ''c'''
+  - label: NoUnusedVariablesTest / variables not used in fragments [1]
+    schema: no-fragment-cycles
+    locale: en
+    operation: Foo
+    errorLimit: 10
+    rules:
+      - NO_UNUSED_VARIABLES
+    query: |2-
+
+              fragment FragA on Type {
+                  field(a: $a) {
+                      ...FragB
+                  }
+              }
+              fragment FragB on Type {
+                  field(b: $b) {
+                      ...FragC
+                  }
+              }
+              fragment FragC on Type {
+                  __typename
+              }
+              query Foo($a: String, $b: String, $c: String) {
+                  ...FragA
+              }
+    errors:
+      - type: UnusedVariable
+        locations:
+          - '15:43'
+        message: 'Validation error (UnusedVariable) : Unused variable ''c'''
+  - label: NoUnusedVariablesTest / variables not used in fragments with error message [1]
+    schema: specification
+    locale: en
+    operation: getDogName
+    errorLimit: 10
+    query: |2-
+
+                      query getDogName($arg1: String, $unusedArg: Int) {
+                        dog(arg1: $arg1) {
+                            name
+                        }
+                      }
+    errors:
+      - type: UnusedVariable
+        locations:
+          - '2:49'
+        message: 'Validation error (UnusedVariable) : Unused variable ''unusedArg'''
+  - label: ProvidedNonNullArgumentsTest / not provided non null field argument results in error [1]
+    schema: specification
+    locale: en
+    operation: getDogName
+    errorLimit: 10
+    query: |2-
+
+                  query getDogName {
+                    dog {
+                      doesKnowCommand
+                    }
+                  }
+    errors:
+      - type: MissingFieldArgument
+        path: dog/doesKnowCommand
+        locations:
+          - '4:17'
+        message: 'Validation error (MissingFieldArgument@[dog/doesKnowCommand]) : Missing field argument ''dogCommand'''
+  - label: ProvidedNonNullArgumentsTest / not provided and not defaulted non null field argument with error message [1]
+    schema: specification
+    locale: en
+    operation: getDogName
+    errorLimit: 10
+    query: |2-
+
+          query getDogName {
+            dog {
+                doesKnowCommand
+            }
+          }
+    errors:
+      - type: MissingFieldArgument
+        path: dog/doesKnowCommand
+        locations:
+          - '4:11'
+        message: 'Validation error (MissingFieldArgument@[dog/doesKnowCommand]) : Missing field argument ''dogCommand'''
+  - label: ProvidedNonNullArgumentsTest / all field arguments are provided results in no error [1]
+    schema: specification
+    locale: en
+    operation: getDog
+    errorLimit: 10
+    query: |2-
+
+                  query getDog {
+                    dog {
+                      doesKnowCommand(dogCommand: SIT)
+                    }
+                  }
+  - label: ProvidedNonNullArgumentsTest / not provided not defaulted directive argument results in error [1]
+    schema: specification
+    locale: en
+    operation: getDogName
+    errorLimit: 10
+    query: |2-
+
+                  query getDogName {
+                    dog @nonNullDirective {
+                      name
+                    }
+                  }
+    errors:
+      - type: MissingDirectiveArgument
+        path: dog
+        locations:
+          - '3:19'
+        message: 'Validation error (MissingDirectiveArgument@[dog]) : Missing directive argument ''arg1'''
+  - label: ProvidedNonNullArgumentsTest / not provided and not defaulted non null directive argument with error message [1]
+    schema: specification
+    locale: en
+    operation: getDogName
+    errorLimit: 10
+    query: |2-
+
+          query getDogName {
+            dog @nonNullDirective {
+                name
+            }
+          }
+    errors:
+      - type: MissingDirectiveArgument
+        path: dog
+        locations:
+          - '3:11'
+        message: 'Validation error (MissingDirectiveArgument@[dog]) : Missing directive argument ''arg1'''
+  - label: ProvidedNonNullArgumentsTest / all directive arguments are provided results in no error [1]
+    schema: specification
+    locale: en
+    operation: getDogName
+    errorLimit: 10
+    query: |2-
+
+                  query getDogName {
+                    dog @nonNullDirective(arg1: "value") {
+                      name
+                    }
+                  }
+  - label: ProvidedNonNullArgumentsTest / provide the explicit value null is not valid for non null argument [1]
+    schema: specification
+    locale: en
+    operation: getDogName
+    errorLimit: 10
+    query: |2-
+
+                  query getDogName {
+                    dog {
+                      doesKnowCommand(dogCommand: null)
+                    }
+                  }
+    errors:
+      - type: NullValueForNonNullArgument
+        path: dog/doesKnowCommand
+        locations:
+          - '4:17'
+        message: 'Validation error (NullValueForNonNullArgument@[dog/doesKnowCommand]) : Null value for non-null field argument ''dogCommand'''
+      - type: WrongType
+        path: dog/doesKnowCommand
+        locations:
+          - '4:33'
+        message: 'Validation error (WrongType@[dog/doesKnowCommand]) : argument ''dogCommand'' with value ''NullValue{}'' must not be null'
+  - label: ProvidedNonNullArgumentsTest / provide the explicit value null is not valid for non null argument with error message [1]
+    schema: specification
+    locale: en
+    operation: getDogName
+    errorLimit: 10
+    query: |2-
+
+          query getDogName {
+            dog {
+                doesKnowCommand(dogCommand: null)
+            }
+          }
+    errors:
+      - type: NullValueForNonNullArgument
+        path: dog/doesKnowCommand
+        locations:
+          - '4:11'
+        message: 'Validation error (NullValueForNonNullArgument@[dog/doesKnowCommand]) : Null value for non-null field argument ''dogCommand'''
+      - type: WrongType
+        path: dog/doesKnowCommand
+        locations:
+          - '4:27'
+        message: 'Validation error (WrongType@[dog/doesKnowCommand]) : argument ''dogCommand'' with value ''NullValue{}'' must not be null'
+  - label: ProvidedNonNullArgumentsTest / not provided but defaulted non null field argument is not an error [1]
+    schema: provided-non-null-arguments-2
+    locale: en
+    errorLimit: 10
+    query: '{ field }'
+  - label: ProvidedNonNullArgumentsTest / not provided but defaulted directive argument is not an error [1]
+    schema: provided-non-null-arguments
+    locale: en
+    errorLimit: 10
+    query: '{ field @myDirective }'
+  - label: UniqueArgumentNamesTest / unique argument name [1]
+    schema: specification
+    locale: en
+    operation: getDogName
+    errorLimit: 10
+    query: |2-
+
+                  query getDogName {
+                    dog(arg1:"argValue") @dogDirective(arg1: "value"){
+                        name @include(if: true)
+                    }
+                  }
+  - label: UniqueArgumentNamesTest / duplicate argument name on field [1]
+    schema: specification
+    locale: en
+    operation: getDogName
+    errorLimit: 10
+    query: |2-
+
+                  query getDogName {
+                    dog(arg1:"value1",arg1:"value2") {
+                        name
+                    }
+                  }
+    errors:
+      - type: DuplicateArgumentNames
+        path: dog
+        locations:
+          - '3:15'
+        message: 'Validation error (DuplicateArgumentNames@[dog]) : There can be only one argument named ''arg1'''
+  - label: UniqueArgumentNamesTest / duplicate argument name on directive [1]
+    schema: specification
+    locale: en
+    operation: getDogName
+    errorLimit: 10
+    query: |2-
+
+                  query getDogName {
+                    dog(arg1:"argValue") {
+                        name @include(if: true,if: false)
+                    }
+                  }
+    errors:
+      - type: DuplicateArgumentNames
+        path: dog/name
+        locations:
+          - '4:24'
+        message: 'Validation error (DuplicateArgumentNames@[dog/name]) : There can be only one argument named ''if'''
+  - label: UniqueArgumentNamesTest / duplicate argument name on custom directive [1]
+    schema: specification
+    locale: en
+    operation: getDogName
+    errorLimit: 10
+    query: |2-
+
+                  query getDogName {
+                    dog(arg1:"argValue") @dogDirective(arg1: "value",arg1: "value2"){
+                        name
+                    }
+                  }
+    errors:
+      - type: DuplicateArgumentNames
+        path: dog
+        locations:
+          - '3:36'
+        message: 'Validation error (DuplicateArgumentNames@[dog]) : There can be only one argument named ''arg1'''
+  - label: UniqueObjectFieldNameTest / Object Field Name Uniqueness Not Valid [1]
+    schema: possible-fragment-spreads
+    locale: en
+    errorLimit: 10
+    query: |2-
+
+                 query {
+                   dogWithInput(leash: {
+                      id: "foo"
+                      id: "bar"
+                   }) {
+                      name
+                   }
+                 }
+    errors:
+      - type: UniqueObjectFieldName
+        path: dogWithInput
+        locations:
+          - '3:34'
+        message: 'Validation Error (UniqueObjectFieldName@[dogWithInput]) : There can be only one field named ''id'''
+  - label: UniqueVariableNamesTest / normal query [1]
+    schema: unique-variable-names
+    locale: en
+    errorLimit: 10
+    query: |2-
+
+                   query($arg:Int){
+                      field(arg: $arg)
+                   }
+    variables:
+      - name: arg
+        type: Int
+  - label: UniqueVariableNamesTest / duplicate variable name error [1]
+    schema: unique-variable-names
+    locale: en
+    errorLimit: 10
+    query: |2-
+
+                   query($arg:Int,$arg:Int){
+                      field(arg: $arg)
+                   }
+    errors:
+      - type: DuplicateVariableName
+        locations:
+          - '2:29'
+        message: 'Validation error (DuplicateVariableName) : There can be only one variable named ''arg'''
+  - label: VariableDefaultValuesOfCorrectTypeTest / default value has wrong type [1]
+    schema: variable-default-values-of-correct-type-2
+    locale: en
+    errorLimit: 10
+    query: |2-
+
+                  query($arg: String = false) {
+                      field(arg: $arg)
+                  }
+    errors:
+      - type: BadValueForDefaultArg
+        locations:
+          - '2:19'
+        message: 'Validation error (BadValueForDefaultArg) : Bad default value ''BooleanValue{value=false}'' for type ''String'''
+  - label: VariableDefaultValuesOfCorrectTypeTest / default value has wrong type with error message [1]
+    schema: variable-default-values-of-correct-type
+    locale: en
+    errorLimit: 10
+    query: |2-
+
+                  query($howMany: Int = "NotANumber") {
+                      getUsers(howMany: $howMany) {
+                          id
+                      }
+                  }
+    errors:
+      - type: BadValueForDefaultArg
+        locations:
+          - '2:19'
+        message: 'Validation error (BadValueForDefaultArg) : Bad default value ''StringValue{value=''NotANumber''}'' for type ''Int'''
+  - label: VariableDefaultValuesOfCorrectTypeTest / default value has wrong type with error message of client (German), not server (English) [1]
+    schema: variable-default-values-of-correct-type
+    locale: de
+    errorLimit: 10
+    query: |2-
+
+                  query($howMany: Int = "NotANumber") {
+                      getUsers(howMany: $howMany) {
+                          id
+                      }
+                  }
+    errors:
+      - type: BadValueForDefaultArg
+        locations:
+          - '2:19'
+        message: 'Validierungsfehler (BadValueForDefaultArg) : Ungültiger Standardwert ''StringValue{value=''NotANumber''}'' für Typ ''Int'''
+  - label: VariableTypesMatchTest / valid variables [1]
+    schema: star-wars
+    locale: en
+    operation: Q
+    errorLimit: 10
+    rules:
+      - VARIABLE_TYPES_MATCH
+    query: |2-
+
+                  query Q($id: String!) {
+                      human(id: $id) {
+                          __typename
+                      }
+                  }
+    variables:
+      - name: id
+        type: String!
+  - label: VariableTypesMatchTest / invalid variables [1]
+    schema: star-wars
+    locale: en
+    operation: Q
+    errorLimit: 10
+    rules:
+      - VARIABLE_TYPES_MATCH
+    query: |2-
+
+                  query Q($id: String) {
+                      human(id: $id) {
+                          __typename
+                      }
+                  }
+    errors:
+      - type: VariableTypeMismatch
+        path: human
+        locations:
+          - '3:27'
+        message: 'Validation error (VariableTypeMismatch@[human]) : Variable ''id'' of type ''String'' used in position expecting type ''String!'''
+  - label: VariableTypesMatchTest / invalid variables in fragment spread [1]
+    schema: star-wars
+    locale: en
+    operation: Invalid
+    errorLimit: 10
+    rules:
+      - VARIABLE_TYPES_MATCH
+    query: |2-
+
+                  fragment QueryType on QueryType {
+                      human(id: $xid) {
+                        __typename
+                      }
+                  }
+
+                  query Invalid($xid: String) {
+                      ...QueryType
+                  }
+    errors:
+      - type: VariableTypeMismatch
+        path: QueryType/human
+        locations:
+          - '3:27'
+        message: 'Validation error (VariableTypeMismatch@[QueryType/human]) : Variable ''xid'' of type ''String'' used in position expecting type ''String!'''
+  - label: VariableTypesMatchTest / mixed validity operations, valid first [1]
+    schema: star-wars
+    locale: en
+    operation: Valid
+    errorLimit: 10
+    rules:
+      - VARIABLE_TYPES_MATCH
+    query: |2-
+
+                  fragment QueryType on QueryType {
+                      human(id: $id) {
+                        __typename
+                      }
+                  }
+
+                  query Valid($id: String!) {
+                      ... QueryType
+                  }
+
+                  query Invalid($id: String) {
+                      ... QueryType
+                  }
+    errors:
+      - type: VariableTypeMismatch
+        path: QueryType/human
+        locations:
+          - '3:27'
+        message: 'Validation error (VariableTypeMismatch@[QueryType/human]) : Variable ''id'' of type ''String'' used in position expecting type ''String!'''
+  - label: VariableTypesMatchTest / mixed validity operations, invalid first [1]
+    schema: star-wars
+    locale: en
+    operation: Invalid
+    errorLimit: 10
+    rules:
+      - VARIABLE_TYPES_MATCH
+    query: |2-
+
+                  fragment QueryType on QueryType {
+                      human(id: $id) {
+                        __typename
+                      }
+                  }
+
+                  query Invalid($id: String) {
+                      ... QueryType
+                  }
+
+                  query Valid($id: String!) {
+                      ... QueryType
+                  }
+    errors:
+      - type: VariableTypeMismatch
+        path: QueryType/human
+        locations:
+          - '3:27'
+        message: 'Validation error (VariableTypeMismatch@[QueryType/human]) : Variable ''id'' of type ''String'' used in position expecting type ''String!'''
+  - label: VariableTypesMatchTest / multiple invalid operations [1]
+    schema: star-wars
+    locale: en
+    operation: Invalid1
+    errorLimit: 10
+    rules:
+      - VARIABLE_TYPES_MATCH
+    query: |2-
+
+                  fragment QueryType on QueryType {
+                      human(id: $id) {
+                        __typename
+                      }
+                  }
+
+                  query Invalid1($id: String) {
+                      ... QueryType
+                  }
+
+                  query Invalid2($id: Boolean) {
+                      ... QueryType
+                  }
+    errors:
+      - type: VariableTypeMismatch
+        path: QueryType/human
+        locations:
+          - '3:27'
+        message: 'Validation error (VariableTypeMismatch@[QueryType/human]) : Variable ''id'' of type ''String'' used in position expecting type ''String!'''
+      - type: VariableTypeMismatch
+        path: QueryType/human
+        locations:
+          - '3:27'
+        message: 'Validation error (VariableTypeMismatch@[QueryType/human]) : Variable ''id'' of type ''Boolean'' used in position expecting type ''String!'''
+  - label: VariableTypesMatchTest / issue 3276 - invalid variables in object field values with no defaults in location [1]
+    schema: variable-types-match-3
+    locale: en
+    operation: Items
+    errorLimit: 10
+    rules:
+      - VARIABLE_TYPES_MATCH
+    query: |2-
+
+                  query Items( $limit: Int, $offset: Int) {
+                       items(
+                          pagination: {limit: $limit, offset: $offset}
+                      )
+                  }
+    errors:
+      - type: VariableTypeMismatch
+        path: items
+        locations:
+          - '4:41'
+        message: 'Validation error (VariableTypeMismatch@[items]) : Variable ''limit'' of type ''Int'' used in position expecting type ''Int!'''
+      - type: VariableTypeMismatch
+        path: items
+        locations:
+          - '4:57'
+        message: 'Validation error (VariableTypeMismatch@[items]) : Variable ''offset'' of type ''Int'' used in position expecting type ''Int!'''
+  - label: VariableTypesMatchTest / issue 3276 - valid variables because of schema defaults with nullable variable [1]
+    schema: variable-types-match-2
+    locale: en
+    operation: Items
+    errorLimit: 10
+    rules:
+      - VARIABLE_TYPES_MATCH
+    query: |2-
+
+                  query Items( $var : Pagination) {
+                       items(
+                          pagination: $var
+                      )
+                  }
+    variables:
+      - name: var
+        type: Pagination
+  - label: VariableTypesMatchTest / issue 3276 - valid variables because of variable defaults [1]
+    schema: variable-types-match
+    locale: en
+    operation: Items
+    errorLimit: 10
+    rules:
+      - VARIABLE_TYPES_MATCH
+    query: |2-
+
+                  query Items( $var : Pagination = {limit: 1, offset: 1}) {
+                       items(
+                          pagination: $var
+                      )
+                  }
+  - label: VariablesAreInputTypesTest / the unmodified ast type is not a schema input type [1]
+    schema: variables-are-input-types-2
+    locale: en
+    errorLimit: 10
+    query: |2-
+
+                  query($var: [Droid]!) {
+                      droid(id: "1") {
+                          name
+                      }
+                  }
+    errors:
+      - type: NonInputTypeOnVariable
+        locations:
+          - '2:19'
+        message: 'Validation error (NonInputTypeOnVariable) : Input variable ''var'' type ''Droid'' is not an input type'
+      - type: UnusedVariable
+        locations:
+          - '2:19'
+        message: 'Validation error (UnusedVariable) : Unused variable ''var'''
+  - label: VariablesAreInputTypesTest / when a variable is of type GraphQLObjectType then it should not throw ClassCastException and validate with errors
+      [1]
+    schema: variables-are-input-types
+    locale: en
+    operation: createUser
+    errorLimit: 10
+    query: |2-
+
+                  mutation createUser($user: User){
+                      createUser(user: $user) {
+                          id
+                      }
+                  }
+    errors:
+      - type: NonInputTypeOnVariable
+        locations:
+          - '2:33'
+        message: 'Validation error (NonInputTypeOnVariable) : Input variable ''user'' type ''User'' is not an input type'
+      - type: VariableTypeMismatch
+        path: createUser
+        locations:
+          - '3:34'
+        message: 'Validation error (VariableTypeMismatch@[createUser]) : Variable ''user'' of type ''User'' used in position expecting type ''UserInput'''
+  - label: GraphQLTest / query with validation errors [1]
+    schema: request-validation-regressions
+    locale: en
+    query: '{ hello(arg:11) }'
+    errors:
+      - type: WrongType
+        path: hello
+        message: ''
+  - label: GraphQLTest / non null argument is missing [1]
+    schema: request-validation-regressions
+    locale: en
+    query: '{ field }'
+    errors:
+      - type: MissingFieldArgument
+        path: field
+        locations:
+          - '1:3'
+        message: ''
+  - label: GraphQLTest / query with int literal too large [1]
+    schema: request-validation-regressions
+    locale: en
+    query: '{foo(bar: 12345678910)}'
+    errors:
+      - type: WrongType
+        path: foo
+        message: 'Validation error (WrongType@[foo]) : argument ''bar'' with value ''IntValue{value=12345678910}'' is not a valid ''Int'' - Expected value
+          to be in the integer range, but it was a ''12345678910'''
+  - label: 'GraphQLTest / wrong argument type: array of enum instead of enum [1]'
+    schema: request-validation-regressions
+    locale: en
+    query: '{query (fooParam: [Val1,Val2])}'
+    errors:
+      - type: WrongType
+        path: query
+        message: ''
+  - label: GraphQLTest / null variable default value produces error for non null argument [1]
+    schema: request-validation-regressions
+    locale: en
+    query: query($var:String=null){sayHello(name:$var)}
+    errors:
+      - type: VariableTypeMismatch
+        path: sayHello
+        message: ''
+  - label: GraphQLTest / invalid argument literal [1]
+    schema: request-validation-regressions
+    locale: en
+    query: '{foo(arg:{})}'
+    errors:
+      - type: WrongType
+        path: foo
+        message: 'Validation error (WrongType@[foo]) : argument ''arg'' with value ''ObjectValue{objectFields=[]}'' is missing required fields ''[required]'''
+  - label: Issue739 / Arguments passed via variables are not validated [1]
+    schema: request-validation-regressions
+    locale: en
+    query: '{ bar(input: 123) { id } } '
+    errors:
+      - type: WrongType
+        path: bar
+        message: ''
+  - label: IssueNonNullDefaultAttribute / Explicit null value for non-null attribute causes validation error [1]
+    schema: request-validation-regressions
+    locale: en
+    query: |2
+
+                      {
+                          name(characterNumber: null)
+                      }
+    errors:
+      - type: WrongType
+        path: name
+        locations:
+          - '3:26'
+        message: 'Validation error (WrongType@[name]) : argument ''characterNumber'' with value ''NullValue{}'' must not be null'

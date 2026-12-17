@@ -1,0 +1,2 @@
+query: '{ hello }'
+graph-ql-schema: 'type Query { hello: String }'

@@ -1,0 +1,16 @@
+change-input: 'type Query { value(input: %s): String }'
+change-output: 'type Query { value: %s }'
+before-directive-removal: |
+  directive @someDirective on FIELD_DEFINITION
+  type Test { version: String! @someDirective }
+  type Query { getTests: [Test]! }
+after-directive-removal: |
+  type Test { version: String! }
+  type Query { getTests: [Test]! }
+can-disable-directive-diffs-schema: 'type Query @foo @bar { field: String }'
+can-disable-directive-diffs-schema-2: 'type Query @bar { field: String }'
+directive-diffs-report-missing-and-changed-arguments-schema: 'type Query @foo(arg1: "p1", arg2: "p1") { field: String }'
+directive-diffs-report-missing-and-changed-arguments-schema-2: 'type Query { field: String }'
+directive-diffs-report-missing-and-changed-arguments-schema-3: 'type Query @foo(arg1: "p1", arg3: "p1") { field: String }'
+directive-diffs-report-missing-and-changed-arguments-schema-4: 'type Query @foo(arg1: "p1", arg2: 123) { field: String }'
+return-value-counts-breaking-changes-schema: 'type Query { field: Int }'

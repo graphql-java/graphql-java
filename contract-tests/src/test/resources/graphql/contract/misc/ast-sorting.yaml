@@ -1,0 +1,100 @@
+cases:
+  - id: 2098
+    query: {ref: shared-documents.yaml#ast-sorting-2098-query}
+    expected: |
+      {
+        unamedQueryX
+        unamedQueryY
+        unamedQueryZ
+      }
+
+      query QX {
+        field(x: "valx", y: "valy", z: "valz") {
+          subfieldx(a: "vala", b: "valb", c: "valc")
+          subfieldy
+          subfieldz
+        }
+        ...inlineFragmentA
+        ...inlineFragmentB
+        ...inlineFragmentC
+        ... on X {
+          subfieldA
+          subfieldB
+          subfieldC
+        }
+        ... on Z {
+          subfieldA
+          subfieldB
+          subfieldC
+        }
+      }
+
+      query QY($varX: Int = 1, $varY: Int = 2, $varZ: Int = 3) @directiveA @directiveB @directiveC {
+        ... on SomeTypeA {
+          fieldA @directiveSWithArgs(argX: "valX", argY: "valY", argZ: "valZ")
+          fieldB
+          fieldC
+        }
+        ... on SomeTypeB {
+          fieldA @directiveSWithArgs(argX: "valX", argY: "valY", argZ: "valZ")
+          fieldB
+          fieldC
+        }
+      }
+
+      query QZ {
+        fieldX(x: "valx", y: "valy", z: "valz") {
+          subfieldx
+          subfieldy
+          subfieldz
+        }
+        fieldZ(x: "valx", y: "valy", z: "valz") {
+          subfieldx
+          subfieldy
+          subfieldz
+        }
+      }
+
+      fragment FX on SomeType {
+        fieldX(x: "valx", y: "valy", z: "valz") {
+          subfielda
+          subfieldb
+        }
+        fieldY(x: "valx", y: "valy", z: "valz") {
+          subfielda
+          subfieldb
+        }
+      }
+
+      fragment FY on SomeType {
+        fieldX(x: "valx", y: "valy", z: "valz") {
+          subfielda
+          subfieldb
+        }
+        fieldY(x: "valx", y: "valy", z: "valz") {
+          subfielda
+          subfieldb
+        }
+      }
+
+      fragment FZ on SomeType {
+        fieldX(x: "valx", y: "valy", z: "valz") {
+          subfielda
+          subfieldb
+        }
+        fieldY(x: "valx", y: "valy", z: "valz") {
+          subfielda
+          subfieldb
+        }
+      }
+  - id: 2100
+    query: |2-
+
+                  {
+                      field( arg : { z : "valz", x : { c : "valc" , a : "vala", b : "valb" }, y : "valy" } )
+                  }
+              
+    expected: |
+      {
+        field(arg: {x : {a : "vala", b : "valb", c : "valc"}, y : "valy", z : "valz"})
+      }

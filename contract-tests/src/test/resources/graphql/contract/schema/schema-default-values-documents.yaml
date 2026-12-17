@@ -1,0 +1,10 @@
+sdl-defaults-use-the-schema-build-depth-limit-schema: 'input Recursive { next: Recursive } type Query { echo(arg: Recursive = '
+sdl-defaults-use-the-schema-build-depth-limit-query: '{next: {}}): Boolean }'
+sdl-defaults-use-the-schema-build-depth-limit-query-2: '{next: {next: {}}}): Boolean }'
+rejects-invalid-sdl-directive-argument-values-schema: |
+  directive @cached(key: String) on FIELD_DEFINITION
+  type Query { hello: String @cached(key: {foo: "bar"}) }
+invalid-argument-default-schema: 'type Query { foo(arg: Input = %s): String } input Input { required: String! }'
+invalid-argument-defaults:
+  - '{}'
+  - '{required: null}'

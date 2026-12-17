@@ -1,0 +1,802 @@
+cases:
+  - id: 3671
+    description: test full schema parsing
+    sdl: {ref: shared-documents.yaml#parse-definitions-3671-sdl}
+    types:
+      - 'Foo: InterfaceTypeDefinition'
+      - 'Goo: InterfaceTypeDefinition'
+      - 'Bar: ObjectTypeDefinition'
+      - 'Baz: ObjectTypeDefinition'
+      - 'USER_STATE: EnumTypeDefinition'
+      - 'User: ObjectTypeDefinition'
+      - 'Author: ObjectTypeDefinition'
+      - 'Post: ObjectTypeDefinition'
+      - 'Query: ObjectTypeDefinition'
+      - 'Mutation: ObjectTypeDefinition'
+    scalars:
+      - 'Int: ScalarTypeDefinition'
+      - 'Float: ScalarTypeDefinition'
+      - 'String: ScalarTypeDefinition'
+      - 'Boolean: ScalarTypeDefinition'
+      - 'ID: ScalarTypeDefinition'
+      - 'Url: ScalarTypeDefinition'
+    definitions:
+      - |-
+        interface Foo {
+          is_foo: Boolean
+        }
+      - |-
+        interface Goo {
+          is_goo: Boolean
+        }
+      - |-
+        type Bar implements Foo {
+          is_foo: Boolean
+          is_bar: Boolean
+        }
+      - |-
+        type Baz implements Foo & Goo {
+          is_foo: Boolean
+          is_goo: Boolean
+          is_baz: Boolean
+        }
+      - |-
+        enum USER_STATE {
+          NOT_FOUND
+          ACTIVE
+          INACTIVE
+          SUSPENDED
+        }
+      - scalar Url
+      - |-
+        type User {
+          name: String
+          homepage: Url
+          state: USER_STATE
+        }
+      - |-
+        type Author {
+          id: Int!
+          user: User
+          posts: [Post]
+        }
+      - |-
+        type Post {
+          id: Int!
+          title: String
+          votes: Int
+          author: Author
+        }
+      - |-
+        type Query {
+          posts: [Post]
+          author(id: Int!): Author
+        }
+      - |-
+        type Mutation {
+          upvotePost(postId: Int!): Post
+        }
+      - |-
+        extend type Query {
+          occurredWhen: String
+        }
+      - |-
+        schema @java(package: "com.company.package", directive2: 123) {
+          query: Query
+          mutation: Mutation
+        }
+  - id: 3672
+    description: test bad schema
+    sdl: |2-
+         
+                  
+                  scala Url   # spillin misteak
+
+                  interface Foo {
+                     is_foo : Boolean
+                  }
+                  
+                          
+                
+    errors:
+      - type: InvalidSyntaxError
+        message: Invalid syntax with offending token 'scala' at line 3 column 13
+  - id: 3673
+    description: schema with union
+    sdl: |2-
+           
+
+                  type Query {
+                      foobar: FooOrBar
+                  }
+                  
+                  type Foo {
+                     name: String 
+                  }
+                  
+                  type Bar {
+                      other: String
+                  }
+                  
+                  union FooOrBar = Foo | Bar
+                  
+                  schema {
+                    query: Query
+                  }
+
+              
+    types:
+      - 'Query: ObjectTypeDefinition'
+      - 'Foo: ObjectTypeDefinition'
+      - 'Bar: ObjectTypeDefinition'
+      - 'FooOrBar: UnionTypeDefinition'
+    scalars:
+      - 'Int: ScalarTypeDefinition'
+      - 'Float: ScalarTypeDefinition'
+      - 'String: ScalarTypeDefinition'
+      - 'Boolean: ScalarTypeDefinition'
+      - 'ID: ScalarTypeDefinition'
+    definitions:
+      - |-
+        type Query {
+          foobar: FooOrBar
+        }
+      - |-
+        type Foo {
+          name: String
+        }
+      - |-
+        type Bar {
+          other: String
+        }
+      - union FooOrBar = Foo | Bar
+      - |-
+        schema {
+          query: Query
+        }
+  - id: 3674
+    description: empty types (with and without parentheses) are allowed in '#schema'
+    sdl: ' type Foo '
+    types:
+      - 'Foo: ObjectTypeDefinition'
+    scalars:
+      - 'Int: ScalarTypeDefinition'
+      - 'Float: ScalarTypeDefinition'
+      - 'String: ScalarTypeDefinition'
+      - 'Boolean: ScalarTypeDefinition'
+      - 'ID: ScalarTypeDefinition'
+    definitions:
+      - type Foo
+  - id: 3675
+    description: empty types (with and without parentheses) are allowed in '#schema'
+    sdl: ' type Foo @directive '
+    types:
+      - 'Foo: ObjectTypeDefinition'
+    scalars:
+      - 'Int: ScalarTypeDefinition'
+      - 'Float: ScalarTypeDefinition'
+      - 'String: ScalarTypeDefinition'
+      - 'Boolean: ScalarTypeDefinition'
+      - 'ID: ScalarTypeDefinition'
+    definitions:
+      - type Foo @directive
+  - id: 3676
+    description: empty types (with and without parentheses) are allowed in '#schema'
+    sdl: ' type Foo { } '
+    types:
+      - 'Foo: ObjectTypeDefinition'
+    scalars:
+      - 'Int: ScalarTypeDefinition'
+      - 'Float: ScalarTypeDefinition'
+      - 'String: ScalarTypeDefinition'
+      - 'Boolean: ScalarTypeDefinition'
+      - 'ID: ScalarTypeDefinition'
+    definitions:
+      - type Foo
+  - id: 3677
+    description: empty types (with and without parentheses) are allowed in '#schema'
+    sdl: ' type Foo @directive { } '
+    types:
+      - 'Foo: ObjectTypeDefinition'
+    scalars:
+      - 'Int: ScalarTypeDefinition'
+      - 'Float: ScalarTypeDefinition'
+      - 'String: ScalarTypeDefinition'
+      - 'Boolean: ScalarTypeDefinition'
+      - 'ID: ScalarTypeDefinition'
+    definitions:
+      - type Foo @directive
+  - id: 3678
+    description: empty types (with and without parentheses) are allowed in '#schema'
+    sdl: ' interface Foo '
+    types:
+      - 'Foo: InterfaceTypeDefinition'
+    scalars:
+      - 'Int: ScalarTypeDefinition'
+      - 'Float: ScalarTypeDefinition'
+      - 'String: ScalarTypeDefinition'
+      - 'Boolean: ScalarTypeDefinition'
+      - 'ID: ScalarTypeDefinition'
+    definitions:
+      - interface Foo
+  - id: 3679
+    description: empty types (with and without parentheses) are allowed in '#schema'
+    sdl: ' interface Foo @directive '
+    types:
+      - 'Foo: InterfaceTypeDefinition'
+    scalars:
+      - 'Int: ScalarTypeDefinition'
+      - 'Float: ScalarTypeDefinition'
+      - 'String: ScalarTypeDefinition'
+      - 'Boolean: ScalarTypeDefinition'
+      - 'ID: ScalarTypeDefinition'
+    definitions:
+      - interface Foo @directive
+  - id: 3680
+    description: empty types (with and without parentheses) are allowed in '#schema'
+    sdl: ' interface Foo { } '
+    types:
+      - 'Foo: InterfaceTypeDefinition'
+    scalars:
+      - 'Int: ScalarTypeDefinition'
+      - 'Float: ScalarTypeDefinition'
+      - 'String: ScalarTypeDefinition'
+      - 'Boolean: ScalarTypeDefinition'
+      - 'ID: ScalarTypeDefinition'
+    definitions:
+      - interface Foo
+  - id: 3681
+    description: empty types (with and without parentheses) are allowed in '#schema'
+    sdl: ' interface Foo @directive { } '
+    types:
+      - 'Foo: InterfaceTypeDefinition'
+    scalars:
+      - 'Int: ScalarTypeDefinition'
+      - 'Float: ScalarTypeDefinition'
+      - 'String: ScalarTypeDefinition'
+      - 'Boolean: ScalarTypeDefinition'
+      - 'ID: ScalarTypeDefinition'
+    definitions:
+      - interface Foo @directive
+  - id: 3682
+    description: empty types (with and without parentheses) are allowed in '#schema'
+    sdl: ' input Foo '
+    types:
+      - 'Foo: InputObjectTypeDefinition'
+    scalars:
+      - 'Int: ScalarTypeDefinition'
+      - 'Float: ScalarTypeDefinition'
+      - 'String: ScalarTypeDefinition'
+      - 'Boolean: ScalarTypeDefinition'
+      - 'ID: ScalarTypeDefinition'
+    definitions:
+      - input Foo
+  - id: 3683
+    description: empty types (with and without parentheses) are allowed in '#schema'
+    sdl: ' input Foo @directive '
+    types:
+      - 'Foo: InputObjectTypeDefinition'
+    scalars:
+      - 'Int: ScalarTypeDefinition'
+      - 'Float: ScalarTypeDefinition'
+      - 'String: ScalarTypeDefinition'
+      - 'Boolean: ScalarTypeDefinition'
+      - 'ID: ScalarTypeDefinition'
+    definitions:
+      - input Foo @directive
+  - id: 3684
+    description: empty types (with and without parentheses) are allowed in '#schema'
+    sdl: ' input Foo { } '
+    types:
+      - 'Foo: InputObjectTypeDefinition'
+    scalars:
+      - 'Int: ScalarTypeDefinition'
+      - 'Float: ScalarTypeDefinition'
+      - 'String: ScalarTypeDefinition'
+      - 'Boolean: ScalarTypeDefinition'
+      - 'ID: ScalarTypeDefinition'
+    definitions:
+      - input Foo
+  - id: 3685
+    description: empty types (with and without parentheses) are allowed in '#schema'
+    sdl: ' input Foo @directive { } '
+    types:
+      - 'Foo: InputObjectTypeDefinition'
+    scalars:
+      - 'Int: ScalarTypeDefinition'
+      - 'Float: ScalarTypeDefinition'
+      - 'String: ScalarTypeDefinition'
+      - 'Boolean: ScalarTypeDefinition'
+      - 'ID: ScalarTypeDefinition'
+    definitions:
+      - input Foo @directive
+  - id: 3686
+    description: empty types (with and without parentheses) are allowed in '#schema'
+    sdl: ' enum Foo '
+    types:
+      - 'Foo: EnumTypeDefinition'
+    scalars:
+      - 'Int: ScalarTypeDefinition'
+      - 'Float: ScalarTypeDefinition'
+      - 'String: ScalarTypeDefinition'
+      - 'Boolean: ScalarTypeDefinition'
+      - 'ID: ScalarTypeDefinition'
+    definitions:
+      - 'enum Foo '
+  - id: 3687
+    description: empty types (with and without parentheses) are allowed in '#schema'
+    sdl: ' enum Foo @directive '
+    types:
+      - 'Foo: EnumTypeDefinition'
+    scalars:
+      - 'Int: ScalarTypeDefinition'
+      - 'Float: ScalarTypeDefinition'
+      - 'String: ScalarTypeDefinition'
+      - 'Boolean: ScalarTypeDefinition'
+      - 'ID: ScalarTypeDefinition'
+    definitions:
+      - 'enum Foo @directive '
+  - id: 3688
+    description: empty types (with and without parentheses) are allowed in '#schema'
+    sdl: ' enum Foo { } '
+    types:
+      - 'Foo: EnumTypeDefinition'
+    scalars:
+      - 'Int: ScalarTypeDefinition'
+      - 'Float: ScalarTypeDefinition'
+      - 'String: ScalarTypeDefinition'
+      - 'Boolean: ScalarTypeDefinition'
+      - 'ID: ScalarTypeDefinition'
+    definitions:
+      - 'enum Foo '
+  - id: 3689
+    description: empty types (with and without parentheses) are allowed in '#schema'
+    sdl: ' enum Foo @directive { } '
+    types:
+      - 'Foo: EnumTypeDefinition'
+    scalars:
+      - 'Int: ScalarTypeDefinition'
+      - 'Float: ScalarTypeDefinition'
+      - 'String: ScalarTypeDefinition'
+      - 'Boolean: ScalarTypeDefinition'
+      - 'ID: ScalarTypeDefinition'
+    definitions:
+      - 'enum Foo @directive '
+  - id: 3690
+    description: empty types (with and without parentheses) are allowed in '#schema'
+    sdl: ' union Foo '
+    types:
+      - 'Foo: UnionTypeDefinition'
+    scalars:
+      - 'Int: ScalarTypeDefinition'
+      - 'Float: ScalarTypeDefinition'
+      - 'String: ScalarTypeDefinition'
+      - 'Boolean: ScalarTypeDefinition'
+      - 'ID: ScalarTypeDefinition'
+    definitions:
+      - 'union Foo = '
+  - id: 3691
+    description: empty types (with and without parentheses) are allowed in '#schema'
+    sdl: ' union Foo @directive  '
+    types:
+      - 'Foo: UnionTypeDefinition'
+    scalars:
+      - 'Int: ScalarTypeDefinition'
+      - 'Float: ScalarTypeDefinition'
+      - 'String: ScalarTypeDefinition'
+      - 'Boolean: ScalarTypeDefinition'
+      - 'ID: ScalarTypeDefinition'
+    definitions:
+      - 'union Foo @directive = '
+  - id: 3692
+    description: empty types (with and without parentheses) are allowed in '#schema'
+    sdl: ' scalar Foo '
+    scalars:
+      - 'Int: ScalarTypeDefinition'
+      - 'Float: ScalarTypeDefinition'
+      - 'String: ScalarTypeDefinition'
+      - 'Boolean: ScalarTypeDefinition'
+      - 'ID: ScalarTypeDefinition'
+      - 'Foo: ScalarTypeDefinition'
+    definitions:
+      - scalar Foo
+  - id: 3693
+    description: extensions are not allowed to be empty without directives in '#schema'
+    sdl: ' extend type Foo'
+    errors:
+      - type: InvalidSyntaxError
+        message: Invalid syntax with offending token 'extend' at line 1 column 2
+  - id: 3694
+    description: extensions are not allowed to be empty without directives in '#schema'
+    sdl: ' extend type Foo {}'
+    errors:
+      - type: InvalidSyntaxError
+        message: Invalid syntax with offending token '}' at line 1 column 19
+  - id: 3695
+    description: extensions are not allowed to be empty without directives in '#schema'
+    sdl: ' extend interface Foo '
+    errors:
+      - type: InvalidSyntaxError
+        message: Invalid syntax with offending token 'extend' at line 1 column 2
+  - id: 3696
+    description: extensions are not allowed to be empty without directives in '#schema'
+    sdl: ' extend interface Foo {}'
+    errors:
+      - type: InvalidSyntaxError
+        message: Invalid syntax with offending token '}' at line 1 column 24
+  - id: 3697
+    description: extensions are not allowed to be empty without directives in '#schema'
+    sdl: ' extend input Foo '
+    errors:
+      - type: InvalidSyntaxError
+        message: Invalid syntax with offending token 'extend' at line 1 column 2
+  - id: 3698
+    description: extensions are not allowed to be empty without directives in '#schema'
+    sdl: ' extend input Foo {}'
+    errors:
+      - type: InvalidSyntaxError
+        message: Invalid syntax with offending token '}' at line 1 column 20
+  - id: 3699
+    description: extensions are not allowed to be empty without directives in '#schema'
+    sdl: ' extend enum Foo '
+    errors:
+      - type: InvalidSyntaxError
+        message: Invalid syntax with offending token 'extend' at line 1 column 2
+  - id: 3700
+    description: extensions are not allowed to be empty without directives in '#schema'
+    sdl: ' extend enum Foo {}'
+    errors:
+      - type: InvalidSyntaxError
+        message: Invalid syntax with offending token '}' at line 1 column 19
+  - id: 3701
+    description: extensions are not allowed to be empty without directives in '#schema'
+    sdl: ' extend union Foo '
+    errors:
+      - type: InvalidSyntaxError
+        message: Invalid syntax with offending token 'extend' at line 1 column 2
+  - id: 3702
+    description: extensions are not allowed to be empty without directives in '#schema'
+    sdl: ' extend scalar Foo '
+    errors:
+      - type: InvalidSyntaxError
+        message: Invalid syntax with offending token '<EOF>' at line 1 column 20
+  - id: 3703
+    description: extensions are allowed to be empty with directives in '#schema'
+    sdl: ' extend type Foo @d1 @d2 {}'
+    scalars:
+      - 'Int: ScalarTypeDefinition'
+      - 'Float: ScalarTypeDefinition'
+      - 'String: ScalarTypeDefinition'
+      - 'Boolean: ScalarTypeDefinition'
+      - 'ID: ScalarTypeDefinition'
+    definitions:
+      - extend type Foo @d1 @d2
+  - id: 3704
+    description: extensions are allowed to be empty with directives in '#schema'
+    sdl: ' extend interface Foo @d1 @d2  {}'
+    scalars:
+      - 'Int: ScalarTypeDefinition'
+      - 'Float: ScalarTypeDefinition'
+      - 'String: ScalarTypeDefinition'
+      - 'Boolean: ScalarTypeDefinition'
+      - 'ID: ScalarTypeDefinition'
+    definitions:
+      - extend interface Foo @d1 @d2
+  - id: 3705
+    description: extensions are allowed to be empty with directives in '#schema'
+    sdl: ' extend input Foo @d1 @d2 {}'
+    scalars:
+      - 'Int: ScalarTypeDefinition'
+      - 'Float: ScalarTypeDefinition'
+      - 'String: ScalarTypeDefinition'
+      - 'Boolean: ScalarTypeDefinition'
+      - 'ID: ScalarTypeDefinition'
+    definitions:
+      - extend input Foo @d1 @d2
+  - id: 3706
+    description: extensions are allowed to be empty with directives in '#schema'
+    sdl: ' extend enum Foo @d1 @d2 {}'
+    scalars:
+      - 'Int: ScalarTypeDefinition'
+      - 'Float: ScalarTypeDefinition'
+      - 'String: ScalarTypeDefinition'
+      - 'Boolean: ScalarTypeDefinition'
+      - 'ID: ScalarTypeDefinition'
+    definitions:
+      - 'extend enum Foo @d1 @d2 '
+  - id: 3707
+    description: extensions are allowed to be empty with directives in '#schema'
+    sdl: ' extend union Foo @d1 @d2 '
+    scalars:
+      - 'Int: ScalarTypeDefinition'
+      - 'Float: ScalarTypeDefinition'
+      - 'String: ScalarTypeDefinition'
+      - 'Boolean: ScalarTypeDefinition'
+      - 'ID: ScalarTypeDefinition'
+    definitions:
+      - 'extend union Foo @d1 @d2 = '
+  - id: 3708
+    description: extensions are allowed to be empty with directives in '#schema'
+    sdl: ' extend scalar Foo @d1 @d2 '
+    scalars:
+      - 'Int: ScalarTypeDefinition'
+      - 'Float: ScalarTypeDefinition'
+      - 'String: ScalarTypeDefinition'
+      - 'Boolean: ScalarTypeDefinition'
+      - 'ID: ScalarTypeDefinition'
+    definitions:
+      - extend scalar Foo @d1 @d2
+  - id: 3709
+    description: extensions must extend with fields or directives in '#schema'
+    sdl: ' extend type Foo @directive'
+    scalars:
+      - 'Int: ScalarTypeDefinition'
+      - 'Float: ScalarTypeDefinition'
+      - 'String: ScalarTypeDefinition'
+      - 'Boolean: ScalarTypeDefinition'
+      - 'ID: ScalarTypeDefinition'
+    definitions:
+      - extend type Foo @directive
+  - id: 3710
+    description: extensions must extend with fields or directives in '#schema'
+    sdl: ' extend type Foo { f : Int }'
+    scalars:
+      - 'Int: ScalarTypeDefinition'
+      - 'Float: ScalarTypeDefinition'
+      - 'String: ScalarTypeDefinition'
+      - 'Boolean: ScalarTypeDefinition'
+      - 'ID: ScalarTypeDefinition'
+    definitions:
+      - |-
+        extend type Foo {
+          f: Int
+        }
+  - id: 3711
+    description: extensions must extend with fields or directives in '#schema'
+    sdl: ' extend type Foo @directive { f : Int }'
+    scalars:
+      - 'Int: ScalarTypeDefinition'
+      - 'Float: ScalarTypeDefinition'
+      - 'String: ScalarTypeDefinition'
+      - 'Boolean: ScalarTypeDefinition'
+      - 'ID: ScalarTypeDefinition'
+    definitions:
+      - |-
+        extend type Foo @directive {
+          f: Int
+        }
+  - id: 3712
+    description: extensions must extend with fields or directives in '#schema'
+    sdl: ' extend interface Foo @directive '
+    scalars:
+      - 'Int: ScalarTypeDefinition'
+      - 'Float: ScalarTypeDefinition'
+      - 'String: ScalarTypeDefinition'
+      - 'Boolean: ScalarTypeDefinition'
+      - 'ID: ScalarTypeDefinition'
+    definitions:
+      - extend interface Foo @directive
+  - id: 3713
+    description: extensions must extend with fields or directives in '#schema'
+    sdl: ' extend interface Foo { f : Int }'
+    scalars:
+      - 'Int: ScalarTypeDefinition'
+      - 'Float: ScalarTypeDefinition'
+      - 'String: ScalarTypeDefinition'
+      - 'Boolean: ScalarTypeDefinition'
+      - 'ID: ScalarTypeDefinition'
+    definitions:
+      - |-
+        extend interface Foo {
+          f: Int
+        }
+  - id: 3714
+    description: extensions must extend with fields or directives in '#schema'
+    sdl: ' extend interface Foo { f : Int }'
+    scalars:
+      - 'Int: ScalarTypeDefinition'
+      - 'Float: ScalarTypeDefinition'
+      - 'String: ScalarTypeDefinition'
+      - 'Boolean: ScalarTypeDefinition'
+      - 'ID: ScalarTypeDefinition'
+    definitions:
+      - |-
+        extend interface Foo {
+          f: Int
+        }
+  - id: 3715
+    description: extensions must extend with fields or directives in '#schema'
+    sdl: ' extend input Foo @directive '
+    scalars:
+      - 'Int: ScalarTypeDefinition'
+      - 'Float: ScalarTypeDefinition'
+      - 'String: ScalarTypeDefinition'
+      - 'Boolean: ScalarTypeDefinition'
+      - 'ID: ScalarTypeDefinition'
+    definitions:
+      - extend input Foo @directive
+  - id: 3716
+    description: extensions must extend with fields or directives in '#schema'
+    sdl: ' extend input Foo { f : Int }'
+    scalars:
+      - 'Int: ScalarTypeDefinition'
+      - 'Float: ScalarTypeDefinition'
+      - 'String: ScalarTypeDefinition'
+      - 'Boolean: ScalarTypeDefinition'
+      - 'ID: ScalarTypeDefinition'
+    definitions:
+      - |-
+        extend input Foo {
+          f: Int
+        }
+  - id: 3717
+    description: extensions must extend with fields or directives in '#schema'
+    sdl: ' extend input Foo { f : Int }'
+    scalars:
+      - 'Int: ScalarTypeDefinition'
+      - 'Float: ScalarTypeDefinition'
+      - 'String: ScalarTypeDefinition'
+      - 'Boolean: ScalarTypeDefinition'
+      - 'ID: ScalarTypeDefinition'
+    definitions:
+      - |-
+        extend input Foo {
+          f: Int
+        }
+  - id: 3718
+    description: extensions must extend with fields or directives in '#schema'
+    sdl: ' extend enum Foo @directive '
+    scalars:
+      - 'Int: ScalarTypeDefinition'
+      - 'Float: ScalarTypeDefinition'
+      - 'String: ScalarTypeDefinition'
+      - 'Boolean: ScalarTypeDefinition'
+      - 'ID: ScalarTypeDefinition'
+    definitions:
+      - 'extend enum Foo @directive '
+  - id: 3719
+    description: extensions must extend with fields or directives in '#schema'
+    sdl: ' extend enum Foo { a,b,c }'
+    scalars:
+      - 'Int: ScalarTypeDefinition'
+      - 'Float: ScalarTypeDefinition'
+      - 'String: ScalarTypeDefinition'
+      - 'Boolean: ScalarTypeDefinition'
+      - 'ID: ScalarTypeDefinition'
+    definitions:
+      - |-
+        extend enum Foo {
+          a
+          b
+          c
+        }
+  - id: 3720
+    description: extensions must extend with fields or directives in '#schema'
+    sdl: ' extend enum Foo @directive { a,b,c }'
+    scalars:
+      - 'Int: ScalarTypeDefinition'
+      - 'Float: ScalarTypeDefinition'
+      - 'String: ScalarTypeDefinition'
+      - 'Boolean: ScalarTypeDefinition'
+      - 'ID: ScalarTypeDefinition'
+    definitions:
+      - |-
+        extend enum Foo @directive {
+          a
+          b
+          c
+        }
+  - id: 3721
+    description: extensions must extend with fields or directives in '#schema'
+    sdl: ' extend union Foo @directive '
+    scalars:
+      - 'Int: ScalarTypeDefinition'
+      - 'Float: ScalarTypeDefinition'
+      - 'String: ScalarTypeDefinition'
+      - 'Boolean: ScalarTypeDefinition'
+      - 'ID: ScalarTypeDefinition'
+    definitions:
+      - 'extend union Foo @directive = '
+  - id: 3722
+    description: extensions must extend with fields or directives in '#schema'
+    sdl: ' extend union Foo = | a | b | c'
+    scalars:
+      - 'Int: ScalarTypeDefinition'
+      - 'Float: ScalarTypeDefinition'
+      - 'String: ScalarTypeDefinition'
+      - 'Boolean: ScalarTypeDefinition'
+      - 'ID: ScalarTypeDefinition'
+    definitions:
+      - extend union Foo = a | b | c
+  - id: 3723
+    description: extensions must extend with fields or directives in '#schema'
+    sdl: ' extend union Foo = a | b | c'
+    scalars:
+      - 'Int: ScalarTypeDefinition'
+      - 'Float: ScalarTypeDefinition'
+      - 'String: ScalarTypeDefinition'
+      - 'Boolean: ScalarTypeDefinition'
+      - 'ID: ScalarTypeDefinition'
+    definitions:
+      - extend union Foo = a | b | c
+  - id: 3724
+    description: extensions must extend with fields or directives in '#schema'
+    sdl: ' extend union Foo @directive = | a | b | c'
+    scalars:
+      - 'Int: ScalarTypeDefinition'
+      - 'Float: ScalarTypeDefinition'
+      - 'String: ScalarTypeDefinition'
+      - 'Boolean: ScalarTypeDefinition'
+      - 'ID: ScalarTypeDefinition'
+    definitions:
+      - extend union Foo @directive = a | b | c
+  - id: 3725
+    description: extensions must extend with fields or directives in '#schema'
+    sdl: ' extend union Foo @directive = a | b | c'
+    scalars:
+      - 'Int: ScalarTypeDefinition'
+      - 'Float: ScalarTypeDefinition'
+      - 'String: ScalarTypeDefinition'
+      - 'Boolean: ScalarTypeDefinition'
+      - 'ID: ScalarTypeDefinition'
+    definitions:
+      - extend union Foo @directive = a | b | c
+  - id: 3726
+    description: extensions must extend with fields or directives in '#schema'
+    sdl: ' extend scalar Foo @directive'
+    scalars:
+      - 'Int: ScalarTypeDefinition'
+      - 'Float: ScalarTypeDefinition'
+      - 'String: ScalarTypeDefinition'
+      - 'Boolean: ScalarTypeDefinition'
+      - 'ID: ScalarTypeDefinition'
+    definitions:
+      - extend scalar Foo @directive
+  - id: 3727
+    description: 1447 - non schema elements are detected
+    sdl: |2-
+           
+
+              type Query {
+                  allUsers: [User!]!
+              }
+
+              type User {
+                  name: String!
+                  age: Int!
+              }
+
+              {
+                  allUsers {
+                      ... addressDetails
+                  }
+              }
+
+              fragment addressDetails on User {
+                  name
+                  age
+              }
+
+              mutation CreateReviewForEpisode($ep: Episode!, $review: ReviewInput!) {
+                  createReview(episode: $ep, review: $review) {
+                      stars
+                      commentary
+                  }
+              }
+
+              
+    errors:
+      - type: NonSDLDefinitionError
+        message: '[@12:9] The schema definition text contains a non schema definition language (SDL) element ''OperationDefinition'''
+      - type: NonSDLDefinitionError
+        message: '[@18:9] The schema definition text contains a non schema definition language (SDL) element ''FragmentDefinition'''
+      - type: NonSDLDefinitionError
+        message: '[@23:9] The schema definition text contains a non schema definition language (SDL) element ''OperationDefinition'''
+  - id: 3732
+    description: testNumberFormatException
+    sdl: |-
+      {B(t:66E3333333320,t:#
+      66666666660)},622»» »»»6666662}}6666660t:z6666
+    errors:
+      - type: InvalidSyntaxError
+        message: Invalid floating point value

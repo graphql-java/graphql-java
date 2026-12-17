@@ -1,0 +1,68 @@
+bean-property-schema-template: 'type Query { %s: %s }'
+bean-property-query-template: '{ %s }'
+data-fetcher-results-pass-local-context-along-the-path-schema: |
+  type Query { first: Level1 }
+  type Level1 { second: Level2 }
+  type Level2 { third: Level3 }
+  type Level3 { skip: Level4 }
+  type Level4 { fourth: String }
+data-fetcher-results-pass-local-context-along-the-path-query: '{ first { second { third { skip { fourth } } } } }'
+request-metadata-is-visible-to-the-fetcher-schema: 'type Query { fetch: String }'
+request-metadata-is-visible-to-the-fetcher-query: '{ fetch }'
+request-context-can-be-updated-after-building-the-input-schema: 'type Query { field: String }'
+request-context-can-be-updated-after-building-the-input-query: '{ field }'
+input-local-context-is-inherited-across-fields-schema: |
+  type Query { context: String nested: Nested }
+  type Nested { context: String }
+local-context-reaches-grandchildren-after-passing-through-a-list-schema: |
+  type Query { blog: Blog! }
+  type Blog { comments: [Comment!]! name: String! }
+  type Comment { title: String! body: String! author: User! }
+  type User { username: String! }
+local-context-reaches-grandchildren-after-passing-through-a-list-query: '{ blog { name comments { title body author { username } } } }'
+list-elements-can-carry-independent-local-contexts-query: '{ items { name context } }'
+executes-a-simple-query-passed-as-text-schema: 'type Query { hello: String }'
+executes-a-simple-query-passed-as-text-query: '{ hello }'
+completes-a-selection-of-object-fields-schema: 'type Query { simpson: Hero } type Hero { id: String name: String }'
+completes-a-selection-of-object-fields-query: '{ simpson { id name } }'
+completes-a-linked-set-as-an-ordered-list-schema: 'type Query { set: [String] }'
+completes-a-linked-set-as-an-ordered-list-query: '{ set }'
+serializes-java-enums-using-the-schema-names-schema: |
+  enum State { NEW RUNNABLE }
+  type Query { state: State states: [State] }
+serializes-java-enums-using-the-schema-names-query: '{ state states }'
+skip-and-include-determine-whether-a-field-is-fetched-schema: 'type Query { field: Int }'
+directive-wiring-can-transform-coerced-arguments-before-fetching-schema: |
+  directive @stripHtml on ARGUMENT_DEFINITION | INPUT_FIELD_DEFINITION
+  type Query { searchProfile(contains: String! @stripHtml, limit: Int): Profile! }
+  type Mutation { signUp(input: SignUpInput!): Profile! }
+  input SignUpInput {
+      username: String! @stripHtml
+      password: String!
+      firstName: String!
+      lastName: String!
+  }
+  type Profile { username: String! }
+directive-wiring-can-transform-coerced-arguments-before-fetching-query: |
+  query Search { searchProfile(contains: "<b>someHtml</b>") { username } }
+  mutation SignUp {
+      signUp(input: {username: "<b>bbakerman</b>", password: "fixture", firstName: "Brad", lastName: "Baker"}) {
+          username
+      }
+  }
+a-list-completion-exception-settles-the-request-with-data-loaders-present-schema: |
+  type Query { pets: Pets }
+  type Pets { cats: [Cat] dogs: [Dog] }
+  type Cat { toys: [Toy] }
+  type Toy { name: String }
+  type Dog { owner: Owner }
+  type Owner { nation: Nation }
+  type Nation { name: String }
+a-list-completion-exception-settles-the-request-with-data-loaders-present-query: |
+  { pets { cats { toys { name } } dogs { owner { nation { name } } } } }
+root-local-context-cases-query: '{ context }'
+root-local-context-cases-query-2: '{ nested { context } }'
+conditional-directive-cases-query: 'query($skip: Boolean!, $include: Boolean!) { field @skip(if: $skip) @include(if: $include) }'
+conditional-directive-cases-query-2: 'query($skip: Boolean!) { field @skip(if: $skip) }'
+conditional-directive-cases-query-3: 'query($include: Boolean!) { field @include(if: $include) }'
+list-with-contexts-schema: 'type Query { items: [Item!]! } type Item { name: String context: String }'

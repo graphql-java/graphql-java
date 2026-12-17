@@ -1,0 +1,228 @@
+cases:
+  - id: 3387
+    shape: scalar
+    expectations:
+      - kind: scalar
+        output: |
+          "TestScalar"
+          scalar TestScalar @a(a : 0, bb : 0) @bb(a : 0, bb : 0)
+  - id: 3388
+    shape: enum
+    expectations:
+      - kind: enum
+        output: |
+          enum TestEnum @a(a : 0, bb : 0) @bb(a : 0, bb : 0) {
+            a @a(a : 0, bb : 0) @bb(a : 0, bb : 0)
+            bb @a(a : 0, bb : 0) @bb(a : 0, bb : 0)
+          }
+  - id: 3389
+    shape: union
+    expectations:
+      - kind: union
+        output: |
+          union TestUnion @a(a : 0, bb : 0) @bb(a : 0, bb : 0) = a | bb
+  - id: 3390
+    shape: interface
+    expectations:
+      - kind: interface
+        output: |
+          interface TypeA @a(a : 0, bb : 0) @bb(a : 0, bb : 0) {
+            a(a: Int, bb: Int): String @a(a : 0, bb : 0) @bb(a : 0, bb : 0)
+            bb(a: Int, bb: Int): String @a(a : 0, bb : 0) @bb(a : 0, bb : 0)
+          }
+  - id: 3391
+    shape: object
+    expectations:
+      - kind: object
+        output: |
+          type TypeA implements a & bb @a(a : 0, bb : 0) @bb(a : 0, bb : 0) {
+            a(a: Int, bb: Int): String @a(a : 0, bb : 0) @bb(a : 0, bb : 0)
+            bb(a: Int, bb: Int): String @a(a : 0, bb : 0) @bb(a : 0, bb : 0)
+          }
+  - id: 3392
+    shape: inputObject
+    expectations:
+      - kind: inputObject
+        output: |
+          input TypeA @a(a : 0, bb : 0) @bb(a : 0, bb : 0) {
+            a: String @a(a : 0, bb : 0) @bb(a : 0, bb : 0)
+            bb: String @a(a : 0, bb : 0) @bb(a : 0, bb : 0)
+          }
+  - id: 3393
+    shape: argsString
+    expectations:
+      - kind: argsString
+        output: |
+          type Fixture {
+            field(a: Int, bb: Int): Int
+          }
+  - id: 3394
+    shape: directivesString
+    expectations:
+      - kind: directivesString
+        output: ' @a(a : 0, bb : 0) @bb(a : 0, bb : 0)'
+  - id: 3395
+    shape: scalar
+    expectations:
+      - kind: scalar
+        output: |
+          "TestScalar"
+          scalar TestScalar @bb(bb : 0, a : 0) @a(bb : 0, a : 0)
+  - id: 3396
+    shape: scalar
+    expectations:
+      - kind: scalar
+        output: |
+          "TestScalar"
+          scalar TestScalar @bb(bb : 0, a : 0) @a(bb : 0, a : 0)
+  - id: 3397
+    shape: enum
+    expectations:
+      - kind: enum
+        output: |
+          enum TestEnum @bb(bb : 0, a : 0) @a(bb : 0, a : 0) {
+            bb @bb(bb : 0, a : 0) @a(bb : 0, a : 0)
+            a @bb(bb : 0, a : 0) @a(bb : 0, a : 0)
+          }
+  - id: 3398
+    shape: enum
+    expectations:
+      - kind: enum
+        output: |
+          enum TestEnum @bb(bb : 0, a : 0) @a(bb : 0, a : 0) {
+            bb @bb(bb : 0, a : 0) @a(bb : 0, a : 0)
+            a @bb(bb : 0, a : 0) @a(bb : 0, a : 0)
+          }
+  - id: 3399
+    shape: union
+    expectations:
+      - kind: union
+        output: |
+          union TestUnion @bb(bb : 0, a : 0) @a(bb : 0, a : 0) = bb | a
+  - id: 3400
+    shape: union
+    expectations:
+      - kind: union
+        output: |
+          union TestUnion @bb(bb : 0, a : 0) @a(bb : 0, a : 0) = bb | a
+  - id: 3401
+    shape: interface
+    expectations:
+      - kind: interface
+        output: |
+          interface TypeA @bb(bb : 0, a : 0) @a(bb : 0, a : 0) {
+            bb(bb: Int, a: Int): String @bb(bb : 0, a : 0) @a(bb : 0, a : 0)
+            a(bb: Int, a: Int): String @bb(bb : 0, a : 0) @a(bb : 0, a : 0)
+          }
+  - id: 3402
+    shape: interface
+    expectations:
+      - kind: interface
+        output: |
+          interface TypeA @bb(bb : 0, a : 0) @a(bb : 0, a : 0) {
+            bb(bb: Int, a: Int): String @bb(bb : 0, a : 0) @a(bb : 0, a : 0)
+            a(bb: Int, a: Int): String @bb(bb : 0, a : 0) @a(bb : 0, a : 0)
+          }
+  - id: 3403
+    shape: object
+    expectations:
+      - kind: object
+        output: |
+          type TypeA implements bb & a @bb(bb : 0, a : 0) @a(bb : 0, a : 0) {
+            bb(bb: Int, a: Int): String @bb(bb : 0, a : 0) @a(bb : 0, a : 0)
+            a(bb: Int, a: Int): String @bb(bb : 0, a : 0) @a(bb : 0, a : 0)
+          }
+  - id: 3404
+    shape: object
+    expectations:
+      - kind: object
+        output: |
+          type TypeA implements bb & a @bb(bb : 0, a : 0) @a(bb : 0, a : 0) {
+            bb(bb: Int, a: Int): String @bb(bb : 0, a : 0) @a(bb : 0, a : 0)
+            a(bb: Int, a: Int): String @bb(bb : 0, a : 0) @a(bb : 0, a : 0)
+          }
+  - id: 3405
+    shape: inputObject
+    expectations:
+      - kind: inputObject
+        output: |
+          input TypeA @bb(bb : 0, a : 0) @a(bb : 0, a : 0) {
+            bb: String @bb(bb : 0, a : 0) @a(bb : 0, a : 0)
+            a: String @bb(bb : 0, a : 0) @a(bb : 0, a : 0)
+          }
+  - id: 3406
+    shape: inputObject
+    expectations:
+      - kind: inputObject
+        output: |
+          input TypeA @bb(bb : 0, a : 0) @a(bb : 0, a : 0) {
+            bb: String @bb(bb : 0, a : 0) @a(bb : 0, a : 0)
+            a: String @bb(bb : 0, a : 0) @a(bb : 0, a : 0)
+          }
+  - id: 3407
+    shape: argsString
+    expectations:
+      - kind: argsString
+        output: |
+          type Fixture {
+            field(bb: Int, a: Int): Int
+          }
+  - id: 3408
+    shape: argsString
+    expectations:
+      - kind: argsString
+        output: |
+          type Fixture {
+            field(bb: Int, a: Int): Int
+          }
+  - id: 3409
+    shape: directivesString
+    expectations:
+      - kind: directivesString
+        output: ' @bb(bb : 0, a : 0) @a(bb : 0, a : 0)'
+  - id: 3410
+    shape: directivesString
+    expectations:
+      - kind: directivesString
+        output: ' @bb(bb : 0, a : 0) @a(bb : 0, a : 0)'
+  - id: 3411
+    shape: all
+    expectations:
+      - kind: scalar
+        output: |
+          "TestScalar"
+          scalar TestScalar @bb(bb : 0, a : 0) @a(bb : 0, a : 0)
+      - kind: enum
+        output: |
+          enum TestEnum @bb(bb : 0, a : 0) @a(bb : 0, a : 0) {
+            bb @bb(bb : 0, a : 0) @a(bb : 0, a : 0)
+            a @bb(bb : 0, a : 0) @a(bb : 0, a : 0)
+          }
+      - kind: union
+        output: |
+          union TestUnion @bb(bb : 0, a : 0) @a(bb : 0, a : 0) = bb | a
+      - kind: interfaceType
+        output: |
+          interface TestInterfaceType @bb(bb : 0, a : 0) @a(bb : 0, a : 0) {
+            bb(bb: Int, a: Int): String @bb(bb : 0, a : 0) @a(bb : 0, a : 0)
+            a(bb: Int, a: Int): String @bb(bb : 0, a : 0) @a(bb : 0, a : 0)
+          }
+      - kind: objectType
+        output: |
+          type TestObjectType implements bb & a @bb(bb : 0, a : 0) @a(bb : 0, a : 0) {
+            bb(bb: Int, a: Int): String @bb(bb : 0, a : 0) @a(bb : 0, a : 0)
+            a(bb: Int, a: Int): String @bb(bb : 0, a : 0) @a(bb : 0, a : 0)
+          }
+      - kind: inputObjectType
+        output: |
+          input TestInputObjectType @bb(bb : 0, a : 0) @a(bb : 0, a : 0) {
+            bb: String @bb(bb : 0, a : 0) @a(bb : 0, a : 0)
+            a: String @bb(bb : 0, a : 0) @a(bb : 0, a : 0)
+          }
+  - id: 3414
+    shape: noValue
+    expectations:
+      - kind: noValue
+        output: |
+          "TestScalar"
+          scalar TestScalar @a @bb

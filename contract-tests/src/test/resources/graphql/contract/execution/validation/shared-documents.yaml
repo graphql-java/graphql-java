@@ -1,0 +1,1257 @@
+complexity-limits-fieldoccurrencestest-default-occurrence-limit-accept-31-query: '{ n0: node { ...F } n1: node { ...F } n2: node { ...F } n3: node { ...F
+  } n4: node { ...F } n5: node { ...F } n6: node { ...F } n7: node { ...F } n8: node { ...F } n9: node { ...F } n10: node { ...F } n11: node { ...F } n12:
+  node { ...F } n13: node { ...F } n14: node { ...F } n15: node { ...F } n16: node { ...F } n17: node { ...F } n18: node { ...F } n19: node { ...F } n20:
+  node { ...F } n21: node { ...F } n22: node { ...F } n23: node { ...F } n24: node { ...F } n25: node { ...F } n26: node { ...F } n27: node { ...F } n28:
+  node { ...F } n29: node { ...F } n30: node { ...F } n31: node { ...F } n32: node { ...F } n33: node { ...F } n34: node { ...F } n35: node { ...F } n36:
+  node { ...F } n37: node { ...F } n38: node { ...F } n39: node { ...F } n40: node { ...F } n41: node { ...F } n42: node { ...F } n43: node { ...F } n44:
+  node { ...F } n45: node { ...F } n46: node { ...F } n47: node { ...F } n48: node { ...F } n49: node { ...F } n50: node { ...F } n51: node { ...F } n52:
+  node { ...F } n53: node { ...F } n54: node { ...F } n55: node { ...F } n56: node { ...F } n57: node { ...F } n58: node { ...F } n59: node { ...F } n60:
+  node { ...F } n61: node { ...F } n62: node { ...F } n63: node { ...F } n64: node { ...F } n65: node { ...F } n66: node { ...F } n67: node { ...F } n68:
+  node { ...F } n69: node { ...F } n70: node { ...F } n71: node { ...F } n72: node { ...F } n73: node { ...F } n74: node { ...F } n75: node { ...F } n76:
+  node { ...F } n77: node { ...F } n78: node { ...F } n79: node { ...F } n80: node { ...F } n81: node { ...F } n82: node { ...F } n83: node { ...F } n84:
+  node { ...F } n85: node { ...F } n86: node { ...F } n87: node { ...F } n88: node { ...F } n89: node { ...F } n90: node { ...F } n91: node { ...F } n92:
+  node { ...F } n93: node { ...F } n94: node { ...F } n95: node { ...F } n96: node { ...F } n97: node { ...F } n98: node { ...F } n99: node { ...F } } fragment
+  F on Node { name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name }'
+complexity-limits-fieldoccurrencestest-default-occurrence-limit-accept-33-query: '{ n0: node { ...F } n1: node { ...F } n2: node { ...F } n3: node { ...F
+  } n4: node { ...F } n5: node { ...F } n6: node { ...F } n7: node { ...F } n8: node { ...F } n9: node { ...F } n10: node { ...F } n11: node { ...F } n12:
+  node { ...F } n13: node { ...F } n14: node { ...F } n15: node { ...F } n16: node { ...F } n17: node { ...F } n18: node { ...F } n19: node { ...F } n20:
+  node { ...F } n21: node { ...F } n22: node { ...F } n23: node { ...F } n24: node { ...F } n25: node { ...F } n26: node { ...F } n27: node { ...F } n28:
+  node { ...F } n29: node { ...F } n30: node { ...F } n31: node { ...F } n32: node { ...F } n33: node { ...F } n34: node { ...F } n35: node { ...F } n36:
+  node { ...F } n37: node { ...F } n38: node { ...F } n39: node { ...F } n40: node { ...F } n41: node { ...F } n42: node { ...F } n43: node { ...F } n44:
+  node { ...F } n45: node { ...F } n46: node { ...F } n47: node { ...F } n48: node { ...F } n49: node { ...F } n50: node { ...F } n51: node { ...F } n52:
+  node { ...F } n53: node { ...F } n54: node { ...F } n55: node { ...F } n56: node { ...F } n57: node { ...F } n58: node { ...F } n59: node { ...F } n60:
+  node { ...F } n61: node { ...F } n62: node { ...F } n63: node { ...F } n64: node { ...F } n65: node { ...F } n66: node { ...F } n67: node { ...F } n68:
+  node { ...F } n69: node { ...F } n70: node { ...F } n71: node { ...F } n72: node { ...F } n73: node { ...F } n74: node { ...F } n75: node { ...F } n76:
+  node { ...F } n77: node { ...F } n78: node { ...F } n79: node { ...F } n80: node { ...F } n81: node { ...F } n82: node { ...F } n83: node { ...F } n84:
+  node { ...F } n85: node { ...F } n86: node { ...F } n87: node { ...F } n88: node { ...F } n89: node { ...F } n90: node { ...F } n91: node { ...F } n92:
+  node { ...F } n93: node { ...F } n94: node { ...F } n95: node { ...F } n96: node { ...F } n97: node { ...F } n98: node { ...F } n99: node { ...F } name
+  } fragment F on Node { name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name }'
+complexity-limits-fieldoccurrencestest-default-merged-limit-accepts-10-35-query: '{ n0: node { ...F } n1: node { ...F } n2: node { ...F } n3: node { ...F
+  } n4: node { ...F } n5: node { ...F } n6: node { ...F } n7: node { ...F } n8: node { ...F } n9: node { ...F } n10: node { ...F } n11: node { ...F } n12:
+  node { ...F } n13: node { ...F } n14: node { ...F } n15: node { ...F } n16: node { ...F } n17: node { ...F } n18: node { ...F } n19: node { ...F } n20:
+  node { ...F } n21: node { ...F } n22: node { ...F } n23: node { ...F } n24: node { ...F } n25: node { ...F } n26: node { ...F } n27: node { ...F } n28:
+  node { ...F } n29: node { ...F } n30: node { ...F } n31: node { ...F } n32: node { ...F } n33: node { ...F } n34: node { ...F } n35: node { ...F } n36:
+  node { ...F } n37: node { ...F } n38: node { ...F } n39: node { ...F } n40: node { ...F } n41: node { ...F } n42: node { ...F } n43: node { ...F } n44:
+  node { ...F } n45: node { ...F } n46: node { ...F } n47: node { ...F } n48: node { ...F } n49: node { ...F } n50: node { ...F } n51: node { ...F } n52:
+  node { ...F } n53: node { ...F } n54: node { ...F } n55: node { ...F } n56: node { ...F } n57: node { ...F } n58: node { ...F } n59: node { ...F } n60:
+  node { ...F } n61: node { ...F } n62: node { ...F } n63: node { ...F } n64: node { ...F } n65: node { ...F } n66: node { ...F } n67: node { ...F } n68:
+  node { ...F } n69: node { ...F } n70: node { ...F } n71: node { ...F } n72: node { ...F } n73: node { ...F } n74: node { ...F } n75: node { ...F } n76:
+  node { ...F } n77: node { ...F } n78: node { ...F } n79: node { ...F } n80: node { ...F } n81: node { ...F } n82: node { ...F } n83: node { ...F } n84:
+  node { ...F } n85: node { ...F } n86: node { ...F } n87: node { ...F } n88: node { ...F } n89: node { ...F } n90: node { ...F } n91: node { ...F } n92:
+  node { ...F } n93: node { ...F } n94: node { ...F } n95: node { ...F } n96: node { ...F } n97: node { ...F } n98: node { ...F } n99: node { ...F } } fragment
+  F on Node { v0: name v1: name v2: name v3: name v4: name v5: name v6: name v7: name v8: name v9: name v10: name v11: name v12: name v13: name v14: name
+  v15: name v16: name v17: name v18: name v19: name v20: name v21: name v22: name v23: name v24: name v25: name v26: name v27: name v28: name v29: name
+  v30: name v31: name v32: name v33: name v34: name v35: name v36: name v37: name v38: name v39: name v40: name v41: name v42: name v43: name v44: name
+  v45: name v46: name v47: name v48: name v49: name v50: name v51: name v52: name v53: name v54: name v55: name v56: name v57: name v58: name v59: name
+  v60: name v61: name v62: name v63: name v64: name v65: name v66: name v67: name v68: name v69: name v70: name v71: name v72: name v73: name v74: name
+  v75: name v76: name v77: name v78: name v79: name v80: name v81: name v82: name v83: name v84: name v85: name v86: name v87: name v88: name v89: name
+  v90: name v91: name v92: name v93: name v94: name v95: name v96: name v97: name v98: name }'
+complexity-limits-fieldoccurrencestest-default-merged-limit-accepts-10-37-query: '{ n0: node { ...F } n1: node { ...F } n2: node { ...F } n3: node { ...F
+  } n4: node { ...F } n5: node { ...F } n6: node { ...F } n7: node { ...F } n8: node { ...F } n9: node { ...F } n10: node { ...F } n11: node { ...F } n12:
+  node { ...F } n13: node { ...F } n14: node { ...F } n15: node { ...F } n16: node { ...F } n17: node { ...F } n18: node { ...F } n19: node { ...F } n20:
+  node { ...F } n21: node { ...F } n22: node { ...F } n23: node { ...F } n24: node { ...F } n25: node { ...F } n26: node { ...F } n27: node { ...F } n28:
+  node { ...F } n29: node { ...F } n30: node { ...F } n31: node { ...F } n32: node { ...F } n33: node { ...F } n34: node { ...F } n35: node { ...F } n36:
+  node { ...F } n37: node { ...F } n38: node { ...F } n39: node { ...F } n40: node { ...F } n41: node { ...F } n42: node { ...F } n43: node { ...F } n44:
+  node { ...F } n45: node { ...F } n46: node { ...F } n47: node { ...F } n48: node { ...F } n49: node { ...F } n50: node { ...F } n51: node { ...F } n52:
+  node { ...F } n53: node { ...F } n54: node { ...F } n55: node { ...F } n56: node { ...F } n57: node { ...F } n58: node { ...F } n59: node { ...F } n60:
+  node { ...F } n61: node { ...F } n62: node { ...F } n63: node { ...F } n64: node { ...F } n65: node { ...F } n66: node { ...F } n67: node { ...F } n68:
+  node { ...F } n69: node { ...F } n70: node { ...F } n71: node { ...F } n72: node { ...F } n73: node { ...F } n74: node { ...F } n75: node { ...F } n76:
+  node { ...F } n77: node { ...F } n78: node { ...F } n79: node { ...F } n80: node { ...F } n81: node { ...F } n82: node { ...F } n83: node { ...F } n84:
+  node { ...F } n85: node { ...F } n86: node { ...F } n87: node { ...F } n88: node { ...F } n89: node { ...F } n90: node { ...F } n91: node { ...F } n92:
+  node { ...F } n93: node { ...F } n94: node { ...F } n95: node { ...F } n96: node { ...F } n97: node { ...F } n98: node { ...F } n99: node { ...F } name
+  } fragment F on Node { v0: name v1: name v2: name v3: name v4: name v5: name v6: name v7: name v8: name v9: name v10: name v11: name v12: name v13: name
+  v14: name v15: name v16: name v17: name v18: name v19: name v20: name v21: name v22: name v23: name v24: name v25: name v26: name v27: name v28: name
+  v29: name v30: name v31: name v32: name v33: name v34: name v35: name v36: name v37: name v38: name v39: name v40: name v41: name v42: name v43: name
+  v44: name v45: name v46: name v47: name v48: name v49: name v50: name v51: name v52: name v53: name v54: name v55: name v56: name v57: name v58: name
+  v59: name v60: name v61: name v62: name v63: name v64: name v65: name v66: name v67: name v68: name v69: name v70: name v71: name v72: name v73: name
+  v74: name v75: name v76: name v77: name v78: name v79: name v80: name v81: name v82: name v83: name v84: name v85: name v86: name v87: name v88: name
+  v89: name v90: name v91: name v92: name v93: name v94: name v95: name v96: name v97: name v98: name }'
+complexity-limits-fieldoccurrencestest-default-depth-limit-remains-ena-39-query: '{ node { child { child { child { child { child { child { child { child
+  { child { child { child { child { child { child { child { child { child { child { child { child { child { child { child { child { child { child { child
+  { child { child { child { child { child { child { child { child { child { child { child { child { child { child { child { child { child { child { child
+  { child { child { child { child { child { child { child { child { child { child { child { child { child { child { child { child { child { child { child
+  { child { child { child { child { child { child { child { child { child { child { child { child { child { child { child { child { child { child { child
+  { child { child { child { child { child { child { child { child { child { child { child { child { child { child { name } } } } } } } } } } } } } } } }
+  } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } }
+  } } } } } } } } }'
+complexity-limits-fieldoccurrencestest-default-depth-limit-remains-ena-42-query: '{ node { child { child { child { child { child { child { child { child
+  { child { child { child { child { child { child { child { child { child { child { child { child { child { child { child { child { child { child { child
+  { child { child { child { child { child { child { child { child { child { child { child { child { child { child { child { child { child { child { child
+  { child { child { child { child { child { child { child { child { child { child { child { child { child { child { child { child { child { child { child
+  { child { child { child { child { child { child { child { child { child { child { child { child { child { child { child { child { child { child { child
+  { child { child { child { child { child { child { child { child { child { child { child { child { child { child { child { name } } } } } } } } } } } }
+  } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } }
+  } } } } } } } } } } } } } }'
+complexity-limits-fieldoccurrencestest-fragment-expansion-is-bounded-w-55-query: '{node{...F0}}fragment F0 on Node{...F1 ...F1}fragment F1 on Node{...F2
+  ...F2}fragment F2 on Node{...F3 ...F3}fragment F3 on Node{...F4 ...F4}fragment F4 on Node{...F5 ...F5}fragment F5 on Node{...F6 ...F6}fragment F6 on Node{...F7
+  ...F7}fragment F7 on Node{...F8 ...F8}fragment F8 on Node{...F9 ...F9}fragment F9 on Node{...F10 ...F10}fragment F10 on Node{...F11 ...F11}fragment F11
+  on Node{...F12 ...F12}fragment F12 on Node{...F13 ...F13}fragment F13 on Node{...F14 ...F14}fragment F14 on Node{...F15 ...F15}fragment F15 on Node{...F16
+  ...F16}fragment F16 on Node{...F17 ...F17}fragment F17 on Node{...F18 ...F18}fragment F18 on Node{...F19 ...F19}fragment F19 on Node{...F20 ...F20}fragment
+  F20 on Node{...F21 ...F21}fragment F21 on Node{...F22 ...F22}fragment F22 on Node{...F23 ...F23}fragment F23 on Node{...F24 ...F24}fragment F24 on Node{...F25
+  ...F25}fragment F25 on Node{...F26 ...F26}fragment F26 on Node{...F27 ...F27}fragment F27 on Node{...F28 ...F28}fragment F28 on Node{...F29 ...F29}fragment
+  F29 on Node{...F30 ...F30}fragment F30 on Node{...F31 ...F31}fragment F31 on Node{...F32 ...F32}fragment F32 on Node{...F33 ...F33}fragment F33 on Node{...F34
+  ...F34}fragment F34 on Node{...F35 ...F35}fragment F35 on Node{...F36 ...F36}fragment F36 on Node{...F37 ...F37}fragment F37 on Node{...F38 ...F38}fragment
+  F38 on Node{...F39 ...F39}fragment F39 on Node{...F40 ...F40}fragment F40 on Node{...F41 ...F41}fragment F41 on Node{...F42 ...F42}fragment F42 on Node{...F43
+  ...F43}fragment F43 on Node{...F44 ...F44}fragment F44 on Node{...F45 ...F45}fragment F45 on Node{...F46 ...F46}fragment F46 on Node{...F47 ...F47}fragment
+  F47 on Node{...F48 ...F48}fragment F48 on Node{...F49 ...F49}fragment F49 on Node{...F50 ...F50}fragment F50 on Node{...F51 ...F51}fragment F51 on Node{...F52
+  ...F52}fragment F52 on Node{...F53 ...F53}fragment F53 on Node{...F54 ...F54}fragment F54 on Node{...F55 ...F55}fragment F55 on Node{...F56 ...F56}fragment
+  F56 on Node{...F57 ...F57}fragment F57 on Node{...F58 ...F58}fragment F58 on Node{...F59 ...F59}fragment F59 on Node{...F60 ...F60}fragment F60 on Node{...F61
+  ...F61}fragment F61 on Node{...F62 ...F62}fragment F62 on Node{...F63 ...F63}fragment F63 on Node{...F64 ...F64}fragment F64 on Node{...F65 ...F65}fragment
+  F65 on Node{...F66 ...F66}fragment F66 on Node{...F67 ...F67}fragment F67 on Node{...F68 ...F68}fragment F68 on Node{...F69 ...F69}fragment F69 on Node{...F70
+  ...F70}fragment F70 on Node{name}'
+complexity-limits-fieldoccurrencestest-the-exact-benchmark-document-is-57-query: '{node{...F0}}fragment F0 on Node{...F1 ...F1}fragment F1 on Node{...F2
+  ...F2}fragment F2 on Node{...F3 ...F3}fragment F3 on Node{...F4 ...F4}fragment F4 on Node{...F5 ...F5}fragment F5 on Node{...F6 ...F6}fragment F6 on Node{...F7
+  ...F7}fragment F7 on Node{...F8 ...F8}fragment F8 on Node{...F9 ...F9}fragment F9 on Node{...F10 ...F10}fragment F10 on Node{...F11 ...F11}fragment F11
+  on Node{...F12 ...F12}fragment F12 on Node{...F13 ...F13}fragment F13 on Node{...F14 ...F14}fragment F14 on Node{...F15 ...F15}fragment F15 on Node{...F16
+  ...F16}fragment F16 on Node{...F17 ...F17}fragment F17 on Node{...F18 ...F18}fragment F18 on Node{...F19 ...F19}fragment F19 on Node{...F20 ...F20}fragment
+  F20 on Node{...F21 ...F21}fragment F21 on Node{...F22 ...F22}fragment F22 on Node{...F23 ...F23}fragment F23 on Node{...F24 ...F24}fragment F24 on Node{...F25
+  ...F25}fragment F25 on Node{name}'
+complexity-limits-mergedquerycomplexitytest-large-shared-leaf-sets-are-147-query: 'query First { first: node { ...Leaves } }query Second { a: node { ...Leaves
+  } b: node { ...Leaves } }fragment Leaves on Node { name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  }'
+complexity-limits-mergedquerycomplexitytest-large-shared-leaf-sets-are-148-query: 'query Second { a: node { ...Leaves } b: node { ...Leaves } }query First
+  { first: node { ...Leaves } }fragment Leaves on Node { name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name name name name name name name name name name name name name name name name name name name name name name name name name name name name name name
+  name }'
+complexity-limits-mergedquerycomplexitytest-duplicate-fragment-amplifi-194-query: '{ node { ...F0 } }fragment F0 on Node { ...F1 ...F1 } fragment F1 on
+  Node { ...F2 ...F2 } fragment F2 on Node { ...F3 ...F3 } fragment F3 on Node { ...F4 ...F4 } fragment F4 on Node { ...F5 ...F5 } fragment F5 on Node {
+  ...F6 ...F6 } fragment F6 on Node { ...F7 ...F7 } fragment F7 on Node { ...F8 ...F8 } fragment F8 on Node { ...F9 ...F9 } fragment F9 on Node { ...F10
+  ...F10 } fragment F10 on Node { ...F11 ...F11 } fragment F11 on Node { ...F12 ...F12 } fragment F12 on Node { ...F13 ...F13 } fragment F13 on Node { ...F14
+  ...F14 } fragment F14 on Node { ...F15 ...F15 } fragment F15 on Node { ...F16 ...F16 } fragment F16 on Node { ...F17 ...F17 } fragment F17 on Node { ...F18
+  ...F18 } fragment F18 on Node { ...F19 ...F19 } fragment F19 on Node { ...F20 ...F20 } fragment F20 on Node { ...F21 ...F21 } fragment F21 on Node { ...F22
+  ...F22 } fragment F22 on Node { ...F23 ...F23 } fragment F23 on Node { ...F24 ...F24 } fragment F24 on Node { ...F25 ...F25 } fragment F25 on Node { ...F26
+  ...F26 } fragment F26 on Node { ...F27 ...F27 } fragment F27 on Node { ...F28 ...F28 } fragment F28 on Node { ...F29 ...F29 } fragment F29 on Node { ...F30
+  ...F30 } fragment F30 on Node { ...F31 ...F31 } fragment F31 on Node { ...F32 ...F32 } fragment F32 on Node { ...F33 ...F33 } fragment F33 on Node { ...F34
+  ...F34 } fragment F34 on Node { ...F35 ...F35 } fragment F35 on Node { ...F36 ...F36 } fragment F36 on Node { ...F37 ...F37 } fragment F37 on Node { ...F38
+  ...F38 } fragment F38 on Node { ...F39 ...F39 } fragment F39 on Node { ...F40 ...F40 }fragment F40 on Node { name name }'
+complexity-limits-mergedquerycomplexitytest-aliased-fragment-amplifica-197-query: '{ node { ...F0 } }fragment F0 on Node { a: child { ...F1 } b: child {
+  ...F1 } } fragment F1 on Node { a: child { ...F2 } b: child { ...F2 } } fragment F2 on Node { a: child { ...F3 } b: child { ...F3 } } fragment F3 on Node
+  { a: child { ...F4 } b: child { ...F4 } } fragment F4 on Node { a: child { ...F5 } b: child { ...F5 } } fragment F5 on Node { a: child { ...F6 } b: child
+  { ...F6 } } fragment F6 on Node { a: child { ...F7 } b: child { ...F7 } } fragment F7 on Node { a: child { ...F8 } b: child { ...F8 } } fragment F8 on
+  Node { a: child { ...F9 } b: child { ...F9 } } fragment F9 on Node { a: child { ...F10 } b: child { ...F10 } } fragment F10 on Node { a: child { ...F11
+  } b: child { ...F11 } } fragment F11 on Node { a: child { ...F12 } b: child { ...F12 } } fragment F12 on Node { a: child { ...F13 } b: child { ...F13
+  } } fragment F13 on Node { a: child { ...F14 } b: child { ...F14 } } fragment F14 on Node { a: child { ...F15 } b: child { ...F15 } } fragment F15 on
+  Node { a: child { ...F16 } b: child { ...F16 } } fragment F16 on Node { a: child { ...F17 } b: child { ...F17 } } fragment F17 on Node { a: child { ...F18
+  } b: child { ...F18 } } fragment F18 on Node { a: child { ...F19 } b: child { ...F19 } } fragment F19 on Node { a: child { ...F20 } b: child { ...F20
+  } } fragment F20 on Node { a: child { ...F21 } b: child { ...F21 } } fragment F21 on Node { a: child { ...F22 } b: child { ...F22 } } fragment F22 on
+  Node { a: child { ...F23 } b: child { ...F23 } } fragment F23 on Node { a: child { ...F24 } b: child { ...F24 } } fragment F24 on Node { a: child { ...F25
+  } b: child { ...F25 } } fragment F25 on Node { a: child { ...F26 } b: child { ...F26 } } fragment F26 on Node { a: child { ...F27 } b: child { ...F27
+  } } fragment F27 on Node { a: child { ...F28 } b: child { ...F28 } } fragment F28 on Node { a: child { ...F29 } b: child { ...F29 } } fragment F29 on
+  Node { a: child { ...F30 } b: child { ...F30 } } fragment F30 on Node { a: child { ...F31 } b: child { ...F31 } } fragment F31 on Node { a: child { ...F32
+  } b: child { ...F32 } } fragment F32 on Node { a: child { ...F33 } b: child { ...F33 } } fragment F33 on Node { a: child { ...F34 } b: child { ...F34
+  } } fragment F34 on Node { a: child { ...F35 } b: child { ...F35 } } fragment F35 on Node { a: child { ...F36 } b: child { ...F36 } } fragment F36 on
+  Node { a: child { ...F37 } b: child { ...F37 } } fragment F37 on Node { a: child { ...F38 } b: child { ...F38 } } fragment F38 on Node { a: child { ...F39
+  } b: child { ...F39 } } fragment F39 on Node { a: child { ...F40 } b: child { ...F40 } }fragment F40 on Node { name }'
+fields-and-fragments-overlappingfieldscanbemergedbenchmarktest-overlappin-36-query: |2-
+   fragment mergeIdenticalFields1 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields2 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields3 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields4 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields5 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields6 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields7 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields8 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields9 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields10 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields11 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields12 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields13 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields14 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields15 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields16 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields17 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields18 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields19 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields20 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields21 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields22 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields23 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields24 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields25 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields26 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields27 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields28 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields29 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields30 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields31 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields32 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields33 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields34 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields35 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields36 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields37 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields38 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields39 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields40 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields41 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields42 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields43 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields44 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields45 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields46 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields47 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields48 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields49 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields50 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields51 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields52 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields53 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields54 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields55 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields56 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields57 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields58 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields59 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields60 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields61 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields62 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields63 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields64 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields65 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields66 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields67 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields68 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields69 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields70 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields71 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields72 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields73 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields74 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields75 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields76 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields77 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields78 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields79 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields80 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields81 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields82 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields83 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields84 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields85 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields86 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields87 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields88 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields89 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields90 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields91 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields92 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields93 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields94 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields95 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields96 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields97 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields98 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields99 on Query {viewer { xingId { firstName lastName  }}}
+
+   fragment mergeIdenticalFields100 on Query {viewer { xingId { firstName lastName  }}}
+
+  query testQuery {...mergeIdenticalFields1
+  ...mergeIdenticalFields2
+  ...mergeIdenticalFields3
+  ...mergeIdenticalFields4
+  ...mergeIdenticalFields5
+  ...mergeIdenticalFields6
+  ...mergeIdenticalFields7
+  ...mergeIdenticalFields8
+  ...mergeIdenticalFields9
+  ...mergeIdenticalFields10
+  ...mergeIdenticalFields11
+  ...mergeIdenticalFields12
+  ...mergeIdenticalFields13
+  ...mergeIdenticalFields14
+  ...mergeIdenticalFields15
+  ...mergeIdenticalFields16
+  ...mergeIdenticalFields17
+  ...mergeIdenticalFields18
+  ...mergeIdenticalFields19
+  ...mergeIdenticalFields20
+  ...mergeIdenticalFields21
+  ...mergeIdenticalFields22
+  ...mergeIdenticalFields23
+  ...mergeIdenticalFields24
+  ...mergeIdenticalFields25
+  ...mergeIdenticalFields26
+  ...mergeIdenticalFields27
+  ...mergeIdenticalFields28
+  ...mergeIdenticalFields29
+  ...mergeIdenticalFields30
+  ...mergeIdenticalFields31
+  ...mergeIdenticalFields32
+  ...mergeIdenticalFields33
+  ...mergeIdenticalFields34
+  ...mergeIdenticalFields35
+  ...mergeIdenticalFields36
+  ...mergeIdenticalFields37
+  ...mergeIdenticalFields38
+  ...mergeIdenticalFields39
+  ...mergeIdenticalFields40
+  ...mergeIdenticalFields41
+  ...mergeIdenticalFields42
+  ...mergeIdenticalFields43
+  ...mergeIdenticalFields44
+  ...mergeIdenticalFields45
+  ...mergeIdenticalFields46
+  ...mergeIdenticalFields47
+  ...mergeIdenticalFields48
+  ...mergeIdenticalFields49
+  ...mergeIdenticalFields50
+  ...mergeIdenticalFields51
+  ...mergeIdenticalFields52
+  ...mergeIdenticalFields53
+  ...mergeIdenticalFields54
+  ...mergeIdenticalFields55
+  ...mergeIdenticalFields56
+  ...mergeIdenticalFields57
+  ...mergeIdenticalFields58
+  ...mergeIdenticalFields59
+  ...mergeIdenticalFields60
+  ...mergeIdenticalFields61
+  ...mergeIdenticalFields62
+  ...mergeIdenticalFields63
+  ...mergeIdenticalFields64
+  ...mergeIdenticalFields65
+  ...mergeIdenticalFields66
+  ...mergeIdenticalFields67
+  ...mergeIdenticalFields68
+  ...mergeIdenticalFields69
+  ...mergeIdenticalFields70
+  ...mergeIdenticalFields71
+  ...mergeIdenticalFields72
+  ...mergeIdenticalFields73
+  ...mergeIdenticalFields74
+  ...mergeIdenticalFields75
+  ...mergeIdenticalFields76
+  ...mergeIdenticalFields77
+  ...mergeIdenticalFields78
+  ...mergeIdenticalFields79
+  ...mergeIdenticalFields80
+  ...mergeIdenticalFields81
+  ...mergeIdenticalFields82
+  ...mergeIdenticalFields83
+  ...mergeIdenticalFields84
+  ...mergeIdenticalFields85
+  ...mergeIdenticalFields86
+  ...mergeIdenticalFields87
+  ...mergeIdenticalFields88
+  ...mergeIdenticalFields89
+  ...mergeIdenticalFields90
+  ...mergeIdenticalFields91
+  ...mergeIdenticalFields92
+  ...mergeIdenticalFields93
+  ...mergeIdenticalFields94
+  ...mergeIdenticalFields95
+  ...mergeIdenticalFields96
+  ...mergeIdenticalFields97
+  ...mergeIdenticalFields98
+  ...mergeIdenticalFields99
+  ...mergeIdenticalFields100
+  }
+fields-and-fragments-overlappingfieldscanbemergedbenchmarktest-overlappin-37-query: |-
+  query testQuery { viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+   viewer {   xingId {      firstName   } }
+
+  }
+fields-and-fragments-overlappingfieldscanbemergedbenchmarktest-non-overla-38-query: |-
+  fragment mergeIdenticalFields1 on Query {viewer1: viewer {  xingId1: xingId {  firstName1: firstName  lastName1: lastName  } }}
+
+  fragment mergeIdenticalFields2 on Query {viewer2: viewer {  xingId2: xingId {  firstName2: firstName  lastName2: lastName  } }}
+
+  fragment mergeIdenticalFields3 on Query {viewer3: viewer {  xingId3: xingId {  firstName3: firstName  lastName3: lastName  } }}
+
+  fragment mergeIdenticalFields4 on Query {viewer4: viewer {  xingId4: xingId {  firstName4: firstName  lastName4: lastName  } }}
+
+  fragment mergeIdenticalFields5 on Query {viewer5: viewer {  xingId5: xingId {  firstName5: firstName  lastName5: lastName  } }}
+
+  fragment mergeIdenticalFields6 on Query {viewer6: viewer {  xingId6: xingId {  firstName6: firstName  lastName6: lastName  } }}
+
+  fragment mergeIdenticalFields7 on Query {viewer7: viewer {  xingId7: xingId {  firstName7: firstName  lastName7: lastName  } }}
+
+  fragment mergeIdenticalFields8 on Query {viewer8: viewer {  xingId8: xingId {  firstName8: firstName  lastName8: lastName  } }}
+
+  fragment mergeIdenticalFields9 on Query {viewer9: viewer {  xingId9: xingId {  firstName9: firstName  lastName9: lastName  } }}
+
+  fragment mergeIdenticalFields10 on Query {viewer10: viewer {  xingId10: xingId {  firstName10: firstName  lastName10: lastName  } }}
+
+  fragment mergeIdenticalFields11 on Query {viewer11: viewer {  xingId11: xingId {  firstName11: firstName  lastName11: lastName  } }}
+
+  fragment mergeIdenticalFields12 on Query {viewer12: viewer {  xingId12: xingId {  firstName12: firstName  lastName12: lastName  } }}
+
+  fragment mergeIdenticalFields13 on Query {viewer13: viewer {  xingId13: xingId {  firstName13: firstName  lastName13: lastName  } }}
+
+  fragment mergeIdenticalFields14 on Query {viewer14: viewer {  xingId14: xingId {  firstName14: firstName  lastName14: lastName  } }}
+
+  fragment mergeIdenticalFields15 on Query {viewer15: viewer {  xingId15: xingId {  firstName15: firstName  lastName15: lastName  } }}
+
+  fragment mergeIdenticalFields16 on Query {viewer16: viewer {  xingId16: xingId {  firstName16: firstName  lastName16: lastName  } }}
+
+  fragment mergeIdenticalFields17 on Query {viewer17: viewer {  xingId17: xingId {  firstName17: firstName  lastName17: lastName  } }}
+
+  fragment mergeIdenticalFields18 on Query {viewer18: viewer {  xingId18: xingId {  firstName18: firstName  lastName18: lastName  } }}
+
+  fragment mergeIdenticalFields19 on Query {viewer19: viewer {  xingId19: xingId {  firstName19: firstName  lastName19: lastName  } }}
+
+  fragment mergeIdenticalFields20 on Query {viewer20: viewer {  xingId20: xingId {  firstName20: firstName  lastName20: lastName  } }}
+
+  fragment mergeIdenticalFields21 on Query {viewer21: viewer {  xingId21: xingId {  firstName21: firstName  lastName21: lastName  } }}
+
+  fragment mergeIdenticalFields22 on Query {viewer22: viewer {  xingId22: xingId {  firstName22: firstName  lastName22: lastName  } }}
+
+  fragment mergeIdenticalFields23 on Query {viewer23: viewer {  xingId23: xingId {  firstName23: firstName  lastName23: lastName  } }}
+
+  fragment mergeIdenticalFields24 on Query {viewer24: viewer {  xingId24: xingId {  firstName24: firstName  lastName24: lastName  } }}
+
+  fragment mergeIdenticalFields25 on Query {viewer25: viewer {  xingId25: xingId {  firstName25: firstName  lastName25: lastName  } }}
+
+  fragment mergeIdenticalFields26 on Query {viewer26: viewer {  xingId26: xingId {  firstName26: firstName  lastName26: lastName  } }}
+
+  fragment mergeIdenticalFields27 on Query {viewer27: viewer {  xingId27: xingId {  firstName27: firstName  lastName27: lastName  } }}
+
+  fragment mergeIdenticalFields28 on Query {viewer28: viewer {  xingId28: xingId {  firstName28: firstName  lastName28: lastName  } }}
+
+  fragment mergeIdenticalFields29 on Query {viewer29: viewer {  xingId29: xingId {  firstName29: firstName  lastName29: lastName  } }}
+
+  fragment mergeIdenticalFields30 on Query {viewer30: viewer {  xingId30: xingId {  firstName30: firstName  lastName30: lastName  } }}
+
+  fragment mergeIdenticalFields31 on Query {viewer31: viewer {  xingId31: xingId {  firstName31: firstName  lastName31: lastName  } }}
+
+  fragment mergeIdenticalFields32 on Query {viewer32: viewer {  xingId32: xingId {  firstName32: firstName  lastName32: lastName  } }}
+
+  fragment mergeIdenticalFields33 on Query {viewer33: viewer {  xingId33: xingId {  firstName33: firstName  lastName33: lastName  } }}
+
+  fragment mergeIdenticalFields34 on Query {viewer34: viewer {  xingId34: xingId {  firstName34: firstName  lastName34: lastName  } }}
+
+  fragment mergeIdenticalFields35 on Query {viewer35: viewer {  xingId35: xingId {  firstName35: firstName  lastName35: lastName  } }}
+
+  fragment mergeIdenticalFields36 on Query {viewer36: viewer {  xingId36: xingId {  firstName36: firstName  lastName36: lastName  } }}
+
+  fragment mergeIdenticalFields37 on Query {viewer37: viewer {  xingId37: xingId {  firstName37: firstName  lastName37: lastName  } }}
+
+  fragment mergeIdenticalFields38 on Query {viewer38: viewer {  xingId38: xingId {  firstName38: firstName  lastName38: lastName  } }}
+
+  fragment mergeIdenticalFields39 on Query {viewer39: viewer {  xingId39: xingId {  firstName39: firstName  lastName39: lastName  } }}
+
+  fragment mergeIdenticalFields40 on Query {viewer40: viewer {  xingId40: xingId {  firstName40: firstName  lastName40: lastName  } }}
+
+  fragment mergeIdenticalFields41 on Query {viewer41: viewer {  xingId41: xingId {  firstName41: firstName  lastName41: lastName  } }}
+
+  fragment mergeIdenticalFields42 on Query {viewer42: viewer {  xingId42: xingId {  firstName42: firstName  lastName42: lastName  } }}
+
+  fragment mergeIdenticalFields43 on Query {viewer43: viewer {  xingId43: xingId {  firstName43: firstName  lastName43: lastName  } }}
+
+  fragment mergeIdenticalFields44 on Query {viewer44: viewer {  xingId44: xingId {  firstName44: firstName  lastName44: lastName  } }}
+
+  fragment mergeIdenticalFields45 on Query {viewer45: viewer {  xingId45: xingId {  firstName45: firstName  lastName45: lastName  } }}
+
+  fragment mergeIdenticalFields46 on Query {viewer46: viewer {  xingId46: xingId {  firstName46: firstName  lastName46: lastName  } }}
+
+  fragment mergeIdenticalFields47 on Query {viewer47: viewer {  xingId47: xingId {  firstName47: firstName  lastName47: lastName  } }}
+
+  fragment mergeIdenticalFields48 on Query {viewer48: viewer {  xingId48: xingId {  firstName48: firstName  lastName48: lastName  } }}
+
+  fragment mergeIdenticalFields49 on Query {viewer49: viewer {  xingId49: xingId {  firstName49: firstName  lastName49: lastName  } }}
+
+  fragment mergeIdenticalFields50 on Query {viewer50: viewer {  xingId50: xingId {  firstName50: firstName  lastName50: lastName  } }}
+
+  fragment mergeIdenticalFields51 on Query {viewer51: viewer {  xingId51: xingId {  firstName51: firstName  lastName51: lastName  } }}
+
+  fragment mergeIdenticalFields52 on Query {viewer52: viewer {  xingId52: xingId {  firstName52: firstName  lastName52: lastName  } }}
+
+  fragment mergeIdenticalFields53 on Query {viewer53: viewer {  xingId53: xingId {  firstName53: firstName  lastName53: lastName  } }}
+
+  fragment mergeIdenticalFields54 on Query {viewer54: viewer {  xingId54: xingId {  firstName54: firstName  lastName54: lastName  } }}
+
+  fragment mergeIdenticalFields55 on Query {viewer55: viewer {  xingId55: xingId {  firstName55: firstName  lastName55: lastName  } }}
+
+  fragment mergeIdenticalFields56 on Query {viewer56: viewer {  xingId56: xingId {  firstName56: firstName  lastName56: lastName  } }}
+
+  fragment mergeIdenticalFields57 on Query {viewer57: viewer {  xingId57: xingId {  firstName57: firstName  lastName57: lastName  } }}
+
+  fragment mergeIdenticalFields58 on Query {viewer58: viewer {  xingId58: xingId {  firstName58: firstName  lastName58: lastName  } }}
+
+  fragment mergeIdenticalFields59 on Query {viewer59: viewer {  xingId59: xingId {  firstName59: firstName  lastName59: lastName  } }}
+
+  fragment mergeIdenticalFields60 on Query {viewer60: viewer {  xingId60: xingId {  firstName60: firstName  lastName60: lastName  } }}
+
+  fragment mergeIdenticalFields61 on Query {viewer61: viewer {  xingId61: xingId {  firstName61: firstName  lastName61: lastName  } }}
+
+  fragment mergeIdenticalFields62 on Query {viewer62: viewer {  xingId62: xingId {  firstName62: firstName  lastName62: lastName  } }}
+
+  fragment mergeIdenticalFields63 on Query {viewer63: viewer {  xingId63: xingId {  firstName63: firstName  lastName63: lastName  } }}
+
+  fragment mergeIdenticalFields64 on Query {viewer64: viewer {  xingId64: xingId {  firstName64: firstName  lastName64: lastName  } }}
+
+  fragment mergeIdenticalFields65 on Query {viewer65: viewer {  xingId65: xingId {  firstName65: firstName  lastName65: lastName  } }}
+
+  fragment mergeIdenticalFields66 on Query {viewer66: viewer {  xingId66: xingId {  firstName66: firstName  lastName66: lastName  } }}
+
+  fragment mergeIdenticalFields67 on Query {viewer67: viewer {  xingId67: xingId {  firstName67: firstName  lastName67: lastName  } }}
+
+  fragment mergeIdenticalFields68 on Query {viewer68: viewer {  xingId68: xingId {  firstName68: firstName  lastName68: lastName  } }}
+
+  fragment mergeIdenticalFields69 on Query {viewer69: viewer {  xingId69: xingId {  firstName69: firstName  lastName69: lastName  } }}
+
+  fragment mergeIdenticalFields70 on Query {viewer70: viewer {  xingId70: xingId {  firstName70: firstName  lastName70: lastName  } }}
+
+  fragment mergeIdenticalFields71 on Query {viewer71: viewer {  xingId71: xingId {  firstName71: firstName  lastName71: lastName  } }}
+
+  fragment mergeIdenticalFields72 on Query {viewer72: viewer {  xingId72: xingId {  firstName72: firstName  lastName72: lastName  } }}
+
+  fragment mergeIdenticalFields73 on Query {viewer73: viewer {  xingId73: xingId {  firstName73: firstName  lastName73: lastName  } }}
+
+  fragment mergeIdenticalFields74 on Query {viewer74: viewer {  xingId74: xingId {  firstName74: firstName  lastName74: lastName  } }}
+
+  fragment mergeIdenticalFields75 on Query {viewer75: viewer {  xingId75: xingId {  firstName75: firstName  lastName75: lastName  } }}
+
+  fragment mergeIdenticalFields76 on Query {viewer76: viewer {  xingId76: xingId {  firstName76: firstName  lastName76: lastName  } }}
+
+  fragment mergeIdenticalFields77 on Query {viewer77: viewer {  xingId77: xingId {  firstName77: firstName  lastName77: lastName  } }}
+
+  fragment mergeIdenticalFields78 on Query {viewer78: viewer {  xingId78: xingId {  firstName78: firstName  lastName78: lastName  } }}
+
+  fragment mergeIdenticalFields79 on Query {viewer79: viewer {  xingId79: xingId {  firstName79: firstName  lastName79: lastName  } }}
+
+  fragment mergeIdenticalFields80 on Query {viewer80: viewer {  xingId80: xingId {  firstName80: firstName  lastName80: lastName  } }}
+
+  fragment mergeIdenticalFields81 on Query {viewer81: viewer {  xingId81: xingId {  firstName81: firstName  lastName81: lastName  } }}
+
+  fragment mergeIdenticalFields82 on Query {viewer82: viewer {  xingId82: xingId {  firstName82: firstName  lastName82: lastName  } }}
+
+  fragment mergeIdenticalFields83 on Query {viewer83: viewer {  xingId83: xingId {  firstName83: firstName  lastName83: lastName  } }}
+
+  fragment mergeIdenticalFields84 on Query {viewer84: viewer {  xingId84: xingId {  firstName84: firstName  lastName84: lastName  } }}
+
+  fragment mergeIdenticalFields85 on Query {viewer85: viewer {  xingId85: xingId {  firstName85: firstName  lastName85: lastName  } }}
+
+  fragment mergeIdenticalFields86 on Query {viewer86: viewer {  xingId86: xingId {  firstName86: firstName  lastName86: lastName  } }}
+
+  fragment mergeIdenticalFields87 on Query {viewer87: viewer {  xingId87: xingId {  firstName87: firstName  lastName87: lastName  } }}
+
+  fragment mergeIdenticalFields88 on Query {viewer88: viewer {  xingId88: xingId {  firstName88: firstName  lastName88: lastName  } }}
+
+  fragment mergeIdenticalFields89 on Query {viewer89: viewer {  xingId89: xingId {  firstName89: firstName  lastName89: lastName  } }}
+
+  fragment mergeIdenticalFields90 on Query {viewer90: viewer {  xingId90: xingId {  firstName90: firstName  lastName90: lastName  } }}
+
+  fragment mergeIdenticalFields91 on Query {viewer91: viewer {  xingId91: xingId {  firstName91: firstName  lastName91: lastName  } }}
+
+  fragment mergeIdenticalFields92 on Query {viewer92: viewer {  xingId92: xingId {  firstName92: firstName  lastName92: lastName  } }}
+
+  fragment mergeIdenticalFields93 on Query {viewer93: viewer {  xingId93: xingId {  firstName93: firstName  lastName93: lastName  } }}
+
+  fragment mergeIdenticalFields94 on Query {viewer94: viewer {  xingId94: xingId {  firstName94: firstName  lastName94: lastName  } }}
+
+  fragment mergeIdenticalFields95 on Query {viewer95: viewer {  xingId95: xingId {  firstName95: firstName  lastName95: lastName  } }}
+
+  fragment mergeIdenticalFields96 on Query {viewer96: viewer {  xingId96: xingId {  firstName96: firstName  lastName96: lastName  } }}
+
+  fragment mergeIdenticalFields97 on Query {viewer97: viewer {  xingId97: xingId {  firstName97: firstName  lastName97: lastName  } }}
+
+  fragment mergeIdenticalFields98 on Query {viewer98: viewer {  xingId98: xingId {  firstName98: firstName  lastName98: lastName  } }}
+
+  fragment mergeIdenticalFields99 on Query {viewer99: viewer {  xingId99: xingId {  firstName99: firstName  lastName99: lastName  } }}
+
+  fragment mergeIdenticalFields100 on Query {viewer100: viewer {  xingId100: xingId {  firstName100: firstName  lastName100: lastName  } }}
+
+  query testQuery {...mergeIdenticalFields1
+  ...mergeIdenticalFields2
+  ...mergeIdenticalFields3
+  ...mergeIdenticalFields4
+  ...mergeIdenticalFields5
+  ...mergeIdenticalFields6
+  ...mergeIdenticalFields7
+  ...mergeIdenticalFields8
+  ...mergeIdenticalFields9
+  ...mergeIdenticalFields10
+  ...mergeIdenticalFields11
+  ...mergeIdenticalFields12
+  ...mergeIdenticalFields13
+  ...mergeIdenticalFields14
+  ...mergeIdenticalFields15
+  ...mergeIdenticalFields16
+  ...mergeIdenticalFields17
+  ...mergeIdenticalFields18
+  ...mergeIdenticalFields19
+  ...mergeIdenticalFields20
+  ...mergeIdenticalFields21
+  ...mergeIdenticalFields22
+  ...mergeIdenticalFields23
+  ...mergeIdenticalFields24
+  ...mergeIdenticalFields25
+  ...mergeIdenticalFields26
+  ...mergeIdenticalFields27
+  ...mergeIdenticalFields28
+  ...mergeIdenticalFields29
+  ...mergeIdenticalFields30
+  ...mergeIdenticalFields31
+  ...mergeIdenticalFields32
+  ...mergeIdenticalFields33
+  ...mergeIdenticalFields34
+  ...mergeIdenticalFields35
+  ...mergeIdenticalFields36
+  ...mergeIdenticalFields37
+  ...mergeIdenticalFields38
+  ...mergeIdenticalFields39
+  ...mergeIdenticalFields40
+  ...mergeIdenticalFields41
+  ...mergeIdenticalFields42
+  ...mergeIdenticalFields43
+  ...mergeIdenticalFields44
+  ...mergeIdenticalFields45
+  ...mergeIdenticalFields46
+  ...mergeIdenticalFields47
+  ...mergeIdenticalFields48
+  ...mergeIdenticalFields49
+  ...mergeIdenticalFields50
+  ...mergeIdenticalFields51
+  ...mergeIdenticalFields52
+  ...mergeIdenticalFields53
+  ...mergeIdenticalFields54
+  ...mergeIdenticalFields55
+  ...mergeIdenticalFields56
+  ...mergeIdenticalFields57
+  ...mergeIdenticalFields58
+  ...mergeIdenticalFields59
+  ...mergeIdenticalFields60
+  ...mergeIdenticalFields61
+  ...mergeIdenticalFields62
+  ...mergeIdenticalFields63
+  ...mergeIdenticalFields64
+  ...mergeIdenticalFields65
+  ...mergeIdenticalFields66
+  ...mergeIdenticalFields67
+  ...mergeIdenticalFields68
+  ...mergeIdenticalFields69
+  ...mergeIdenticalFields70
+  ...mergeIdenticalFields71
+  ...mergeIdenticalFields72
+  ...mergeIdenticalFields73
+  ...mergeIdenticalFields74
+  ...mergeIdenticalFields75
+  ...mergeIdenticalFields76
+  ...mergeIdenticalFields77
+  ...mergeIdenticalFields78
+  ...mergeIdenticalFields79
+  ...mergeIdenticalFields80
+  ...mergeIdenticalFields81
+  ...mergeIdenticalFields82
+  ...mergeIdenticalFields83
+  ...mergeIdenticalFields84
+  ...mergeIdenticalFields85
+  ...mergeIdenticalFields86
+  ...mergeIdenticalFields87
+  ...mergeIdenticalFields88
+  ...mergeIdenticalFields89
+  ...mergeIdenticalFields90
+  ...mergeIdenticalFields91
+  ...mergeIdenticalFields92
+  ...mergeIdenticalFields93
+  ...mergeIdenticalFields94
+  ...mergeIdenticalFields95
+  ...mergeIdenticalFields96
+  ...mergeIdenticalFields97
+  ...mergeIdenticalFields98
+  ...mergeIdenticalFields99
+  ...mergeIdenticalFields100
+  }
+fields-and-fragments-overlappingfieldscanbemergedbenchmarktest-non-overla-39-query: |-
+  query testQuery { viewer1: viewer {    xingId1: xingId {      firstName1: firstName    }  }
+
+   viewer2: viewer {    xingId2: xingId {      firstName2: firstName    }  }
+
+   viewer3: viewer {    xingId3: xingId {      firstName3: firstName    }  }
+
+   viewer4: viewer {    xingId4: xingId {      firstName4: firstName    }  }
+
+   viewer5: viewer {    xingId5: xingId {      firstName5: firstName    }  }
+
+   viewer6: viewer {    xingId6: xingId {      firstName6: firstName    }  }
+
+   viewer7: viewer {    xingId7: xingId {      firstName7: firstName    }  }
+
+   viewer8: viewer {    xingId8: xingId {      firstName8: firstName    }  }
+
+   viewer9: viewer {    xingId9: xingId {      firstName9: firstName    }  }
+
+   viewer10: viewer {    xingId10: xingId {      firstName10: firstName    }  }
+
+   viewer11: viewer {    xingId11: xingId {      firstName11: firstName    }  }
+
+   viewer12: viewer {    xingId12: xingId {      firstName12: firstName    }  }
+
+   viewer13: viewer {    xingId13: xingId {      firstName13: firstName    }  }
+
+   viewer14: viewer {    xingId14: xingId {      firstName14: firstName    }  }
+
+   viewer15: viewer {    xingId15: xingId {      firstName15: firstName    }  }
+
+   viewer16: viewer {    xingId16: xingId {      firstName16: firstName    }  }
+
+   viewer17: viewer {    xingId17: xingId {      firstName17: firstName    }  }
+
+   viewer18: viewer {    xingId18: xingId {      firstName18: firstName    }  }
+
+   viewer19: viewer {    xingId19: xingId {      firstName19: firstName    }  }
+
+   viewer20: viewer {    xingId20: xingId {      firstName20: firstName    }  }
+
+   viewer21: viewer {    xingId21: xingId {      firstName21: firstName    }  }
+
+   viewer22: viewer {    xingId22: xingId {      firstName22: firstName    }  }
+
+   viewer23: viewer {    xingId23: xingId {      firstName23: firstName    }  }
+
+   viewer24: viewer {    xingId24: xingId {      firstName24: firstName    }  }
+
+   viewer25: viewer {    xingId25: xingId {      firstName25: firstName    }  }
+
+   viewer26: viewer {    xingId26: xingId {      firstName26: firstName    }  }
+
+   viewer27: viewer {    xingId27: xingId {      firstName27: firstName    }  }
+
+   viewer28: viewer {    xingId28: xingId {      firstName28: firstName    }  }
+
+   viewer29: viewer {    xingId29: xingId {      firstName29: firstName    }  }
+
+   viewer30: viewer {    xingId30: xingId {      firstName30: firstName    }  }
+
+   viewer31: viewer {    xingId31: xingId {      firstName31: firstName    }  }
+
+   viewer32: viewer {    xingId32: xingId {      firstName32: firstName    }  }
+
+   viewer33: viewer {    xingId33: xingId {      firstName33: firstName    }  }
+
+   viewer34: viewer {    xingId34: xingId {      firstName34: firstName    }  }
+
+   viewer35: viewer {    xingId35: xingId {      firstName35: firstName    }  }
+
+   viewer36: viewer {    xingId36: xingId {      firstName36: firstName    }  }
+
+   viewer37: viewer {    xingId37: xingId {      firstName37: firstName    }  }
+
+   viewer38: viewer {    xingId38: xingId {      firstName38: firstName    }  }
+
+   viewer39: viewer {    xingId39: xingId {      firstName39: firstName    }  }
+
+   viewer40: viewer {    xingId40: xingId {      firstName40: firstName    }  }
+
+   viewer41: viewer {    xingId41: xingId {      firstName41: firstName    }  }
+
+   viewer42: viewer {    xingId42: xingId {      firstName42: firstName    }  }
+
+   viewer43: viewer {    xingId43: xingId {      firstName43: firstName    }  }
+
+   viewer44: viewer {    xingId44: xingId {      firstName44: firstName    }  }
+
+   viewer45: viewer {    xingId45: xingId {      firstName45: firstName    }  }
+
+   viewer46: viewer {    xingId46: xingId {      firstName46: firstName    }  }
+
+   viewer47: viewer {    xingId47: xingId {      firstName47: firstName    }  }
+
+   viewer48: viewer {    xingId48: xingId {      firstName48: firstName    }  }
+
+   viewer49: viewer {    xingId49: xingId {      firstName49: firstName    }  }
+
+   viewer50: viewer {    xingId50: xingId {      firstName50: firstName    }  }
+
+   viewer51: viewer {    xingId51: xingId {      firstName51: firstName    }  }
+
+   viewer52: viewer {    xingId52: xingId {      firstName52: firstName    }  }
+
+   viewer53: viewer {    xingId53: xingId {      firstName53: firstName    }  }
+
+   viewer54: viewer {    xingId54: xingId {      firstName54: firstName    }  }
+
+   viewer55: viewer {    xingId55: xingId {      firstName55: firstName    }  }
+
+   viewer56: viewer {    xingId56: xingId {      firstName56: firstName    }  }
+
+   viewer57: viewer {    xingId57: xingId {      firstName57: firstName    }  }
+
+   viewer58: viewer {    xingId58: xingId {      firstName58: firstName    }  }
+
+   viewer59: viewer {    xingId59: xingId {      firstName59: firstName    }  }
+
+   viewer60: viewer {    xingId60: xingId {      firstName60: firstName    }  }
+
+   viewer61: viewer {    xingId61: xingId {      firstName61: firstName    }  }
+
+   viewer62: viewer {    xingId62: xingId {      firstName62: firstName    }  }
+
+   viewer63: viewer {    xingId63: xingId {      firstName63: firstName    }  }
+
+   viewer64: viewer {    xingId64: xingId {      firstName64: firstName    }  }
+
+   viewer65: viewer {    xingId65: xingId {      firstName65: firstName    }  }
+
+   viewer66: viewer {    xingId66: xingId {      firstName66: firstName    }  }
+
+   viewer67: viewer {    xingId67: xingId {      firstName67: firstName    }  }
+
+   viewer68: viewer {    xingId68: xingId {      firstName68: firstName    }  }
+
+   viewer69: viewer {    xingId69: xingId {      firstName69: firstName    }  }
+
+   viewer70: viewer {    xingId70: xingId {      firstName70: firstName    }  }
+
+   viewer71: viewer {    xingId71: xingId {      firstName71: firstName    }  }
+
+   viewer72: viewer {    xingId72: xingId {      firstName72: firstName    }  }
+
+   viewer73: viewer {    xingId73: xingId {      firstName73: firstName    }  }
+
+   viewer74: viewer {    xingId74: xingId {      firstName74: firstName    }  }
+
+   viewer75: viewer {    xingId75: xingId {      firstName75: firstName    }  }
+
+   viewer76: viewer {    xingId76: xingId {      firstName76: firstName    }  }
+
+   viewer77: viewer {    xingId77: xingId {      firstName77: firstName    }  }
+
+   viewer78: viewer {    xingId78: xingId {      firstName78: firstName    }  }
+
+   viewer79: viewer {    xingId79: xingId {      firstName79: firstName    }  }
+
+   viewer80: viewer {    xingId80: xingId {      firstName80: firstName    }  }
+
+   viewer81: viewer {    xingId81: xingId {      firstName81: firstName    }  }
+
+   viewer82: viewer {    xingId82: xingId {      firstName82: firstName    }  }
+
+   viewer83: viewer {    xingId83: xingId {      firstName83: firstName    }  }
+
+   viewer84: viewer {    xingId84: xingId {      firstName84: firstName    }  }
+
+   viewer85: viewer {    xingId85: xingId {      firstName85: firstName    }  }
+
+   viewer86: viewer {    xingId86: xingId {      firstName86: firstName    }  }
+
+   viewer87: viewer {    xingId87: xingId {      firstName87: firstName    }  }
+
+   viewer88: viewer {    xingId88: xingId {      firstName88: firstName    }  }
+
+   viewer89: viewer {    xingId89: xingId {      firstName89: firstName    }  }
+
+   viewer90: viewer {    xingId90: xingId {      firstName90: firstName    }  }
+
+   viewer91: viewer {    xingId91: xingId {      firstName91: firstName    }  }
+
+   viewer92: viewer {    xingId92: xingId {      firstName92: firstName    }  }
+
+   viewer93: viewer {    xingId93: xingId {      firstName93: firstName    }  }
+
+   viewer94: viewer {    xingId94: xingId {      firstName94: firstName    }  }
+
+   viewer95: viewer {    xingId95: xingId {      firstName95: firstName    }  }
+
+   viewer96: viewer {    xingId96: xingId {      firstName96: firstName    }  }
+
+   viewer97: viewer {    xingId97: xingId {      firstName97: firstName    }  }
+
+   viewer98: viewer {    xingId98: xingId {      firstName98: firstName    }  }
+
+   viewer99: viewer {    xingId99: xingId {      firstName99: firstName    }  }
+
+   viewer100: viewer {    xingId100: xingId {      firstName100: firstName    }  }
+
+  }
+fields-and-fragments-overlappingfieldscanbemergedbenchmarktest-deep-abstr-41-query: |-
+  fragment multiply on Abstract {   field {      ... on Abstract1 { field { leaf } }      ... on Abstract2 { field { leaf } }      ... on Concrete1 { field { leaf } }      ... on Concrete2 { field { leaf } }    } } query DeepAbstractConcrete { field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply field { ...multiply  } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } }
+  }
+operation-shape-maxvalidationerrorstest-the-maximum-number-of-valida-32-query: |2-
+
+              query lotsOfErrors {
+                f @lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol@lol
+              }

@@ -1,0 +1,26 @@
+case3560-schema: |
+  type Query {
+      foo : Foo
+  }
+
+  scalar SomeScalar
+  scalar SomeOtherScalar
+
+  type Foo {
+      bar( 
+          arg1 : SomeScalar! = 666, 
+          arg2 : Int! = 777, 
+          arg3 : SomeOtherScalar = { x : [{ y : 1, z : "s"}] } ) : Bar
+  }
+
+  interface Bar {
+      baz : String
+  }
+
+  type BarBar implements Bar {
+      baz : String
+  }
+
+  type BlackSheep implements Bar {
+      baz : String
+  }

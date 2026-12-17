@@ -1,0 +1,39 @@
+nested-schema: |
+  type Query { root: Root }
+  type Root { fooA: Foo fooB: Foo }
+  type Foo { midA: MidA midB: MidB }
+  type MidA { leafA: String }
+  type MidB { leafB: String }
+nested: '{ root { fooA { midA { leafA } midB { leafB } } fooB { midA { leafA } midB { leafB } } } }'
+with-fragment: '{ root { ...frag } } fragment frag on Root { fooA { midA { leafA } } }'
+interface-schema: |
+  type Query { root: SomeInterface }
+  interface SomeInterface { field1: String field2: String }
+interface-input: '{ root { field1 field2 } }'
+union-schema: |
+  type Query { root: SomeUnion }
+  union SomeUnion = A | B
+  type A { a: String }
+  type B { b: String }
+union-input: '{ root { __typename ... on A { a } ... on B { b } } }'
+field-edits-query: '{root{fooA{midA-modified{leafA}midB{leafB}}fooB{midA-modified{leafA}midB{leafB}}}}'
+field-edits-query-2: '{root{fooA{midB{leafB}}fooB{midB{leafB}}}}'
+field-edits-query-3: '{ root { fooA { midA { leafA } } } }'
+field-edits-query-4: '{root{fooA{midA{leafA}addedField}}}'
+deleting-the-transformation-root-returns-null-schema: 'type Query { field: String }'
+deleting-the-transformation-root-returns-null-query: '{ field }'
+can-remove-a-fragment-spread-and-an-inline-fragment-from-the-document-query: |
+  { root {
+      fooA { ...frag midB { leafB } }
+      fooB { ... { midA { leafA } } midB { leafB } }
+  } }
+  fragment frag on Foo { midA { leafA } }
+can-remove-a-fragment-spread-and-an-inline-fragment-from-the-document-query-2: '{root{fooA{midB{leafB}}fooB{midB{leafB}}}} fragment frag on Foo {midA{leafA}}'
+can-change-the-fragment-definition-when-it-is-the-transformation-root-query: fragment newFragName on newTypeName {fooA{midA{newChild1 newChild2}}}
+abstract-type-edits-query: '{field1X field2}'
+abstract-type-edits-query-2: '{__typename ...on A{aX}...on B{b}}'
+field-argument-coercion-can-be-disabled-in-traversal-of-an-executing-mutation-schema: |
+  input Test { x: String! }
+  type Query { testInput(input: Test!): String }
+  type Mutation { testInput(input: Test!): String }
+field-argument-coercion-can-be-disabled-in-traversal-of-an-executing-mutation-query: 'mutation a($test: Test!) { testInput(input: $test) }'

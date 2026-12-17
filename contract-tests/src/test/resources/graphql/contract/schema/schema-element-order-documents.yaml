@@ -1,0 +1,15 @@
+sdl: |
+  type Query {
+    zField(zArg: String, yArg: String, xArg: InputType): ZType
+    yField: YInterface
+    xField: XUnion
+  }
+  type ZType { enumField: EnumType }
+  interface YInterface { zField: String yField: String xField: String }
+  interface XInterface { zField: String yField: String xField: String }
+  interface ZInterface { zField: String yField: String xField: String }
+  union XUnion = Foo | Bar
+  type Foo implements YInterface & XInterface & ZInterface { zField: String yField: String xField: String }
+  type Bar implements YInterface { zField: String yField: String xField: String }
+  enum EnumType { z y x }
+  input InputType { zInput: String xInput: String yInput: String }

@@ -1,0 +1,367 @@
+case3416-schema: |2
+   type Query {
+       hello: Foo 
+   }
+   type Foo {
+      bar: String
+  } 
+case3417-schema: |2
+   type Query {
+       hello: Foo 
+   }
+   type Foo {
+      bar: String
+      baz: String
+  } 
+case3419-schema: |
+  type Query {
+      hello: Foo 
+  }
+
+  interface Foo {
+      bar: String
+  }
+
+  type FooImpl implements Foo {
+     bar: String
+     baz: String
+  } 
+case3420-schema: |2
+   type Query {
+       parent: Parent
+   }
+   type Parent {
+      child1: Child
+      child2: Child
+      subChild: SubChild
+      otherParent: Parent
+  }
+   type Child {
+       hello: String
+       subChild: SubChild
+   }
+   type SubChild {
+       hello: String
+   }
+case3420-schema-2: |
+  type Child {
+    helloChanged: String
+    subChild: SubChildChanged
+  }
+
+  type ParentChanged {
+    child1: Child
+    child2: Child
+    otherParent: ParentChanged
+    subChild: SubChildChanged
+  }
+
+  type Query {
+    parent: ParentChanged
+  }
+
+  type SubChildChanged {
+    helloChanged: String
+  }
+case3421-schema: |
+  type Query {
+      hello: Foo 
+  }
+
+  type Subscription {
+      fooHappened: FooEvent
+  }
+
+  type Mutation {
+      updateFoo(foo: FooUpdate): Boolean
+  }
+
+  type FooEvent {
+      foo: Foo
+      timestamp: Int
+  }
+
+  type Foo {
+     bar: Bar
+  } 
+
+  input FooUpdate {
+      newBarBaz: String
+  }
+
+  type Bar {
+      baz: String
+  }
+
+  type Baz {
+      bing: String
+  }
+case3425-schema: |
+  directive @internalnote(doc: String!) on OBJECT | FIELD_DEFINITION | INTERFACE
+
+  type Query {
+      fooBar: Foo
+  }
+
+  interface Manchu @internalnote(doc:"...") {
+    id: ID!
+  }
+
+  type Foo implements Manchu {
+    id: ID!
+  }
+
+  type Bar @internalnote(doc:"...") {
+    id: ID! 
+    hidden: String! 
+  }
+
+  union FooBar = Foo | Bar
+case3425-schema-2: |
+  interface Manchu {
+    id: ID!
+  }
+
+  union FooBar = Bar | Foo
+
+  type Bar {
+    hidden: String!
+    id: ID!
+  }
+
+  type Foo implements Manchu {
+    id: ID!
+  }
+
+  type Query {
+    fooBar: Foo
+  }
+case3426-schema: |
+  type Query {
+      manchu: Manchu
+      foo: Foo
+  }
+
+  interface Manchu {
+    id: ID!
+    f: String
+  }
+
+  type Foo implements Manchu {
+    id: ID!
+    f: String
+  }
+case3426-schema-2: |
+  interface Manchu {
+    f: Int
+    id: ID!
+  }
+
+  type Foo implements Manchu {
+    f: Int
+    id: ID!
+  }
+
+  type Query {
+    foo: Foo
+    manchu: Manchu
+  }
+case3427-schema: |
+  type Query {
+      f : Foo
+  }
+  type Foo {
+      foo : Foo
+      bar : Bar
+  }
+  type Bar {
+      b : EnumType
+  }
+  enum EnumType {
+    E
+  }
+case3428-schema: |
+  type Query {
+      f : Foo
+  }
+  type Foo {
+      foo : Foo
+      bar : Bar
+  }
+  type Bar {
+      foo : Foo
+      enum : EnumType
+  }
+  enum EnumType {
+    e
+  }
+case3430-schema: |
+  type Query {
+      u1: U1
+      u2: U2
+  }
+  union U1 = A | ToDel 
+  union U2 = B | ToDel
+  type A {
+      a: String
+  }
+  type B {
+      a: String
+  }
+  type ToDel {
+      a: String
+  }
+case3430-schema-2: |
+  union U1 = A
+
+  union U2 = B
+
+  type A {
+    a: String
+  }
+
+  type B {
+    a: String
+  }
+
+  type Query {
+    u1: U1
+    u2: U2
+  }
+case3431-schema: 'type Query { f : String }'
+case3432-schema: |
+  type Query {
+    f: String
+  }
+case3433-schema: |
+  directive @foo(arg1 : String) on FIELD_DEFINITION
+  directive @bar(arg1 : String) on FIELD_DEFINITION
+  type Query {
+      field : String @foo(arg1 : "fooArg")
+      field2 : String @bar(arg1 : "barArg")
+  }
+case3433-schema-2: |
+  type Query {
+    field: String @foo(changedArg1 : "fooArg")
+    field2: String @bar(arg1 : "barArg")
+  }
+case3434-schema: |
+  scalar Foo
+  type Query {
+      field : Foo
+  }
+case3435-schema: |
+  scalar Foo
+  directive @myDirective(fooArgOnDirective: Foo) on FIELD_DEFINITION
+  type Query {
+    foo(fooArgOnField: Foo) : Foo @myDirective
+  }
+case3436-schema: |
+  type Query {
+    foo : String
+  }
+case3437-schema: |
+  schema {
+    query: QueryType
+  }
+
+  type QueryType {
+    a: String
+    b: String @deprecated(reason: "Replace this doc")
+  }
+
+  interface InterfaceType {
+    a: String
+    b: String @deprecated(reason: "Replace this doc")
+  }
+
+  input InputType {
+    a: String
+    b: String @deprecated(reason: "Replace this doc")
+  }
+case3437-schema-2: |
+  type QueryType {
+    a: String @deprecated(reason : "NEW REASON")
+    b: String @deprecated(reason : "NEW REASON")
+  }
+case3437-schema-3: |
+  interface InterfaceType {
+    a: String @deprecated(reason : "NEW REASON")
+    b: String @deprecated(reason : "NEW REASON")
+  }
+case3437-schema-4: |
+  input InputType {
+    a: String @deprecated(reason : "NEW REASON")
+    b: String @deprecated(reason : "NEW REASON")
+  }
+case3438-schema: |
+  directive @remove on FIELD_DEFINITION
+
+  type Query {
+    rental: Rental @remove
+    customer: Customer
+  }
+
+  type Store {
+    inventory: Inventory @remove
+  }
+
+  type Inventory {
+    store: Store @remove
+  }
+
+  type Customer {
+    rental: Rental
+    payment: Payment @remove
+  }
+
+  type Payment {
+    inventory: Inventory @remove
+  }
+
+  type Rental {
+    id: ID
+    customer: Customer @remove
+  }
+case3438-schema-2: |
+  type Customer {
+    rental: Rental
+  }
+
+  type Query {
+    customer: Customer
+  }
+
+  type Rental {
+    id: ID
+  }
+case3439-schema: |
+  directive @remove on FIELD_DEFINITION
+
+  type Query {
+    rental: Rental @remove
+    customer: Customer
+  }
+
+  type Customer {
+    rental: Rental
+    payment: Payment @remove
+  }
+
+  type Rental {
+    id: ID
+    customer: Customer @remove
+  }
+
+  type Payment {
+    inventory: Inventory @remove
+  }
+
+  type Inventory {
+    payment: Payment @remove
+  }
+case3443-schema: |
+  type Query {
+      hello: String @deprecated(reason: "use goodbye")
+      goodbye: String
+  }

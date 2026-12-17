@@ -1,0 +1,17 @@
+records-resolvers-for-each-interface-and-union-schema: |
+  type Query { first: First second: Second third: Third }
+  interface First { value: String }
+  interface Second { value: String }
+  union Third = C
+  type A implements First { value: String }
+  type B implements Second { value: String }
+  type C { value: String }
+records-resolvers-for-each-interface-and-union-query: '{ first { __typename } second { __typename } third { __typename } }'
+interface-builder-deprecated-resolver-still-resolves-concrete-value-query: '{ item { __typename NAME } }'
+introspection-lists-interface-implementations-query: '{ __type(name: "Character") { possibleTypes { name } } }'
+accepts-a-resolved-implementation-as-a-possible-interface-type-query: '{ hero { __typename ... on Human { name } } }'
+groups-schema-types-by-the-interface-they-implement-query: |
+  {
+      __type(name: "Character") { possibleTypes { name } }
+      hero { __typename }
+  }

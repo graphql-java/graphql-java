@@ -1,0 +1,5 @@
+global-ids-round-trip-across-the-node-lookup-schema: |
+  type Query { object(id: ID!): Node! node(id: ID!): Node! }
+  type Node { id: ID! type: String! localId: String! }
+global-ids-round-trip-across-the-node-lookup-query: 'query ($id: ID!) { object(id: $id) { id } }'
+global-ids-round-trip-across-the-node-lookup-query-2: 'query ($id: ID!) { node(id: $id) { id type localId } }'

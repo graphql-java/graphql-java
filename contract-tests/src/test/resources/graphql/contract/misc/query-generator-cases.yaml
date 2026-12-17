@@ -1,0 +1,792 @@
+cases:
+  - id: 4276
+    schema: |2
+
+              type Query {
+                  bar(filter: String): Bar
+              }
+              
+              type Bar {
+                 id: ID!
+                 name: String
+                 type: TypeEnum
+                 foos: [String!]!
+              }
+              
+              enum TypeEnum {
+                  FOO
+                  BAR
+              }
+    generations:
+      - field: Query.bar
+        used: Bar
+        count: 4
+        limit: false
+        expected: |2-
+
+          {
+            bar {
+              ... on Bar {
+                id
+                name
+                type
+                foos
+              }
+            }
+          }
+      - field: Query.bar
+        operation: barTestOperation
+        arguments: '(filter: "some filter")'
+        expected: |2
+
+          query barTestOperation {
+            bar(filter: "some filter") {
+              ... on Bar {
+                id
+                name
+                type
+                foos
+              }
+            }
+          }
+  - id: 4277
+    schema: |2
+
+              type Query {
+                  allBars: [Bar]
+              }
+              
+              type Bar {
+                 id: ID!
+                 name: String
+              }
+    generations:
+      - field: Query.allBars
+        expected: |2-
+
+          {
+            allBars {
+              ... on Bar {
+                id
+                name
+              }
+            }
+          }
+  - id: 4278
+    schema: |2
+
+              type Query {
+                  bar: Bar 
+              }
+              
+              type Bar {
+                 id: ID!
+                 name: String
+              }
+    generations:
+      - field: Query.bar
+        expected: |2-
+
+          {
+            bar {
+              ... on Bar {
+                id
+                name
+              }
+            }
+          }
+  - id: 4279
+    schema: |2
+
+              type Query {
+                  foo: Foo
+              }
+              
+              type Foo {
+                  id: ID!
+                  bar: Bar
+                  bars: [Bar]
+              }
+              
+              type Bar {
+                 id: ID!
+                 name: String
+              }
+    generations:
+      - field: Query.foo
+        expected: |2
+
+          {
+            foo {
+              ... on Foo {
+                id
+                bar {
+                  id
+                  name
+                }
+                bars {
+                  id
+                  name
+                }
+              }
+            }
+          }
+  - id: 4280
+    schema: |2
+
+              type Query {
+                bar: Bar
+              }
+              
+              type Bar {
+                id: ID!
+                foo: Foo
+              }
+             
+             type Foo {
+               id: ID!
+               baz: Baz
+             }
+             
+             type Baz {
+                id: ID!
+                name: String   
+             } 
+              
+    generations:
+      - field: Query.bar.foo.baz
+        expected: |2
+
+          {
+            bar {
+              foo {
+                baz {
+                  ... on Baz {
+                    id
+                    name
+                  }
+                }
+              }
+            }
+          }
+  - id: 4281
+    schema: |2
+
+              type Query {
+                  fooFoo: FooFoo
+              }
+              
+              type FooFoo {
+                  id: ID!
+                  name: String
+                  fooFoo: FooFoo
+              }
+    generations:
+      - field: Query.fooFoo
+        expected: |2
+
+          {
+            fooFoo {
+              ... on FooFoo {
+                id
+                name
+                fooFoo {
+                  id
+                  name
+                }
+              }
+            }
+          }
+  - id: 4282
+    schema: |2
+
+              type Query {
+                  fooFoo: FooFoo
+              }
+              
+              type FooFoo {
+                  id: ID!
+                  name: String
+                  fooFoo: FooFoo
+                  fooFoo2: FooFoo
+              }
+    generations:
+      - field: Query.fooFoo
+        expected: |2
+
+          {
+            fooFoo {
+              ... on FooFoo {
+                id
+                name
+                fooFoo {
+                  id
+                  name
+                }
+                fooFoo2 {
+                  id
+                  name
+                }
+              }
+            }
+          }
+  - id: 4283
+    schema: |2
+
+              type Query {
+                  foo: Foo
+              }
+              
+              type Foo {
+                  id: ID!
+                  name: String
+                  bar: Bar
+              }
+              
+              type Bar {
+                  id: ID!
+                  name: String
+                  baz: Baz
+              }
+              
+              type Baz {
+                  id: ID!
+                  name: String
+                  foo: Foo
+              }
+              
+    generations:
+      - field: Query.foo
+        expected: |2
+
+          {
+            foo {
+              ... on Foo {
+                id
+                name
+                bar {
+                  id
+                  name
+                  baz {
+                    id
+                    name
+                    foo {
+                      id
+                      name
+                    }
+                  }
+                }
+              }
+            }
+          }
+  - id: 4284
+    schema: |2
+
+              type Query {
+                echo: String
+              }
+              
+              type Mutation {
+                  bar: Bar
+              }
+              
+              type Subscription {
+                  bar: Bar
+              }
+              
+              type Bar {
+                 id: ID!
+                 name: String
+              }
+    generations:
+      - field: Mutation.bar
+        expected: |2
+
+          mutation {
+            bar {
+              ... on Bar {
+                id
+                name
+              }
+            }
+          }
+      - field: Subscription.bar
+        expected: |2
+
+          subscription {
+            bar {
+              ... on Bar {
+                id
+                name
+              }
+            }
+          }
+  - id: 4285
+    schema: |2
+
+              type Query {
+                foo: Foo
+              }
+              
+              type Foo {
+                optionalArg(filter: String): String
+                mandatoryArg(id: ID!): String
+                mixed(id: ID!, filter: String): String
+                defaultArg(filter: String! = "default"): String
+                multipleOptionalArgs(filter: String, filter2: String, filter3: String = "default"): String
+              }
+    generations:
+      - field: Query.foo
+        expected: |2
+
+          {
+            foo {
+              ... on Foo {
+                optionalArg
+                defaultArg
+                multipleOptionalArgs
+              }
+            }
+          }
+  - id: 4286
+    schema: |2
+
+              type Query {
+                node(id: ID!): Node
+                foo: Foo
+              }
+
+              interface Node {
+                id: ID!
+              }        
+              
+              type Foo implements Node {
+                id: ID!
+                fooName: String
+              }
+              
+              type Bar implements Node {
+                id: ID!
+                barName: String
+              }
+              
+              type BazDoesntImplementNode {
+                id: ID!
+                bazName: String
+              }
+    generations:
+      - field: Query.node
+        classifier: Foo
+        arguments: '(id: "1")'
+        expected: |2
+
+          {
+            node(id: "1") {
+              ... on Foo {
+                id
+                fooName
+              }
+            }
+          }
+    errors:
+      - field: Query.node
+        classifier: ''
+        message: typeName is required for interface types
+        arguments: '(id: "1")'
+      - field: Query.foo
+        classifier: Foo
+        message: typeName should be used only with interface or union types
+        arguments: '(id: "1")'
+      - field: Query.node
+        classifier: BazDoesntImplementNode
+        message: Type BazDoesntImplementNode not found in interface Node
+        arguments: '(id: "1")'
+  - id: 4287
+    schema: |2
+
+              type Query {
+                something: Something
+              }
+              
+              union Something = Foo | Bar
+
+              type Foo {
+                id: ID!
+                fooName: String
+              }
+              
+              type Bar {
+                id: ID!
+                barName: String
+              }
+              
+              type BazIsNotPartOfUnion {
+                id: ID!
+                bazName: String
+              }
+    generations:
+      - field: Query.something
+        classifier: Foo
+        expected: |2
+
+          {
+            something {
+              ... on Foo {
+                id
+                fooName
+              }
+            }
+          }
+    errors:
+      - field: Query.something
+        classifier: ''
+        message: typeName is required for union types
+        arguments: ''
+      - field: Query.something
+        classifier: BazIsNotPartOfUnion
+        message: Type BazIsNotPartOfUnion not found in union Something
+        arguments: ''
+  - id: 4288
+    max: 3
+    schema: |2
+
+              type Query {
+                foo: Foo
+              }
+              
+              type Foo {
+                  field1: String
+                  field2: String
+                  field3: String
+                  field4: String
+                  field5: String
+              }
+    generations:
+      - field: Query.foo
+        count: 3
+        limit: true
+        expected: |2
+
+          {
+            foo {
+              ... on Foo {
+                field1
+                field2
+                field3
+              }
+            }
+          }
+  - id: 4289
+    max: 3
+    schema: |2
+
+              type Query {
+                foo: Foo
+              }
+              
+              type Foo {
+                  id: ID!
+                  bar: Bar
+                  name: String
+                  age: Int
+              }
+              
+              type Bar {
+                  id: ID!
+                  name: String
+              }
+    generations:
+      - field: Query.foo
+        expected: |2
+
+          {
+            foo {
+              ... on Foo {
+                id
+                name
+              }
+            }
+          }
+  - id: 4290
+    schemaFieldCount: 20000
+    schemaFieldTemplate: '  field%s: String'
+    schema: |2
+
+          type Query {
+            largeType: LargeType
+          }
+
+          type LargeType {
+      $queryFields
+          }
+    generations:
+      - field: Query.largeType
+        count: 10000
+        limit: true
+        resultFieldTemplate: '      field%s'
+        expected: |2
+
+          {
+            largeType {
+              ... on LargeType {
+          $resultFields
+              }
+            }
+          }
+  - id: 4291
+    excludeType: Bar
+    excludeField: name
+    schema: |2
+
+              type Query {
+                foo: Foo
+              }
+              
+              type Foo {
+                  id: ID!
+                  bar: Bar
+                  name: String
+                  age: Int
+                  baz: Baz
+              }
+              
+              type Bar {
+                  id: ID!
+                  name: String
+              }
+              
+              type Baz {
+                id: ID!
+                name: String
+              }
+    generations:
+      - field: Query.foo
+        expected: |2
+
+          {
+            foo {
+              ... on Foo {
+                id
+                age
+                baz {
+                  id
+                }
+              }
+            }
+          }
+  - id: 4292
+    schema: |2
+
+              type Query {
+                foo: Foo
+              }
+              
+              type Foo {
+                id: ID!
+                barOrBaz: BarOrBaz
+              }
+              
+              union BarOrBaz = Bar | Baz
+              
+              type Bar {
+                id: ID!
+                barName: String
+              }
+              
+              type Baz {
+                id: ID!
+                bazName: String
+              }
+    generations:
+      - field: Query.foo
+        expected: |2
+
+          {
+            foo {
+              ... on Foo {
+                id
+                barOrBaz {
+                  ... on Bar {
+                    Bar_id: id
+                    Bar_barName: barName
+                  }
+                  ... on Baz {
+                    Baz_id: id
+                    Baz_bazName: bazName
+                  }
+                }
+              }
+            }
+          }
+  - id: 4293
+    schema: |2
+
+              type Query {
+                foo: Foo
+              }
+              
+              type Foo {
+                id: ID!
+                barOrBaz: BarOrBaz
+              }
+              
+              interface BarOrBaz {
+                id: ID!
+              }
+              
+              type Bar implements BarOrBaz {
+                id: ID!
+                barName: String
+              }
+              
+              type Baz implements BarOrBaz {
+                id: ID!
+                bazName: String
+              }
+    generations:
+      - field: Query.foo
+        expected: |2
+
+          {
+            foo {
+              ... on Foo {
+                id
+                barOrBaz {
+                  ... on Bar {
+                    Bar_id: id
+                    Bar_barName: barName
+                  }
+                  ... on Baz {
+                    Baz_id: id
+                    Baz_bazName: bazName
+                  }
+                }
+              }
+            }
+          }
+  - id: 4294
+    schema: |2
+
+              type Query {
+                foo: Foo
+              }
+              
+              type Foo {
+                id: ID!
+                alwaysBar: BarInterface
+              }
+              
+              interface BarInterface {
+                id: ID!
+              }
+              
+              type Bar implements BarInterface {
+                id: ID!
+                barName: String
+              }
+    generations:
+      - field: Query.foo
+        expected: |2
+
+          {
+            foo {
+              ... on Foo {
+                id
+                alwaysBar {
+                  ... on Bar {
+                    Bar_id: id
+                    Bar_barName: barName
+                  }
+                }
+              }
+            }
+          }
+  - id: 4295
+    schema: |2
+
+              type Query {
+                foo: Foo
+              }
+              
+              type Foo {
+                id: ID!
+                bar: Bar
+              }
+              
+              type Bar {
+                id: ID!
+                baz: Baz
+              }
+              
+              union Baz = Bar | Qux 
+              
+              type Qux {
+                id: ID!
+                name: String
+              }
+              
+    generations:
+      - field: Query.foo
+        expected: |2
+
+          {
+            foo {
+              ... on Foo {
+                id
+                bar {
+                  id
+                  baz {
+                    ... on Bar {
+                      Bar_id: id
+                    }
+                    ... on Qux {
+                      Qux_id: id
+                      Qux_name: name
+                    }
+                  }
+                }
+              }
+            }
+          }
+  - id: 4296
+    schema: |2
+
+              type Query {
+                foo: Foo
+              }
+              
+              type Foo {
+                id: ID!
+                alwaysBar: BarUnion
+              }
+              
+              union BarUnion = Bar
+              
+              type Bar {
+                id: ID!
+                barName: String
+              }
+    generations:
+      - field: Query.foo
+        expected: |2
+
+          {
+            foo {
+              ... on Foo {
+                id
+                alwaysBar {
+                  ... on Bar {
+                    Bar_id: id
+                    Bar_barName: barName
+                  }
+                }
+              }
+            }
+          }
+  - id: 4297
+    schema: {ref: /extra-large-schema-1.graphqls}
+    generations:
+      - field: Query.node
+        classifier: JiraIssue
+        arguments: '(id: "issue-id-1")'
+        expected: {ref: /querygenerator/generated-query-for-extra-large-schema-1.graphql}

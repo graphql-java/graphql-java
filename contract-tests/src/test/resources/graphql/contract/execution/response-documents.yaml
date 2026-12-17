@@ -1,0 +1,112 @@
+error-handling-schema: 'type Query { field: String sibling: String! }'
+field-error-query: '{ alias: field sibling }'
+completes-java-values-query: '{ field }'
+list-completion-propagates-null-according-to-the-wrappers-query: '{ field sibling }'
+non-null-output-bubbles-to-the-nearest-nullable-ancestor-schema: |
+  type Query { topLevelField: Type1! }
+  type Type1 { middleLevelField: %s }
+  type Type2 { bottomLevelField: String! }
+non-null-output-bubbles-to-the-nearest-nullable-ancestor-query: '{ topLevelField { middleLevelField { bottomLevelField } } }'
+null-propagation-respects-operation-directive-and-global-setting-schema: 'type Query { foo: Int! }'
+null-propagation-respects-operation-directive-and-global-setting-query: 'query GetFoo '
+null-propagation-respects-operation-directive-and-global-setting-query-2: ' { foo }'
+non-null-scalar-result-is-validated-after-serialization-schema: 'scalar Custom type Query { value: Custom! }'
+non-null-scalar-result-is-validated-after-serialization-query: '{ value }'
+async-query-keeps-completed-siblings-when-another-fetcher-throws-schema: 'type Query { first: String second: String }'
+async-query-keeps-completed-siblings-when-another-fetcher-throws-query: '{ first second }'
+exception-errors-keep-extensions-and-use-actual-field-coordinates-schema: 'type Query { bang: String bangCF: String }'
+exception-errors-keep-extensions-and-use-actual-field-coordinates-query: '{ bang bangCF }'
+field-completion-instrumentation-sees-fetcher-errors-from-the-execution-schema: 'type Query { field: String }'
+field-completion-instrumentation-sees-fetcher-errors-from-the-execution-query: '{ alias: field }'
+errors-keep-alias-and-list-index-paths-from-different-completion-stages-schema: |
+  type Query { f1: String f2: [Test] f3: Float f4: NonNullType }
+  type Test { sub1: String sub2: String }
+  type NonNullType { nonNullField: String! }
+errors-keep-alias-and-list-index-paths-from-different-completion-stages-query: '{ f1 f2 { sub1 sub2 } aliasedF3: f3 f4 { nonNullField } }'
+response-path-cases-query: '{ A: failure }'
+response-path-cases-query-2: '{ A: node { B: failure } }'
+response-path-cases-query-3: '{ A: nodes { B: failure } }'
+response-path-cases-query-4: '{ A: node { B: leaves } }'
+response-path-cases-query-5: '{ a: node { b: nodes { c: leaves } } }'
+execution-starts-from-an-empty-root-path-query: '{ node { __typename } }'
+indexed-response-paths-can-be-trimmed-replaced-and-appended-query: '{ A: nodes { B: failure } a: node { b: leaves } }'
+response-path-graph-ql-schema: |
+  type Query { failure: String node: PathNode nodes: [PathNode] }
+  type PathNode { failure: String leaves: [String!] nodes: [PathNode] }
+failing-non-null-fetcher-produces-only-its-original-error-schema: 'type Query { field: String! sibling: String! }'
+data-fetcher-result-keeps-caller-supplied-error-metadata-schema: |
+  type Query { parent: Parent }
+  type Parent { child: Child }
+  type Child { foo: String }
+data-fetcher-result-keeps-caller-supplied-error-metadata-query: '{ parent { child { foo } } }'
+output-completion-errors-use-the-response-alias-schema: 'type Query { field: '
+output-completion-errors-use-the-response-alias-schema-2: ' sibling: String! } enum Direction { NORTH SOUTH }'
+execution-collects-errors-from-coercion-fetching-and-list-completion-schema: |
+  type Query { notAList: [String] notAFloat: Float notAnProperObject: ImproperObject }
+  type ImproperObject { name: String diceyListCall: [DiceyCall!]! diceyListCallAbort: [DiceyCall!]! }
+  type DiceyCall { bang: String abort: String nonNull: String! }
+execution-collects-errors-from-coercion-fetching-and-list-completion-query: |
+  { notAList notAFloat notAnProperObject {
+      name diceyListCallAbort { bang } diceyListCall { bang abort nonNull }
+  } }
+merges-extensions-contributed-by-data-fetchers-query: '{ left right }'
+fetchers-can-add-extensions-through-the-request-context-schema: 'type Query { name: String! street: String id: ID! }'
+fetchers-can-add-extensions-through-the-request-context-query: '{ name street id }'
+execution-result-serializes-present-and-absent-response-members-schema: ' }'
+builds-and-returns-an-error-from-a-data-fetcher-schema: 'type Query { field(arg: String): String }'
+builds-and-returns-an-error-from-a-data-fetcher-query: '{ field(arg: "problems") }'
+engine-error-cases-query: '{ field('
+engine-error-cases-query-2: |2-
+
+  { field(
+engine-error-cases-query-3: '{ missing }'
+engine-error-cases-query-4: '{ ...Missing }'
+engine-error-cases-query-5: '{ other: field sibling }'
+contributed-error-equality-accounts-for-all-response-metadata-schema: 'type Query { one: String two: String }'
+contributed-error-equality-accounts-for-all-response-metadata-query: '{ one two }'
+response-round-trip-preserves-data-with-or-without-extensions-query: '{ sibling }'
+fetcher-result-builders-deliver-data-errors-and-local-context-query: '{ value { data context } }'
+fetcher-result-graph-ql-schema: 'type Query { value: Payload } type Payload { data: String context: String }'
+default-response-maps-use-selection-order-schema: 'type Query { name: String age: Int }'
+response-map-cases-query: '{ name @skip(if: true) }'
+response-map-cases-query-2: '{ name }'
+response-map-cases-query-3: '{ name age }'
+nested-data-fetcher-result-preserves-data-and-errors-schema: |
+  type Query { root: Root }
+  type Root { parent: Parent }
+  type Parent { child: Child }
+  type Child { badField: String goodField: String }
+nested-data-fetcher-result-preserves-data-and-errors-query: |
+  query {
+    root {
+      parent {
+        child {
+          goodField badField
+        }
+      }
+    }
+  }
+custom-response-map-factory-applies-to-nested-and-top-level-results-schema: 'type Query { people: [Person!]! } type Person { name: String! age: Int! }'
+custom-response-map-factory-applies-to-nested-and-top-level-results-query: '{ people { name age } }'
+response-node-limit-counts-fields-and-list-elements-schema: 'type Entry { name: String } type Query { hello: '
+request-syntax-variable-and-operation-selection-failures-return-errors-schema: 'type Query { f(arg: Boolean): String }'
+request-syntax-variable-and-operation-selection-failures-return-errors-query: query badSyntax {
+request-syntax-variable-and-operation-selection-failures-return-errors-query-2: 'query badInput($varX: Boolean) { f(arg: $varX) }'
+request-syntax-variable-and-operation-selection-failures-return-errors-query-3: query ok1 { f } query ok2 { f }
+execution-error-specifications-query: '{ unknown }'
+execution-error-specifications-query-2: mutation { field }
+execution-error-specifications-query-3: '{ field[] }'
+null-propagation-paths-schema: 'type Query { parent: Parent%s } type Parent { value: String! }'
+null-propagation-paths-schema-2: 'type Query { grandParent: GrandParent%s } type GrandParent { parent: Parent! } type Parent { value: String! }'
+null-propagation-paths-schema-3: 'type Query { top: GrandParent! } type GrandParent { parent: Parent! } type Parent { items: [String!]%s }'
+null-propagation-paths-query: '{ parent { value } }'
+null-propagation-paths-query-2: '{ grandParent { parent { value } } }'
+null-propagation-paths-query-3: '{ top { parent { items } } }'
+result-node-limits-query: '{ hello h1: hello h2: hello h3: hello }'
+result-node-limits-query-2: '{ hello { name } }'
+result-node-limits-query-3: '{ hello }'
+request-errors-query: '{ field'
+output-graph-ql-schema: ' sibling: String! }'
+extensions-graph-ql-schema: 'type Query { left: String! right: String! }'
+specification-shapes-invalid-query: '{'
+error-propagation-examples-directive: '@experimental_disableErrorPropagation'

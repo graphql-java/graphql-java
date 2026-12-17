@@ -1,0 +1,2517 @@
+cases:
+  - id: 3797
+    description: test missing type in object
+    sdl: |2-
+       
+                type Post {
+                    id: Int!
+                    title: String
+                    votes: Int
+                    author: Author ### not defined
+                  }
+
+              
+    errors:
+      - type: MissingTypeError
+        message: The field type 'Author' is not present when resolving type 'Post' [@2:11]
+      - type: QueryOperationMissingError
+        message: A schema MUST have a 'query' operation defined
+  - id: 3798
+    description: test missing type in interface
+    sdl: |2-
+       
+                interface Post {
+                    id: Int!
+                    title: String
+                    votes: Int
+                    author: Author  ### not defined
+                  }
+
+              
+    errors:
+      - type: MissingTypeError
+        message: The field type 'Author' is not present when resolving type 'Post' [@2:11]
+      - type: QueryOperationMissingError
+        message: A schema MUST have a 'query' operation defined
+      - type: MissingTypeResolverError
+        message: There is no type resolver defined for interface / union 'Post' type
+  - id: 3799
+    description: test missing type in union type
+    sdl: |2-
+       
+
+                  type Bar {
+                      id : ID!
+                  }
+                  
+                  union FooBar = Bar | Foo ### not defined
+              
+    errors:
+      - type: MissingTypeError
+        message: The union member type 'Foo' is not present when resolving type 'FooBar' [@7:13]
+      - type: UnionTypeError
+        message: The member types of a Union type must all be Object base types. member type 'Foo' in Union 'FooBar' is invalid.
+      - type: QueryOperationMissingError
+        message: A schema MUST have a 'query' operation defined
+  - id: 3800
+    description: test missing type in input type
+    sdl: |2-
+       
+
+                  input ListUsersInput {
+                      id: ID
+                      limit: Int
+                      author : Author ### not defined
+                  }
+              
+    errors:
+      - type: MissingTypeError
+        message: The input value type 'Author' is not present when resolving type 'ListUsersInput' [@3:13]
+      - type: QueryOperationMissingError
+        message: A schema MUST have a 'query' operation defined
+  - id: 3801
+    description: test missing type in extension type
+    sdl: |2-
+       
+                  type Query {
+                      bars: [Bar]!
+                  }
+                  type Bar {
+                      id : ID!
+                  }
+                  
+                  extend type Query {
+                      foos: [Foo]!    ### not defined
+                  }
+              
+    errors:
+      - type: MissingTypeError
+        message: The field type 'Foo' is not present when resolving type 'Query' [@9:13]
+  - id: 3802
+    description: test missing schema
+    sdl: |2-
+       
+                  type Bar {
+                      id : ID!
+                  }
+                  
+                  # no schema defined and hence we cant proceed
+              
+    errors:
+      - type: QueryOperationMissingError
+        message: A schema MUST have a 'query' operation defined
+  - id: 3803
+    description: test missing schema operation types
+    sdl: |2-
+       
+                  schema {
+                    query : MissingType
+                  }
+              
+    errors:
+      - type: MissingTypeError
+        message: The operation type 'MissingType' is not present when resolving type 'query' [@3:15]
+  - id: 3804
+    description: test missing schema is ok with Query type
+    sdl: |2-
+       
+                  type Query {
+                      id : ID!
+                  }
+                  
+                  # no schema defined but its named ok
+              
+  - id: 3805
+    description: test missing schema is not ok with standard named Mutation and Subscription types
+    sdl: |2-
+       
+                  type Mutation {
+                      id : ID!
+                  }
+                  type Subscription {
+                      id : ID!
+                  }
+                  
+                  # no schema defined but its named ok
+              
+    errors:
+      - type: QueryOperationMissingError
+        message: A schema MUST have a 'query' operation defined
+  - id: 3806
+    description: test operation type is not an object
+    sdl: |2-
+                             
+
+                  schema {
+                    query : Int
+                  }
+              
+    errors:
+      - type: OperationTypesMustBeObjects
+        message: The operation type 'query' MUST have a object type as its definition [@4:15]
+  - id: 3807
+    description: test ext type redefines fields in their base type
+    sdl: |2-
+                             
+
+                  type BaseType {
+                      fieldA : String
+                  }
+                  
+                  extend type BaseType {
+                      fieldB : String
+                      fieldA : Int
+                  }
+
+                  schema {
+                    query : BaseType
+                  }
+              
+    errors:
+      - type: TypeExtensionFieldRedefinitionError
+        message: '''BaseType'' extension type [@7:13] tried to redefine field ''fieldA'' [@9:17]'
+  - id: 3808
+    description: test ext type redefines fields in their base type with null semantics
+    sdl: |2-
+                             
+
+                  type BaseType {
+                      fieldA : String
+                  }
+                  
+                  extend type BaseType {
+                      fieldB : String
+                      fieldA : String!
+                  }
+
+                  schema {
+                    query : BaseType
+                  }
+              
+    errors:
+      - type: TypeExtensionFieldRedefinitionError
+        message: '''BaseType'' extension type [@7:13] tried to redefine field ''fieldA'' [@9:17]'
+  - id: 3809
+    description: test ext type redefines fields in their base type with list semantics
+    sdl: |2-
+                             
+
+                  type BaseType {
+                      fieldA : String
+                  }
+                  
+                  extend type BaseType {
+                      fieldB : String
+                      fieldA : [String]
+                  }
+
+                  schema {
+                    query : BaseType
+                  }
+              
+    errors:
+      - type: TypeExtensionFieldRedefinitionError
+        message: '''BaseType'' extension type [@7:13] tried to redefine field ''fieldA'' [@9:17]'
+  - id: 3810
+    description: test ext type cannot redefine fields in their base type of the same type
+    sdl: |2-
+                             
+
+                  type BaseType {
+                      fieldA : String
+                  }
+                  
+                  extend type BaseType {
+                      fieldB : String
+                      fieldA : String
+                  }
+
+                  schema {
+                    query : BaseType
+                  }
+              
+    errors:
+      - type: TypeExtensionFieldRedefinitionError
+        message: '''BaseType'' extension type [@7:13] tried to redefine field ''fieldA'' [@9:17]'
+  - id: 3811
+    description: test ext type redefines fields in their peer types
+    sdl: |2-
+                             
+
+                  type BaseType {
+                      fieldA : String
+                  }
+                  
+                  extend type BaseType {
+                      fieldB : String
+                  }
+
+                  extend type BaseType {
+                      fieldB : Int
+                  }
+
+                  schema {
+                    query : BaseType
+                  }
+              
+    errors:
+      - type: TypeExtensionFieldRedefinitionError
+        message: '''BaseType'' extension type [@11:13] tried to redefine field ''fieldB'' [@12:17]'
+  - id: 3812
+    description: test ext type redefines fields in their peer types of the same type is ok
+    sdl: |2-
+                             
+
+                  type BaseType {
+                      fieldA : String
+                  }
+                  
+                  extend type BaseType {
+                      fieldB : String
+                  }
+
+                  extend type BaseType {
+                      fieldB : String
+                  }
+
+                  schema {
+                    query : BaseType
+                  }
+              
+    errors:
+      - type: TypeExtensionFieldRedefinitionError
+        message: '''BaseType'' extension type [@11:13] tried to redefine field ''fieldB'' [@12:17]'
+  - id: 3813
+    description: test ext type is missing the base type
+    sdl: |2-
+                             
+
+                  extend type BaseType {
+                      fieldB : String
+                      fieldA : Int
+                  }
+
+                  schema {
+                    query : BaseType
+                  }
+              
+    errors:
+      - type: TypeExtensionMissingBaseTypeError
+        message: The extension 'BaseType' type [@3:13] is missing its base underlying type
+  - id: 3814
+    description: test object interface is missing
+    sdl: |2-
+                             
+
+                  type BaseType implements Missing {
+                      fieldA : Int
+                  }
+
+                  schema {
+                    query : BaseType
+                  }
+              
+    errors:
+      - type: MissingInterfaceTypeError
+        message: The interface type 'Missing' is not present when resolving type 'BaseType' [@3:13]
+  - id: 3815
+    description: test ext type interface is missing
+    sdl: |2-
+                             
+
+                  type BaseType {
+                      fieldA : Int
+                  }
+
+                  extend type BaseType implements Missing {
+                      fieldB : Int
+                  }
+
+                  schema {
+                    query : BaseType
+                  }
+              
+    errors:
+      - type: MissingInterfaceTypeError
+        message: The interface type 'Missing' is not present when resolving type 'BaseType' [@7:13]
+  - id: 3816
+    description: test object interface is missing because its the wrong type
+    sdl: |2-
+                              
+                  
+                  type IsNotAnInterface {
+                      field : String 
+                  }
+
+                  type BaseType implements IsNotAnInterface {
+                      fieldA : Int
+                  }
+
+                  schema {
+                    query : BaseType
+                  }
+              
+    errors:
+      - type: MissingInterfaceTypeError
+        message: The interface type 'IsNotAnInterface' is not present when resolving type 'BaseType' [@7:13]
+  - id: 3817
+    description: test object when redefining interface field
+    sdl: |2-
+                              
+                  
+                  interface InterfaceType {
+                      fieldA : String 
+                  }
+
+                  type BaseType implements InterfaceType {
+                      fieldA : Int
+                  }
+
+                  schema {
+                    query : BaseType
+                  }
+              
+    errors:
+      - type: InterfaceFieldRedefinitionError
+        message: The object type 'BaseType' [@7:13] has tried to redefine field 'fieldA' defined via interface 'InterfaceType' [@3:13] from 'String' to
+          'Int'
+  - id: 3818
+    description: test object when redefining interface field with different inner list wrapping
+    sdl: |2-
+
+                  interface InterfaceType {
+                      nullability : [String!]
+                      depth : [String]
+                  }
+
+                  type BaseType implements InterfaceType {
+                      nullability : [String]
+                      depth : [[String]]
+                  }
+
+                  schema {
+                    query : BaseType
+                  }
+              
+    errors:
+      - type: InterfaceFieldRedefinitionError
+        message: The object type 'BaseType' [@7:13] has tried to redefine field 'nullability' defined via interface 'InterfaceType' [@2:13] from '[String!]'
+          to '[String]'
+      - type: InterfaceFieldRedefinitionError
+        message: The object type 'BaseType' [@7:13] has tried to redefine field 'depth' defined via interface 'InterfaceType' [@2:13] from '[String]' to
+          '[[String]]'
+  - id: 3819
+    description: test type extension when redefining interface field
+    sdl: |2-
+                              
+                  
+                  interface InterfaceType {
+                      fieldA : String 
+                  }
+
+                  type BaseType {
+                      fieldX : Int
+                  }
+
+                  extend type BaseType implements InterfaceType {
+                      fieldA : Int
+                  }
+
+                  schema {
+                    query : BaseType
+                  }
+              
+    errors:
+      - type: InterfaceFieldRedefinitionError
+        message: The object extension type 'BaseType' [@11:13] has tried to redefine field 'fieldA' defined via interface 'InterfaceType' [@3:13] from 'String'
+          to 'Int'
+  - id: 3820
+    description: test object when missing interface field
+    sdl: |2-
+                              
+                  
+                  interface InterfaceType {
+                      fieldA : String 
+                  }
+
+                  type BaseType implements InterfaceType {
+                      fieldX : Int
+                  }
+
+                  schema {
+                    query : BaseType
+                  }
+              
+    errors:
+      - type: MissingInterfaceFieldError
+        message: The object type 'BaseType' [@7:13] does not have a field 'fieldA' required via interface 'InterfaceType' [@3:13]
+  - id: 3821
+    description: test type extension when missing interface field
+    sdl: |2-
+                              
+                  
+                  interface InterfaceType {
+                      fieldA : String 
+                  }
+
+                  type BaseType {
+                      fieldX : Int
+                  }
+
+                  extend type BaseType implements InterfaceType {
+                      fieldY : String
+                  }
+
+                  schema {
+                    query : BaseType
+                  }
+              
+    errors:
+      - type: MissingInterfaceFieldError
+        message: The object extension type 'BaseType' [@11:13] does not have a field 'fieldA' required via interface 'InterfaceType' [@3:13]
+  - id: 3822
+    description: test field arguments on object must match the interface
+    sdl: {ref: shared-documents.yaml#registry-types-3822-sdl}
+    errors:
+      - type: MissingInterfaceFieldArgumentsError
+        message: The object extension type 'BaseType' [@11:13] field 'fieldA' does not have the same number of arguments as specified via interface 'InterfaceType'
+          [@2:13]
+      - type: InterfaceFieldArgumentRedefinitionError
+        message: The object extension type 'BaseType' [@11:13] has tried to redefine field 'fieldB' arguments defined via interface 'InterfaceType' [@2:13]
+          from 'arg2:String' to 'arg2:String!
+      - type: InterfaceFieldArgumentRedefinitionError
+        message: The object extension type 'BaseType' [@11:13] has tried to redefine field 'fieldB' arguments defined via interface 'InterfaceType' [@2:13]
+          from 'arg3:Int' to 'arg3:String
+  - id: 3823
+    description: directives on arguments are not relevant
+    sdl: |2-
+          
+                  directive @d on ARGUMENT_DEFINITION
+                  interface InterfaceType {
+                      fieldB(arg1 : String = "defaultVal", arg2 : String @d, arg3 : Int @d) : String 
+                  }
+
+                  type BaseType {
+                      fieldX : Int
+                  }
+
+                  extend type BaseType implements InterfaceType {
+                      fieldB(arg1 : String = "defaultVal" @d, arg2 : String, arg3 : Int)  : String 
+                  }
+
+                  schema {
+                    query : BaseType
+                  }
+              
+  - id: 3824
+    description: test field arguments on object can contain additional optional arguments
+    sdl: |2-
+
+                  interface InterfaceType {
+                      fieldA : Int
+                      fieldB(arg1 : String = "defaultVal") : String
+                  }
+
+                  type BaseType {
+                      fieldX : Int
+                  }
+
+                  extend type BaseType implements InterfaceType {
+                      fieldA(arg1 : String) : Int
+                      fieldB(arg1 : String = "defaultVal", arg2 : String) : String
+                  }
+
+                  schema {
+                    query : BaseType
+                  }
+              
+  - id: 3825
+    description: order of interface args does not matter
+    sdl: |2-
+
+                  interface InterfaceType {
+                      fieldA(arg1 : String, arg2 : Int) : String
+                  }
+
+                  type BaseType {
+                      fieldX : Int
+                  }
+
+                  extend type BaseType implements InterfaceType {
+                      fieldA(arg2 : Int, arg1 : String) : String
+                  }
+
+                  schema {
+                    query : BaseType
+                  }
+              
+  - id: 3826
+    description: test field arguments on object cannot contain additional required arguments
+    sdl: |2-
+
+                  interface InterfaceType {
+                      fieldA : Int
+                      fieldB(arg1 : String = "defaultVal") : String
+                  }
+
+                  type BaseType {
+                      fieldX : Int
+                  }
+
+                  extend type BaseType implements InterfaceType {
+                      fieldA(arg1 : String!) : Int
+                      fieldB(arg1 : String = "defaultVal", arg2 : String!) : String
+                  }
+
+                  schema {
+                    query : BaseType
+                  }
+              
+    errors:
+      - type: InterfaceFieldArgumentNotOptionalError
+        message: 'The object extension type ''BaseType'' [@11:13] field ''fieldA'' defines an additional non-optional argument ''arg1: String!'' which is
+          not allowed because field is also defined in interface ''InterfaceType'' [@2:13].'
+      - type: InterfaceFieldArgumentNotOptionalError
+        message: 'The object extension type ''BaseType'' [@11:13] field ''fieldB'' defines an additional non-optional argument ''arg2: String!'' which is
+          not allowed because field is also defined in interface ''InterfaceType'' [@2:13].'
+  - id: 3827
+    description: test field arguments on objects must match the interface
+    sdl: |2-
+          
+                  interface InterfaceType {
+                      fieldA(arg1 : Int) : Int 
+                      fieldB(arg1 : String = "defaultVal", arg2 : String, arg3 : Int) : String 
+                  }
+
+                  type BaseType implements InterfaceType {
+                      fieldA : Int
+                      fieldB(arg1 : String = "defaultValX", arg2 : String!, arg3 : String) : String 
+                  }
+
+                  schema {
+                    query : BaseType
+                  }
+              
+    errors:
+      - type: MissingInterfaceFieldArgumentsError
+        message: The object type 'BaseType' [@7:13] field 'fieldA' does not have the same number of arguments as specified via interface 'InterfaceType'
+          [@2:13]
+      - type: InterfaceFieldArgumentRedefinitionError
+        message: The object type 'BaseType' [@7:13] has tried to redefine field 'fieldB' arguments defined via interface 'InterfaceType' [@2:13] from 'arg2:String'
+          to 'arg2:String!
+      - type: InterfaceFieldArgumentRedefinitionError
+        message: The object type 'BaseType' [@7:13] has tried to redefine field 'fieldB' arguments defined via interface 'InterfaceType' [@2:13] from 'arg3:Int'
+          to 'arg3:String
+  - id: 3828
+    description: test field arguments on object type extensions must match the interface
+    sdl: {ref: shared-documents.yaml#registry-types-3822-sdl}
+    errors:
+      - type: MissingInterfaceFieldArgumentsError
+        message: The object extension type 'BaseType' [@11:13] field 'fieldA' does not have the same number of arguments as specified via interface 'InterfaceType'
+          [@2:13]
+      - type: InterfaceFieldArgumentRedefinitionError
+        message: The object extension type 'BaseType' [@11:13] has tried to redefine field 'fieldB' arguments defined via interface 'InterfaceType' [@2:13]
+          from 'arg2:String' to 'arg2:String!
+      - type: InterfaceFieldArgumentRedefinitionError
+        message: The object extension type 'BaseType' [@11:13] has tried to redefine field 'fieldB' arguments defined via interface 'InterfaceType' [@2:13]
+          from 'arg3:Int' to 'arg3:String
+  - id: 3829
+    description: test object interface is all ok
+    sdl: |2-
+                              
+                  
+                  interface InterfaceType1 {
+                      fieldA : String 
+                  }
+
+                  interface InterfaceType2 {
+                      fieldB : Int 
+                  }
+
+                  type BaseType implements InterfaceType1 {
+                      fieldA : String
+                  }
+
+                  extend type BaseType implements InterfaceType2 {
+                      fieldB : Int
+                  }
+
+                  schema {
+                    query : BaseType
+                  }
+              
+  - id: 3830
+    description: test that field names within types are unique
+    sdl: |2-
+                              
+                  
+                  type Query {
+                      fieldA : String
+                      fieldA : Int
+                  }
+
+                  extend type Query {
+                      fieldB : String
+                      fieldB : Int
+                      fieldOK : Int
+                  }
+                  
+                  enum EnumType {
+                      enumA
+                      enumA
+                      enumOK
+                  }
+
+                  input InputType {
+                      inputFieldA : String
+                      inputFieldA : String
+                      inputFieldOK : String
+                  }
+              
+    errors:
+      - type: NonUniqueNameError
+        message: The type 'Query' [@8:13] has declared a field with a non unique name 'fieldB'
+      - type: TypeExtensionFieldRedefinitionError
+        message: '''Query'' extension type [@8:13] tried to redefine field ''fieldB'' [@10:17]'
+      - type: NonUniqueNameError
+        message: The type 'Query' [@3:13] has declared a field with a non unique name 'fieldA'
+      - type: NonUniqueNameError
+        message: The type 'EnumType' [@14:13] has declared an enum value with a non unique name 'enumA'
+      - type: NonUniqueNameError
+        message: The type 'InputType' [@20:13] has declared an input field with a non unique name 'inputFieldA'
+  - id: 3831
+    description: test that field args are unique
+    sdl: |2-
+                              
+                  
+                  type Query {
+                      fieldA(arg1 : Int, arg1 : String) : String
+                      fieldB(arg1 : Int, argOK : String) : String
+                  }
+
+                  extend type Query {
+                      fieldC(arg1 : Int, arg1 : String) : String
+                      fieldD(arg1 : Int, argOK : String) : String
+                  }
+                  
+                  interface InterfaceType1 {
+                      fieldX(arg1 : Int, arg1 : String) : String
+                      fieldY(arg1 : Int, argOK : String) : String
+                  }
+                  
+                  type Implementor implements InterfaceType1 {
+                      fieldX(arg1 : Int, arg1 : String) : String
+                      fieldY(arg1 : Int, argOK : String) : String
+                  }
+              
+    errors:
+      - type: NonUniqueArgumentError
+        message: The type 'Query' with field 'fieldC' [@8:13] has declared an argument with a non unique name 'Query'
+      - type: NonUniqueArgumentError
+        message: The type 'Query' with field 'fieldA' [@3:13] has declared an argument with a non unique name 'arg1'
+      - type: NonUniqueArgumentError
+        message: The type 'Implementor' with field 'fieldX' [@18:13] has declared an argument with a non unique name 'arg1'
+      - type: NonUniqueArgumentError
+        message: The type 'InterfaceType1' with field 'fieldX' [@13:13] has declared an argument with a non unique name 'arg1'
+  - id: 3832
+    description: test that deprecation directive is valid
+    sdl: |2-
+                              
+                  
+                  interface InterfaceType1 {
+                      fieldA : String @deprecated(badName : "must be called reason") 
+                  }
+
+                  type Query implements InterfaceType1 {
+                      fieldA : String
+                      fieldC : String @deprecated(reason : "it must have", one : "argument value")
+                  }
+
+                  extend type Query {
+                      fieldB : Int
+                      fieldD: Int @deprecated(badName : "must be called reason")
+                      fieldE: Int @deprecated(reason : "it must have", one : "argument value")
+                  }
+                  
+                  enum EnumType {
+                      enumA @deprecated(badName : "must be called reason"),
+                      enumB @deprecated(reason : "it must have", one : "argument value")
+                  }
+                  
+
+                  input InputType {
+                      inputField : String @deprecated
+                  }
+              
+    errors:
+      - type: DirectiveUndeclaredError
+        message: '''fieldD'' [@14:17] tried to use an undeclared directive ''deprecated'''
+      - type: DirectiveUndeclaredError
+        message: '''fieldE'' [@15:17] tried to use an undeclared directive ''deprecated'''
+      - type: DirectiveUndeclaredError
+        message: '''fieldC'' [@9:17] tried to use an undeclared directive ''deprecated'''
+      - type: DirectiveUndeclaredError
+        message: '''fieldA'' [@4:17] tried to use an undeclared directive ''deprecated'''
+      - type: DirectiveUndeclaredError
+        message: '''enumA'' [@19:17] tried to use an undeclared directive ''deprecated'''
+      - type: DirectiveUndeclaredError
+        message: '''enumB'' [@20:17] tried to use an undeclared directive ''deprecated'''
+      - type: DirectiveUndeclaredError
+        message: '''inputField'' [@25:17] tried to use an undeclared directive ''deprecated'''
+  - id: 3833
+    description: test that directives args are valid
+    sdl: |2-
+                              
+                  directive @directive(arg1: Int,argOK: Int) on FIELD_DEFINITION | ENUM_VALUE | INPUT_FIELD_DEFINITION 
+                  interface InterfaceType1 {
+                      fieldA : String @directive(arg1 : 1, arg1 : 2) 
+                  }
+
+                  type Query implements InterfaceType1 {
+                      fieldA : String
+                      fieldC : String @directive(arg1 : 1, arg1 : 2)
+                  }
+
+                  extend type Query {
+                      fieldB : Int
+                      fieldD: Int @directive(arg1 : 1, arg1 : 2)
+                      fieldE: Int @directive(arg1 : 1, argOK : 2)
+                  }
+                  
+                  enum EnumType {
+                      
+                      enumA @directive(arg1 : 1, arg1 : 2)
+                      enumB @directive(arg1 : 1, argOK : 2)
+                  }
+
+                  input InputType {
+                      inputFieldA : String @directive(arg1 : 1, arg1 : 2)
+                      inputFieldB : String @directive(arg1 : 1, argOK : 2)
+                  }
+              
+    errors:
+      - type: NonUniqueArgumentError
+        message: The type 'Query' with field 'fieldD' [@12:13] has declared an argument with a non unique name 'arg1'
+      - type: NonUniqueArgumentError
+        message: The type 'Query' with field 'fieldC' [@7:13] has declared an argument with a non unique name 'arg1'
+      - type: NonUniqueArgumentError
+        message: The type 'InterfaceType1' with field 'fieldA' [@3:13] has declared an argument with a non unique name 'arg1'
+      - type: NonUniqueArgumentError
+        message: The 'EnumType' type with enum value 'enumA' [@18:13] has declared an argument with a non unique name 'arg1'
+      - type: NonUniqueArgumentError
+        message: The type 'InputType' with input value 'inputFieldA' [@24:13] has declared an argument with a non unique name 'arg1'
+  - id: 3834
+    description: object type extensions invariants are enforced
+    sdl: |2-
+                              
+
+                  type Query @directive {
+                      fieldA : String
+                  }
+                  
+                  extend type Query @directive {
+                      fieldB : String
+                  }
+
+                  extend type Query {
+                      fieldB : String
+                  }
+
+                  extend type Query {
+                      fieldB : Int
+                  }
+                  
+                  extend type Query {
+                      fieldC : Int
+                      fieldC : Int
+                  }
+
+                  extend type NonExistent {
+                      fieldX : String  
+                  }
+                  
+              
+    errors:
+      - type: NonUniqueNameError
+        message: The type 'Query' [@19:13] has declared a field with a non unique name 'fieldC'
+      - type: TypeExtensionFieldRedefinitionError
+        message: '''Query'' extension type [@11:13] tried to redefine field ''fieldB'' [@12:17]'
+      - type: TypeExtensionFieldRedefinitionError
+        message: '''Query'' extension type [@15:13] tried to redefine field ''fieldB'' [@16:17]'
+      - type: TypeExtensionFieldRedefinitionError
+        message: '''Query'' extension type [@19:13] tried to redefine field ''fieldC'' [@21:17]'
+      - type: TypeExtensionMissingBaseTypeError
+        message: The extension 'NonExistent' type [@24:13] is missing its base underlying type
+      - type: DirectiveUndeclaredError
+        message: '''Query'' [@7:13] tried to use an undeclared directive ''directive'''
+      - type: DirectiveUndeclaredError
+        message: '''Query'' [@3:13] tried to use an undeclared directive ''directive'''
+  - id: 3835
+    description: interface type extensions invariants are enforced
+    sdl: |2-
+                              
+                  directive @directive on INTERFACE
+                  type Query implements InterfaceType1 {
+                      fieldA : String
+                      fieldC : String
+                  }
+                  
+                  interface InterfaceType1 @directive {
+                      fieldA : String  
+                  }
+
+                  extend interface InterfaceType1 @directive {  # directive redefined
+                      fieldA : Int #redefined  
+                  }
+                  
+                  extend interface NonExistent {
+                      fieldX : String            
+                  }
+                  
+              
+    errors:
+      - type: TypeExtensionFieldRedefinitionError
+        message: '''InterfaceType1'' extension type [@12:13] tried to redefine field ''fieldA'' [@13:17]'
+      - type: TypeExtensionMissingBaseTypeError
+        message: The extension 'NonExistent' type [@16:13] is missing its base underlying type
+  - id: 3836
+    description: union type extensions invariants are enforced
+    sdl: |2-
+                              
+                  type Query {
+                      fieldA : String
+                  }
+                  
+                  type Foo {
+                      foo : String
+                  }
+
+                  type Bar {
+                      bar : String
+                  }
+
+                  type Baz {
+                      baz : String
+                  }
+                  directive @directive on UNION
+                  union FooBar @directive = Foo | Bar
+
+                  extend union FooBar @directive
+                  
+                  extend union FooBar = Foo | Baz
+
+                  extend union FooBar = Foo | Foo
+                  
+                  extend union FooBar = Buzz
+                  
+                  extend union NonExistent = Foo
+                  
+              
+    errors:
+      - type: NonUniqueNameError
+        message: The type 'FooBar' [@22:13] has declared an union member with a non unique name 'Foo'
+      - type: NonUniqueNameError
+        message: The type 'FooBar' [@24:13] has declared an union member with a non unique name 'Foo'
+      - type: MissingTypeError
+        message: The union member type 'Buzz' is not present when resolving type 'FooBar' [@26:13]
+      - type: TypeExtensionMissingBaseTypeError
+        message: The extension 'NonExistent' type [@28:13] is missing its base underlying type
+  - id: 3837
+    description: enum type extensions invariants are enforced
+    sdl: |2-
+                              
+                  type Query {
+                      fieldA : String
+                  }
+
+                  enum Numb @directive {
+                      A
+                  }
+
+                  extend enum Numb @directive {
+                      B
+                  }
+
+                  extend enum Numb {
+                      A,C
+                  }
+
+                  extend enum Numb {
+                      D,D
+                  }
+
+                  extend enum NonExistent {
+                      E
+                  }
+                  
+              
+    errors:
+      - type: TypeExtensionEnumValueRedefinitionError
+        message: '''Numb'' extension type [@14:13] tried to redefine enum value ''A'' [@15:17]'
+      - type: NonUniqueNameError
+        message: The type 'Numb' [@18:13] has declared an enum value with a non unique name 'D'
+      - type: TypeExtensionEnumValueRedefinitionError
+        message: '''Numb'' extension type [@18:13] tried to redefine enum value ''D'' [@19:19]'
+      - type: TypeExtensionMissingBaseTypeError
+        message: The extension 'NonExistent' type [@22:13] is missing its base underlying type
+      - type: DirectiveUndeclaredError
+        message: '''Numb'' [@10:13] tried to use an undeclared directive ''directive'''
+      - type: DirectiveUndeclaredError
+        message: '''Numb'' [@6:13] tried to use an undeclared directive ''directive'''
+  - id: 3838
+    description: scalar type extensions invariants are enforced
+    sdl: |2-
+                              
+                  type Query {
+                      fieldA : String
+                  }
+
+                  scalar Scales @directive 
+
+                  extend scalar Scales @directive 
+
+                  
+                  extend scalar NonExistent @directive
+                  
+              
+    errors:
+      - type: TypeExtensionMissingBaseTypeError
+        message: The extension 'NonExistent' type [@11:13] is missing its base underlying type
+      - type: DirectiveUndeclaredError
+        message: '''Scales'' [@8:13] tried to use an undeclared directive ''directive'''
+      - type: DirectiveUndeclaredError
+        message: '''NonExistent'' [@11:13] tried to use an undeclared directive ''directive'''
+      - type: DirectiveUndeclaredError
+        message: '''Scales'' [@6:13] tried to use an undeclared directive ''directive'''
+  - id: 3839
+    description: input object type extensions invariants are enforced
+    sdl: |2-
+                              
+
+                  type Query  {
+                      fieldA : String
+                  }
+                  
+                  input Puter @directive {
+                      fieldA : String  
+                      fieldB : String  
+                  }
+
+                  extend input Puter @directive {
+                      fieldC : String  
+                  }
+                  
+                  extend input Puter {
+                      fieldB : String  
+                  }
+
+                  extend input Puter {
+                      fieldD : String  
+                      fieldD : Int  
+                  }
+
+                  extend input Puter {
+                      fieldE : String  
+                  }
+
+                  extend input Puter {
+                      fieldE : Int  
+                  }
+
+                  extend input NonExistent {
+                      fieldX : String  
+                  }
+                  
+              
+    errors:
+      - type: TypeExtensionFieldRedefinitionError
+        message: '''Puter'' extension type [@16:13] tried to redefine field ''fieldB'' [@17:17]'
+      - type: NonUniqueNameError
+        message: The type 'Puter' [@20:13] has declared an input field with a non unique name 'fieldD'
+      - type: TypeExtensionFieldRedefinitionError
+        message: '''Puter'' extension type [@20:13] tried to redefine field ''fieldD'' [@22:17]'
+      - type: TypeExtensionFieldRedefinitionError
+        message: '''Puter'' extension type [@29:13] tried to redefine field ''fieldE'' [@30:17]'
+      - type: TypeExtensionMissingBaseTypeError
+        message: The extension 'NonExistent' type [@33:13] is missing its base underlying type
+      - type: DirectiveUndeclaredError
+        message: '''Puter'' [@12:13] tried to use an undeclared directive ''directive'''
+      - type: DirectiveUndeclaredError
+        message: '''Puter'' [@7:13] tried to use an undeclared directive ''directive'''
+  - id: 3840
+    description: covariant object types are supported
+    sdl: |2-
+
+                  type Query {
+                    planets: PlanetsConnection
+                  }
+                  
+                  type PlanetsConnection implements UnpaginatedConnection {
+                    edges: [PlanetEdge]
+                  }
+                  
+                  type PlanetEdge implements Edge {
+                    vertex: Planet!
+                  }
+                  
+                  type Planet implements Vertex {
+                    id: String!
+                    name: String!
+                  }
+                  
+                  interface UnpaginatedConnection {
+                    edges: [Edge]
+                  }
+                  
+                  interface Edge {
+                    vertex: Vertex!
+                  }
+                  
+                  interface Vertex {
+                    id: String!
+                  }
+              
+    resolvers:
+      - UnpaginatedConnection
+      - Edge
+      - Vertex
+  - id: 3841
+    description: covariant object type implemented through an extension is supported
+    sdl: |2-
+
+                  type Query {
+                    base: Base
+                  }
+
+                  interface Pet {
+                    id: ID
+                  }
+
+                  type Dog {
+                    id: ID
+                  }
+
+                  extend type Dog implements Pet
+
+                  type Base {
+                    foo: String
+                  }
+
+                  interface PetContainer {
+                    pet: Pet
+                  }
+
+                  extend type Base implements PetContainer {
+                    pet: Dog
+                  }
+              
+    resolvers:
+      - Pet
+      - PetContainer
+  - id: 3842
+    description: covariant interface type implemented through an extension is supported
+    sdl: |2-
+
+                  type Query {
+                    base: Base
+                  }
+
+                  interface Pet {
+                    id: ID
+                  }
+
+                  interface WorkingPet {
+                    id: ID
+                  }
+
+                  extend interface WorkingPet implements Pet
+
+                  interface PetContainer {
+                    pet: Pet
+                  }
+
+                  type Base implements PetContainer {
+                    pet: WorkingPet
+                  }
+              
+    resolvers:
+      - Pet
+      - WorkingPet
+      - PetContainer
+  - id: 3843
+    description: covariant union member added through an extension is supported
+    sdl: |2-
+
+                  type Query {
+                    base: Base
+                  }
+
+                  type Cat {
+                    id: ID
+                  }
+
+                  type Dog {
+                    id: ID
+                  }
+
+                  union Pets = Cat
+
+                  extend union Pets = Dog
+
+                  interface PetContainer {
+                    pet: Pets
+                  }
+
+                  type Base implements PetContainer {
+                    pet: Dog
+                  }
+              
+    resolvers:
+      - Pets
+      - PetContainer
+  - id: 3844
+    description: wrapped covariant object type implemented through an extension is supported
+    sdl: |2-
+
+                  type Query {
+                    base: Base
+                  }
+
+                  interface Pet {
+                    id: ID
+                  }
+
+                  type Dog {
+                    id: ID
+                  }
+
+                  extend type Dog implements Pet
+
+                  interface PetContainer {
+                    pets: [Pet]!
+                  }
+
+                  type Base implements PetContainer {
+                    pets: [Dog!]!
+                  }
+              
+    resolvers:
+      - Pet
+      - PetContainer
+  - id: 3845
+    description: unrelated type remains invalid when other interface relationships use extensions
+    sdl: |2-
+
+                  type Query {
+                    base: Base
+                  }
+
+                  interface Pet {
+                    id: ID
+                  }
+
+                  interface Vehicle {
+                    id: ID
+                  }
+
+                  type Car {
+                    id: ID
+                  }
+
+                  extend type Car implements Vehicle
+
+                  interface PetContainer {
+                    pet: Pet
+                  }
+
+                  type Base implements PetContainer {
+                    pet: Car
+                  }
+              
+    errors:
+      - type: InterfaceFieldRedefinitionError
+        message: The object type 'Base' [@24:13] has tried to redefine field 'pet' defined via interface 'PetContainer' [@20:13] from 'Pet' to 'Car'
+    resolvers:
+      - Pet
+      - Vehicle
+      - PetContainer
+  - id: 3846
+    description: deviant covariant object types are detected
+    sdl: |2-
+
+                  type Query {
+                    planets: PlanetsConnection
+                  }
+                  
+                  type PlanetsConnection implements UnpaginatedConnection {
+                    edges: PlanetEdge
+                  }
+                  
+                  type PlanetEdge implements Edge {
+                    vertex: Planet
+                  }
+                  
+                  type Planet implements Vertex {
+                    id: String!
+                    name: String!
+                  }
+                  
+                  interface UnpaginatedConnection {
+                    edges: [Edge]!
+                  }
+                  
+                  interface Edge {
+                    vertex: Vertex!
+                  }
+                  
+                  interface Vertex {
+                    id: String!
+                  }
+              
+    errors:
+      - type: InterfaceFieldRedefinitionError
+        message: The object type 'PlanetsConnection' [@6:13] has tried to redefine field 'edges' defined via interface 'UnpaginatedConnection' [@19:13]
+          from '[Edge]!' to 'PlanetEdge'
+      - type: InterfaceFieldRedefinitionError
+        message: The object type 'PlanetEdge' [@10:13] has tried to redefine field 'vertex' defined via interface 'Edge' [@23:13] from 'Vertex!' to 'Planet'
+    resolvers:
+      - UnpaginatedConnection
+      - Edge
+      - Vertex
+  - id: 3847
+    description: directive definition bad location
+    sdl: |2-
+
+                  directive @badDirective on UNKNOWN 
+                                  
+                  type Query {
+                      f : String
+                  }
+              
+    errors:
+      - type: DirectiveIllegalLocationError
+        message: '''badDirective'' [@2:13] tried to use a location ''UNKNOWN'' but that is illegal'
+  - id: 3848
+    description: directive definition non unique arg name
+    sdl: |2-
+
+                  directive @badDirective(arg1 : String, arg1 : String) on OBJECT 
+                                  
+                  type Query {
+                      f : String
+                  }
+              
+    errors:
+      - type: NonUniqueNameError
+        message: The directive definition 'badDirective' [@2:13] has declared an argument with a non unique name 'arg1'
+  - id: 3849
+    description: directive definition unknown arg type
+    sdl: |2-
+
+                  directive @badDirective(arg1 : UnknownType, arg2 : String) on OBJECT 
+                                  
+                  type Query {
+                      f : String
+                  }
+              
+    errors:
+      - type: MissingTypeError
+        message: The directive definition type 'UnknownType' is not present when resolving type 'badDirective' [@2:13]
+      - type: MissingTypeError
+        message: The UnknownType type is not present when resolving type 'arg1' [@2:37]
+  - id: 3850
+    description: undeclared directive definition will be caught
+    sdl: |2-
+
+                  directive @testDirective(knownArg : String = "defaultValue") on SCHEMA | SCALAR | 
+                                  OBJECT | FIELD_DEFINITION |
+                                  ARGUMENT_DEFINITION | INTERFACE | UNION | 
+                                  ENUM | ENUM_VALUE | 
+                                  INPUT_OBJECT | INPUT_FIELD_DEFINITION
+
+                  type Query {
+                      f : String @testDirectiveNotDeclared
+                  }
+              
+    errors:
+      - type: DirectiveUndeclaredError
+        message: '''f'' [@9:17] tried to use an undeclared directive ''testDirectiveNotDeclared'''
+  - id: 3851
+    description: directive definition can be valid
+    sdl: |2-
+
+                  directive @testDirective(knownArg : String = "defaultValue") on SCHEMA | SCALAR | 
+                                  OBJECT | FIELD_DEFINITION |
+                                  ARGUMENT_DEFINITION | INTERFACE | UNION | 
+                                  ENUM | ENUM_VALUE | 
+                                  INPUT_OBJECT | INPUT_FIELD_DEFINITION
+
+                  type Query {
+                      f : String @testDirective
+                  }
+              
+  - id: 3852
+    description: directive definition allowed argument type '#allowedArgType' does not match argument value '#argValue'
+    sdl: |2-
+
+                  directive @testDirective(knownArg : ACustomDate) on FIELD_DEFINITION
+
+                  type Query {
+                      f : String @testDirective(knownArg: "AFailingDate")
+                  }
+                  
+                  scalar ACustomDate
+                  
+                  enum WEEKDAY {
+                      MONDAY
+                      TUESDAY
+                  }
+                  
+                  input UserInput {
+                      field: String
+                      fieldNonNull: String!
+                      fieldWithDefault: String = "default"
+
+                      fieldNonNullWithDefault: String! = "default"
+                      fieldArray: [String]
+                      fieldArrayOfArray: [[String]]
+                      fieldNestedInput: AddressInput
+                  }
+                  
+                  input AddressInput {
+                      street: String
+                  }
+
+              
+    errors:
+      - type: DirectiveIllegalArgumentTypeError
+        message: '''f'' [@5:17] uses an illegal value for the argument ''knownArg'' on directive ''testDirective''. Argument value is not a valid value
+          of scalar ''ACustomDate''.'
+  - id: 3853
+    description: directive definition allowed argument type '#allowedArgType' does not match argument value '#argValue'
+    sdl: |2-
+
+                  directive @testDirective(knownArg : [String]) on FIELD_DEFINITION
+
+                  type Query {
+                      f : String @testDirective(knownArg: 123)
+                  }
+                  
+                  scalar ACustomDate
+                  
+                  enum WEEKDAY {
+                      MONDAY
+                      TUESDAY
+                  }
+                  
+                  input UserInput {
+                      field: String
+                      fieldNonNull: String!
+                      fieldWithDefault: String = "default"
+
+                      fieldNonNullWithDefault: String! = "default"
+                      fieldArray: [String]
+                      fieldArrayOfArray: [[String]]
+                      fieldNestedInput: AddressInput
+                  }
+                  
+                  input AddressInput {
+                      street: String
+                  }
+
+              
+    errors:
+      - type: DirectiveIllegalArgumentTypeError
+        message: '''f'' [@5:17] uses an illegal value for the argument ''knownArg'' on directive ''testDirective''. Argument value is not a valid value
+          of scalar ''String''.'
+  - id: 3854
+    description: directive definition allowed argument type '#allowedArgType' does not match argument value '#argValue'
+    sdl: |2-
+
+                  directive @testDirective(knownArg : [String!]) on FIELD_DEFINITION
+
+                  type Query {
+                      f : String @testDirective(knownArg: ["str", null])
+                  }
+                  
+                  scalar ACustomDate
+                  
+                  enum WEEKDAY {
+                      MONDAY
+                      TUESDAY
+                  }
+                  
+                  input UserInput {
+                      field: String
+                      fieldNonNull: String!
+                      fieldWithDefault: String = "default"
+
+                      fieldNonNullWithDefault: String! = "default"
+                      fieldArray: [String]
+                      fieldArrayOfArray: [[String]]
+                      fieldNestedInput: AddressInput
+                  }
+                  
+                  input AddressInput {
+                      street: String
+                  }
+
+              
+    errors:
+      - type: DirectiveIllegalArgumentTypeError
+        message: '''f'' [@5:17] uses an illegal value for the argument ''knownArg'' on directive ''testDirective''. Argument value is ''null'', expected
+          a non-null value.'
+  - id: 3855
+    description: directive definition allowed argument type '#allowedArgType' does not match argument value '#argValue'
+    sdl: |2-
+
+                  directive @testDirective(knownArg : [[String!]!]) on FIELD_DEFINITION
+
+                  type Query {
+                      f : String @testDirective(knownArg: [["str"], ["str2", null]])
+                  }
+                  
+                  scalar ACustomDate
+                  
+                  enum WEEKDAY {
+                      MONDAY
+                      TUESDAY
+                  }
+                  
+                  input UserInput {
+                      field: String
+                      fieldNonNull: String!
+                      fieldWithDefault: String = "default"
+
+                      fieldNonNullWithDefault: String! = "default"
+                      fieldArray: [String]
+                      fieldArrayOfArray: [[String]]
+                      fieldNestedInput: AddressInput
+                  }
+                  
+                  input AddressInput {
+                      street: String
+                  }
+
+              
+    errors:
+      - type: DirectiveIllegalArgumentTypeError
+        message: '''f'' [@5:17] uses an illegal value for the argument ''knownArg'' on directive ''testDirective''. Argument value is ''null'', expected
+          a non-null value.'
+  - id: 3856
+    description: directive definition allowed argument type '#allowedArgType' does not match argument value '#argValue'
+    sdl: |2-
+
+                  directive @testDirective(knownArg : [[String!]!]) on FIELD_DEFINITION
+
+                  type Query {
+                      f : String @testDirective(knownArg: [["str"], ["str2", "str3"], null])
+                  }
+                  
+                  scalar ACustomDate
+                  
+                  enum WEEKDAY {
+                      MONDAY
+                      TUESDAY
+                  }
+                  
+                  input UserInput {
+                      field: String
+                      fieldNonNull: String!
+                      fieldWithDefault: String = "default"
+
+                      fieldNonNullWithDefault: String! = "default"
+                      fieldArray: [String]
+                      fieldArrayOfArray: [[String]]
+                      fieldNestedInput: AddressInput
+                  }
+                  
+                  input AddressInput {
+                      street: String
+                  }
+
+              
+    errors:
+      - type: DirectiveIllegalArgumentTypeError
+        message: '''f'' [@5:17] uses an illegal value for the argument ''knownArg'' on directive ''testDirective''. Argument value is ''null'', expected
+          a non-null value.'
+  - id: 3857
+    description: directive definition allowed argument type '#allowedArgType' does not match argument value '#argValue'
+    sdl: |2-
+
+                  directive @testDirective(knownArg : WEEKDAY) on FIELD_DEFINITION
+
+                  type Query {
+                      f : String @testDirective(knownArg: "somestr")
+                  }
+                  
+                  scalar ACustomDate
+                  
+                  enum WEEKDAY {
+                      MONDAY
+                      TUESDAY
+                  }
+                  
+                  input UserInput {
+                      field: String
+                      fieldNonNull: String!
+                      fieldWithDefault: String = "default"
+
+                      fieldNonNullWithDefault: String! = "default"
+                      fieldArray: [String]
+                      fieldArrayOfArray: [[String]]
+                      fieldNestedInput: AddressInput
+                  }
+                  
+                  input AddressInput {
+                      street: String
+                  }
+
+              
+    errors:
+      - type: DirectiveIllegalArgumentTypeError
+        message: '''f'' [@5:17] uses an illegal value for the argument ''knownArg'' on directive ''testDirective''. Argument value is of type ''StringValue'',
+          expected an enum value.'
+  - id: 3858
+    description: directive definition allowed argument type '#allowedArgType' does not match argument value '#argValue'
+    sdl: |2-
+
+                  directive @testDirective(knownArg : WEEKDAY) on FIELD_DEFINITION
+
+                  type Query {
+                      f : String @testDirective(knownArg: SATURDAY)
+                  }
+                  
+                  scalar ACustomDate
+                  
+                  enum WEEKDAY {
+                      MONDAY
+                      TUESDAY
+                  }
+                  
+                  input UserInput {
+                      field: String
+                      fieldNonNull: String!
+                      fieldWithDefault: String = "default"
+
+                      fieldNonNullWithDefault: String! = "default"
+                      fieldArray: [String]
+                      fieldArrayOfArray: [[String]]
+                      fieldNestedInput: AddressInput
+                  }
+                  
+                  input AddressInput {
+                      street: String
+                  }
+
+              
+    errors:
+      - type: DirectiveIllegalArgumentTypeError
+        message: '''f'' [@5:17] uses an illegal value for the argument ''knownArg'' on directive ''testDirective''. Argument value ''SATURDAY'' doesn''t
+          match any of the allowed enum values [''MONDAY,TUESDAY'']'
+  - id: 3859
+    description: directive definition allowed argument type '#allowedArgType' does not match argument value '#argValue'
+    sdl: |2-
+
+                  directive @testDirective(knownArg : UserInput) on FIELD_DEFINITION
+
+                  type Query {
+                      f : String @testDirective(knownArg: { fieldNonNull: "str", fieldNonNull: "dupeKey" })
+                  }
+                  
+                  scalar ACustomDate
+                  
+                  enum WEEKDAY {
+                      MONDAY
+                      TUESDAY
+                  }
+                  
+                  input UserInput {
+                      field: String
+                      fieldNonNull: String!
+                      fieldWithDefault: String = "default"
+
+                      fieldNonNullWithDefault: String! = "default"
+                      fieldArray: [String]
+                      fieldArrayOfArray: [[String]]
+                      fieldNestedInput: AddressInput
+                  }
+                  
+                  input AddressInput {
+                      street: String
+                  }
+
+              
+    errors:
+      - type: DirectiveIllegalArgumentTypeError
+        message: '''f'' [@5:17] uses an illegal value for the argument ''knownArg'' on directive ''testDirective''. Argument value object keys [fieldNonNull]
+          appear more than once.'
+  - id: 3860
+    description: directive definition allowed argument type '#allowedArgType' does not match argument value '#argValue'
+    sdl: |2-
+
+                  directive @testDirective(knownArg : UserInput) on FIELD_DEFINITION
+
+                  type Query {
+                      f : String @testDirective(knownArg: { fieldNonNull: "str", unknown: "field" })
+                  }
+                  
+                  scalar ACustomDate
+                  
+                  enum WEEKDAY {
+                      MONDAY
+                      TUESDAY
+                  }
+                  
+                  input UserInput {
+                      field: String
+                      fieldNonNull: String!
+                      fieldWithDefault: String = "default"
+
+                      fieldNonNullWithDefault: String! = "default"
+                      fieldArray: [String]
+                      fieldArrayOfArray: [[String]]
+                      fieldNestedInput: AddressInput
+                  }
+                  
+                  input AddressInput {
+                      street: String
+                  }
+
+              
+    errors:
+      - type: DirectiveIllegalArgumentTypeError
+        message: '''f'' [@5:17] uses an illegal value for the argument ''knownArg'' on directive ''testDirective''. Fields [''unknown''] not present in
+          type ''UserInput''.'
+  - id: 3861
+    description: directive definition allowed argument type '#allowedArgType' does not match argument value '#argValue'
+    sdl: |2-
+
+                  directive @testDirective(knownArg : UserInput) on FIELD_DEFINITION
+
+                  type Query {
+                      f : String @testDirective(knownArg: { fieldNonNull: "str", fieldNestedInput: "strInsteadOfObject" })
+                  }
+                  
+                  scalar ACustomDate
+                  
+                  enum WEEKDAY {
+                      MONDAY
+                      TUESDAY
+                  }
+                  
+                  input UserInput {
+                      field: String
+                      fieldNonNull: String!
+                      fieldWithDefault: String = "default"
+
+                      fieldNonNullWithDefault: String! = "default"
+                      fieldArray: [String]
+                      fieldArrayOfArray: [[String]]
+                      fieldNestedInput: AddressInput
+                  }
+                  
+                  input AddressInput {
+                      street: String
+                  }
+
+              
+    errors:
+      - type: DirectiveIllegalArgumentTypeError
+        message: '''f'' [@5:17] uses an illegal value for the argument ''knownArg'' on directive ''testDirective''. Argument value is of type ''StringValue'',
+          expected an Object value.'
+  - id: 3862
+    description: directive definition allowed argument type '#allowedArgType' does not match argument value '#argValue'
+    sdl: |2-
+
+                  directive @testDirective(knownArg : UserInput) on FIELD_DEFINITION
+
+                  type Query {
+                      f : String @testDirective(knownArg: { field: "missing the `fieldNonNull` entry"})
+                  }
+                  
+                  scalar ACustomDate
+                  
+                  enum WEEKDAY {
+                      MONDAY
+                      TUESDAY
+                  }
+                  
+                  input UserInput {
+                      field: String
+                      fieldNonNull: String!
+                      fieldWithDefault: String = "default"
+
+                      fieldNonNullWithDefault: String! = "default"
+                      fieldArray: [String]
+                      fieldArrayOfArray: [[String]]
+                      fieldNestedInput: AddressInput
+                  }
+                  
+                  input AddressInput {
+                      street: String
+                  }
+
+              
+    errors:
+      - type: DirectiveIllegalArgumentTypeError
+        message: '''f'' [@5:17] uses an illegal value for the argument ''knownArg'' on directive ''testDirective''. Missing required field ''fieldNonNull''.'
+  - id: 3863
+    description: directive definition allowed argument type '#allowedArgType' matches argument value '#argValue'
+    sdl: |2-
+
+                  directive @testDirective(knownArg : String) on FIELD_DEFINITION
+
+                  type Query {
+                      f : String @testDirective(knownArg: "str")
+                  }
+                  
+                  scalar ACustomDate
+                 
+                  enum WEEKDAY {
+                      MONDAY
+                  }
+                  
+                  input UserInput {
+                      fieldString: String
+                      fieldNonNull: String!
+                      fieldWithDefault: String = "default"
+                      fieldArray: [String]
+                      fieldArrayOfArray: [[String]]
+                      fieldNestedInput: AddressInput
+                  }
+                  
+                  input AddressInput {
+                      street: String
+                  }
+              
+  - id: 3864
+    description: directive definition allowed argument type '#allowedArgType' matches argument value '#argValue'
+    sdl: |2-
+
+                  directive @testDirective(knownArg : Boolean) on FIELD_DEFINITION
+
+                  type Query {
+                      f : String @testDirective(knownArg: false)
+                  }
+                  
+                  scalar ACustomDate
+                 
+                  enum WEEKDAY {
+                      MONDAY
+                  }
+                  
+                  input UserInput {
+                      fieldString: String
+                      fieldNonNull: String!
+                      fieldWithDefault: String = "default"
+                      fieldArray: [String]
+                      fieldArrayOfArray: [[String]]
+                      fieldNestedInput: AddressInput
+                  }
+                  
+                  input AddressInput {
+                      street: String
+                  }
+              
+  - id: 3865
+    description: directive definition allowed argument type '#allowedArgType' matches argument value '#argValue'
+    sdl: |2-
+
+                  directive @testDirective(knownArg : String) on FIELD_DEFINITION
+
+                  type Query {
+                      f : String @testDirective(knownArg: null)
+                  }
+                  
+                  scalar ACustomDate
+                 
+                  enum WEEKDAY {
+                      MONDAY
+                  }
+                  
+                  input UserInput {
+                      fieldString: String
+                      fieldNonNull: String!
+                      fieldWithDefault: String = "default"
+                      fieldArray: [String]
+                      fieldArrayOfArray: [[String]]
+                      fieldNestedInput: AddressInput
+                  }
+                  
+                  input AddressInput {
+                      street: String
+                  }
+              
+  - id: 3866
+    description: directive definition allowed argument type '#allowedArgType' matches argument value '#argValue'
+    sdl: |2-
+
+                  directive @testDirective(knownArg : ACustomDate) on FIELD_DEFINITION
+
+                  type Query {
+                      f : String @testDirective(knownArg: "TwoThousand-June-Six")
+                  }
+                  
+                  scalar ACustomDate
+                 
+                  enum WEEKDAY {
+                      MONDAY
+                  }
+                  
+                  input UserInput {
+                      fieldString: String
+                      fieldNonNull: String!
+                      fieldWithDefault: String = "default"
+                      fieldArray: [String]
+                      fieldArrayOfArray: [[String]]
+                      fieldNestedInput: AddressInput
+                  }
+                  
+                  input AddressInput {
+                      street: String
+                  }
+              
+  - id: 3867
+    description: directive definition allowed argument type '#allowedArgType' matches argument value '#argValue'
+    sdl: |2-
+
+                  directive @testDirective(knownArg : ACustomDate) on FIELD_DEFINITION
+
+                  type Query {
+                      f : String @testDirective(knownArg: 2002)
+                  }
+                  
+                  scalar ACustomDate
+                 
+                  enum WEEKDAY {
+                      MONDAY
+                  }
+                  
+                  input UserInput {
+                      fieldString: String
+                      fieldNonNull: String!
+                      fieldWithDefault: String = "default"
+                      fieldArray: [String]
+                      fieldArrayOfArray: [[String]]
+                      fieldNestedInput: AddressInput
+                  }
+                  
+                  input AddressInput {
+                      street: String
+                  }
+              
+  - id: 3868
+    description: directive definition allowed argument type '#allowedArgType' matches argument value '#argValue'
+    sdl: |2-
+
+                  directive @testDirective(knownArg : [String]) on FIELD_DEFINITION
+
+                  type Query {
+                      f : String @testDirective(knownArg: ["str", null])
+                  }
+                  
+                  scalar ACustomDate
+                 
+                  enum WEEKDAY {
+                      MONDAY
+                  }
+                  
+                  input UserInput {
+                      fieldString: String
+                      fieldNonNull: String!
+                      fieldWithDefault: String = "default"
+                      fieldArray: [String]
+                      fieldArrayOfArray: [[String]]
+                      fieldNestedInput: AddressInput
+                  }
+                  
+                  input AddressInput {
+                      street: String
+                  }
+              
+  - id: 3869
+    description: directive definition allowed argument type '#allowedArgType' matches argument value '#argValue'
+    sdl: |2-
+
+                  directive @testDirective(knownArg : [String]) on FIELD_DEFINITION
+
+                  type Query {
+                      f : String @testDirective(knownArg: null)
+                  }
+                  
+                  scalar ACustomDate
+                 
+                  enum WEEKDAY {
+                      MONDAY
+                  }
+                  
+                  input UserInput {
+                      fieldString: String
+                      fieldNonNull: String!
+                      fieldWithDefault: String = "default"
+                      fieldArray: [String]
+                      fieldArrayOfArray: [[String]]
+                      fieldNestedInput: AddressInput
+                  }
+                  
+                  input AddressInput {
+                      street: String
+                  }
+              
+  - id: 3870
+    description: directive definition allowed argument type '#allowedArgType' matches argument value '#argValue'
+    sdl: |2-
+
+                  directive @testDirective(knownArg : [String]) on FIELD_DEFINITION
+
+                  type Query {
+                      f : String @testDirective(knownArg: "str")
+                  }
+                  
+                  scalar ACustomDate
+                 
+                  enum WEEKDAY {
+                      MONDAY
+                  }
+                  
+                  input UserInput {
+                      fieldString: String
+                      fieldNonNull: String!
+                      fieldWithDefault: String = "default"
+                      fieldArray: [String]
+                      fieldArrayOfArray: [[String]]
+                      fieldNestedInput: AddressInput
+                  }
+                  
+                  input AddressInput {
+                      street: String
+                  }
+              
+  - id: 3871
+    description: directive definition allowed argument type '#allowedArgType' matches argument value '#argValue'
+    sdl: |2-
+
+                  directive @testDirective(knownArg : [String!]!) on FIELD_DEFINITION
+
+                  type Query {
+                      f : String @testDirective(knownArg: ["str"])
+                  }
+                  
+                  scalar ACustomDate
+                 
+                  enum WEEKDAY {
+                      MONDAY
+                  }
+                  
+                  input UserInput {
+                      fieldString: String
+                      fieldNonNull: String!
+                      fieldWithDefault: String = "default"
+                      fieldArray: [String]
+                      fieldArrayOfArray: [[String]]
+                      fieldNestedInput: AddressInput
+                  }
+                  
+                  input AddressInput {
+                      street: String
+                  }
+              
+  - id: 3872
+    description: directive definition allowed argument type '#allowedArgType' matches argument value '#argValue'
+    sdl: |2-
+
+                  directive @testDirective(knownArg : [[String!]!]) on FIELD_DEFINITION
+
+                  type Query {
+                      f : String @testDirective(knownArg: [["str"], ["str2", "str3"]])
+                  }
+                  
+                  scalar ACustomDate
+                 
+                  enum WEEKDAY {
+                      MONDAY
+                  }
+                  
+                  input UserInput {
+                      fieldString: String
+                      fieldNonNull: String!
+                      fieldWithDefault: String = "default"
+                      fieldArray: [String]
+                      fieldArrayOfArray: [[String]]
+                      fieldNestedInput: AddressInput
+                  }
+                  
+                  input AddressInput {
+                      street: String
+                  }
+              
+  - id: 3873
+    description: directive definition allowed argument type '#allowedArgType' matches argument value '#argValue'
+    sdl: |2-
+
+                  directive @testDirective(knownArg : [[String]]) on FIELD_DEFINITION
+
+                  type Query {
+                      f : String @testDirective(knownArg: [["str"], ["str2", null], null])
+                  }
+                  
+                  scalar ACustomDate
+                 
+                  enum WEEKDAY {
+                      MONDAY
+                  }
+                  
+                  input UserInput {
+                      fieldString: String
+                      fieldNonNull: String!
+                      fieldWithDefault: String = "default"
+                      fieldArray: [String]
+                      fieldArrayOfArray: [[String]]
+                      fieldNestedInput: AddressInput
+                  }
+                  
+                  input AddressInput {
+                      street: String
+                  }
+              
+  - id: 3874
+    description: directive definition allowed argument type '#allowedArgType' matches argument value '#argValue'
+    sdl: |2-
+
+                  directive @testDirective(knownArg : [[String!]]) on FIELD_DEFINITION
+
+                  type Query {
+                      f : String @testDirective(knownArg: [["str"], ["str2", "str3"], null])
+                  }
+                  
+                  scalar ACustomDate
+                 
+                  enum WEEKDAY {
+                      MONDAY
+                  }
+                  
+                  input UserInput {
+                      fieldString: String
+                      fieldNonNull: String!
+                      fieldWithDefault: String = "default"
+                      fieldArray: [String]
+                      fieldArrayOfArray: [[String]]
+                      fieldNestedInput: AddressInput
+                  }
+                  
+                  input AddressInput {
+                      street: String
+                  }
+              
+  - id: 3875
+    description: directive definition allowed argument type '#allowedArgType' matches argument value '#argValue'
+    sdl: |2-
+
+                  directive @testDirective(knownArg : WEEKDAY) on FIELD_DEFINITION
+
+                  type Query {
+                      f : String @testDirective(knownArg: MONDAY)
+                  }
+                  
+                  scalar ACustomDate
+                 
+                  enum WEEKDAY {
+                      MONDAY
+                  }
+                  
+                  input UserInput {
+                      fieldString: String
+                      fieldNonNull: String!
+                      fieldWithDefault: String = "default"
+                      fieldArray: [String]
+                      fieldArrayOfArray: [[String]]
+                      fieldNestedInput: AddressInput
+                  }
+                  
+                  input AddressInput {
+                      street: String
+                  }
+              
+  - id: 3876
+    description: directive definition allowed argument type '#allowedArgType' matches argument value '#argValue'
+    sdl: |2-
+
+                  directive @testDirective(knownArg : UserInput) on FIELD_DEFINITION
+
+                  type Query {
+                      f : String @testDirective(knownArg: { fieldNonNull: "str" })
+                  }
+                  
+                  scalar ACustomDate
+                 
+                  enum WEEKDAY {
+                      MONDAY
+                  }
+                  
+                  input UserInput {
+                      fieldString: String
+                      fieldNonNull: String!
+                      fieldWithDefault: String = "default"
+                      fieldArray: [String]
+                      fieldArrayOfArray: [[String]]
+                      fieldNestedInput: AddressInput
+                  }
+                  
+                  input AddressInput {
+                      street: String
+                  }
+              
+  - id: 3877
+    description: directive definition allowed argument type '#allowedArgType' matches argument value '#argValue'
+    sdl: |2-
+
+                  directive @testDirective(knownArg : UserInput) on FIELD_DEFINITION
+
+                  type Query {
+                      f : String @testDirective(knownArg: { fieldNonNull: "str", fieldString: "Hey" })
+                  }
+                  
+                  scalar ACustomDate
+                 
+                  enum WEEKDAY {
+                      MONDAY
+                  }
+                  
+                  input UserInput {
+                      fieldString: String
+                      fieldNonNull: String!
+                      fieldWithDefault: String = "default"
+                      fieldArray: [String]
+                      fieldArrayOfArray: [[String]]
+                      fieldNestedInput: AddressInput
+                  }
+                  
+                  input AddressInput {
+                      street: String
+                  }
+              
+  - id: 3878
+    description: directive definition allowed argument type '#allowedArgType' matches argument value '#argValue'
+    sdl: |2-
+
+                  directive @testDirective(knownArg : UserInput) on FIELD_DEFINITION
+
+                  type Query {
+                      f : String @testDirective(knownArg: { fieldNonNull: "str", fieldWithDefault: "notDefault" })
+                  }
+                  
+                  scalar ACustomDate
+                 
+                  enum WEEKDAY {
+                      MONDAY
+                  }
+                  
+                  input UserInput {
+                      fieldString: String
+                      fieldNonNull: String!
+                      fieldWithDefault: String = "default"
+                      fieldArray: [String]
+                      fieldArrayOfArray: [[String]]
+                      fieldNestedInput: AddressInput
+                  }
+                  
+                  input AddressInput {
+                      street: String
+                  }
+              
+  - id: 3879
+    description: directive definition allowed argument type '#allowedArgType' matches argument value '#argValue'
+    sdl: |2-
+
+                  directive @testDirective(knownArg : UserInput) on FIELD_DEFINITION
+
+                  type Query {
+                      f : String @testDirective(knownArg: { fieldNonNull: "str", fieldArray: ["Hey", "Low"] })
+                  }
+                  
+                  scalar ACustomDate
+                 
+                  enum WEEKDAY {
+                      MONDAY
+                  }
+                  
+                  input UserInput {
+                      fieldString: String
+                      fieldNonNull: String!
+                      fieldWithDefault: String = "default"
+                      fieldArray: [String]
+                      fieldArrayOfArray: [[String]]
+                      fieldNestedInput: AddressInput
+                  }
+                  
+                  input AddressInput {
+                      street: String
+                  }
+              
+  - id: 3880
+    description: directive definition allowed argument type '#allowedArgType' matches argument value '#argValue'
+    sdl: |2-
+
+                  directive @testDirective(knownArg : UserInput) on FIELD_DEFINITION
+
+                  type Query {
+                      f : String @testDirective(knownArg: { fieldNonNull: "str", fieldArrayOfArray: [["Hey"], ["Low"]] })
+                  }
+                  
+                  scalar ACustomDate
+                 
+                  enum WEEKDAY {
+                      MONDAY
+                  }
+                  
+                  input UserInput {
+                      fieldString: String
+                      fieldNonNull: String!
+                      fieldWithDefault: String = "default"
+                      fieldArray: [String]
+                      fieldArrayOfArray: [[String]]
+                      fieldNestedInput: AddressInput
+                  }
+                  
+                  input AddressInput {
+                      street: String
+                  }
+              
+  - id: 3881
+    description: directive definition allowed argument type '#allowedArgType' matches argument value '#argValue'
+    sdl: |2-
+
+                  directive @testDirective(knownArg : UserInput) on FIELD_DEFINITION
+
+                  type Query {
+                      f : String @testDirective(knownArg: { fieldNonNull: "str", fieldNestedInput: { street: "nestedStr"} })
+                  }
+                  
+                  scalar ACustomDate
+                 
+                  enum WEEKDAY {
+                      MONDAY
+                  }
+                  
+                  input UserInput {
+                      fieldString: String
+                      fieldNonNull: String!
+                      fieldWithDefault: String = "default"
+                      fieldArray: [String]
+                      fieldArrayOfArray: [[String]]
+                      fieldNestedInput: AddressInput
+                  }
+                  
+                  input AddressInput {
+                      street: String
+                  }
+              
+  - id: 3885
+    description: field in base interface type redefined in extension type should cause an error
+    sdl: |2-
+
+                  type Query { hello: String }
+                  
+                  interface Human {
+                      id: ID!
+                      name: String!
+                  }
+                  extend interface Human {
+                      name: String!
+                      friends: [String]
+                  }
+              
+    errors:
+      - type: TypeExtensionFieldRedefinitionError
+        message: '''Human'' extension type [@8:13] tried to redefine field ''name'' [@9:17]'
+      - type: MissingTypeResolverError
+        message: There is no type resolver defined for interface / union 'Human' type
+  - id: 3886
+    description: field in interface extension type redefined in another extension type should cause an error
+    sdl: |2-
+
+                  type Query { hello: String }
+                  
+                  interface Human {
+                      id: ID!
+                  }
+                  
+                  extend interface Human {
+                      name: String!
+                  }
+                  
+                  extend interface Human {
+                      name: String!
+                      friends: [String]
+                  }
+              
+    errors:
+      - type: TypeExtensionFieldRedefinitionError
+        message: '''Human'' extension type [@12:13] tried to redefine field ''name'' [@13:17]'
+      - type: MissingTypeResolverError
+        message: There is no type resolver defined for interface / union 'Human' type
+  - id: 3887
+    description: field in base input type redefined in extension type should cause an error
+    sdl: |2-
+
+                  type Query { hello: String }
+                  
+                  input Human {
+                      id: ID!
+                      name: String!
+                  }
+                  extend input Human {
+                      name: String!
+                      friends: [String]
+                  }
+              
+    errors:
+      - type: TypeExtensionFieldRedefinitionError
+        message: '''Human'' extension type [@8:13] tried to redefine field ''name'' [@9:17]'
+  - id: 3888
+    description: union type name must not begin with '__'
+    sdl: |2-
+
+                  type Query { hello: String }
+
+                  type Bar {
+                      id : ID!
+                  }
+                  
+                  type Foo {
+                      id : ID!
+                  }
+                  
+                  union __FooBar = Bar | Foo 
+              
+    errors:
+      - type: UnionTypeError
+        message: '''__FooBar'' must not begin with ''__'', which is reserved by GraphQL introspection.'
+      - type: MissingTypeResolverError
+        message: There is no type resolver defined for interface / union '__FooBar' type
+  - id: 3889
+    description: union type must include one or more member types
+    sdl: |2-
+
+                  type Query { hello: String }
+                 
+                  union UnionType 
+              
+    errors:
+      - type: UnionTypeError
+        message: Union type 'UnionType' must include one or more member types.
+      - type: MissingTypeResolverError
+        message: There is no type resolver defined for interface / union 'UnionType' type
+  - id: 3890
+    description: union type with directive only extension must include one or more member types
+    sdl: |2-
+
+                  directive @directive on UNION
+
+                  type Query { hello: String }
+
+                  union UnionType
+
+                  extend union UnionType @directive
+              
+    errors:
+      - type: UnionTypeError
+        message: Union type 'UnionType' must include one or more member types.
+      - type: MissingTypeResolverError
+        message: There is no type resolver defined for interface / union 'UnionType' type
+  - id: 3891
+    description: 'union extension must not redefine member types from previous union type: #scenario'
+    sdl: |2-
+
+                  type Query { pet: Pet }
+
+                  type Cat {
+                      id: ID
+                  }
+
+                  union Pet = Cat
+
+                  extend union Pet = Cat
+              
+    errors:
+      - type: NonUniqueNameError
+        message: The type 'Pet' [@10:13] has declared an union member with a non unique name 'Cat'
+      - type: MissingTypeResolverError
+        message: There is no type resolver defined for interface / union 'Pet' type
+  - id: 3892
+    description: 'union extension must not redefine member types from previous union type: #scenario'
+    sdl: |2-
+
+                  type Query { pet: Pet }
+
+                  type Cat {
+                      id: ID
+                  }
+
+                  union Pet 
+
+                  extend union Pet = Cat
+      extend union Pet = Cat
+              
+    errors:
+      - type: NonUniqueNameError
+        message: The type 'Pet' [@11:1] has declared an union member with a non unique name 'Cat'
+      - type: MissingTypeResolverError
+        message: There is no type resolver defined for interface / union 'Pet' type
+  - id: 3893
+    description: The member types of a Union type must all be object base types
+    sdl: |2-
+
+                  type Query { hello: String }
+                  
+                  type A { hello: String }
+                  
+                  interface B { hello: String }
+                  
+                  union UnionType = A | B
+              
+    errors:
+      - type: UnionTypeError
+        message: The member types of a Union type must all be Object base types. member type 'B' in Union 'UnionType' is invalid.
+      - type: MissingTypeResolverError
+        message: There is no type resolver defined for interface / union 'B' type
+      - type: MissingTypeResolverError
+        message: There is no type resolver defined for interface / union 'UnionType' type
+  - id: 3894
+    description: The member types of a Union type must be unique
+    sdl: |2-
+
+                  type Query { hello: String }
+                  
+                  type Bar {
+                      id : ID!
+                  }
+                  
+                  union DuplicateBar =  Bar | Bar
+              
+    errors:
+      - type: UnionTypeError
+        message: member type 'Bar' in Union 'DuplicateBar' is not unique. The member types of a Union type must be unique.
+      - type: MissingTypeResolverError
+        message: There is no type resolver defined for interface / union 'DuplicateBar' type
+  - id: 3895
+    description: how many errors do we get on type extension field redefinition
+    sdl: {ref: shared-documents.yaml#registry-types-3895-sdl}
+    errors:
+      - type: TypeExtensionFieldRedefinitionError
+        message: '''Foo'' extension type [@23:9] tried to redefine field ''redefinedField'' [@24:12]'
+      - type: TypeExtensionFieldRedefinitionError
+        message: '''Foo'' extension type [@27:9] tried to redefine field ''redefinedField'' [@28:12]'
+      - type: TypeExtensionFieldRedefinitionError
+        message: '''InterfaceType'' extension type [@47:9] tried to redefine field ''redefinedInterfaceField'' [@48:12]'
+      - type: TypeExtensionFieldRedefinitionError
+        message: '''InterfaceType'' extension type [@51:9] tried to redefine field ''redefinedInterfaceField'' [@52:12]'
+      - type: TypeExtensionEnumValueRedefinitionError
+        message: '''Baz'' extension type [@95:9] tried to redefine enum value ''redefinedEnumValue'' [@96:12]'
+      - type: TypeExtensionEnumValueRedefinitionError
+        message: '''Baz'' extension type [@99:9] tried to redefine enum value ''redefinedEnumValue'' [@100:12]'
+      - type: TypeExtensionFieldRedefinitionError
+        message: '''Bar'' extension type [@71:9] tried to redefine field ''redefinedInputField'' [@72:12]'
+      - type: TypeExtensionFieldRedefinitionError
+        message: '''Bar'' extension type [@75:9] tried to redefine field ''redefinedInputField'' [@76:12]'

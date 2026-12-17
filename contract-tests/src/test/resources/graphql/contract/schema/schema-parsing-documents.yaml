@@ -1,0 +1,82 @@
+reports-the-source-name-and-location-of-invalid-sdl-schema: |2-
+
+              scala Url   # spillin misteak
+
+              interface Foo { is_foo : Boolean }
+attaches-block-descriptions-to-sdl-definitions-and-members-schema: |
+  """object type"""
+  type Object { """object field""" field: String }
+  """interface type"""
+  interface Interface { """interface field""" field: String }
+  """union type"""
+  union Union = Foo | Bar
+  """scalar type"""
+  scalar Scalar
+  """enum type"""
+  enum Enum { """enum field""" foo }
+  """input type"""
+  input Input { """input field""" field: String }
+  """directive def"""
+  directive @dname on scalar
+attaches-block-descriptions-to-sdl-definitions-and-members-schema-2: interface type
+attaches-block-descriptions-to-sdl-definitions-and-members-schema-3: interface field
+attaches-block-descriptions-to-sdl-definitions-and-members-schema-4: enum type
+attaches-block-descriptions-to-sdl-definitions-and-members-schema-5: enum field
+attaches-block-descriptions-to-sdl-definitions-and-members-schema-6: input type
+attaches-block-descriptions-to-sdl-definitions-and-members-schema-7: input field
+exposes-preview-and-location-for-sdl-syntax-errors-schema: |2-
+
+              type Foo {
+                name / String
+              }
+          
+preserves-an-astral-character-across-the-sdl-read-buffer-schema: |-
+  😀"""
+  type Query { f: String }
+parses-all-interfaces-on-an-object-type-extension-document: extend type Blob implements Thing1 & Thing2 & Thing3
+accepts-large-sdl-by-default-and-honors-explicit-limits-schema: |
+  type Query {
+accepts-large-sdl-by-default-and-honors-explicit-limits-schema-2: '}'
+ignored-character-templates:
+  - node: SchemaDefinition
+    schema: '<schema { query: Query }>'
+  - node: SchemaExtensionDefinition
+    schema: <extend schema @d>
+  - node: OperationTypeDefinition
+    schema: 'schema {<query: Query>}'
+  - node: ScalarTypeDefinition
+    schema: <scalar S>
+  - node: ScalarTypeExtensionDefinition
+    schema: <extend scalar S @d>
+  - node: ObjectTypeDefinition
+    schema: '<type Query { f: Int }>'
+  - node: ObjectTypeExtensionDefinition
+    schema: '<extend type Query { f: Int }>'
+  - node: FieldDefinition
+    schema: 'type Query {<f: Int>}'
+  - node: InterfaceTypeDefinition
+    schema: '<interface I { f: Int }>'
+  - node: InterfaceTypeExtensionDefinition
+    schema: '<extend interface I { f: Int }>'
+  - node: UnionTypeDefinition
+    schema: <union U = Query>
+  - node: UnionTypeExtensionDefinition
+    schema: <extend union U = Query>
+  - node: EnumTypeDefinition
+    schema: <enum E { VALUE }>
+  - node: EnumTypeExtensionDefinition
+    schema: <extend enum E { VALUE }>
+  - node: EnumValueDefinition
+    schema: enum E {<VALUE>}
+  - node: InputObjectTypeDefinition
+    schema: '<input I { f: Int }>'
+  - node: InputObjectTypeExtensionDefinition
+    schema: '<extend input I { f: Int }>'
+  - node: InputValueDefinition
+    schema: 'input I {<f: Int>}'
+  - node: DirectiveDefinition
+    schema: <directive @d on FIELD>
+  - node: DirectiveExtensionDefinition
+    schema: <extend directive @d @other>
+  - node: DirectiveLocation
+    schema: directive @d on<FIELD>

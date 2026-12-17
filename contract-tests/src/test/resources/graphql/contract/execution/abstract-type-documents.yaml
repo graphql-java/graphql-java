@@ -1,0 +1,87 @@
+interface-hierarchy: |
+  type Query { find: [Node] }
+  interface Node { id: ID }
+  interface Resource implements Node { id: ID url: String }
+  type Image implements Resource & Node { id: ID url: String thumbnail: String }
+  type File implements Resource & Node { id: ID url: String path: String }
+event-schema: |
+  type Query { event: %1$s }
+  %2$s
+  type Concert %3$s { id: String name: String }
+  type Conference %3$s { id: String topic: String }
+  type OtherType { id: String }
+choosable-schema: |
+  type Query { foo(filter: String): BarInterface }
+  interface BarInterface { name: String }
+  type NewBar implements BarInterface { name: String newBarOnlyField: String }
+  type OldBar implements BarInterface { name: String oldBarOnlyField: String }
+pet-schema: |
+  schema { query: Person }
+  interface Named { name: String }
+  type Cat implements Named { name: String meows: Boolean }
+  type Dog implements Named { name: String barks: Boolean }
+  type Person implements Named { name: String pets: [Pet] friends: [Named] }
+  union Pet = Cat | Dog
+implementing-fields-can-use-different-argument-defaults-schema: 'type Service implements Host & Account { memberOf(limit: Int! %s): [Int] }'
+implementing-fields-can-use-different-argument-defaults-schema-2: |
+  type Query { account: Account }
+  interface Account { memberOf(limit: Int! %s): [Int] }
+  %s Host implements Account { memberOf(limit: Int! %s): [Int] }
+  %s
+implementing-fields-can-use-different-argument-defaults-query: '{ account { ... on Host { '
+implementing-fields-can-use-different-argument-defaults-query-2: ' } } }'
+resolves-an-abstract-field-to-its-concrete-type-query: '{ event { id ... on Conference { topic } } }'
+reports-unresolved-abstract-types-and-bubbles-nulls-query: '{ event { ... on Conference { id topic } } }'
+type-resolver-can-choose-type-from-selected-fields-query: |
+  query {
+      foo { __typename ...OldBarFragment ...NewBarFragment }
+  }
+  fragment OldBarFragment on OldBar { name oldBarOnlyField }
+  fragment NewBarFragment on NewBar { name newBarOnlyField }
+type-resolver-can-choose-type-from-selected-fields-query-2: |
+  query { foo { __typename ...NewBarFragment } }
+  fragment NewBarFragment on NewBar { name }
+type-resolver-sees-the-input-and-field-attributes-query: '{ foo(filter: "argument") { __typename name } }'
+type-resolver-can-distinguish-a-type-from-an-object-type-query: '{ foo { name } }'
+type-resolver-can-use-the-legacy-and-graph-ql-contexts-together-query: '{ foo { __typename name } }'
+implements-the-argument-default-of-the-resolved-field-schema: |
+  type Query { account: Account }
+  interface Account { memberOf(limit: Int! = 100): Int }
+  type Host implements Account { memberOf(limit: Int! = 150): Int }
+implements-the-argument-default-of-the-resolved-field-query: '{ account { memberOf } }'
+nested-fragments-follow-transitively-implemented-interfaces-query: |
+  {
+      find {
+          ... on Node {
+              id
+              ... on Resource {
+                  __typename
+                  url
+                  ... on Image { thumbnail }
+                  ... on File { path }
+              }
+          }
+      }
+  }
+introspection-reports-possible-types-and-implemented-interfaces-query: |
+  { nodeType: __type(name: "Node") { possibleTypes { kind name } } }
+introspection-reports-possible-types-and-implemented-interfaces-query-2: |
+  { resourceType: __type(name: "Resource") { possibleTypes { kind name } interfaces { kind name } } }
+introspection-reports-possible-types-and-implemented-interfaces-query-3: |
+  { imageType: __type(name: "Image") { interfaces { kind name } } }
+introspection-returns-an-empty-interfaces-list-when-an-interface-implements-none-query: '{ __type(name: "Node") { interfaces { kind name } } }'
+introspection-distinguishes-interfaces-and-unions-query: |
+  query($type: String!) {
+      __type(name: $type) {
+          kind name fields { name } interfaces { name }
+          possibleTypes { name } enumValues { name } inputFields { name }
+      }
+  }
+union-fields-can-be-selected-with-inline-fragments-query: |
+  { __typename name pets { __typename ... on Dog { name barks } ... on Cat { name meows } } }
+named-fragments-can-use-abstract-types-as-conditions-query: |
+  { __typename name pets { ...PetFields } friends { ...FriendFields } }
+  fragment PetFields on Pet { __typename ... on Dog { name barks } ... on Cat { name meows } }
+  fragment FriendFields on Named { __typename name ... on Dog { barks } ... on Cat { meows } }
+event-schema-schema: union Event = Concert | Conference
+event-schema-schema-2: 'interface Event { id: String }'

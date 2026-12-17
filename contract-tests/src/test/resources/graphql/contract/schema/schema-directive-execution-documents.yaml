@@ -1,0 +1,44 @@
+field-directives-compose-their-fetcher-replacements-in-definition-order-schema: |
+  directive @uppercase on FIELD_DEFINITION
+  directive @lowercase on FIELD_DEFINITION
+  directive @mixedcase on FIELD_DEFINITION
+  directive @echoFieldName on FIELD_DEFINITION
+  directive @reverse on FIELD_DEFINITION
+  type Query {
+      lowerCaseValue: String @uppercase
+      upperCaseValue: String @lowercase
+      echoField1: String @echoFieldName
+      echoField2: String @echoFieldName @lowercase
+      echoField3: String @echoFieldName @mixedcase
+      echoField4: String @echoFieldName @lowercase @uppercase @mixedcase @reverse
+  }
+field-directives-compose-their-fetcher-replacements-in-definition-order-query: |
+  { lowerCaseValue upperCaseValue echoField1 echoField2 echoField3 echoField4 }
+date-formatting-directive-adds-an-argument-and-formats-each-aliased-value-schema: |
+  directive @dateFormat on FIELD_DEFINITION
+  type Query { dateField: String @dateFormat }
+date-formatting-directive-adds-an-argument-and-formats-each-aliased-value-query: |
+  { default: dateField usa: dateField(format: "MM-dd-YYYY") yearFirst: dateField(format: "YYYY, MMM dd") }
+directive-callbacks-share-build-state-and-wrap-each-field-only-once-schema: |
+  directive @secret on FIELD_DEFINITION | OBJECT
+  type Query { secret: Secret nonSecret: NonSecret }
+  type Secret @secret { identity: String @secret age: Int }
+  type NonSecret { identity: String age: Int }
+directive-callbacks-share-build-state-and-wrap-each-field-only-once-query: '{ secret { identity age } nonSecret { identity age } }'
+named-directive-wiring-runs-before-general-and-factory-wiring-schema: |
+  directive @generalDirective on FIELD_DEFINITION
+  directive @factoryDirective on FIELD_DEFINITION
+  directive @namedDirective1 on FIELD_DEFINITION
+  directive @namedDirective2 on FIELD_DEFINITION
+  type Query { field: String @generalDirective @factoryDirective @namedDirective1 @namedDirective2 }
+named-directive-wiring-runs-before-general-and-factory-wiring-query: '{ field }'
+argument-and-object-directive-callbacks-can-replace-field-fetchers-schema: |
+  directive @argDirective1 on ARGUMENT_DEFINITION
+  directive @argDirective2 on ARGUMENT_DEFINITION
+  directive @argDirective3 on ARGUMENT_DEFINITION
+  directive @fieldDirective on FIELD_DEFINITION
+  type Query {
+      field1(arg1: String @argDirective1 @argDirective2, arg2: String @argDirective3): String @fieldDirective
+      field2: String
+  }
+argument-and-object-directive-callbacks-can-replace-field-fetchers-query: '{ field1 field2 }'

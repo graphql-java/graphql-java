@@ -1,0 +1,248 @@
+cases:
+  - id: 3896
+    error: ''
+    count: 0
+    sdl: |2-
+
+
+                  directive @testDirective(knownArg : String = "defaultValue") on SCHEMA | SCALAR | 
+                                              OBJECT | FIELD_DEFINITION |
+                                              ARGUMENT_DEFINITION | INTERFACE | UNION | 
+                                              ENUM | ENUM_VALUE | 
+                                              INPUT_OBJECT | INPUT_FIELD_DEFINITION
+                                              
+                  directive @d(arg: String @testDirective) on FIELD
+                                              
+
+                  type ObjectType @testDirective(knownArg : "x") {
+                      field(arg1 : String @testDirective(knownArg : "x")) : String @testDirective(knownArg : "x")
+                  }
+                  
+                  interface InterfaceType @testDirective(knownArg : "x") {
+                      field(arg1 : String @testDirective(knownArg : "x")) : String @testDirective(knownArg : "x")
+                  }
+
+                  union UnionType @testDirective(knownArg : "x") =  Foo | Bar
+                  
+                  enum EnumType @testDirective(knownArg : "x") {
+                      val1 @testDirective(knownArg : "x")
+                  }
+                  
+                  scalar ScalarType @testDirective(knownArg : "x")
+                  
+                  input InputType @testDirective(knownArg : "x") {
+                      field : String @testDirective(knownArg : "x")
+                  }
+                  
+
+              
+       type Query { f: String } type Foo { f: String } type Bar { f: String }
+  - id: 3897
+    error: DirectiveUndeclaredError
+    count: 12
+    sdl: |2-
+
+
+                  type ObjectType @testDirective {
+                      field(arg1 : String @testDirective) : String @testDirective
+                  }
+                  
+                  interface InterfaceType @testDirective {
+                      field(arg1 : String @testDirective) : String @testDirective
+                  }
+
+                  union UnionType @testDirective =  Foo | Bar
+                  
+                  enum EnumType @testDirective {
+                      val1 @testDirective
+                  }
+                  
+                  scalar ScalarType @testDirective
+                  
+                  input InputType @testDirective {
+                      field : String @testDirective
+                  }
+                  
+
+              
+       type Query { f: String } type Foo { f: String } type Bar { f: String }
+  - id: 3898
+    error: DirectiveUnknownArgumentError
+    count: 12
+    sdl: |2-
+
+
+                  directive @testDirective on SCHEMA | SCALAR | 
+                                              OBJECT | FIELD_DEFINITION |
+                                              ARGUMENT_DEFINITION | INTERFACE | UNION | 
+                                              ENUM | ENUM_VALUE | 
+                                              INPUT_OBJECT | INPUT_FIELD_DEFINITION
+                                              
+
+                  type ObjectType @testDirective(unknownArg : "x") {
+                      field(arg1 : String @testDirective(unknownArg : "x")) : String @testDirective(unknownArg : "x")
+                  }
+                  
+                  interface InterfaceType @testDirective(unknownArg : "x") {
+                      field(arg1 : String @testDirective(unknownArg : "x")) : String @testDirective(unknownArg : "x")
+                  }
+
+                  union UnionType @testDirective(unknownArg : "x") =  Foo | Bar
+                  
+                  enum EnumType @testDirective(unknownArg : "x") {
+                      val1 @testDirective(unknownArg : "x")
+                  }
+                  
+                  scalar ScalarType @testDirective(unknownArg : "x")
+                  
+                  input InputType @testDirective(unknownArg : "x") {
+                      field : String @testDirective(unknownArg : "x")
+                  }
+                  
+
+              
+       type Query { f: String } type Foo { f: String } type Bar { f: String }
+  - id: 3899
+    error: DirectiveIllegalLocationError
+    count: 12
+    sdl: |2-
+
+
+                  directive @testDirective on SCHEMA
+
+                  type ObjectType @testDirective {
+                      field(arg1 : String @testDirective) : String @testDirective
+                  }
+                  
+                  interface InterfaceType @testDirective {
+                      field(arg1 : String @testDirective) : String @testDirective
+                  }
+
+                  union UnionType @testDirective =  Foo | Bar
+                  
+                  enum EnumType @testDirective {
+                      val1 @testDirective
+                  }
+                  
+                  scalar ScalarType @testDirective
+                  
+                  input InputType @testDirective {
+                      field : String @testDirective
+                  }
+                  
+
+              
+       type Query { f: String } type Foo { f: String } type Bar { f: String }
+  - id: 3900
+    error: DirectiveMissingNonNullArgumentError
+    count: 1
+    sdl: |2-
+
+
+                  directive @testDirective1(nonNullArg : String!) on FIELD_DEFINITION
+                  
+                  directive @testDirective2(nonNullArg : String! = "default") on FIELD_DEFINITION
+                  
+                  directive @testDirective3(nonNullArg : String) on FIELD_DEFINITION
+
+                  type Query {
+                      f1 : String @testDirective1
+                      f2 : String @testDirective1(nonNullArg : "someValue")
+                      f3 : String @testDirective2
+                      f4 : String @testDirective3
+                  }
+
+              
+  - id: 3901
+    error: DirectiveIllegalReferenceError
+    count: 1
+    sdl: |2-
+
+                  directive @invalidExample(arg: String @invalidExample) on ARGUMENT_DEFINITION
+                  
+                  type Query {
+                      f1 : String
+                  }
+              
+    message: '''invalidExample'' must not reference itself on ''arg''''[@2:39]'''
+  - id: 3902
+    error: DirectiveIllegalReferenceError
+    count: 1
+    sdl: |2-
+
+                  directive @foo(arg: String @bar) on ARGUMENT_DEFINITION
+                  directive @bar(arg: String @foo) on ARGUMENT_DEFINITION
+
+                  type Query {
+                      f1 : String
+                  }
+              
+    message: '''foo'' must not reference itself via directive cycle ''foo -> bar -> foo'''
+  - id: 3903
+    error: DirectiveIllegalReferenceError
+    count: 1
+    sdl: |2-
+
+                  directive @dirA(x: Int @dirB(y: 1)) on ARGUMENT_DEFINITION
+                  directive @dirB(y: Int @dirC(z: 2)) on ARGUMENT_DEFINITION
+                  directive @dirC(z: Int @dirA(x: 3)) on ARGUMENT_DEFINITION
+
+                  type Query {
+                      f1 : String
+                  }
+              
+    message: '''dirA'' must not reference itself via directive cycle ''dirA -> dirB -> dirC -> dirA'''
+  - id: 3904
+    error: IllegalNameError
+    count: 1
+    sdl: |2-
+
+                  directive @__invalidExample on ARGUMENT_DEFINITION
+                  
+                  type Query {
+                      f1 : String
+                  }
+              
+    message: '''__invalidExample''''[@2:13]'' must not begin with ''__'', which is reserved by GraphQL introspection.'
+  - id: 3905
+    error: IllegalNameError
+    count: 1
+    sdl: |2-
+
+                  directive @directiveExample(__arg: String) on ARGUMENT_DEFINITION
+                  
+                  type Query {
+                      f1 : String
+                  }
+              
+    message: '''__arg''''[@2:41]'' must not begin with ''__'', which is reserved by GraphQL introspection.'
+  - id: 3906
+    error: NotAnInputTypeError
+    count: 1
+    sdl: |2-
+
+                  type NotInputType{
+                      field: String
+                  }
+                      
+                  directive @directiveExample(arg: NotInputType) on ARGUMENT_DEFINITION
+                  
+                  type Query {
+                      f1 : String
+                  }
+              
+    message: The type 'NotInputType' [@2:13] is not an input type, but was used as an input type [@6:46]
+  - id: 3907
+    error: ''
+    count: 0
+    sdl: |2-
+
+                  directive @testDirective(knownArg : ScalarType!) on OBJECT
+
+                  scalar ScalarType
+
+                  type ObjectType @testDirective(knownArg : "x") {
+                      field : String
+                  }
+              
+       type Query { f: ObjectType }

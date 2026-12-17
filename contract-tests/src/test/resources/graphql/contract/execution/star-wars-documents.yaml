@@ -1,0 +1,310 @@
+star-wars-introspection-cases-query: |
+  query IntrospectionTypeQuery {
+      __schema {
+          types {
+              name
+          }
+      }
+  }
+star-wars-introspection-cases-query-2: |
+  query IntrospectionQueryTypeQuery {
+      __schema {
+          queryType {
+              name
+          }
+      }
+  }
+star-wars-introspection-cases-query-3: |
+  query IntrospectionDroidTypeQuery {
+      __type(name: "Droid") {
+          name
+      }
+  }
+star-wars-introspection-cases-query-4: |
+  query IntrospectionDroidKindQuery {
+      __type(name: "Droid") {
+          name
+          kind
+      }
+  }
+star-wars-introspection-cases-query-5: |
+  query IntrospectionCharacterKindQuery {
+      __type(name: "Character") {
+          name
+          kind
+      }
+  }
+star-wars-introspection-cases-query-6: |
+  query IntrospectionDroidFieldsQuery {
+      __type(name: "Droid") {
+          name
+          fields {
+              name
+              type {
+                  name
+                  kind
+              }
+          }
+      }
+  }
+star-wars-introspection-cases-query-7: |
+  query IntrospectionDroidNestedFieldsQuery {
+      __type(name: "Droid") {
+          name
+          fields {
+              name
+              type {
+                  name
+                  kind
+                  ofType {
+                      name
+                      kind
+                  }
+              }
+          }
+      }
+  }
+star-wars-introspection-cases-query-8: |
+  query IntrospectionQueryTypeQuery {
+      __schema {
+          queryType {
+              fields {
+                  name
+                  args {
+                      name
+                      description
+                      type {
+                          name
+                          kind
+                          ofType {
+                              name
+                              kind
+                          }
+                      }
+                      defaultValue
+                  }
+              }
+          }
+      }
+  }
+star-wars-introspection-cases-query-9: |
+  query IntrospectionDroidDescriptionQuery {
+      __type(name: "Droid") {
+          name
+          description
+      }
+  }
+star-wars-query-cases-query: |
+  query HeroNameQuery {
+    hero {
+      name
+    }
+  }
+star-wars-query-cases-query-2: |
+  query HeroNameAndFriendsQuery {
+      hero {
+          id
+          name
+          friends {
+              name
+          }
+      }
+  }
+star-wars-query-cases-query-3: |
+  query NestedQuery {
+      hero {
+          name
+          friends {
+              name
+              appearsIn
+              friends {
+                  name
+              }
+          }
+      }
+  }
+star-wars-query-cases-query-4: |
+  query FetchLukeQuery {
+      human(id: "1000") {
+          name
+      }
+  }
+star-wars-query-cases-query-5: |
+  query FetchSomeIDQuery($someId: String!) {
+      human(id: $someId) {
+          name
+      }
+  }
+star-wars-query-cases-query-6: |
+  query humanQuery($id: String!) {
+      human(id: $id) {
+          name
+      }
+  }
+star-wars-query-cases-query-7: |
+  query FetchLukeAliased {
+      luke: human(id: "1000") {
+          name
+      }
+  }
+star-wars-query-cases-query-8: |
+  query FetchLukeAndLeiaAliased {
+      luke:
+      human(id: "1000") {
+          name
+      }
+      leia:
+      human(id: "1003") {
+          name
+      }
+  }
+star-wars-query-cases-query-9: |
+  query DuplicateFields {
+      luke: human(id: "1000") {
+          name
+          homePlanet
+      }
+      leia: human(id: "1003") {
+          name
+          homePlanet
+      }
+  }
+star-wars-query-cases-query-10: |
+  query UseFragment {
+      luke: human(id: "1000") {
+          ...HumanFragment
+      }
+      leia: human(id: "1003") {
+          ...HumanFragment
+      }
+  }
+  fragment HumanFragment on Human {
+      name
+      homePlanet
+  }
+star-wars-query-cases-query-11: |
+  query CheckTypeOfR2 {
+      hero {
+          __typename
+          name
+      }
+  }
+star-wars-schema: |
+  schema {
+    query: QueryType
+    mutation: MutationType
+  }
+
+  "This directive allows results to be deferred during execution"
+  directive @defer(
+      "Deferred behaviour is controlled by this argument"
+      if: Boolean! = true,
+      "A unique label that represents the fragment being deferred"
+      label: String
+    ) on FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Marks an element of a GraphQL schema as no longer supported."
+  directive @deprecated(
+      "The reason for the deprecation"
+      reason: String! = "No longer supported"
+    ) on FIELD_DEFINITION | ARGUMENT_DEFINITION | ENUM_VALUE | INPUT_FIELD_DEFINITION | DIRECTIVE_DEFINITION
+
+  "This directive disables error propagation when a non nullable field returns null for the given operation."
+  directive @experimental_disableErrorPropagation on QUERY | MUTATION | SUBSCRIPTION
+
+  "Directs the executor to include this field or fragment only when the `if` argument is true"
+  directive @include(
+      "Included when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Indicates an Input Object is a OneOf Input Object."
+  directive @oneOf on INPUT_OBJECT
+
+  "Directs the executor to skip this field or fragment when the `if` argument is true."
+  directive @skip(
+      "Skipped when true."
+      if: Boolean!
+    ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+  "Exposes a URL that specifies the behaviour of this scalar."
+  directive @specifiedBy(
+      "The URL that specifies the behaviour of this scalar."
+      url: String!
+    ) on SCALAR
+
+  "A character in the Star Wars Trilogy"
+  interface Character {
+    "Which movies they appear in."
+    appearsIn: [Episode]
+    "The friends of the character, or an empty list if they have none."
+    friends: [Character]
+    "The id of the character."
+    id: String!
+    "The name of the character."
+    name: String
+  }
+
+  "A mechanical creature in the Star Wars universe."
+  type Droid implements Character {
+    "Which movies they appear in."
+    appearsIn: [Episode]
+    "The friends of the droid, or an empty list if they have none."
+    friends: [Character]
+    "The id of the droid."
+    id: String!
+    "The name of the droid."
+    name: String
+    "The primary function of the droid."
+    primaryFunction: String
+  }
+
+  "A humanoid creature in the Star Wars universe."
+  type Human implements Character {
+    "Which movies they appear in."
+    appearsIn: [Episode]
+    "The friends of the human, or an empty list if they have none."
+    friends: [Character]
+    "The home planet of the human, or null if unknown."
+    homePlanet: String
+    "The id of the human."
+    id: String!
+    "The name of the human."
+    name: String
+  }
+
+  type MutationType {
+    createHuman(input: HumanInput): Character
+  }
+
+  type QueryType {
+    droid(
+      "id of the droid"
+      id: String!
+    ): Droid
+    hero(
+      "If omitted, returns the hero of the whole saga. If provided, returns the hero of that particular episode."
+      episode: Episode
+    ): Character
+    human(
+      "id of the human"
+      id: String!
+    ): Human
+  }
+
+  "One of the films in the Star Wars Trilogy"
+  enum Episode {
+    "Released in 1980."
+    EMPIRE
+    "Released in 1983."
+    JEDI
+    "Released in 1977."
+    NEWHOPE
+  }
+
+  "Input for A humanoid creature in the Star Wars universe."
+  input HumanInput {
+    "The id of the human."
+    id: String!
+  }
+standard-introspection-query: {ref: /graphql/contract/schema/introspection-query-documents.yaml#reference-query}

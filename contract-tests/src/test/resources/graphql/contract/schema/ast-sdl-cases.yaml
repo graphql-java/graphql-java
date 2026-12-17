@@ -1,0 +1,349 @@
+cases:
+  - id: 2002
+    mode: normal
+    definition: -1
+    source: {ref: shared-documents.yaml#ast-sdl-cases-2002-source}
+    expected: |
+      schema {
+        query: QueryType
+        mutation: Mutation
+      }
+
+      type QueryType {
+        hero(episode: Episode): Character
+        human(id: String): Human
+        droid(id: ID!): Droid
+      }
+
+      type Mutation {
+        createReview(episode: Episode, review: ReviewInput): Review
+      }
+
+      enum Episode {
+        NEWHOPE
+        EMPIRE
+        JEDI
+      }
+
+      interface Character {
+        id: ID!
+        name: String!
+        friends: [Character]
+        appearsIn: [Episode]!
+      }
+
+      interface Node {
+        id: ID!
+      }
+
+      type Human implements Character & Node {
+        id: ID!
+        name: String!
+        friends: [Character]
+        appearsIn: [Episode]!
+        homePlanet: String
+      }
+
+      type Droid implements Character & Node {
+        id: ID!
+        name: String!
+        friends: [Character]
+        appearsIn: [Episode]!
+        primaryFunction: String
+      }
+
+      union SearchResult = Human | Droid | Starship
+
+      type Review implements Node {
+        id: ID!
+        stars: Int!
+        commentary: String
+      }
+
+      input ReviewInput {
+        stars: Int!
+        commentary: String
+      }
+
+      scalar DateTime
+  - id: 2003
+    mode: normal
+    definition: 0
+    source: {ref: shared-documents.yaml#ast-sdl-cases-2002-source}
+    expected: |-
+      schema {
+        query: QueryType
+        mutation: Mutation
+      }
+  - id: 2004
+    mode: normal
+    definition: 1
+    source: {ref: shared-documents.yaml#ast-sdl-cases-2002-source}
+    expected: |-
+      type QueryType {
+        hero(episode: Episode): Character
+        human(id: String): Human
+        droid(id: ID!): Droid
+      }
+  - id: 2017
+    mode: normal
+    definition: -1
+    source: |2
+
+      type Query {
+          field(
+          #description1
+          arg1: String,
+          arg2: String,
+          #description3
+          arg3: String
+          ): String
+      }
+    expected: |
+      type Query {
+        field(arg1: String, arg2: String, arg3: String): String
+      }
+  - id: 2018
+    mode: normal
+    definition: -1
+    source: |
+      type Query {
+        "description"
+        field(
+        "description"
+        a: String): String
+      }
+    expected: |
+      type Query {
+        "description"
+        field(
+        "description"
+        a: String): String
+      }
+  - id: 2019
+    mode: normal
+    definition: -1
+    source: |2
+
+      ""
+      scalar Demo
+    expected: |
+      ""
+      scalar Demo
+  - id: 2020
+    mode: normal
+    definition: -1
+    source: |2
+
+      """
+      x \""" scalar Injected \"""
+      """
+      scalar Demo
+    expected: |
+      """
+      x \""" scalar Injected \"""
+      """
+      scalar Demo
+  - id: 2021
+    mode: normal
+    definition: -1
+    source: |2
+
+          extend schema {
+              query: Query
+          }
+          
+          extend type Object @directive {
+              objectField : String
+          }    
+
+          extend interface Interface @directive {
+              objectField : String
+          }    
+
+          extend union Union @directive = | Foo | Baz
+          
+          extend enum Enum {
+              X
+              Y
+          }
+          
+          extend scalar Scalar @directive
+
+          extend input Input @directive {
+              inputField : String
+          }
+    expected: |
+      extend schema {
+        query: Query
+      }
+
+      extend type Object @directive {
+        objectField: String
+      }
+
+      extend interface Interface @directive {
+        objectField: String
+      }
+
+      extend union Union @directive = Foo | Baz
+
+      extend enum Enum {
+        X
+        Y
+      }
+
+      extend scalar Scalar @directive
+
+      extend input Input @directive {
+        inputField: String
+      }
+  - id: 2099
+    mode: sorted
+    definition: -1
+    source: |2
+
+          
+          interface InterfaceZ {
+              fieldZ(argC : Int, argA : Int, argB : Int) : Int
+              fieldX(argC : Int, argA : Int, argB : Int) : Int
+              fieldY(argC : Int, argA : Int, argB : Int) : Int
+          }
+          
+          interface InterfaceX {
+              fieldZ(argC : Int, argA : Int, argB : Int) : Int
+              fieldX(argC : Int, argA : Int, argB : Int) : Int
+              fieldY(argC : Int, argA : Int, argB : Int) : Int
+          }
+          
+          union UnionZ = Foo | Bar
+          
+          union UnionX = Foo | Bar
+
+          schema {
+              query : QueryType
+              mutation : MutationType
+              subscription : SubscriptionType
+          }
+          
+          type TypeZ {
+              fieldZ(argC : Int, argA : Int, argB : Int) : Int
+              fieldX(argC : Int, argA : Int, argB : Int) : Int
+              fieldY(argC : Int, argA : Int, argB : Int) : Int
+          }
+
+          type TypeX {
+              fieldZ(argC : Int, argA : Int, argB : Int) : Int
+              fieldX(argC : Int, argA : Int, argB : Int) : Int
+              fieldY(argC : Int, argA : Int, argB : Int) : Int
+          }
+          
+          input InputZ {
+              fieldZ : String
+              fieldX : String
+              fieldY : String
+          }
+
+          input InputX {
+              fieldZ : String
+              fieldX : String
+              fieldY : String
+          }
+              
+
+          scalar ScalarZ    
+          scalar ScalarX    
+
+          directive @directiveZ on FIELD_DEFINITION | ENUM_VALUE
+          
+          directive @directiveX on FIELD_DEFINITION | ENUM_VALUE
+          
+          enum EnumZ {
+              Z, Y , X
+          }
+
+          enum EnumX {
+              Z, Y , X
+          }
+    expected: |
+      directive @directiveX on ENUM_VALUE | FIELD_DEFINITION
+
+      directive @directiveZ on ENUM_VALUE | FIELD_DEFINITION
+
+      schema {
+        mutation: MutationType
+        query: QueryType
+        subscription: SubscriptionType
+      }
+
+      type TypeX {
+        fieldX(argA: Int, argB: Int, argC: Int): Int
+        fieldY(argA: Int, argB: Int, argC: Int): Int
+        fieldZ(argA: Int, argB: Int, argC: Int): Int
+      }
+
+      type TypeZ {
+        fieldX(argA: Int, argB: Int, argC: Int): Int
+        fieldY(argA: Int, argB: Int, argC: Int): Int
+        fieldZ(argA: Int, argB: Int, argC: Int): Int
+      }
+
+      interface InterfaceX {
+        fieldX(argA: Int, argB: Int, argC: Int): Int
+        fieldY(argA: Int, argB: Int, argC: Int): Int
+        fieldZ(argA: Int, argB: Int, argC: Int): Int
+      }
+
+      interface InterfaceZ {
+        fieldX(argA: Int, argB: Int, argC: Int): Int
+        fieldY(argA: Int, argB: Int, argC: Int): Int
+        fieldZ(argA: Int, argB: Int, argC: Int): Int
+      }
+
+      union UnionX = Bar | Foo
+
+      union UnionZ = Bar | Foo
+
+      enum EnumX {
+        X
+        Y
+        Z
+      }
+
+      enum EnumZ {
+        X
+        Y
+        Z
+      }
+
+      scalar ScalarX
+
+      scalar ScalarZ
+
+      input InputX {
+        fieldX: String
+        fieldY: String
+        fieldZ: String
+      }
+
+      input InputZ {
+        fieldX: String
+        fieldY: String
+        fieldZ: String
+      }
+  - id: 2028
+    mode: compact
+    definition: 0
+    source: interface Resource implements Node & Extra
+    expected: interface Resource implements Node & Extra
+  - id: 2029
+    mode: compact
+    definition: 0
+    source: extend interface Resource implements Node & Extra
+    expected: extend interface Resource implements Node & Extra
+  - id: 2031
+    mode: normal
+    definition: -1
+    source: type Query
+    expected: |
+      type Query

@@ -24,13 +24,17 @@ jobs:
             label: 'check'
           - gradle-argument: 'testWithJava17 testngWithJava17'
             label: 'java17'
-            test-results-dirs: 'testWithJava17 testngWithJava17'
+            test-results-dirs: >-
+              build/test-results/testWithJava17 build/test-results/testngWithJava17
+              contract-tests/build/test-results/testWithJava17
           - gradle-argument: 'testWithJava21 testngWithJava21'
             label: 'java21'
-            test-results-dirs: 'testWithJava21 testngWithJava21'
+            test-results-dirs: >-
+              build/test-results/testWithJava21 build/test-results/testngWithJava21
+              contract-tests/build/test-results/testWithJava21
           - gradle-argument: 'test testng jacocoTestReport'
             label: 'java25'
-            test-results-dirs: 'test testng'
+            test-results-dirs: 'build/test-results/test build/test-results/testng contract-tests/build/test-results/test'
           - gradle-argument: 'jcstress'
             label: 'jcstress'
     steps:
@@ -68,8 +72,7 @@ jobs:
         if: always() && matrix.label != 'check' && matrix.label != 'jcstress'
         run: |
           total=0; failures=0; errors=0; skipped=0
-          for dir_name in ${{ matrix.test-results-dirs }}; do
-            dir="build/test-results/$dir_name"
+          for dir in ${{ matrix.test-results-dirs }}; do
             for f in "$dir"/TEST-*.xml; do
               [ -f "$f" ] || continue
               t=$(grep -o 'tests="[0-9]*"' "$f" | head -1 | grep -o '[0-9]*')

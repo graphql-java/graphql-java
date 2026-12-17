@@ -1,0 +1,4 @@
+recreates-deprecation-metadata-on-introspected-directive-definitions-schema: |
+  directive @old @deprecated(reason: "Use something else") on FIELD_DEFINITION
+  type Query { field: String }
+standard-introspection-query: {ref: introspection-query-documents.yaml#reference-query}

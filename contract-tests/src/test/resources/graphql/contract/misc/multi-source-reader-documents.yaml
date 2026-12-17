@@ -1,0 +1,15 @@
+reads-all-lines-across-schema-sources-schema: |
+  type A {
+      fieldC : String
+  }
+reads-all-lines-across-schema-sources-schema-2: |
+  type B {
+      fieldC : String
+  }
+reads-all-lines-across-schema-sources-schema-3: |
+  type C {
+      fieldC : String
+  }
+reads-all-lines-across-schema-sources-schema-4: type A {
+reads-all-lines-across-schema-sources-schema-5: type B {
+reads-all-lines-across-schema-sources-schema-6: type C {

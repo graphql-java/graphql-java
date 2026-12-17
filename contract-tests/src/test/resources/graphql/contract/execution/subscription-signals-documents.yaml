@@ -1,0 +1,5 @@
+graph-ql-schema: |
+  type Query { health: String }
+  type Subscription { event: Event }
+  type Event { value: String }
+input-query: subscription { event { value } }

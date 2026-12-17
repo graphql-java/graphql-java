@@ -1,0 +1,30 @@
+resolves-properties-on-the-operation-root-query: '{ alias: '
+resolves-properties-on-the-operation-root-query-2: ' }'
+function-based-fetcher-returns-null-when-the-root-is-null-query: '{ alias }'
+record-like-methods-require-zero-parameters-and-preserve-object-methods-schema: |
+  type Query { recordProperty: String recordArgumentMethod: String equals: Boolean hashCode: Int toString: String }
+record-like-methods-require-zero-parameters-and-preserve-object-methods-query: |
+  { recordProperty repeat: recordProperty recordArgumentMethod equals hashCode toString }
+reflective-record-like-methods-are-inherited-with-lambda-lookup-disabled-query: '{ recordProperty }'
+cache-and-reflection-reset-preserve-present-and-missing-property-results-query: '{ '
+missing-property-returns-null-with-or-without-negative-caching-query: '{ doesNotExist }'
+getters-can-read-the-operations-coerced-arguments-schema: |
+  type Query {
+      methodUsesDataFetchingEnvironment(argument1: String): String
+      defaultMethodUsesDataFetchingEnvironment(argument2: String): String
+  }
+getters-can-read-the-operations-coerced-arguments-query: |
+  { methodUsesDataFetchingEnvironment(argument1: "value1")
+    defaultMethodUsesDataFetchingEnvironment(argument2: "value2") }
+default-fetcher-passes-arguments-to-the-root-property-method-schema: |
+  type Query { products(reverseNames: Boolean = false): [Product] }
+  type Product { name: String model: String }
+default-fetcher-passes-arguments-to-the-root-property-method-query: '{ products(reverseNames: true) { name model } }'
+inherited-static-bean-getters-resolve-as-properties-query: '{ foo bar repeatFoo: foo repeatBar: bar }'
+property-names-are-resolved-independently-of-the-jvm-locale-query: '{ id }'
+linkage-failure-in-a-property-getter-does-not-stop-sibling-fields-query: '{ okThings brokenThings }'
+inherited-getter-on-a-non-public-ancestor-remains-available-after-caching-query: '{ empty }'
+fetcher-graph-ql-schema: 'type Query { '
+fetcher-graph-ql-schema-2: ': '
+string-field-template: '%s: String'
+property-schema-template: 'type Query { %s }'

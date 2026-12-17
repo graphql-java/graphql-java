@@ -1,0 +1,2001 @@
+cases:
+  - label: ParseAndValidateTest / will validate documents with no problems [1]
+    schema: star-wars
+    locale: en
+    query: |-
+      {
+        hero {
+          name
+        }
+      }
+  - label: ParseAndValidateTest / executable descriptions do not affect validation [1]
+    schema: star-wars
+    locale: en
+    operation: HeroName
+    query: |-
+      "Fetches a hero"
+      query HeroName(
+        "The target episode"
+        $episode: Episode = JEDI
+      ) {
+        hero(episode: $episode) {
+          ...heroFields
+        }
+      }
+
+      "Reusable hero fields"
+      fragment heroFields on Character {
+        name
+      }
+  - label: ParseAndValidateTest / will validate documents with actual problems [1]
+    schema: star-wars
+    locale: en
+    query: |-
+      {
+        hero
+      }
+    errors:
+      - type: SubselectionRequired
+        path: hero
+        message: 'Validation error (SubselectionRequired@[hero]) : Subselection required for type ''Character'' of field ''hero'''
+  - label: ParseAndValidateTest / can use the graphql context to stop certain validation rules [1]
+    schema: parse-and-validate
+    locale: en
+    rules:
+      - ARGUMENTS_OF_CORRECT_TYPE
+      - DEFER_DIRECTIVE_LABEL
+      - DEFER_DIRECTIVE_ON_ROOT_LEVEL
+      - DEFER_DIRECTIVE_ON_VALID_OPERATION
+      - EXECUTABLE_DEFINITIONS
+      - FIELDS_ON_CORRECT_TYPE
+      - FRAGMENTS_ON_COMPOSITE_TYPE
+      - KNOWN_ARGUMENT_NAMES
+      - KNOWN_DIRECTIVES
+      - KNOWN_FRAGMENT_NAMES
+      - KNOWN_OPERATION_TYPES
+      - KNOWN_TYPE_NAMES
+      - LONE_ANONYMOUS_OPERATION
+      - NO_FRAGMENT_CYCLES
+      - NO_UNDEFINED_VARIABLES
+      - NO_UNUSED_VARIABLES
+      - OVERLAPPING_FIELDS_CAN_BE_MERGED
+      - POSSIBLE_FRAGMENT_SPREADS
+      - PROVIDED_NON_NULL_ARGUMENTS
+      - SCALAR_LEAVES
+      - SUBSCRIPTION_UNIQUE_ROOT_FIELD
+      - UNIQUE_ARGUMENT_NAMES
+      - UNIQUE_DIRECTIVE_NAMES_PER_LOCATION
+      - UNIQUE_FRAGMENT_NAMES
+      - UNIQUE_OBJECT_FIELD_NAME
+      - UNIQUE_OPERATION_NAMES
+      - UNIQUE_VARIABLE_NAMES
+      - VARIABLES_ARE_INPUT_TYPES
+      - VARIABLES_NOT_ALLOWED_IN_DIRECTIVES_ON_VARIABLE_DEFINITIONS
+      - VARIABLE_DEFAULT_VALUES_OF_CORRECT_TYPE
+      - VARIABLE_TYPES_MATCH
+    query: |-
+      {
+        foo
+      }
+
+      fragment UnusedFrag on Query {
+        foo
+      }
+  - label: ParseAndValidateTest / can use the graphql context to stop certain validation rules [2]
+    schema: parse-and-validate
+    locale: en
+    query: |-
+      {
+        foo
+      }
+
+      fragment UnusedFrag on Query {
+        foo
+      }
+    errors:
+      - type: UnusedFragment
+        message: 'Validation error (UnusedFragment) : Unused fragment ''UnusedFrag'''
+  - label: ParseAndValidateTest / validation error raised if mutation operation does not exist in schema [1]
+    schema: parse-and-validate-2
+    locale: en
+    operation: MyMutation
+    query: mutation MyMutation { myMutation }
+    errors:
+      - type: UnknownOperation
+        locations:
+          - '1:1'
+        message: 'Validation error (UnknownOperation): The ''Mutation'' operation is not supported by the schema'
+  - label: ParseAndValidateTest / validation error raised if subscription operation does not exist in schema [1]
+    schema: parse-and-validate-2
+    locale: en
+    operation: MySubscription
+    subscription: true
+    query: subscription MySubscription { mySubscription }
+    errors:
+      - type: UnknownOperation
+        locations:
+          - '1:1'
+        message: 'Validation error (UnknownOperation): The ''Subscription'' operation is not supported by the schema'
+  - label: ParseAndValidateTest / known operation validation rule checks all operations in document [1]
+    schema: parse-and-validate-2
+    locale: en
+    operation: MyMutation
+    query: mutation MyMutation { myMutation } subscription MySubscription { mySubscription }
+    errors:
+      - type: UnknownOperation
+        locations:
+          - '1:1'
+        message: 'Validation error (UnknownOperation): The ''Mutation'' operation is not supported by the schema'
+      - type: UnknownOperation
+        locations:
+          - '1:36'
+        message: 'Validation error (UnknownOperation): The ''Subscription'' operation is not supported by the schema'
+  - label: StarWarsValidationTest / Validates a complex but valid query [1]
+    schema: star-wars
+    locale: en
+    operation: NestedQueryWithFragment
+    query: |2-
+
+              query NestedQueryWithFragment {
+                  hero {
+                      ...NameAndAppearances
+                      friends {
+                          ...NameAndAppearances
+                          friends {
+                              ...NameAndAppearances
+                          }
+                      }
+                  }
+              }
+
+              fragment NameAndAppearances on Character {
+                  name
+                  appearsIn
+              }
+  - label: StarWarsValidationTest / Notes that non-existent fields are invalid [1]
+    schema: star-wars
+    locale: en
+    operation: HeroSpaceshipQuery
+    query: |2-
+
+              query HeroSpaceshipQuery {
+                  hero {
+                      favoriteSpaceship
+                  }
+              }
+    errors:
+      - type: FieldUndefined
+        path: hero/favoriteSpaceship
+        locations:
+          - '4:17'
+        message: 'Validation error (FieldUndefined@[hero/favoriteSpaceship]) : Field ''favoriteSpaceship'' in type ''Character'' is undefined'
+  - label: StarWarsValidationTest / Requires fields on objects [1]
+    schema: star-wars
+    locale: en
+    operation: HeroNoFieldsQuery
+    query: |2-
+
+              query HeroNoFieldsQuery {
+                  hero
+              }
+    errors:
+      - type: SubselectionRequired
+        path: hero
+        locations:
+          - '3:13'
+        message: 'Validation error (SubselectionRequired@[hero]) : Subselection required for type ''Character'' of field ''hero'''
+  - label: StarWarsValidationTest / Disallows fields on scalars [1]
+    schema: star-wars
+    locale: en
+    operation: HeroFieldsOnScalarQuery
+    query: |2-
+
+              query HeroFieldsOnScalarQuery {
+                  hero {
+                      name {
+                          firstCharacterOfName
+                      }
+                  }
+              }
+    errors:
+      - type: SubselectionNotAllowed
+        path: hero/name
+        locations:
+          - '4:17'
+        message: 'Validation error (SubselectionNotAllowed@[hero/name]) : Subselection not allowed on leaf type ''String'' of field ''name'''
+  - label: StarWarsValidationTest / Disallows object fields on interfaces [1]
+    schema: star-wars
+    locale: en
+    operation: DroidFieldOnCharacter
+    query: |2-
+
+              query DroidFieldOnCharacter {
+                  hero {
+                      name
+                      primaryFunction
+                  }
+              }
+    errors:
+      - type: FieldUndefined
+        path: hero/primaryFunction
+        locations:
+          - '5:17'
+        message: 'Validation error (FieldUndefined@[hero/primaryFunction]) : Field ''primaryFunction'' in type ''Character'' is undefined'
+  - label: StarWarsValidationTest / Allows object fields in fragments [1]
+    schema: star-wars
+    locale: en
+    operation: DroidFieldInFragment
+    query: |2-
+
+              query DroidFieldInFragment {
+                  hero {
+                      name
+                      ...DroidFields
+                  }
+              }
+
+              fragment DroidFields on Droid {
+                  primaryFunction
+              }
+  - label: StarWarsValidationTest / Allows object fields in inline fragments [1]
+    schema: star-wars
+    locale: en
+    operation: DroidFieldInFragment
+    query: |2-
+
+              query DroidFieldInFragment {
+                  hero {
+                      name
+                      ... on Droid {
+                          primaryFunction
+                      }
+                  }
+              }
+  - label: StarWarsValidationTest / Allows object fields in inline fragments on with no type [1]
+    schema: star-wars
+    locale: en
+    operation: InlineFragmentWithNoType
+    query: |2-
+
+              query InlineFragmentWithNoType {
+                  hero {
+                      name
+                      ... @include(if: true) {
+                          appearsIn
+                      }
+                  }
+              }
+  - label: StarWarsValidationTest / Allows object fields in inline fragments with no type in array context [1]
+    schema: star-wars
+    locale: en
+    operation: InlineFragmentWithNoType
+    query: |2-
+
+              query InlineFragmentWithNoType {
+                  hero {
+                      name
+                      friends {
+                          ... @include(if: true) {
+                              name
+                          }
+                      }
+                  }
+              }
+  - label: ExecutableDefinitionsTest / Executable Definitions with only operation [1]
+    schema: possible-fragment-spreads
+    locale: en
+    operation: Foo
+    query: |2-
+        query Foo {
+          dog {
+            name
+          }
+        }
+  - label: ExecutableDefinitionsTest / Executable Definitions with operation and fragment [1]
+    schema: possible-fragment-spreads
+    locale: en
+    operation: Foo
+    query: |2-
+
+        query Foo {
+          dog {
+            name
+            ...Frag
+          }
+        }
+
+        fragment Frag on Dog {
+          name
+        }
+  - label: ExecutableDefinitionsTest / Executable Definitions with type definition [1]
+    schema: possible-fragment-spreads
+    locale: en
+    operation: Foo
+    query: |2-
+
+      query Foo {
+        dog {
+          name
+        }
+      }
+
+      type Cow {
+        name: String
+      }
+
+      extend type Dog {
+        color: String
+      }
+    errors:
+      - type: NonExecutableDefinition
+        locations:
+          - '8:1'
+        message: 'Validation error (NonExecutableDefinition) : Type ''Cow'' definition is not executable'
+      - type: NonExecutableDefinition
+        locations:
+          - '12:1'
+        message: 'Validation error (NonExecutableDefinition) : Type ''Dog'' definition is not executable'
+  - label: ExecutableDefinitionsTest / Executable Definitions with schema definition [1]
+    schema: possible-fragment-spreads
+    locale: en
+    query: |2-
+
+      schema {
+        query: QueryRoot
+      }
+
+      type QueryRoot {
+        test: String
+      }
+    errors:
+      - type: NonExecutableDefinition
+        locations:
+          - '2:1'
+        message: 'Validation error (NonExecutableDefinition) : Schema definition is not executable'
+      - type: NonExecutableDefinition
+        locations:
+          - '6:1'
+        message: 'Validation error (NonExecutableDefinition) : Type ''QueryRoot'' definition is not executable'
+  - label: ExecutableDefinitionsTest / Executable Definitions with input value type definition [1]
+    schema: possible-fragment-spreads
+    locale: en
+    query: |2-
+
+      type QueryRoot {
+          getDog(id: String!): String
+      }
+    errors:
+      - type: NonExecutableDefinition
+        locations:
+          - '2:1'
+        message: 'Validation error (NonExecutableDefinition) : Type ''QueryRoot'' definition is not executable'
+  - label: ExecutableDefinitionsTest / Executable Definitions with no directive definition [1]
+    schema: specification
+    locale: en
+    query: |2-
+
+      directive @nope on INPUT_OBJECT
+    errors:
+      - type: NonExecutableDefinition
+        locations:
+          - '2:1'
+        message: 'Validation error (NonExecutableDefinition) : Directive ''nope'' definition is not executable'
+  - label: KnownTypeNamesTest / unknown types is an error [1]
+    schema: specification
+    locale: en
+    query: |2-
+
+                  {
+                    dog {
+                      ... on Simpson {
+                        name
+                      }
+                    }
+                  }
+    errors:
+      - type: UnknownType
+        path: dog
+        locations:
+          - '4:24'
+        message: 'Validation error (UnknownType@[dog]) : Unknown type ''Simpson'''
+  - label: KnownTypeNamesTest / 5.7.3 Variables Are Input Types - unknown type [1]
+    schema: specification
+    locale: en
+    operation: madDog
+    query: |2-
+
+                  query madDog($dogCommand: UnknownType){
+                      dog {
+                          doesKnowCommand(dogCommand: $dogCommand)
+                      }
+                  }
+    errors:
+      - type: UnknownType
+        locations:
+          - '2:39'
+        message: 'Validation error (UnknownType) : Unknown type ''UnknownType'''
+  - label: KnownTypeNamesTest / 5.7.3 Variables Are Input Types - non-null unknown type [1]
+    schema: specification
+    locale: en
+    operation: madDog
+    query: |2-
+
+                  query madDog($dogCommand: UnknownType!){
+                      dog {
+                          doesKnowCommand(dogCommand: $dogCommand)
+                      }
+                  }
+    errors:
+      - type: UnknownType
+        locations:
+          - '2:39'
+        message: 'Validation error (UnknownType) : Unknown type ''UnknownType'''
+  - label: KnownTypeNamesTest / 5.7.3 Variables Are Input Types - non-null list unknown type [1]
+    schema: specification
+    locale: en
+    operation: madDog
+    query: |2-
+
+                  query madDog($dogCommand: [UnknownType]){
+                      dog {
+                          doesKnowCommand(dogCommand: $dogCommand)
+                      }
+                  }
+    errors:
+      - type: UnknownType
+        locations:
+          - '2:40'
+        message: 'Validation error (UnknownType) : Unknown type ''UnknownType'''
+  - label: LoneAnonymousOperationTest / 5.1.2.1 Lone Anonymous Operation Valid [1]
+    schema: specification
+    locale: en
+    query: |2-
+
+                  {
+                    dog {
+                      name
+                    }
+                  }
+  - label: LoneAnonymousOperationTest / 5.1.2.1 Lone Anonymous Operation Not Valid [1]
+    schema: specification
+    locale: en
+    operation: getName
+    query: |2-
+
+                  {
+                    dog {
+                      name
+                    }
+                  }
+
+                  query getName {
+                    dog {
+                      owner {
+                        name
+                      }
+                    }
+                  }
+    errors:
+      - type: LoneAnonymousOperationViolation
+        locations:
+          - '8:13'
+        message: 'Validation error (LoneAnonymousOperationViolation) : Operation ''getName'' is following anonymous operation'
+  - label: LoneAnonymousOperationTest / 5.1.2.1 Lone Anonymous Operation Not Valid (reverse order) [1]
+    schema: specification
+    locale: en
+    operation: getName
+    query: |2-
+
+                  query getName {
+                    dog {
+                      owner {
+                        name
+                      }
+                    }
+                  }
+
+                  {
+                    dog {
+                      name
+                    }
+                  }
+    errors:
+      - type: LoneAnonymousOperationViolation
+        locations:
+          - '10:13'
+        message: 'Validation error (LoneAnonymousOperationViolation) : Anonymous operation with other operations'
+  - label: LoneAnonymousOperationTest / 5.1.2.1 Lone Anonymous Operation Not Valid (not really alone) [1]
+    schema: specification
+    locale: en
+    query: |2-
+
+                  {
+                    dog {
+                      owner {
+                        name
+                      }
+                    }
+                  }
+
+                  {
+                    dog {
+                      name
+                    }
+                  }
+    errors:
+      - type: LoneAnonymousOperationViolation
+        locations:
+          - '10:13'
+        message: 'Validation error (LoneAnonymousOperationViolation) : Anonymous operation with other operations'
+  - label: MaxValidationErrorsTest / The maximum number of validation messages is respected [1]
+    schema: specification
+    locale: en
+    operation: lotsOfErrors
+    query: {ref: shared-documents.yaml#operation-shape-maxvalidationerrorstest-the-maximum-number-of-valida-32-query}
+    errors:
+      - type: FieldUndefined
+        path: f
+        locations:
+          - '3:15'
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - '3:17'
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - '3:21'
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - '3:25'
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - '3:29'
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - '3:33'
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - '3:37'
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - '3:41'
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - '3:45'
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - '3:49'
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - '3:53'
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - '3:57'
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - 3:61
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - 3:65
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - 3:69
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - 3:73
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - 3:77
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - 3:81
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - 3:85
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - 3:89
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - 3:93
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - 3:97
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - 3:101
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - 3:105
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - 3:109
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - 3:113
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - 3:117
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - 3:121
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - 3:125
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - 3:129
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - 3:133
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - 3:137
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - 3:141
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - 3:145
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - 3:149
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - 3:153
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - 3:157
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - 3:161
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - 3:165
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - 3:169
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - 3:173
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - 3:177
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - 3:181
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - 3:185
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - 3:189
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - 3:193
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - 3:197
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - 3:201
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - 3:205
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - 3:209
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - 3:213
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - 3:217
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - 3:221
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - 3:225
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - 3:229
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - 3:233
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - 3:237
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - 3:241
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - 3:245
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - 3:249
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - 3:253
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - 3:257
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - 3:261
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - 3:265
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - 3:269
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - 3:273
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - 3:277
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - 3:281
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - 3:285
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - 3:289
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - 3:293
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - 3:297
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - 3:301
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - 3:305
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - 3:309
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - 3:313
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - 3:317
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - 3:321
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - 3:325
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - 3:329
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - 3:333
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - 3:337
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - 3:341
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - 3:345
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - 3:349
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - 3:353
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - 3:357
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - 3:361
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - 3:365
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - 3:369
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - 3:373
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - 3:377
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - 3:381
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - 3:385
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - 3:389
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - 3:393
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - 3:397
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - 3:401
+        message: ''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - 3:405
+        message: ''
+      - type: MaxValidationErrorsReached
+        message: ''
+  - label: MaxValidationErrorsTest / The maximum number of validation messages is respected [2]
+    schema: specification
+    locale: en
+    operation: lotsOfErrors
+    errorLimit: 10
+    query: {ref: shared-documents.yaml#operation-shape-maxvalidationerrorstest-the-maximum-number-of-valida-32-query}
+    errors:
+      - type: FieldUndefined
+        path: f
+        locations:
+          - '3:15'
+        message: 'Validation error (FieldUndefined@[f]) : Field ''f'' in type ''QueryRoot'' is undefined'
+      - type: UnknownDirective
+        path: f
+        locations:
+          - '3:17'
+        message: 'Validation error (UnknownDirective@[f]) : Unknown directive ''lol'''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - '3:21'
+        message: 'Validation error (UnknownDirective@[f]) : Unknown directive ''lol'''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - '3:25'
+        message: 'Validation error (UnknownDirective@[f]) : Unknown directive ''lol'''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - '3:29'
+        message: 'Validation error (UnknownDirective@[f]) : Unknown directive ''lol'''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - '3:33'
+        message: 'Validation error (UnknownDirective@[f]) : Unknown directive ''lol'''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - '3:37'
+        message: 'Validation error (UnknownDirective@[f]) : Unknown directive ''lol'''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - '3:41'
+        message: 'Validation error (UnknownDirective@[f]) : Unknown directive ''lol'''
+      - type: UnknownDirective
+        path: f
+        locations:
+          - '3:45'
+        message: 'Validation error (UnknownDirective@[f]) : Unknown directive ''lol'''
+      - type: MaxValidationErrorsReached
+        message: The maximum number of validation errors has been reached. (10)
+  - label: OperationValidatorTest / OperationValidator does not repeatedly spread directly recursive fragments leading to a stackoverflow [1]
+    schema: no-fragment-cycles
+    locale: en
+    operation: directFragmentRecursion
+    errorLimit: 10
+    query: |2-
+
+              query directFragmentRecursion {
+                  __schema {
+                      queryType {
+                          ...Recursive
+                      }
+                  }
+              }
+
+              fragment Recursive on __Type {
+                  ofType {
+                    ...Recursive
+                   }
+              }
+    errors:
+      - type: FragmentCycle
+        path: Recursive
+        locations:
+          - '10:9'
+        message: 'Validation error (FragmentCycle@[Recursive]) : Fragment cycles not allowed'
+  - label: OperationValidatorTest / OperationValidator does not repeatedly spread indirectly recursive fragments leading to a stackoverflow [1]
+    schema: no-fragment-cycles
+    locale: en
+    operation: directFragmentRecursion
+    errorLimit: 10
+    query: |2-
+
+              query directFragmentRecursion {
+                  __schema {
+                      queryType {
+                          ...CycleA
+                      }
+                  }
+              }
+
+              fragment CycleA on __Type {
+                  ofType {
+                      ...CycleB
+                  }
+              }
+
+              fragment CycleB on __Type {
+                  ofType{
+                      ...CycleA
+                  }
+              }
+    errors:
+      - type: FragmentCycle
+        path: CycleA
+        locations:
+          - '10:9'
+        message: 'Validation error (FragmentCycle@[CycleA]) : Fragment cycles not allowed'
+      - type: FragmentCycle
+        path: CycleB
+        locations:
+          - '16:9'
+        message: 'Validation error (FragmentCycle@[CycleB]) : Fragment cycles not allowed'
+  - label: OperationValidatorTest / OperationValidator visits fragment definitions per-operation for fragment-spread rules [1]
+    schema: no-fragment-cycles
+    locale: en
+    operation: Q1
+    errorLimit: 10
+    rules:
+      - NO_UNDEFINED_VARIABLES
+    query: |2-
+
+              fragment HumanFields on __Type { fields(includeDeprecated: $inc) { name } }
+
+              query Q1($inc: Boolean!) { __schema { queryType { ...HumanFields } } }
+              query Q2 { __schema { queryType { ...HumanFields } } }
+    errors:
+      - type: UndefinedVariable
+        path: __schema/queryType/HumanFields/fields
+        locations:
+          - 2:68
+        message: 'Validation error (UndefinedVariable@[__schema/queryType/HumanFields/fields]) : Undefined variable ''inc'''
+  - label: OperationValidatorTraversalTest / resolves selection set parents for fields and fragments [1]
+    schema: operation-validator-traversal
+    locale: en
+    errorLimit: 10
+    query: |2-
+
+                  {
+                      node {
+                          missingDirect
+                          ... on Node {
+                              missingInline
+                          }
+                          ...NodeFields
+                      }
+                  }
+
+                  fragment NodeFields on Node {
+                      child {
+                          missingNested
+                      }
+                  }
+    errors:
+      - type: FieldUndefined
+        path: node/missingDirect
+        locations:
+          - '4:21'
+        message: 'Validation error (FieldUndefined@[node/missingDirect]) : Field ''missingDirect'' in type ''Node'' is undefined'
+      - type: FieldUndefined
+        path: node/missingInline
+        locations:
+          - '6:25'
+        message: 'Validation error (FieldUndefined@[node/missingInline]) : Field ''missingInline'' in type ''Node'' is undefined'
+      - type: FieldUndefined
+        path: NodeFields/child/missingNested
+        locations:
+          - '14:21'
+        message: 'Validation error (FieldUndefined@[NodeFields/child/missingNested]) : Field ''missingNested'' in type ''Node'' is undefined'
+  - label: OperationValidatorTraversalTest / resolves a programmatically constructed inline fragment [1]
+    schema: operation-validator-traversal
+    locale: en
+    errorLimit: 10
+    query: |-
+      {
+        node {
+          ... on Node {
+            missing
+          }
+        }
+      }
+    errors:
+      - type: FieldUndefined
+        path: node/missing
+        message: 'Validation error (FieldUndefined@[node/missing]) : Field ''missing'' in type ''Node'' is undefined'
+  - label: 'OperationValidatorTraversalTest / resolves the #operation operation root [1]'
+    schema: operation-validator-traversal
+    locale: en
+    errorLimit: 10
+    query: |2-
+
+                  mutation {
+                      update {
+                          missing
+                      }
+                  }
+    errors:
+      - type: FieldUndefined
+        path: update/missing
+        locations:
+          - '4:21'
+        message: 'Validation error (FieldUndefined@[update/missing]) : Field ''missing'' in type ''Node'' is undefined'
+  - label: 'OperationValidatorTraversalTest / resolves the #operation operation root [2]'
+    schema: operation-validator-traversal
+    locale: en
+    subscription: true
+    errorLimit: 10
+    query: |2-
+
+                  subscription {
+                      event {
+                          missing
+                      }
+                  }
+    errors:
+      - type: FieldUndefined
+        path: event/missing
+        locations:
+          - '4:21'
+        message: 'Validation error (FieldUndefined@[event/missing]) : Field ''missing'' in type ''Node'' is undefined'
+  - label: OperationValidatorTraversalTest / tracks nested input positions and location defaults [1]
+    schema: operation-validator-traversal
+    locale: en
+    operation: Test
+    errorLimit: 10
+    query: |2-
+
+                  query Test($string: String, $flag: Boolean) {
+                      search(
+                          filter: {
+                              nested: {
+                                  required: $string
+                                  defaulted: $string
+                              }
+                              values: [$string]
+                          }
+                          values: [$string]
+                          defaulted: $string
+                      ) @flag(if: $flag)
+                  }
+    errors:
+      - type: VariableTypeMismatch
+        path: search
+        locations:
+          - '6:39'
+        message: 'Validation error (VariableTypeMismatch@[search]) : Variable ''string'' of type ''String'' used in position expecting type ''String!'''
+      - type: VariableTypeMismatch
+        path: search
+        locations:
+          - '9:34'
+        message: 'Validation error (VariableTypeMismatch@[search]) : Variable ''string'' of type ''String'' used in position expecting type ''String!'''
+      - type: VariableTypeMismatch
+        path: search
+        locations:
+          - '11:30'
+        message: 'Validation error (VariableTypeMismatch@[search]) : Variable ''string'' of type ''String'' used in position expecting type ''String!'''
+      - type: VariableTypeMismatch
+        path: search
+        locations:
+          - '13:29'
+        message: 'Validation error (VariableTypeMismatch@[search]) : Variable ''flag'' of type ''Boolean'' used in position expecting type ''Boolean!'''
+  - label: OperationValidatorTraversalTest / clears directive state before resolving the next field arguments [1]
+    schema: operation-validator-traversal
+    locale: en
+    errorLimit: 10
+    query: |2-
+
+                  {
+                      first: search(values: ["one"]) @flag(if: true)
+                      second: search(values: ["two"], unknown: true)
+                  }
+    errors:
+      - type: UnknownArgument
+        path: search
+        locations:
+          - '4:49'
+        message: 'Validation error (UnknownArgument@[search]) : Unknown field argument ''unknown'''
+  - label: OperationValidatorTraversalTest / handles object fields under an unknown argument [1]
+    schema: operation-validator-traversal
+    locale: en
+    errorLimit: 10
+    query: |2-
+
+                  {
+                      search(
+                          values: ["one"]
+                          unknown: { anything: true }
+                      )
+                  }
+    errors:
+      - type: UnknownArgument
+        path: search
+        locations:
+          - '5:21'
+        message: 'Validation error (UnknownArgument@[search]) : Unknown field argument ''unknown'''
+  - label: OperationValidatorTraversalTest / handles a directive before the operation selection set [1]
+    schema: operation-validator-traversal
+    locale: en
+    errorLimit: 10
+    query: |2-
+
+                  query @defer {
+                      node {
+                          name
+                      }
+                  }
+    errors:
+      - type: MisplacedDirective
+        locations:
+          - '2:19'
+        message: 'Validation error (MisplacedDirective) : Directive ''defer'' not allowed here'
+  - label: OperationValidatorTraversalTest / fragment expansion preserves variable error order and ancestor paths [1]
+    schema: operation-validator-traversal
+    locale: en
+    errorLimit: 10
+    query: |-
+      {
+                  node { ...F @include(if: $spread) ...F @include(if: $repeated) }
+              }
+              fragment F on Node { name @include(if: $inside) }
+    errors:
+      - type: UndefinedVariable
+        path: node/F/name
+        locations:
+          - '4:48'
+        message: 'Validation error (UndefinedVariable@[node/F/name]) : Undefined variable ''inside'''
+      - type: UndefinedVariable
+        path: node
+        locations:
+          - '2:38'
+        message: 'Validation error (UndefinedVariable@[node]) : Undefined variable ''spread'''
+      - type: UndefinedVariable
+        path: node
+        locations:
+          - 2:65
+        message: 'Validation error (UndefinedVariable@[node]) : Undefined variable ''repeated'''
+  - label: SpecValidation282Test / Inline fragment can omit type condition [1]
+    schema: specification
+    locale: en
+    errorLimit: 10
+    query: |2-
+
+      query {
+        dog {
+          name
+          ... @skip(if: true) {
+            barkVolume
+          }
+        }
+      }
+  - label: SpecValidation51Test / 5.1.1.1 Operation Name Uniqueness Valid [1]
+    schema: specification
+    locale: en
+    operation: getDogName
+    errorLimit: 10
+    query: |2-
+
+      query getDogName {
+        dog {
+          name
+        }
+      }
+
+      query getOwnerName {
+        dog {
+          owner {
+            name
+          }
+        }
+      }
+  - label: SpecValidation51Test / 5.1.1.1 Operation Name Uniqueness Not Valid [1]
+    schema: specification
+    locale: en
+    operation: getName
+    errorLimit: 10
+    query: |2-
+
+      query getName {
+        dog {
+          name
+        }
+      }
+
+      query getName {
+        dog {
+          owner {
+            name
+          }
+        }
+      }
+    errors:
+      - type: DuplicateOperationName
+        locations:
+          - '8:1'
+        message: 'Validation error (DuplicateOperationName) : There can be only one operation named ''getName'''
+  - label: SpecValidation51Test / 5.1.1.1 Operation Name Uniqueness Not Valid Different Operations [1]
+    schema: specification
+    locale: en
+    operation: dogOperation
+    errorLimit: 10
+    query: |2-
+
+      query dogOperation {
+        dog {
+          name
+        }
+      }
+
+      mutation dogOperation {
+        mutateDog {
+          id
+        }
+      }
+    errors:
+      - type: DuplicateOperationName
+        locations:
+          - '8:1'
+        message: 'Validation error (DuplicateOperationName) : There can be only one operation named ''dogOperation'''
+      - type: FieldUndefined
+        path: mutateDog
+        locations:
+          - '9:3'
+        message: 'Validation error (FieldUndefined@[mutateDog]) : Field ''mutateDog'' in type ''PetMutationType'' is undefined'
+  - label: SpecValidation532Test / 5.3.2 Field Selection Merging - conflicting fields in mutually exclusive fragments [1]
+    schema: specification
+    locale: en
+    operation: getPetVolume
+    errorLimit: 10
+    query: |2-
+
+                  query getPetVolume {
+                    pet {
+                      ... safeDifferingFields
+
+                      ... safeDifferingArgs
+                    }
+                  }
+
+                  fragment safeDifferingFields on Pet {
+                    ... on Dog {
+                      volume: barkVolume
+                    }
+                    ... on Cat {
+                      volume: meowVolume
+                    }
+                  }
+
+                  fragment safeDifferingArgs on Pet {
+                    ... on Dog {
+                      doesKnowCommand(dogCommand: SIT)
+                    }
+                    ... on Cat {
+                      doesKnowCommand(catCommand: JUMP)
+                    }
+                  }
+  - label: SpecValidation532Test / 5.3.2 Field Selection Merging - field responses must be shapes which can be merged [1]
+    schema: specification
+    locale: en
+    operation: getPetVolume
+    errorLimit: 10
+    query: |2-
+
+                  query getPetVolume {
+                    pet {
+                      ... conflictingDifferingResponses
+                    }
+                  }
+
+                  fragment conflictingDifferingResponses on Pet {
+                    ... on Dog {
+                      someValue: nickname # String
+                    }
+                    ... on Cat {
+                      someValue: meowVolume # Int
+                    }
+                  }
+    errors:
+      - type: FieldsConflict
+        locations:
+          - '10:17'
+          - '13:17'
+        message: 'Validation error (FieldsConflict) : ''pet/someValue'' : returns different types ''String'' and ''Int'''
+  - label: SpecValidation562Test / Directives Are In Valid Locations -- Skip query [1]
+    schema: specification
+    locale: en
+    errorLimit: 10
+    query: |2-
+
+      query @skip(if: false) {
+        dog {
+          ... interfaceFieldSelection
+        }
+      }
+      fragment interfaceFieldSelection on Pet {
+        name
+      }
+    errors:
+      - type: MisplacedDirective
+        locations:
+          - '2:7'
+        message: 'Validation error (MisplacedDirective) : Directive ''skip'' not allowed here'
+  - label: SpecValidation562Test / Directives Are In Valid Locations -- Skip frag def [1]
+    schema: specification
+    locale: en
+    errorLimit: 10
+    query: |2-
+
+      query {
+        dog {
+          ... interfaceFieldSelection
+        }
+      }
+      fragment interfaceFieldSelection on Pet @skip(if: false) {
+        name
+      }
+    errors:
+      - type: MisplacedDirective
+        path: interfaceFieldSelection
+        locations:
+          - '7:41'
+        message: 'Validation error (MisplacedDirective@[interfaceFieldSelection]) : Directive ''skip'' not allowed here'
+  - label: SpecValidation562Test / Directives Are In Valid Locations -- Skip inline frag def [1]
+    schema: specification
+    locale: en
+    errorLimit: 10
+    query: |2-
+
+      query {
+        dog {
+          ...on Pet @skip(if: false) {
+              name
+          }
+        }
+      }
+  - label: SpecValidation573Test / 5.7.3 Variables Are Input Types - type mismatch (must be non-null) [1]
+    schema: specification
+    locale: en
+    operation: madDog
+    errorLimit: 10
+    query: |2-
+
+      query madDog($dogCommand: DogCommand){
+          dog {
+              doesKnowCommand(dogCommand: $dogCommand)
+          }
+      }
+    errors:
+      - type: VariableTypeMismatch
+        path: dog/doesKnowCommand
+        locations:
+          - '4:37'
+        message: 'Validation error (VariableTypeMismatch@[dog/doesKnowCommand]) : Variable ''dogCommand'' of type ''DogCommand'' used in position expecting
+          type ''DogCommand!'''
+  - label: SubscriptionUniqueRootFieldTest / 5.2.3.1 subscription with only one root field passes validation [1]
+    schema: specification
+    locale: en
+    operation: doggo
+    subscription: true
+    errorLimit: 10
+    query: |2-
+
+                  subscription doggo {
+                    dog {
+                      name
+                    }
+                  }
+  - label: SubscriptionUniqueRootFieldTest / 5.2.3.1 subscription with only one root field with fragment passes validation [1]
+    schema: specification
+    locale: en
+    operation: doggo
+    subscription: true
+    errorLimit: 10
+    query: |2-
+
+                  subscription doggo {
+                    ...doggoFields
+                  }
+
+                  fragment doggoFields on SubscriptionRoot {
+                    dog {
+                      name
+                    }
+                  }
+  - label: SubscriptionUniqueRootFieldTest / 5.2.3.1 subscription with more than one root field fails validation [1]
+    schema: specification
+    locale: en
+    operation: pets
+    subscription: true
+    errorLimit: 10
+    query: |2-
+
+                  subscription pets {
+                    dog {
+                      name
+                    }
+                    cat {
+                      name
+                    }
+                  }
+    errors:
+      - type: SubscriptionMultipleRootFields
+        locations:
+          - '2:13'
+        message: 'Validation error (SubscriptionMultipleRootFields) : Subscription operation ''pets'' must have exactly one root field'
+  - label: SubscriptionUniqueRootFieldTest / 5.2.3.1 subscription with more than one root field with fragment fails validation [1]
+    schema: specification
+    locale: en
+    operation: whoIsAGoodBoy
+    subscription: true
+    errorLimit: 10
+    query: |2-
+
+                  subscription whoIsAGoodBoy {
+                    ...pets
+                  }
+
+                  fragment pets on SubscriptionRoot {
+                    dog {
+                      name
+                    }
+                    cat {
+                      name
+                    }
+                  }
+    errors:
+      - type: SubscriptionMultipleRootFields
+        locations:
+          - '2:13'
+        message: 'Validation error (SubscriptionMultipleRootFields) : Subscription operation ''whoIsAGoodBoy'' must have exactly one root field'
+  - label: SubscriptionUniqueRootFieldTest / 5.2.3.1 document can contain multiple operations with different root fields [1]
+    schema: specification
+    locale: en
+    operation: catto
+    subscription: true
+    errorLimit: 10
+    query: |2-
+
+                  subscription catto {
+                    cat {
+                      name
+                    }
+                  }
+
+                  query doggo {
+                    dog {
+                      name
+                    }
+                  }
+  - label: SubscriptionUniqueRootFieldTest / 5.2.3.1 subscription root field must not be an introspection field [1]
+    schema: specification
+    locale: en
+    operation: doggo
+    subscription: true
+    errorLimit: 10
+    query: |2-
+
+                  subscription doggo {
+                    __typename
+                  }
+    errors:
+      - type: SubscriptionIntrospectionRootField
+        locations:
+          - '3:15'
+        message: 'Validation error (SubscriptionIntrospectionRootField) : Subscription operation ''doggo'' root field ''__typename'' cannot be an introspection
+          field'
+  - label: SubscriptionUniqueRootFieldTest / 5.2.3.1 subscription root field via fragment must not be an introspection field [1]
+    schema: specification
+    locale: en
+    operation: doggo
+    subscription: true
+    errorLimit: 10
+    query: |2-
+
+                  subscription doggo {
+                    ...dogs
+                  }
+
+                  fragment dogs on SubscriptionRoot {
+                    __typename
+                  }
+    errors:
+      - type: SubscriptionIntrospectionRootField
+        locations:
+          - '7:15'
+        message: 'Validation error (SubscriptionIntrospectionRootField) : Subscription operation ''doggo'' root field ''__typename'' cannot be an introspection
+          field'
+  - label: SubscriptionUniqueRootFieldTest / 5.2.3.1 subscription with multiple root fields within inline fragment are not allowed [1]
+    schema: specification
+    locale: en
+    operation: doggo
+    subscription: true
+    errorLimit: 10
+    query: |2-
+
+                  subscription doggo {
+                      ... {
+                          dog {
+                              name
+                          }
+                          cat {
+                              name
+                          }
+                      }
+                  }
+    errors:
+      - type: SubscriptionMultipleRootFields
+        locations:
+          - '2:13'
+        message: 'Validation error (SubscriptionMultipleRootFields) : Subscription operation ''doggo'' must have exactly one root field'
+  - label: SubscriptionUniqueRootFieldTest / 5.2.3.1 subscription with more than one root field with multiple fragment fails validation [1]
+    schema: specification
+    locale: en
+    operation: whoIsAGoodBoy
+    subscription: true
+    errorLimit: 10
+    query: |2-
+
+                  fragment doggoRoot on SubscriptionRoot {
+                     ...doggoLevel1
+                  }
+
+                  fragment doggoLevel1 on SubscriptionRoot {
+                      ...doggoLevel2
+                  }
+
+                  fragment doggoLevel2 on SubscriptionRoot {
+                      dog {
+                          name
+                      }
+                      cat {
+                          name
+                      }
+                  }
+
+                  subscription whoIsAGoodBoy {
+                    ...doggoRoot
+                 }
+    errors:
+      - type: SubscriptionMultipleRootFields
+        locations:
+          - '19:13'
+        message: 'Validation error (SubscriptionMultipleRootFields) : Subscription operation ''whoIsAGoodBoy'' must have exactly one root field'
+  - label: SubscriptionUniqueRootFieldTest / 5.2.3.1 subscription with more than one root field with multiple fragment with inline fragments fails validation
+      [1]
+    schema: specification
+    locale: en
+    operation: whoIsAGoodBoy
+    subscription: true
+    errorLimit: 10
+    query: |2-
+
+                  fragment doggoRoot on SubscriptionRoot {
+                     ...doggoLevel1
+                  }
+
+                  fragment doggoLevel1 on SubscriptionRoot {
+                      ...{
+                          ...doggoLevel2
+                      }
+                  }
+
+                  fragment doggoLevel2 on SubscriptionRoot {
+                      ...{
+                          dog {
+                              name
+                          }
+                          cat {
+                              name
+                          }
+                      }
+                  }
+
+                  subscription whoIsAGoodBoy {
+                    ...doggoRoot
+                 }
+    errors:
+      - type: SubscriptionMultipleRootFields
+        locations:
+          - '23:13'
+        message: 'Validation error (SubscriptionMultipleRootFields) : Subscription operation ''whoIsAGoodBoy'' must have exactly one root field'
+  - label: SubscriptionUniqueRootFieldTest / 5.2.3.1 subscription with one root field with multiple fragment with inline fragments does not fail validation
+      [1]
+    schema: specification
+    locale: en
+    operation: whoIsAGoodBoy
+    subscription: true
+    errorLimit: 10
+    query: |2-
+
+                  fragment doggoRoot on SubscriptionRoot {
+                     ...doggoLevel1
+                  }
+
+                  fragment doggoLevel1 on SubscriptionRoot {
+                      ...{
+                          ...doggoLevel2
+                      }
+                  }
+
+                  fragment doggoLevel2 on SubscriptionRoot {
+                      ...{
+                          dog {
+                              name
+                          }
+
+                      }
+                  }
+
+                  subscription whoIsAGoodBoy {
+                    ...doggoRoot
+                 }
+  - label: UniqueOperationNamesTest / 5.1.1.1 Operation Name Uniqueness Not Valid [1]
+    schema: specification
+    locale: en
+    operation: getName
+    errorLimit: 10
+    query: |2-
+
+      query getName {
+          dog {
+              name
+          }
+      }
+
+      query getName {
+          dog {
+              owner {
+                  name
+              }
+          }
+      }
+    errors:
+      - type: DuplicateOperationName
+        locations:
+          - '8:1'
+        message: 'Validation error (DuplicateOperationName) : There can be only one operation named ''getName'''
+  - label: UniqueOperationNamesTest / 5.1.1.1 Operation Name Uniqueness Not Valid Different Operations [1]
+    schema: specification
+    locale: en
+    operation: dogOperation
+    errorLimit: 10
+    query: |2-
+
+      query dogOperation {
+          dog {
+              name
+          }
+      }
+
+      mutation dogOperation {
+          createDog(input: {id: "1"}) {
+              name
+          }
+      }
+    errors:
+      - type: DuplicateOperationName
+        locations:
+          - '8:1'
+        message: 'Validation error (DuplicateOperationName) : There can be only one operation named ''dogOperation'''
+  - label: ValidationPathTest / paths to validation errors are produced [1]
+    schema: specification
+    locale: en
+    operation: getDogName
+    errorLimit: 10
+    query: |2-
+
+                  query getDogName {
+                    dog {
+                      name
+                      doesKnowCommand # <-- missing arg here
+                      owner {
+                        name(nonExistentArg : true)
+                        badField
+                      }
+                    }
+                    elephant # <-- no such field
+                  }
+    errors:
+      - type: MissingFieldArgument
+        path: dog/doesKnowCommand
+        locations:
+          - '5:17'
+        message: 'Validation error (MissingFieldArgument@[dog/doesKnowCommand]) : Missing field argument ''dogCommand'''
+      - type: UnknownArgument
+        path: dog/owner/name
+        locations:
+          - '7:24'
+        message: 'Validation error (UnknownArgument@[dog/owner/name]) : Unknown field argument ''nonExistentArg'''
+      - type: FieldUndefined
+        path: dog/owner/badField
+        locations:
+          - '8:19'
+        message: 'Validation error (FieldUndefined@[dog/owner/badField]) : Field ''badField'' in type ''Human'' is undefined'
+      - type: FieldUndefined
+        path: elephant
+        locations:
+          - '11:15'
+        message: 'Validation error (FieldUndefined@[elephant]) : Field ''elephant'' in type ''QueryRoot'' is undefined'
+  - label: ValidationPathTest / fragments validation errors have paths [1]
+    schema: specification
+    locale: en
+    errorLimit: 10
+    query: |2-
+
+                  query {
+                      dog {
+                          ... namedFragment
+
+                          owner {
+                              ... on Alien { # <-- invalid in this context
+                                  homePlanet(badArg:true)
+                              }
+                          }
+                      }
+                    }
+
+                  fragment namedFragment on Dog {
+                      name
+                      doesKnowCommand # <-- missing arg here
+                      owner {
+                        name(nonExistentArg : true)
+                        badField
+                      }
+                  }
+    errors:
+      - type: InvalidFragmentType
+        path: dog/owner
+        locations:
+          - '7:25'
+        message: 'Validation error (InvalidFragmentType@[dog/owner]) : Fragment cannot be spread here as objects of type ''Human'' can never be of type
+          ''Alien'''
+      - type: UnknownArgument
+        path: dog/owner/homePlanet
+        locations:
+          - '8:40'
+        message: 'Validation error (UnknownArgument@[dog/owner/homePlanet]) : Unknown field argument ''badArg'''
+      - type: MissingFieldArgument
+        path: namedFragment/doesKnowCommand
+        locations:
+          - '16:17'
+        message: 'Validation error (MissingFieldArgument@[namedFragment/doesKnowCommand]) : Missing field argument ''dogCommand'''
+      - type: UnknownArgument
+        path: namedFragment/owner/name
+        locations:
+          - '18:24'
+        message: 'Validation error (UnknownArgument@[namedFragment/owner/name]) : Unknown field argument ''nonExistentArg'''
+      - type: FieldUndefined
+        path: namedFragment/owner/badField
+        locations:
+          - '19:19'
+        message: 'Validation error (FieldUndefined@[namedFragment/owner/badField]) : Field ''badField'' in type ''Human'' is undefined'
+  - label: GraphQLTest / null mutation type does not throw an npe but returns and error [1]
+    schema: request-validation-regressions
+    locale: en
+    query: mutation { doesNotExist }
+    errors:
+      - type: UnknownOperation
+        message: ''
+  - label: 'GraphQLTest / #875 a subscription query against a schema that doesn''t support subscriptions should result in a GraphQL error [1]'
+    schema: request-validation-regressions
+    locale: en
+    query: subscription { doesNotExist }
+    errors:
+      - type: UnknownOperation
+        message: ''

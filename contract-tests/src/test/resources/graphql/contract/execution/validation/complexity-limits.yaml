@@ -1,0 +1,3562 @@
+cases:
+  - label: 'FieldOccurrencesTest / occurrences count fields at every spread with an inclusive boundary for #query [1]'
+    schema: recursive-node
+    locale: en
+    query: '{ name name }'
+    limits:
+      depth: 100
+      occurrences: 2
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 10000
+      introspection: true
+  - label: 'FieldOccurrencesTest / occurrences count fields at every spread with an inclusive boundary for #query [2]'
+    schema: recursive-node
+    locale: en
+    query: '{ node { name name } }'
+    limits:
+      depth: 100
+      occurrences: 3
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 10000
+      introspection: true
+  - label: 'FieldOccurrencesTest / occurrences count fields at every spread with an inclusive boundary for #query [3]'
+    schema: recursive-node
+    locale: en
+    query: mutation { node { name name } }
+    limits:
+      depth: 100
+      occurrences: 3
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 10000
+      introspection: true
+  - label: 'FieldOccurrencesTest / occurrences count fields at every spread with an inclusive boundary for #query [4]'
+    schema: recursive-node
+    locale: en
+    subscription: true
+    query: subscription { node { name name } }
+    limits:
+      depth: 100
+      occurrences: 3
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 10000
+      introspection: true
+  - label: 'FieldOccurrencesTest / occurrences count fields at every spread with an inclusive boundary for #query [5]'
+    schema: recursive-node
+    locale: en
+    query: '{ a: node { name } b: node { name } }'
+    limits:
+      depth: 100
+      occurrences: 4
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 10000
+      introspection: true
+  - label: 'FieldOccurrencesTest / occurrences count fields at every spread with an inclusive boundary for #query [6]'
+    schema: recursive-node
+    locale: en
+    query: '{ node { ...F ...F } } fragment F on Node { name }'
+    limits:
+      depth: 100
+      occurrences: 3
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 10000
+      introspection: true
+  - label: 'FieldOccurrencesTest / occurrences count fields at every spread with an inclusive boundary for #query [7]'
+    schema: recursive-node
+    locale: en
+    query: fragment F on Node { name } query { node { ...F ...F } }
+    limits:
+      depth: 100
+      occurrences: 3
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 10000
+      introspection: true
+  - label: 'FieldOccurrencesTest / occurrences count fields at every spread with an inclusive boundary for #query [8]'
+    schema: recursive-node
+    locale: en
+    query: '{ node { ...F ...F } } fragment F on Node { name name }'
+    limits:
+      depth: 100
+      occurrences: 5
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 10000
+      introspection: true
+  - label: 'FieldOccurrencesTest / occurrences count fields at every spread with an inclusive boundary for #query [9]'
+    schema: recursive-node
+    locale: en
+    query: '{ node { ...F ...G } } fragment F on Node { ...G name } fragment G on Node { name }'
+    limits:
+      depth: 100
+      occurrences: 4
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 10000
+      introspection: true
+  - label: 'FieldOccurrencesTest / occurrences count fields at every spread with an inclusive boundary for #query [10]'
+    schema: recursive-node
+    locale: en
+    query: '{ node { ...G ...F } } fragment F on Node { ...G name } fragment G on Node { name }'
+    limits:
+      depth: 100
+      occurrences: 4
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 10000
+      introspection: true
+  - label: 'FieldOccurrencesTest / occurrences count fields at every spread with an inclusive boundary for #query [11]'
+    schema: recursive-node
+    locale: en
+    query: '{ node { ...F child { ...F } } } fragment F on Node { name name }'
+    limits:
+      depth: 100
+      occurrences: 6
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 10000
+      introspection: true
+  - label: 'FieldOccurrencesTest / occurrences count fields at every spread with an inclusive boundary for #query [12]'
+    schema: recursive-node
+    locale: en
+    query: '{ node { ... on Node { name } ... { name } } }'
+    limits:
+      depth: 100
+      occurrences: 3
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 10000
+      introspection: true
+  - label: 'FieldOccurrencesTest / occurrences count fields at every spread with an inclusive boundary for #query [13]'
+    schema: recursive-node
+    locale: en
+    query: '{ node { name @skip(if: true) name @include(if: false) } }'
+    limits:
+      depth: 100
+      occurrences: 3
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 10000
+      introspection: true
+  - label: 'FieldOccurrencesTest / occurrences count fields at every spread with an inclusive boundary for #query [14]'
+    schema: recursive-node
+    locale: en
+    query: 'query($skip: Boolean!) { node @skip(if: $skip) { name name } }'
+    variables:
+      - name: skip
+        type: Boolean!
+    limits:
+      depth: 100
+      occurrences: 3
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 10000
+      introspection: true
+  - label: 'FieldOccurrencesTest / occurrences count fields at every spread with an inclusive boundary for #query [15]'
+    schema: recursive-node
+    locale: en
+    query: '{ __type(name: "Query") { ...F ...F } } fragment F on __Type { name name }'
+    limits:
+      depth: 100
+      occurrences: 5
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 10000
+      introspection: true
+  - label: 'FieldOccurrencesTest / occurrences count fields at every spread with an inclusive boundary for #query [16]'
+    schema: recursive-node
+    locale: en
+    query: '{ name name }'
+    limits:
+      depth: 100
+      occurrences: 1
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 10000
+      introspection: true
+    errors:
+      - type: MaxQueryFieldOccurrencesExceeded
+        message: Operation exceeds the maximum allowed 1 field occurrences after fragment expansion
+  - label: 'FieldOccurrencesTest / occurrences count fields at every spread with an inclusive boundary for #query [17]'
+    schema: recursive-node
+    locale: en
+    query: '{ node { name name } }'
+    limits:
+      depth: 100
+      occurrences: 2
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 10000
+      introspection: true
+    errors:
+      - type: MaxQueryFieldOccurrencesExceeded
+        message: Operation exceeds the maximum allowed 2 field occurrences after fragment expansion
+  - label: 'FieldOccurrencesTest / occurrences count fields at every spread with an inclusive boundary for #query [18]'
+    schema: recursive-node
+    locale: en
+    query: mutation { node { name name } }
+    limits:
+      depth: 100
+      occurrences: 2
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 10000
+      introspection: true
+    errors:
+      - type: MaxQueryFieldOccurrencesExceeded
+        message: Operation exceeds the maximum allowed 2 field occurrences after fragment expansion
+  - label: 'FieldOccurrencesTest / occurrences count fields at every spread with an inclusive boundary for #query [19]'
+    schema: recursive-node
+    locale: en
+    subscription: true
+    query: subscription { node { name name } }
+    limits:
+      depth: 100
+      occurrences: 2
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 10000
+      introspection: true
+    errors:
+      - type: MaxQueryFieldOccurrencesExceeded
+        message: Operation exceeds the maximum allowed 2 field occurrences after fragment expansion
+  - label: 'FieldOccurrencesTest / occurrences count fields at every spread with an inclusive boundary for #query [20]'
+    schema: recursive-node
+    locale: en
+    query: '{ a: node { name } b: node { name } }'
+    limits:
+      depth: 100
+      occurrences: 3
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 10000
+      introspection: true
+    errors:
+      - type: MaxQueryFieldOccurrencesExceeded
+        message: Operation exceeds the maximum allowed 3 field occurrences after fragment expansion
+  - label: 'FieldOccurrencesTest / occurrences count fields at every spread with an inclusive boundary for #query [21]'
+    schema: recursive-node
+    locale: en
+    query: '{ node { ...F ...F } } fragment F on Node { name }'
+    limits:
+      depth: 100
+      occurrences: 2
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 10000
+      introspection: true
+    errors:
+      - type: MaxQueryFieldOccurrencesExceeded
+        message: Operation exceeds the maximum allowed 2 field occurrences after fragment expansion
+  - label: 'FieldOccurrencesTest / occurrences count fields at every spread with an inclusive boundary for #query [22]'
+    schema: recursive-node
+    locale: en
+    query: fragment F on Node { name } query { node { ...F ...F } }
+    limits:
+      depth: 100
+      occurrences: 2
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 10000
+      introspection: true
+    errors:
+      - type: MaxQueryFieldOccurrencesExceeded
+        message: Operation exceeds the maximum allowed 2 field occurrences after fragment expansion
+  - label: 'FieldOccurrencesTest / occurrences count fields at every spread with an inclusive boundary for #query [23]'
+    schema: recursive-node
+    locale: en
+    query: '{ node { ...F ...F } } fragment F on Node { name name }'
+    limits:
+      depth: 100
+      occurrences: 4
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 10000
+      introspection: true
+    errors:
+      - type: MaxQueryFieldOccurrencesExceeded
+        message: Operation exceeds the maximum allowed 4 field occurrences after fragment expansion
+  - label: 'FieldOccurrencesTest / occurrences count fields at every spread with an inclusive boundary for #query [24]'
+    schema: recursive-node
+    locale: en
+    query: '{ node { ...F ...G } } fragment F on Node { ...G name } fragment G on Node { name }'
+    limits:
+      depth: 100
+      occurrences: 3
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 10000
+      introspection: true
+    errors:
+      - type: MaxQueryFieldOccurrencesExceeded
+        message: Operation exceeds the maximum allowed 3 field occurrences after fragment expansion
+  - label: 'FieldOccurrencesTest / occurrences count fields at every spread with an inclusive boundary for #query [25]'
+    schema: recursive-node
+    locale: en
+    query: '{ node { ...G ...F } } fragment F on Node { ...G name } fragment G on Node { name }'
+    limits:
+      depth: 100
+      occurrences: 3
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 10000
+      introspection: true
+    errors:
+      - type: MaxQueryFieldOccurrencesExceeded
+        message: Operation exceeds the maximum allowed 3 field occurrences after fragment expansion
+  - label: 'FieldOccurrencesTest / occurrences count fields at every spread with an inclusive boundary for #query [26]'
+    schema: recursive-node
+    locale: en
+    query: '{ node { ...F child { ...F } } } fragment F on Node { name name }'
+    limits:
+      depth: 100
+      occurrences: 5
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 10000
+      introspection: true
+    errors:
+      - type: MaxQueryFieldOccurrencesExceeded
+        message: Operation exceeds the maximum allowed 5 field occurrences after fragment expansion
+  - label: 'FieldOccurrencesTest / occurrences count fields at every spread with an inclusive boundary for #query [27]'
+    schema: recursive-node
+    locale: en
+    query: '{ node { ... on Node { name } ... { name } } }'
+    limits:
+      depth: 100
+      occurrences: 2
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 10000
+      introspection: true
+    errors:
+      - type: MaxQueryFieldOccurrencesExceeded
+        message: Operation exceeds the maximum allowed 2 field occurrences after fragment expansion
+  - label: 'FieldOccurrencesTest / occurrences count fields at every spread with an inclusive boundary for #query [28]'
+    schema: recursive-node
+    locale: en
+    query: '{ node { name @skip(if: true) name @include(if: false) } }'
+    limits:
+      depth: 100
+      occurrences: 2
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 10000
+      introspection: true
+    errors:
+      - type: MaxQueryFieldOccurrencesExceeded
+        message: Operation exceeds the maximum allowed 2 field occurrences after fragment expansion
+  - label: 'FieldOccurrencesTest / occurrences count fields at every spread with an inclusive boundary for #query [29]'
+    schema: recursive-node
+    locale: en
+    query: 'query($skip: Boolean!) { node @skip(if: $skip) { name name } }'
+    limits:
+      depth: 100
+      occurrences: 2
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 10000
+      introspection: true
+    errors:
+      - type: MaxQueryFieldOccurrencesExceeded
+        message: Operation exceeds the maximum allowed 2 field occurrences after fragment expansion
+  - label: 'FieldOccurrencesTest / occurrences count fields at every spread with an inclusive boundary for #query [30]'
+    schema: recursive-node
+    locale: en
+    query: '{ __type(name: "Query") { ...F ...F } } fragment F on __Type { name name }'
+    limits:
+      depth: 100
+      occurrences: 4
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 10000
+      introspection: true
+    errors:
+      - type: MaxQueryFieldOccurrencesExceeded
+        message: Operation exceeds the maximum allowed 4 field occurrences after fragment expansion
+  - label: FieldOccurrencesTest / default occurrence limit accepts 100000 and rejects 100001 [1]
+    schema: recursive-node
+    locale: en
+    parserTokens: 18000
+    query: {ref: shared-documents.yaml#complexity-limits-fieldoccurrencestest-default-occurrence-limit-accept-31-query}
+  - label: FieldOccurrencesTest / default occurrence limit accepts 100000 and rejects 100001 [2]
+    schema: recursive-node
+    locale: en
+    parserTokens: 18000
+    query: {ref: shared-documents.yaml#complexity-limits-fieldoccurrencestest-default-occurrence-limit-accept-31-query}
+    limits:
+      depth: 50
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 10000
+      introspection: true
+  - label: FieldOccurrencesTest / default occurrence limit accepts 100000 and rejects 100001 [3]
+    schema: recursive-node
+    locale: en
+    parserTokens: 18000
+    query: {ref: shared-documents.yaml#complexity-limits-fieldoccurrencestest-default-occurrence-limit-accept-33-query}
+    errors:
+      - type: MaxQueryFieldOccurrencesExceeded
+        message: Operation exceeds the maximum allowed 100,000 field occurrences after fragment expansion
+  - label: FieldOccurrencesTest / default occurrence limit accepts 100000 and rejects 100001 [4]
+    schema: recursive-node
+    locale: en
+    parserTokens: 18000
+    query: {ref: shared-documents.yaml#complexity-limits-fieldoccurrencestest-default-occurrence-limit-accept-33-query}
+    limits:
+      depth: 50
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 10000
+      introspection: true
+    errors:
+      - type: MaxQueryFieldOccurrencesExceeded
+        message: Operation exceeds the maximum allowed 100,000 field occurrences after fragment expansion
+  - label: FieldOccurrencesTest / default merged limit accepts 10000 and rejects 10001 [1]
+    schema: recursive-node
+    locale: en
+    query: {ref: shared-documents.yaml#complexity-limits-fieldoccurrencestest-default-merged-limit-accepts-10-35-query}
+  - label: FieldOccurrencesTest / default merged limit accepts 10000 and rejects 10001 [2]
+    schema: recursive-node
+    locale: en
+    query: {ref: shared-documents.yaml#complexity-limits-fieldoccurrencestest-default-merged-limit-accepts-10-35-query}
+    limits:
+      depth: 50
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 10000
+      introspection: true
+  - label: FieldOccurrencesTest / default merged limit accepts 10000 and rejects 10001 [3]
+    schema: recursive-node
+    locale: en
+    query: {ref: shared-documents.yaml#complexity-limits-fieldoccurrencestest-default-merged-limit-accepts-10-37-query}
+    errors:
+      - type: MaxQueryMergedFieldCountExceeded
+        message: Query has 10,001 merged fields, exceeding the maximum allowed 10,000
+  - label: FieldOccurrencesTest / default merged limit accepts 10000 and rejects 10001 [4]
+    schema: recursive-node
+    locale: en
+    query: {ref: shared-documents.yaml#complexity-limits-fieldoccurrencestest-default-merged-limit-accepts-10-37-query}
+    limits:
+      depth: 50
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 10000
+      introspection: true
+    errors:
+      - type: MaxQueryMergedFieldCountExceeded
+        message: Query has 10,001 merged fields, exceeding the maximum allowed 10,000
+  - label: FieldOccurrencesTest / default depth limit remains enabled when other limits are customized [1]
+    schema: recursive-node
+    locale: en
+    query: {ref: shared-documents.yaml#complexity-limits-fieldoccurrencestest-default-depth-limit-remains-ena-39-query}
+  - label: FieldOccurrencesTest / default depth limit remains enabled when other limits are customized [2]
+    schema: recursive-node
+    locale: en
+    query: {ref: shared-documents.yaml#complexity-limits-fieldoccurrencestest-default-depth-limit-remains-ena-39-query}
+    limits:
+      depth: 100
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 50000
+      introspection: true
+  - label: FieldOccurrencesTest / default depth limit remains enabled when other limits are customized [3]
+    schema: recursive-node
+    locale: en
+    query: {ref: shared-documents.yaml#complexity-limits-fieldoccurrencestest-default-depth-limit-remains-ena-39-query}
+    limits:
+      depth: 100
+      occurrences: 200000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 10000
+      introspection: true
+  - label: FieldOccurrencesTest / default depth limit remains enabled when other limits are customized [4]
+    schema: recursive-node
+    locale: en
+    query: {ref: shared-documents.yaml#complexity-limits-fieldoccurrencestest-default-depth-limit-remains-ena-42-query}
+    errors:
+      - type: MaxQueryDepthExceeded
+        message: Query depth 101 exceeds maximum allowed depth 100
+  - label: FieldOccurrencesTest / default depth limit remains enabled when other limits are customized [5]
+    schema: recursive-node
+    locale: en
+    query: {ref: shared-documents.yaml#complexity-limits-fieldoccurrencestest-default-depth-limit-remains-ena-42-query}
+    limits:
+      depth: 100
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 50000
+      introspection: true
+    errors:
+      - type: MaxQueryDepthExceeded
+        message: Query depth 101 exceeds maximum allowed depth 100
+  - label: FieldOccurrencesTest / default depth limit remains enabled when other limits are customized [6]
+    schema: recursive-node
+    locale: en
+    query: {ref: shared-documents.yaml#complexity-limits-fieldoccurrencestest-default-depth-limit-remains-ena-42-query}
+    limits:
+      depth: 100
+      occurrences: 200000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 10000
+      introspection: true
+    errors:
+      - type: MaxQueryDepthExceeded
+        message: Query depth 101 exceeds maximum allowed depth 100
+  - label: FieldOccurrencesTest / cached fragment totals and running totals are independent across operations [1]
+    schema: recursive-node
+    locale: en
+    operation: First
+    query: query First { node { ...F } }query Second { node { ...F ...F } }fragment F on Node { name name }
+    limits:
+      depth: 100
+      occurrences: 5
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 10000
+      introspection: true
+  - label: FieldOccurrencesTest / cached fragment totals and running totals are independent across operations [2]
+    schema: recursive-node
+    locale: en
+    operation: Second
+    query: query Second { node { ...F ...F } }query First { node { ...F } }fragment F on Node { name name }
+    limits:
+      depth: 100
+      occurrences: 5
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 10000
+      introspection: true
+  - label: FieldOccurrencesTest / cached fragment totals and running totals are independent across operations [3]
+    schema: recursive-node
+    locale: en
+    operation: First
+    query: query First { node { ...F } }query Second { node { ...F ...F } }fragment F on Node { name name }
+    limits:
+      depth: 100
+      occurrences: 4
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 10000
+      introspection: true
+    errors:
+      - type: MaxQueryFieldOccurrencesExceeded
+        message: Operation exceeds the maximum allowed 4 field occurrences after fragment expansion
+  - label: FieldOccurrencesTest / cached fragment totals and running totals are independent across operations [4]
+    schema: recursive-node
+    locale: en
+    operation: Second
+    query: query Second { node { ...F ...F } }query First { node { ...F } }fragment F on Node { name name }
+    limits:
+      depth: 100
+      occurrences: 4
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 10000
+      introspection: true
+    errors:
+      - type: MaxQueryFieldOccurrencesExceeded
+        message: Operation exceeds the maximum allowed 4 field occurrences after fragment expansion
+  - label: FieldOccurrencesTest / cached counts do not skip operation scoped variable validation [1]
+    schema: recursive-node
+    locale: en
+    operation: First
+    query: |2-
+
+                  query First($include: Boolean!) { node { ...F } }
+                  query Second { node { ...F } }
+                  fragment F on Node { name @include(if: $include) }
+    limits:
+      depth: 100
+      occurrences: 2
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 10000
+      introspection: true
+    errors:
+      - type: UndefinedVariable
+        path: node/F/name
+        locations:
+          - '4:52'
+        message: 'Validation error (UndefinedVariable@[node/F/name]) : Undefined variable ''include'''
+  - label: FieldOccurrencesTest / mutually exclusive type branches all contribute occurrences [1]
+    schema: field-occurrences
+    locale: en
+    query: '{ node { name ... on A { name a } ... on B { name b } } }'
+    limits:
+      depth: 100
+      occurrences: 6
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 10000
+      introspection: true
+  - label: FieldOccurrencesTest / mutually exclusive type branches all contribute occurrences [2]
+    schema: field-occurrences
+    locale: en
+    query: '{ node { name ... on A { name a } ... on B { name b } } }'
+    limits:
+      depth: 100
+      occurrences: 5
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 10000
+      introspection: true
+    errors:
+      - type: MaxQueryFieldOccurrencesExceeded
+        message: Operation exceeds the maximum allowed 5 field occurrences after fragment expansion
+  - label: FieldOccurrencesTest / fragment occurrence accounting also works when every validation rule is disabled [1]
+    schema: recursive-node
+    locale: en
+    rules: []
+    query: '{ node { ...F ...F } } fragment F on Node { name name }'
+    limits:
+      depth: 100
+      occurrences: 4
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 10000
+      introspection: true
+    errors:
+      - type: MaxQueryFieldOccurrencesExceeded
+        message: Operation exceeds the maximum allowed 4 field occurrences after fragment expansion
+  - label: FieldOccurrencesTest / occurrence limits are independent of validation rule selection [1]
+    schema: recursive-node
+    locale: en
+    rules: []
+    query: '{ node { name name } }'
+    limits:
+      depth: 100
+      occurrences: 2
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 10000
+      introspection: true
+    errors:
+      - type: MaxQueryFieldOccurrencesExceeded
+        message: Operation exceeds the maximum allowed 2 field occurrences after fragment expansion
+  - label: FieldOccurrencesTest / occurrence limits are independent of validation rule selection [2]
+    schema: recursive-node
+    locale: en
+    rules:
+      - ARGUMENTS_OF_CORRECT_TYPE
+      - DEFER_DIRECTIVE_LABEL
+      - DEFER_DIRECTIVE_ON_ROOT_LEVEL
+      - DEFER_DIRECTIVE_ON_VALID_OPERATION
+      - EXECUTABLE_DEFINITIONS
+      - FIELDS_ON_CORRECT_TYPE
+      - FRAGMENTS_ON_COMPOSITE_TYPE
+      - KNOWN_ARGUMENT_NAMES
+      - KNOWN_DIRECTIVES
+      - KNOWN_FRAGMENT_NAMES
+      - KNOWN_OPERATION_TYPES
+      - KNOWN_TYPE_NAMES
+      - LONE_ANONYMOUS_OPERATION
+      - NO_FRAGMENT_CYCLES
+      - NO_UNDEFINED_VARIABLES
+      - NO_UNUSED_FRAGMENTS
+      - NO_UNUSED_VARIABLES
+      - POSSIBLE_FRAGMENT_SPREADS
+      - PROVIDED_NON_NULL_ARGUMENTS
+      - SCALAR_LEAVES
+      - SUBSCRIPTION_UNIQUE_ROOT_FIELD
+      - UNIQUE_ARGUMENT_NAMES
+      - UNIQUE_DIRECTIVE_NAMES_PER_LOCATION
+      - UNIQUE_FRAGMENT_NAMES
+      - UNIQUE_OBJECT_FIELD_NAME
+      - UNIQUE_OPERATION_NAMES
+      - UNIQUE_VARIABLE_NAMES
+      - VARIABLES_ARE_INPUT_TYPES
+      - VARIABLES_NOT_ALLOWED_IN_DIRECTIVES_ON_VARIABLE_DEFINITIONS
+      - VARIABLE_DEFAULT_VALUES_OF_CORRECT_TYPE
+      - VARIABLE_TYPES_MATCH
+    query: '{ node { name name } }'
+    limits:
+      depth: 100
+      occurrences: 2
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 10000
+      introspection: true
+    errors:
+      - type: MaxQueryFieldOccurrencesExceeded
+        message: Operation exceeds the maximum allowed 2 field occurrences after fragment expansion
+  - label: FieldOccurrencesTest / fragment expansion is bounded without integer overflow [1]
+    schema: recursive-node
+    locale: en
+    query: {ref: shared-documents.yaml#complexity-limits-fieldoccurrencestest-fragment-expansion-is-bounded-w-55-query}
+    errors:
+      - type: MaxQueryFieldOccurrencesExceeded
+        message: Operation exceeds the maximum allowed 100,000 field occurrences after fragment expansion
+  - label: FieldOccurrencesTest / fragment expansion is bounded without integer overflow [2]
+    schema: recursive-node
+    locale: en
+    query: {ref: shared-documents.yaml#complexity-limits-fieldoccurrencestest-fragment-expansion-is-bounded-w-55-query}
+    limits:
+      depth: 100
+      occurrences: 2147483646
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 10000
+      introspection: true
+    errors:
+      - type: MaxQueryFieldOccurrencesExceeded
+        message: Operation exceeds the maximum allowed 2,147,483,646 field occurrences after fragment expansion
+  - label: FieldOccurrencesTest / the exact benchmark document is rejected by default and can disable only occurrence counting [1]
+    schema: recursive-node
+    locale: en
+    query: {ref: shared-documents.yaml#complexity-limits-fieldoccurrencestest-the-exact-benchmark-document-is-57-query}
+    errors:
+      - type: MaxQueryFieldOccurrencesExceeded
+        message: Operation exceeds the maximum allowed 100,000 field occurrences after fragment expansion
+  - label: FieldOccurrencesTest / the exact benchmark document is rejected by default and can disable only occurrence counting [2]
+    schema: recursive-node
+    locale: en
+    query: {ref: shared-documents.yaml#complexity-limits-fieldoccurrencestest-the-exact-benchmark-document-is-57-query}
+    limits:
+      depth: 2147483647
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 2147483647
+      introspection: true
+    errors:
+      - type: MaxQueryFieldOccurrencesExceeded
+        message: Operation exceeds the maximum allowed 100,000 field occurrences after fragment expansion
+  - label: FieldOccurrencesTest / the exact benchmark document is rejected by default and can disable only occurrence counting [3]
+    schema: recursive-node
+    locale: en
+    query: {ref: shared-documents.yaml#complexity-limits-fieldoccurrencestest-the-exact-benchmark-document-is-57-query}
+    limits:
+      depth: 2
+      occurrences: 2147483647
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 2
+      introspection: true
+  - label: FieldOccurrencesTest / the exact benchmark document is rejected by default and can disable only occurrence counting [4]
+    schema: recursive-node
+    locale: en
+    query: {ref: shared-documents.yaml#complexity-limits-fieldoccurrencestest-fragment-expansion-is-bounded-w-55-query}
+    limits:
+      depth: 2147483647
+      occurrences: 2147483647
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 2147483647
+      introspection: false
+  - label: FieldOccurrencesTest / missing and cyclic fragments retain normal validation errors [1]
+    schema: recursive-node
+    locale: en
+    query: '{ node { ...F ...F } } fragment F on Node { name ...Missing }'
+    limits:
+      depth: 100
+      occurrences: 100
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 10000
+      introspection: true
+    errors:
+      - type: UndefinedFragment
+        path: F
+        locations:
+          - '1:50'
+        message: 'Validation error (UndefinedFragment@[F]) : Undefined fragment ''Missing'''
+  - label: FieldOccurrencesTest / missing and cyclic fragments retain normal validation errors [2]
+    schema: recursive-node
+    locale: en
+    query: '{ node { ...F ...F } } fragment F on Node { name ...G } fragment G on Node { name ...F }'
+    limits:
+      depth: 100
+      occurrences: 100
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 10000
+      introspection: true
+    errors:
+      - type: FragmentCycle
+        path: F
+        locations:
+          - '1:24'
+        message: 'Validation error (FragmentCycle@[F]) : Fragment cycles not allowed'
+      - type: FragmentCycle
+        path: G
+        locations:
+          - '1:57'
+        message: 'Validation error (FragmentCycle@[G]) : Fragment cycles not allowed'
+  - label: FieldOccurrencesTest / unreferenced fragment definitions do not contribute to operation occurrences [1]
+    schema: recursive-node
+    locale: en
+    query: '{ node { name } } fragment Unused on Node { name name name }'
+    limits:
+      depth: 100
+      occurrences: 2
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 10000
+      introspection: true
+    errors:
+      - type: UnusedFragment
+        locations:
+          - '1:19'
+        message: 'Validation error (UnusedFragment) : Unused fragment ''Unused'''
+  - label: FieldOccurrencesTest / per request occurrence configuration reaches validation [1]
+    schema: recursive-node
+    locale: en
+    query: |-
+      {
+        node {
+          name
+          name
+        }
+      }
+    limits:
+      depth: 100
+      occurrences: 3
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 10000
+      introspection: true
+  - label: FieldOccurrencesTest / per request occurrence configuration reaches validation [2]
+    schema: recursive-node
+    locale: en
+    query: |-
+      {
+        node {
+          name
+          name
+        }
+      }
+    limits:
+      depth: 100
+      occurrences: 2
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 10000
+      introspection: true
+    errors:
+      - type: MaxQueryFieldOccurrencesExceeded
+        message: Operation exceeds the maximum allowed 2 field occurrences after fragment expansion
+  - label: FieldOccurrencesTest / execution applies the default occurrence limit without request configuration [1]
+    schema: recursive-node
+    locale: en
+    query: |-
+      {
+        node {
+          ...F0
+        }
+      }
+
+      fragment F0 on Node {
+        ...F1
+        ...F1
+      }
+
+      fragment F1 on Node {
+        ...F2
+        ...F2
+      }
+
+      fragment F2 on Node {
+        ...F3
+        ...F3
+      }
+
+      fragment F3 on Node {
+        ...F4
+        ...F4
+      }
+
+      fragment F4 on Node {
+        ...F5
+        ...F5
+      }
+
+      fragment F5 on Node {
+        ...F6
+        ...F6
+      }
+
+      fragment F6 on Node {
+        ...F7
+        ...F7
+      }
+
+      fragment F7 on Node {
+        ...F8
+        ...F8
+      }
+
+      fragment F8 on Node {
+        ...F9
+        ...F9
+      }
+
+      fragment F9 on Node {
+        ...F10
+        ...F10
+      }
+
+      fragment F10 on Node {
+        ...F11
+        ...F11
+      }
+
+      fragment F11 on Node {
+        ...F12
+        ...F12
+      }
+
+      fragment F12 on Node {
+        ...F13
+        ...F13
+      }
+
+      fragment F13 on Node {
+        ...F14
+        ...F14
+      }
+
+      fragment F14 on Node {
+        ...F15
+        ...F15
+      }
+
+      fragment F15 on Node {
+        ...F16
+        ...F16
+      }
+
+      fragment F16 on Node {
+        ...F17
+        ...F17
+      }
+
+      fragment F17 on Node {
+        ...F18
+        ...F18
+      }
+
+      fragment F18 on Node {
+        ...F19
+        ...F19
+      }
+
+      fragment F19 on Node {
+        ...F20
+        ...F20
+      }
+
+      fragment F20 on Node {
+        ...F21
+        ...F21
+      }
+
+      fragment F21 on Node {
+        ...F22
+        ...F22
+      }
+
+      fragment F22 on Node {
+        ...F23
+        ...F23
+      }
+
+      fragment F23 on Node {
+        ...F24
+        ...F24
+      }
+
+      fragment F24 on Node {
+        ...F25
+        ...F25
+      }
+
+      fragment F25 on Node {
+        name
+      }
+    errors:
+      - type: MaxQueryFieldOccurrencesExceeded
+        message: Operation exceeds the maximum allowed 100,000 field occurrences after fragment expansion
+  - label: FragmentExpansionComplexityTest / F to G to J counts fields at every level but fragment spreads do not add depth [1]
+    schema: fragment-expansion-complexity
+    locale: en
+    query: |2-
+
+                  { node { ...F } }
+                  fragment F on Node { name ...G }
+                  fragment G on Node { child { ...J } }
+                  fragment J on Node { name }
+    limits:
+      depth: 3
+      occurrences: 4
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 4
+      introspection: true
+  - label: FragmentExpansionComplexityTest / F to G to J counts fields at every level but fragment spreads do not add depth [2]
+    schema: fragment-expansion-complexity
+    locale: en
+    query: |2-
+
+                  { node { ...F } }
+                  fragment F on Node { name ...G }
+                  fragment G on Node { child { ...J } }
+                  fragment J on Node { name }
+    limits:
+      depth: 3
+      occurrences: 4
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 3
+      introspection: true
+    errors:
+      - type: MaxQueryMergedFieldCountExceeded
+        message: Query has 4 merged fields, exceeding the maximum allowed 3
+  - label: FragmentExpansionComplexityTest / F to G to J counts fields at every level but fragment spreads do not add depth [3]
+    schema: fragment-expansion-complexity
+    locale: en
+    query: |2-
+
+                  { node { ...F } }
+                  fragment F on Node { name ...G }
+                  fragment G on Node { child { ...J } }
+                  fragment J on Node { name }
+    limits:
+      depth: 3
+      occurrences: 3
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 4
+      introspection: true
+    errors:
+      - type: MaxQueryFieldOccurrencesExceeded
+        message: Operation exceeds the maximum allowed 3 field occurrences after fragment expansion
+  - label: FragmentExpansionComplexityTest / F to G to J counts fields at every level but fragment spreads do not add depth [4]
+    schema: fragment-expansion-complexity
+    locale: en
+    query: |2-
+
+                  { node { ...F } }
+                  fragment F on Node { name ...G }
+                  fragment G on Node { child { ...J } }
+                  fragment J on Node { name }
+    limits:
+      depth: 2
+      occurrences: 4
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 4
+      introspection: true
+    errors:
+      - type: MaxQueryDepthExceeded
+        message: Query depth 3 exceeds maximum allowed depth 2
+  - label: FragmentExpansionComplexityTest / repeating F G and J multiplies occurrences while their response fields merge [1]
+    schema: fragment-expansion-complexity
+    locale: en
+    query: |2-
+
+                  { node { ...F ...F } }
+                  fragment F on Node { name ...G ...G }
+                  fragment G on Node { child { ...J ...J } }
+                  fragment J on Node { name }
+    limits:
+      depth: 3
+      occurrences: 15
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 4
+      introspection: true
+  - label: FragmentExpansionComplexityTest / repeating F G and J multiplies occurrences while their response fields merge [2]
+    schema: fragment-expansion-complexity
+    locale: en
+    query: |2-
+
+                  { node { ...F ...F } }
+                  fragment F on Node { name ...G ...G }
+                  fragment G on Node { child { ...J ...J } }
+                  fragment J on Node { name }
+    limits:
+      depth: 3
+      occurrences: 15
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 3
+      introspection: true
+    errors:
+      - type: MaxQueryMergedFieldCountExceeded
+        message: Query has 4 merged fields, exceeding the maximum allowed 3
+  - label: FragmentExpansionComplexityTest / repeating F G and J multiplies occurrences while their response fields merge [3]
+    schema: fragment-expansion-complexity
+    locale: en
+    query: |2-
+
+                  { node { ...F ...F } }
+                  fragment F on Node { name ...G ...G }
+                  fragment G on Node { child { ...J ...J } }
+                  fragment J on Node { name }
+    limits:
+      depth: 3
+      occurrences: 14
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 4
+      introspection: true
+    errors:
+      - type: MaxQueryFieldOccurrencesExceeded
+        message: Operation exceeds the maximum allowed 14 field occurrences after fragment expansion
+  - label: FragmentExpansionComplexityTest / repeating F G and J multiplies occurrences while their response fields merge [4]
+    schema: fragment-expansion-complexity
+    locale: en
+    query: |2-
+
+                  { node { ...F ...F } }
+                  fragment F on Node { name ...G ...G }
+                  fragment G on Node { child { ...J ...J } }
+                  fragment J on Node { name }
+    limits:
+      depth: 2
+      occurrences: 15
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 4
+      introspection: true
+    errors:
+      - type: MaxQueryDepthExceeded
+        message: Query depth 3 exceeds maximum allowed depth 2
+  - label: 'FragmentExpansionComplexityTest / diamond expansion counts shared J at every use in branch order #branches [1]'
+    schema: fragment-expansion-complexity
+    locale: en
+    query: |2-
+
+                  { node { ...F } }
+                  fragment F on Node { ...G ...H }
+                  fragment G on Node { name ...J }
+                  fragment H on Node { child { ...J } ...J }
+                  fragment J on Node { name name }
+    limits:
+      depth: 3
+      occurrences: 9
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 4
+      introspection: true
+  - label: 'FragmentExpansionComplexityTest / diamond expansion counts shared J at every use in branch order #branches [2]'
+    schema: fragment-expansion-complexity
+    locale: en
+    query: |2-
+
+                  { node { ...F } }
+                  fragment F on Node { ...G ...H }
+                  fragment G on Node { name ...J }
+                  fragment H on Node { child { ...J } ...J }
+                  fragment J on Node { name name }
+    limits:
+      depth: 3
+      occurrences: 9
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 3
+      introspection: true
+    errors:
+      - type: MaxQueryMergedFieldCountExceeded
+        message: Query has 4 merged fields, exceeding the maximum allowed 3
+  - label: 'FragmentExpansionComplexityTest / diamond expansion counts shared J at every use in branch order #branches [3]'
+    schema: fragment-expansion-complexity
+    locale: en
+    query: |2-
+
+                  { node { ...F } }
+                  fragment F on Node { ...G ...H }
+                  fragment G on Node { name ...J }
+                  fragment H on Node { child { ...J } ...J }
+                  fragment J on Node { name name }
+    limits:
+      depth: 3
+      occurrences: 8
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 4
+      introspection: true
+    errors:
+      - type: MaxQueryFieldOccurrencesExceeded
+        message: Operation exceeds the maximum allowed 8 field occurrences after fragment expansion
+  - label: 'FragmentExpansionComplexityTest / diamond expansion counts shared J at every use in branch order #branches [4]'
+    schema: fragment-expansion-complexity
+    locale: en
+    query: |2-
+
+                  { node { ...F } }
+                  fragment F on Node { ...G ...H }
+                  fragment G on Node { name ...J }
+                  fragment H on Node { child { ...J } ...J }
+                  fragment J on Node { name name }
+    limits:
+      depth: 2
+      occurrences: 9
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 4
+      introspection: true
+    errors:
+      - type: MaxQueryDepthExceeded
+        message: Query depth 3 exceeds maximum allowed depth 2
+  - label: 'FragmentExpansionComplexityTest / diamond expansion counts shared J at every use in branch order #branches [5]'
+    schema: fragment-expansion-complexity
+    locale: en
+    query: |2-
+
+                  { node { ...F } }
+                  fragment F on Node { ...H ...G }
+                  fragment G on Node { name ...J }
+                  fragment H on Node { child { ...J } ...J }
+                  fragment J on Node { name name }
+    limits:
+      depth: 3
+      occurrences: 9
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 4
+      introspection: true
+  - label: 'FragmentExpansionComplexityTest / diamond expansion counts shared J at every use in branch order #branches [6]'
+    schema: fragment-expansion-complexity
+    locale: en
+    query: |2-
+
+                  { node { ...F } }
+                  fragment F on Node { ...H ...G }
+                  fragment G on Node { name ...J }
+                  fragment H on Node { child { ...J } ...J }
+                  fragment J on Node { name name }
+    limits:
+      depth: 3
+      occurrences: 9
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 3
+      introspection: true
+    errors:
+      - type: MaxQueryMergedFieldCountExceeded
+        message: Query has 4 merged fields, exceeding the maximum allowed 3
+  - label: 'FragmentExpansionComplexityTest / diamond expansion counts shared J at every use in branch order #branches [7]'
+    schema: fragment-expansion-complexity
+    locale: en
+    query: |2-
+
+                  { node { ...F } }
+                  fragment F on Node { ...H ...G }
+                  fragment G on Node { name ...J }
+                  fragment H on Node { child { ...J } ...J }
+                  fragment J on Node { name name }
+    limits:
+      depth: 3
+      occurrences: 8
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 4
+      introspection: true
+    errors:
+      - type: MaxQueryFieldOccurrencesExceeded
+        message: Operation exceeds the maximum allowed 8 field occurrences after fragment expansion
+  - label: 'FragmentExpansionComplexityTest / diamond expansion counts shared J at every use in branch order #branches [8]'
+    schema: fragment-expansion-complexity
+    locale: en
+    query: |2-
+
+                  { node { ...F } }
+                  fragment F on Node { ...H ...G }
+                  fragment G on Node { name ...J }
+                  fragment H on Node { child { ...J } ...J }
+                  fragment J on Node { name name }
+    limits:
+      depth: 2
+      occurrences: 9
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 4
+      introspection: true
+    errors:
+      - type: MaxQueryDepthExceeded
+        message: Query depth 3 exceeds maximum allowed depth 2
+  - label: 'FragmentExpansionComplexityTest / shared F to G to J counts stay per operation with reversed operations #reverseOperations and definitions #reverseDefinitions
+      [1]'
+    schema: fragment-expansion-complexity
+    locale: en
+    operation: First
+    query: |-
+      query First { node { ...F } }query Second { node { child { ...F ...F } } }fragment F on Node { name ...G }
+      fragment G on Node { child { ...J } }
+      fragment J on Node { name }
+    limits:
+      depth: 4
+      occurrences: 8
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 5
+      introspection: true
+  - label: 'FragmentExpansionComplexityTest / shared F to G to J counts stay per operation with reversed operations #reverseOperations and definitions #reverseDefinitions
+      [2]'
+    schema: fragment-expansion-complexity
+    locale: en
+    operation: First
+    query: |-
+      query First { node { ...F } }query Second { node { child { ...F ...F } } }fragment F on Node { name ...G }
+      fragment G on Node { child { ...J } }
+      fragment J on Node { name }
+    limits:
+      depth: 4
+      occurrences: 8
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 4
+      introspection: true
+    errors:
+      - type: MaxQueryMergedFieldCountExceeded
+        message: Query has 5 merged fields, exceeding the maximum allowed 4
+  - label: 'FragmentExpansionComplexityTest / shared F to G to J counts stay per operation with reversed operations #reverseOperations and definitions #reverseDefinitions
+      [3]'
+    schema: fragment-expansion-complexity
+    locale: en
+    operation: First
+    query: |-
+      query First { node { ...F } }query Second { node { child { ...F ...F } } }fragment F on Node { name ...G }
+      fragment G on Node { child { ...J } }
+      fragment J on Node { name }
+    limits:
+      depth: 4
+      occurrences: 7
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 5
+      introspection: true
+    errors:
+      - type: MaxQueryFieldOccurrencesExceeded
+        message: Operation exceeds the maximum allowed 7 field occurrences after fragment expansion
+  - label: 'FragmentExpansionComplexityTest / shared F to G to J counts stay per operation with reversed operations #reverseOperations and definitions #reverseDefinitions
+      [4]'
+    schema: fragment-expansion-complexity
+    locale: en
+    operation: First
+    query: |-
+      query First { node { ...F } }query Second { node { child { ...F ...F } } }fragment F on Node { name ...G }
+      fragment G on Node { child { ...J } }
+      fragment J on Node { name }
+    limits:
+      depth: 3
+      occurrences: 8
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 5
+      introspection: true
+    errors:
+      - type: MaxQueryDepthExceeded
+        message: Query depth 4 exceeds maximum allowed depth 3
+  - label: 'FragmentExpansionComplexityTest / shared F to G to J counts stay per operation with reversed operations #reverseOperations and definitions #reverseDefinitions
+      [5]'
+    schema: fragment-expansion-complexity
+    locale: en
+    operation: First
+    query: |-
+      query First { node { ...F } }query Second { node { child { ...F ...F } } }fragment J on Node { name }
+      fragment G on Node { child { ...J } }
+      fragment F on Node { name ...G }
+    limits:
+      depth: 4
+      occurrences: 8
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 5
+      introspection: true
+  - label: 'FragmentExpansionComplexityTest / shared F to G to J counts stay per operation with reversed operations #reverseOperations and definitions #reverseDefinitions
+      [6]'
+    schema: fragment-expansion-complexity
+    locale: en
+    operation: First
+    query: |-
+      query First { node { ...F } }query Second { node { child { ...F ...F } } }fragment J on Node { name }
+      fragment G on Node { child { ...J } }
+      fragment F on Node { name ...G }
+    limits:
+      depth: 4
+      occurrences: 8
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 4
+      introspection: true
+    errors:
+      - type: MaxQueryMergedFieldCountExceeded
+        message: Query has 5 merged fields, exceeding the maximum allowed 4
+  - label: 'FragmentExpansionComplexityTest / shared F to G to J counts stay per operation with reversed operations #reverseOperations and definitions #reverseDefinitions
+      [7]'
+    schema: fragment-expansion-complexity
+    locale: en
+    operation: First
+    query: |-
+      query First { node { ...F } }query Second { node { child { ...F ...F } } }fragment J on Node { name }
+      fragment G on Node { child { ...J } }
+      fragment F on Node { name ...G }
+    limits:
+      depth: 4
+      occurrences: 7
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 5
+      introspection: true
+    errors:
+      - type: MaxQueryFieldOccurrencesExceeded
+        message: Operation exceeds the maximum allowed 7 field occurrences after fragment expansion
+  - label: 'FragmentExpansionComplexityTest / shared F to G to J counts stay per operation with reversed operations #reverseOperations and definitions #reverseDefinitions
+      [8]'
+    schema: fragment-expansion-complexity
+    locale: en
+    operation: First
+    query: |-
+      query First { node { ...F } }query Second { node { child { ...F ...F } } }fragment J on Node { name }
+      fragment G on Node { child { ...J } }
+      fragment F on Node { name ...G }
+    limits:
+      depth: 3
+      occurrences: 8
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 5
+      introspection: true
+    errors:
+      - type: MaxQueryDepthExceeded
+        message: Query depth 4 exceeds maximum allowed depth 3
+  - label: 'FragmentExpansionComplexityTest / shared F to G to J counts stay per operation with reversed operations #reverseOperations and definitions #reverseDefinitions
+      [9]'
+    schema: fragment-expansion-complexity
+    locale: en
+    operation: Second
+    query: |-
+      query Second { node { child { ...F ...F } } }query First { node { ...F } }fragment F on Node { name ...G }
+      fragment G on Node { child { ...J } }
+      fragment J on Node { name }
+    limits:
+      depth: 4
+      occurrences: 8
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 5
+      introspection: true
+  - label: 'FragmentExpansionComplexityTest / shared F to G to J counts stay per operation with reversed operations #reverseOperations and definitions #reverseDefinitions
+      [10]'
+    schema: fragment-expansion-complexity
+    locale: en
+    operation: Second
+    query: |-
+      query Second { node { child { ...F ...F } } }query First { node { ...F } }fragment F on Node { name ...G }
+      fragment G on Node { child { ...J } }
+      fragment J on Node { name }
+    limits:
+      depth: 4
+      occurrences: 8
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 4
+      introspection: true
+    errors:
+      - type: MaxQueryMergedFieldCountExceeded
+        message: Query has 5 merged fields, exceeding the maximum allowed 4
+  - label: 'FragmentExpansionComplexityTest / shared F to G to J counts stay per operation with reversed operations #reverseOperations and definitions #reverseDefinitions
+      [11]'
+    schema: fragment-expansion-complexity
+    locale: en
+    operation: Second
+    query: |-
+      query Second { node { child { ...F ...F } } }query First { node { ...F } }fragment F on Node { name ...G }
+      fragment G on Node { child { ...J } }
+      fragment J on Node { name }
+    limits:
+      depth: 4
+      occurrences: 7
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 5
+      introspection: true
+    errors:
+      - type: MaxQueryFieldOccurrencesExceeded
+        message: Operation exceeds the maximum allowed 7 field occurrences after fragment expansion
+  - label: 'FragmentExpansionComplexityTest / shared F to G to J counts stay per operation with reversed operations #reverseOperations and definitions #reverseDefinitions
+      [12]'
+    schema: fragment-expansion-complexity
+    locale: en
+    operation: Second
+    query: |-
+      query Second { node { child { ...F ...F } } }query First { node { ...F } }fragment F on Node { name ...G }
+      fragment G on Node { child { ...J } }
+      fragment J on Node { name }
+    limits:
+      depth: 3
+      occurrences: 8
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 5
+      introspection: true
+    errors:
+      - type: MaxQueryDepthExceeded
+        message: Query depth 4 exceeds maximum allowed depth 3
+  - label: 'FragmentExpansionComplexityTest / shared F to G to J counts stay per operation with reversed operations #reverseOperations and definitions #reverseDefinitions
+      [13]'
+    schema: fragment-expansion-complexity
+    locale: en
+    operation: Second
+    query: |-
+      query Second { node { child { ...F ...F } } }query First { node { ...F } }fragment J on Node { name }
+      fragment G on Node { child { ...J } }
+      fragment F on Node { name ...G }
+    limits:
+      depth: 4
+      occurrences: 8
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 5
+      introspection: true
+  - label: 'FragmentExpansionComplexityTest / shared F to G to J counts stay per operation with reversed operations #reverseOperations and definitions #reverseDefinitions
+      [14]'
+    schema: fragment-expansion-complexity
+    locale: en
+    operation: Second
+    query: |-
+      query Second { node { child { ...F ...F } } }query First { node { ...F } }fragment J on Node { name }
+      fragment G on Node { child { ...J } }
+      fragment F on Node { name ...G }
+    limits:
+      depth: 4
+      occurrences: 8
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 4
+      introspection: true
+    errors:
+      - type: MaxQueryMergedFieldCountExceeded
+        message: Query has 5 merged fields, exceeding the maximum allowed 4
+  - label: 'FragmentExpansionComplexityTest / shared F to G to J counts stay per operation with reversed operations #reverseOperations and definitions #reverseDefinitions
+      [15]'
+    schema: fragment-expansion-complexity
+    locale: en
+    operation: Second
+    query: |-
+      query Second { node { child { ...F ...F } } }query First { node { ...F } }fragment J on Node { name }
+      fragment G on Node { child { ...J } }
+      fragment F on Node { name ...G }
+    limits:
+      depth: 4
+      occurrences: 7
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 5
+      introspection: true
+    errors:
+      - type: MaxQueryFieldOccurrencesExceeded
+        message: Operation exceeds the maximum allowed 7 field occurrences after fragment expansion
+  - label: 'FragmentExpansionComplexityTest / shared F to G to J counts stay per operation with reversed operations #reverseOperations and definitions #reverseDefinitions
+      [16]'
+    schema: fragment-expansion-complexity
+    locale: en
+    operation: Second
+    query: |-
+      query Second { node { child { ...F ...F } } }query First { node { ...F } }fragment J on Node { name }
+      fragment G on Node { child { ...J } }
+      fragment F on Node { name ...G }
+    limits:
+      depth: 3
+      occurrences: 8
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 5
+      introspection: true
+    errors:
+      - type: MaxQueryDepthExceeded
+        message: Query depth 4 exceeds maximum allowed depth 3
+  - label: 'MergedQueryComplexityTest / merged count and depth have inclusive boundaries for #query [1]'
+    schema: selection-complexity
+    locale: en
+    errorLimit: 10
+    query: '{ node { name name } }'
+    limits:
+      depth: 2
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 2
+      introspection: true
+  - label: 'MergedQueryComplexityTest / merged count and depth have inclusive boundaries for #query [2]'
+    schema: selection-complexity
+    locale: en
+    errorLimit: 10
+    query: mutation { node { name name } }
+    limits:
+      depth: 2
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 2
+      introspection: true
+  - label: 'MergedQueryComplexityTest / merged count and depth have inclusive boundaries for #query [3]'
+    schema: selection-complexity
+    locale: en
+    subscription: true
+    errorLimit: 10
+    query: subscription { node { name name } }
+    limits:
+      depth: 2
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 2
+      introspection: true
+  - label: 'MergedQueryComplexityTest / merged count and depth have inclusive boundaries for #query [4]'
+    schema: selection-complexity
+    locale: en
+    errorLimit: 10
+    query: '{ node { name } node { child { name } } }'
+    limits:
+      depth: 3
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 4
+      introspection: true
+  - label: 'MergedQueryComplexityTest / merged count and depth have inclusive boundaries for #query [5]'
+    schema: selection-complexity
+    locale: en
+    errorLimit: 10
+    query: '{ a: node { name } b: node { name } }'
+    limits:
+      depth: 2
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 4
+      introspection: true
+  - label: 'MergedQueryComplexityTest / merged count and depth have inclusive boundaries for #query [6]'
+    schema: selection-complexity
+    locale: en
+    errorLimit: 10
+    query: '{ node { ...F ...F ...G } } fragment F on Node { name } fragment G on Node { ...F child { name } }'
+    limits:
+      depth: 3
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 4
+      introspection: true
+  - label: 'MergedQueryComplexityTest / merged count and depth have inclusive boundaries for #query [7]'
+    schema: selection-complexity
+    locale: en
+    errorLimit: 10
+    query: '{ node { ...F child { ...F } } } fragment F on Node { name name }'
+    limits:
+      depth: 3
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 4
+      introspection: true
+  - label: 'MergedQueryComplexityTest / merged count and depth have inclusive boundaries for #query [8]'
+    schema: selection-complexity
+    locale: en
+    errorLimit: 10
+    query: '{ node { ... on Node { name } ... { name } } }'
+    limits:
+      depth: 2
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 2
+      introspection: true
+  - label: 'MergedQueryComplexityTest / merged count and depth have inclusive boundaries for #query [9]'
+    schema: selection-complexity
+    locale: en
+    errorLimit: 10
+    query: '{ node { name @skip(if: true) child @include(if: false) { name } } }'
+    limits:
+      depth: 3
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 4
+      introspection: true
+  - label: 'MergedQueryComplexityTest / merged count and depth have inclusive boundaries for #query [10]'
+    schema: selection-complexity
+    locale: en
+    errorLimit: 10
+    query: 'query($yes: Boolean!) { node { name child @include(if: $yes) { name } } }'
+    variables:
+      - name: 'yes'
+        type: Boolean!
+    limits:
+      depth: 3
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 4
+      introspection: true
+  - label: 'MergedQueryComplexityTest / merged count and depth have inclusive boundaries for #query [11]'
+    schema: selection-complexity
+    locale: en
+    errorLimit: 10
+    query: '{ node { ...F } } fragment F on Node { child { ...G } ...G } fragment G on Node { name }'
+    limits:
+      depth: 3
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 4
+      introspection: true
+  - label: 'MergedQueryComplexityTest / merged count and depth have inclusive boundaries for #query [12]'
+    schema: selection-complexity
+    locale: en
+    errorLimit: 10
+    query: '{ node { child { child { name } } name } }'
+    limits:
+      depth: 4
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 5
+      introspection: true
+  - label: 'MergedQueryComplexityTest / merged count and depth have inclusive boundaries for #query [13]'
+    schema: selection-complexity
+    locale: en
+    errorLimit: 10
+    query: '{ node { name child { child { name } } } }'
+    limits:
+      depth: 4
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 5
+      introspection: true
+  - label: 'MergedQueryComplexityTest / merged count and depth have inclusive boundaries for #query [14]'
+    schema: selection-complexity
+    locale: en
+    errorLimit: 10
+    query: '{ node { name name } }'
+    limits:
+      depth: 2
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 1
+      introspection: true
+    errors:
+      - type: MaxQueryMergedFieldCountExceeded
+        message: Query has 2 merged fields, exceeding the maximum allowed 1
+  - label: 'MergedQueryComplexityTest / merged count and depth have inclusive boundaries for #query [15]'
+    schema: selection-complexity
+    locale: en
+    errorLimit: 10
+    query: mutation { node { name name } }
+    limits:
+      depth: 2
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 1
+      introspection: true
+    errors:
+      - type: MaxQueryMergedFieldCountExceeded
+        message: Query has 2 merged fields, exceeding the maximum allowed 1
+  - label: 'MergedQueryComplexityTest / merged count and depth have inclusive boundaries for #query [16]'
+    schema: selection-complexity
+    locale: en
+    subscription: true
+    errorLimit: 10
+    query: subscription { node { name name } }
+    limits:
+      depth: 2
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 1
+      introspection: true
+    errors:
+      - type: MaxQueryMergedFieldCountExceeded
+        message: Query has 2 merged fields, exceeding the maximum allowed 1
+  - label: 'MergedQueryComplexityTest / merged count and depth have inclusive boundaries for #query [17]'
+    schema: selection-complexity
+    locale: en
+    errorLimit: 10
+    query: '{ node { name } node { child { name } } }'
+    limits:
+      depth: 3
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 3
+      introspection: true
+    errors:
+      - type: MaxQueryMergedFieldCountExceeded
+        message: Query has 4 merged fields, exceeding the maximum allowed 3
+  - label: 'MergedQueryComplexityTest / merged count and depth have inclusive boundaries for #query [18]'
+    schema: selection-complexity
+    locale: en
+    errorLimit: 10
+    query: '{ a: node { name } b: node { name } }'
+    limits:
+      depth: 2
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 3
+      introspection: true
+    errors:
+      - type: MaxQueryMergedFieldCountExceeded
+        message: Query has 4 merged fields, exceeding the maximum allowed 3
+  - label: 'MergedQueryComplexityTest / merged count and depth have inclusive boundaries for #query [19]'
+    schema: selection-complexity
+    locale: en
+    errorLimit: 10
+    query: '{ node { ...F ...F ...G } } fragment F on Node { name } fragment G on Node { ...F child { name } }'
+    limits:
+      depth: 3
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 3
+      introspection: true
+    errors:
+      - type: MaxQueryMergedFieldCountExceeded
+        message: Query has 4 merged fields, exceeding the maximum allowed 3
+  - label: 'MergedQueryComplexityTest / merged count and depth have inclusive boundaries for #query [20]'
+    schema: selection-complexity
+    locale: en
+    errorLimit: 10
+    query: '{ node { ...F child { ...F } } } fragment F on Node { name name }'
+    limits:
+      depth: 3
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 3
+      introspection: true
+    errors:
+      - type: MaxQueryMergedFieldCountExceeded
+        message: Query has 4 merged fields, exceeding the maximum allowed 3
+  - label: 'MergedQueryComplexityTest / merged count and depth have inclusive boundaries for #query [21]'
+    schema: selection-complexity
+    locale: en
+    errorLimit: 10
+    query: '{ node { ... on Node { name } ... { name } } }'
+    limits:
+      depth: 2
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 1
+      introspection: true
+    errors:
+      - type: MaxQueryMergedFieldCountExceeded
+        message: Query has 2 merged fields, exceeding the maximum allowed 1
+  - label: 'MergedQueryComplexityTest / merged count and depth have inclusive boundaries for #query [22]'
+    schema: selection-complexity
+    locale: en
+    errorLimit: 10
+    query: '{ node { name @skip(if: true) child @include(if: false) { name } } }'
+    limits:
+      depth: 3
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 3
+      introspection: true
+    errors:
+      - type: MaxQueryMergedFieldCountExceeded
+        message: Query has 4 merged fields, exceeding the maximum allowed 3
+  - label: 'MergedQueryComplexityTest / merged count and depth have inclusive boundaries for #query [23]'
+    schema: selection-complexity
+    locale: en
+    errorLimit: 10
+    query: 'query($yes: Boolean!) { node { name child @include(if: $yes) { name } } }'
+    limits:
+      depth: 3
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 3
+      introspection: true
+    errors:
+      - type: MaxQueryMergedFieldCountExceeded
+        message: Query has 4 merged fields, exceeding the maximum allowed 3
+  - label: 'MergedQueryComplexityTest / merged count and depth have inclusive boundaries for #query [24]'
+    schema: selection-complexity
+    locale: en
+    errorLimit: 10
+    query: '{ node { ...F } } fragment F on Node { child { ...G } ...G } fragment G on Node { name }'
+    limits:
+      depth: 3
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 3
+      introspection: true
+    errors:
+      - type: MaxQueryMergedFieldCountExceeded
+        message: Query has 4 merged fields, exceeding the maximum allowed 3
+  - label: 'MergedQueryComplexityTest / merged count and depth have inclusive boundaries for #query [25]'
+    schema: selection-complexity
+    locale: en
+    errorLimit: 10
+    query: '{ node { child { child { name } } name } }'
+    limits:
+      depth: 4
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 4
+      introspection: true
+    errors:
+      - type: MaxQueryMergedFieldCountExceeded
+        message: Query has 5 merged fields, exceeding the maximum allowed 4
+  - label: 'MergedQueryComplexityTest / merged count and depth have inclusive boundaries for #query [26]'
+    schema: selection-complexity
+    locale: en
+    errorLimit: 10
+    query: '{ node { name child { child { name } } } }'
+    limits:
+      depth: 4
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 4
+      introspection: true
+    errors:
+      - type: MaxQueryMergedFieldCountExceeded
+        message: Query has 5 merged fields, exceeding the maximum allowed 4
+  - label: 'MergedQueryComplexityTest / merged count and depth have inclusive boundaries for #query [27]'
+    schema: selection-complexity
+    locale: en
+    errorLimit: 10
+    query: '{ node { name name } }'
+    limits:
+      depth: 1
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 2
+      introspection: true
+    errors:
+      - type: MaxQueryDepthExceeded
+        message: Query depth 2 exceeds maximum allowed depth 1
+  - label: 'MergedQueryComplexityTest / merged count and depth have inclusive boundaries for #query [28]'
+    schema: selection-complexity
+    locale: en
+    errorLimit: 10
+    query: mutation { node { name name } }
+    limits:
+      depth: 1
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 2
+      introspection: true
+    errors:
+      - type: MaxQueryDepthExceeded
+        message: Query depth 2 exceeds maximum allowed depth 1
+  - label: 'MergedQueryComplexityTest / merged count and depth have inclusive boundaries for #query [29]'
+    schema: selection-complexity
+    locale: en
+    subscription: true
+    errorLimit: 10
+    query: subscription { node { name name } }
+    limits:
+      depth: 1
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 2
+      introspection: true
+    errors:
+      - type: MaxQueryDepthExceeded
+        message: Query depth 2 exceeds maximum allowed depth 1
+  - label: 'MergedQueryComplexityTest / merged count and depth have inclusive boundaries for #query [30]'
+    schema: selection-complexity
+    locale: en
+    errorLimit: 10
+    query: '{ node { name } node { child { name } } }'
+    limits:
+      depth: 2
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 4
+      introspection: true
+    errors:
+      - type: MaxQueryDepthExceeded
+        message: Query depth 3 exceeds maximum allowed depth 2
+  - label: 'MergedQueryComplexityTest / merged count and depth have inclusive boundaries for #query [31]'
+    schema: selection-complexity
+    locale: en
+    errorLimit: 10
+    query: '{ a: node { name } b: node { name } }'
+    limits:
+      depth: 1
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 4
+      introspection: true
+    errors:
+      - type: MaxQueryDepthExceeded
+        message: Query depth 2 exceeds maximum allowed depth 1
+  - label: 'MergedQueryComplexityTest / merged count and depth have inclusive boundaries for #query [32]'
+    schema: selection-complexity
+    locale: en
+    errorLimit: 10
+    query: '{ node { ...F ...F ...G } } fragment F on Node { name } fragment G on Node { ...F child { name } }'
+    limits:
+      depth: 2
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 4
+      introspection: true
+    errors:
+      - type: MaxQueryDepthExceeded
+        message: Query depth 3 exceeds maximum allowed depth 2
+  - label: 'MergedQueryComplexityTest / merged count and depth have inclusive boundaries for #query [33]'
+    schema: selection-complexity
+    locale: en
+    errorLimit: 10
+    query: '{ node { ...F child { ...F } } } fragment F on Node { name name }'
+    limits:
+      depth: 2
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 4
+      introspection: true
+    errors:
+      - type: MaxQueryDepthExceeded
+        message: Query depth 3 exceeds maximum allowed depth 2
+  - label: 'MergedQueryComplexityTest / merged count and depth have inclusive boundaries for #query [34]'
+    schema: selection-complexity
+    locale: en
+    errorLimit: 10
+    query: '{ node { ... on Node { name } ... { name } } }'
+    limits:
+      depth: 1
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 2
+      introspection: true
+    errors:
+      - type: MaxQueryDepthExceeded
+        message: Query depth 2 exceeds maximum allowed depth 1
+  - label: 'MergedQueryComplexityTest / merged count and depth have inclusive boundaries for #query [35]'
+    schema: selection-complexity
+    locale: en
+    errorLimit: 10
+    query: '{ node { name @skip(if: true) child @include(if: false) { name } } }'
+    limits:
+      depth: 2
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 4
+      introspection: true
+    errors:
+      - type: MaxQueryDepthExceeded
+        message: Query depth 3 exceeds maximum allowed depth 2
+  - label: 'MergedQueryComplexityTest / merged count and depth have inclusive boundaries for #query [36]'
+    schema: selection-complexity
+    locale: en
+    errorLimit: 10
+    query: 'query($yes: Boolean!) { node { name child @include(if: $yes) { name } } }'
+    limits:
+      depth: 2
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 4
+      introspection: true
+    errors:
+      - type: MaxQueryDepthExceeded
+        message: Query depth 3 exceeds maximum allowed depth 2
+  - label: 'MergedQueryComplexityTest / merged count and depth have inclusive boundaries for #query [37]'
+    schema: selection-complexity
+    locale: en
+    errorLimit: 10
+    query: '{ node { ...F } } fragment F on Node { child { ...G } ...G } fragment G on Node { name }'
+    limits:
+      depth: 2
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 4
+      introspection: true
+    errors:
+      - type: MaxQueryDepthExceeded
+        message: Query depth 3 exceeds maximum allowed depth 2
+  - label: 'MergedQueryComplexityTest / merged count and depth have inclusive boundaries for #query [38]'
+    schema: selection-complexity
+    locale: en
+    errorLimit: 10
+    query: '{ node { child { child { name } } name } }'
+    limits:
+      depth: 3
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 5
+      introspection: true
+    errors:
+      - type: MaxQueryDepthExceeded
+        message: Query depth 4 exceeds maximum allowed depth 3
+  - label: 'MergedQueryComplexityTest / merged count and depth have inclusive boundaries for #query [39]'
+    schema: selection-complexity
+    locale: en
+    errorLimit: 10
+    query: '{ node { name child { child { name } } } }'
+    limits:
+      depth: 3
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 5
+      introspection: true
+    errors:
+      - type: MaxQueryDepthExceeded
+        message: Query depth 4 exceeds maximum allowed depth 3
+  - label: 'MergedQueryComplexityTest / leaf-only #operation merges duplicate response names at depth one [1]'
+    schema: selection-complexity
+    locale: en
+    errorLimit: 10
+    query: query { name name }
+    limits:
+      depth: 1
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 1
+      introspection: true
+  - label: 'MergedQueryComplexityTest / leaf-only #operation merges duplicate response names at depth one [2]'
+    schema: selection-complexity
+    locale: en
+    errorLimit: 10
+    query: mutation { name name }
+    limits:
+      depth: 1
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 1
+      introspection: true
+  - label: 'MergedQueryComplexityTest / leaf-only #operation merges duplicate response names at depth one [3]'
+    schema: selection-complexity
+    locale: en
+    subscription: true
+    errorLimit: 10
+    query: subscription { name name }
+    limits:
+      depth: 1
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 1
+      introspection: true
+  - label: 'MergedQueryComplexityTest / leaf-only #operation merges duplicate response names at depth one [4]'
+    schema: selection-complexity
+    locale: en
+    errorLimit: 10
+    query: 'query { name name __typename @skip(if: true) }'
+    limits:
+      depth: 1
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 2
+      introspection: true
+  - label: 'MergedQueryComplexityTest / leaf-only #operation merges duplicate response names at depth one [5]'
+    schema: selection-complexity
+    locale: en
+    errorLimit: 10
+    query: 'mutation { name name __typename @skip(if: true) }'
+    limits:
+      depth: 1
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 2
+      introspection: true
+  - label: 'MergedQueryComplexityTest / leaf-only #operation merges duplicate response names at depth one [6]'
+    schema: selection-complexity
+    locale: en
+    subscription: true
+    errorLimit: 10
+    query: 'subscription { name name __typename @skip(if: true) }'
+    limits:
+      depth: 1
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 2
+      introspection: true
+  - label: 'MergedQueryComplexityTest / leaf-only #operation merges duplicate response names at depth one [7]'
+    schema: selection-complexity
+    locale: en
+    errorLimit: 10
+    query: 'query { name name __typename @skip(if: true) }'
+    limits:
+      depth: 1
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 1
+      introspection: true
+    errors:
+      - type: MaxQueryMergedFieldCountExceeded
+        message: Query has 2 merged fields, exceeding the maximum allowed 1
+  - label: 'MergedQueryComplexityTest / leaf-only #operation merges duplicate response names at depth one [8]'
+    schema: selection-complexity
+    locale: en
+    errorLimit: 10
+    query: 'mutation { name name __typename @skip(if: true) }'
+    limits:
+      depth: 1
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 1
+      introspection: true
+    errors:
+      - type: MaxQueryMergedFieldCountExceeded
+        message: Query has 2 merged fields, exceeding the maximum allowed 1
+  - label: 'MergedQueryComplexityTest / leaf-only #operation merges duplicate response names at depth one [9]'
+    schema: selection-complexity
+    locale: en
+    subscription: true
+    errorLimit: 10
+    query: 'subscription { name name __typename @skip(if: true) }'
+    limits:
+      depth: 1
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 1
+      introspection: true
+    errors:
+      - type: MaxQueryMergedFieldCountExceeded
+        message: Query has 2 merged fields, exceeding the maximum allowed 1
+  - label: MergedQueryComplexityTest / large shared leaf sets are counted at every response position across operations [1]
+    schema: selection-complexity
+    locale: en
+    operation: First
+    errorLimit: 10
+    query: {ref: shared-documents.yaml#complexity-limits-mergedquerycomplexitytest-large-shared-leaf-sets-are-147-query}
+    limits:
+      depth: 2
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 4
+      introspection: true
+  - label: MergedQueryComplexityTest / large shared leaf sets are counted at every response position across operations [2]
+    schema: selection-complexity
+    locale: en
+    operation: Second
+    errorLimit: 10
+    query: {ref: shared-documents.yaml#complexity-limits-mergedquerycomplexitytest-large-shared-leaf-sets-are-148-query}
+    limits:
+      depth: 2
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 4
+      introspection: true
+  - label: MergedQueryComplexityTest / large shared leaf sets are counted at every response position across operations [3]
+    schema: selection-complexity
+    locale: en
+    operation: First
+    errorLimit: 10
+    query: {ref: shared-documents.yaml#complexity-limits-mergedquerycomplexitytest-large-shared-leaf-sets-are-147-query}
+    limits:
+      depth: 2
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 3
+      introspection: true
+    errors:
+      - type: MaxQueryMergedFieldCountExceeded
+        message: Query has 4 merged fields, exceeding the maximum allowed 3
+  - label: MergedQueryComplexityTest / large shared leaf sets are counted at every response position across operations [4]
+    schema: selection-complexity
+    locale: en
+    operation: Second
+    errorLimit: 10
+    query: {ref: shared-documents.yaml#complexity-limits-mergedquerycomplexitytest-large-shared-leaf-sets-are-148-query}
+    limits:
+      depth: 2
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 3
+      introspection: true
+    errors:
+      - type: MaxQueryMergedFieldCountExceeded
+        message: Query has 4 merged fields, exceeding the maximum allowed 3
+  - label: MergedQueryComplexityTest / large shared leaf sets are counted at every response position across operations [5]
+    schema: selection-complexity
+    locale: en
+    operation: First
+    errorLimit: 10
+    query: {ref: shared-documents.yaml#complexity-limits-mergedquerycomplexitytest-large-shared-leaf-sets-are-147-query}
+    limits:
+      depth: 1
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 4
+      introspection: true
+    errors:
+      - type: MaxQueryDepthExceeded
+        message: Query depth 2 exceeds maximum allowed depth 1
+  - label: MergedQueryComplexityTest / large shared leaf sets are counted at every response position across operations [6]
+    schema: selection-complexity
+    locale: en
+    operation: Second
+    errorLimit: 10
+    query: {ref: shared-documents.yaml#complexity-limits-mergedquerycomplexitytest-large-shared-leaf-sets-are-148-query}
+    limits:
+      depth: 1
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 4
+      introspection: true
+    errors:
+      - type: MaxQueryDepthExceeded
+        message: Query depth 2 exceeds maximum allowed depth 1
+  - label: 'MergedQueryComplexityTest / missing introspection sub-selections still enforce restricted coordinates for #selection [1]'
+    schema: selection-complexity
+    locale: en
+    errorLimit: 10
+    badFaith: true
+    query: '{ a: __schema b: __schema }'
+  - label: 'MergedQueryComplexityTest / missing introspection sub-selections still enforce restricted coordinates for #selection [2]'
+    schema: selection-complexity
+    locale: en
+    errorLimit: 10
+    badFaith: true
+    query: '{ __schema { a: types { fields } b: types { fields } } }'
+  - label: 'MergedQueryComplexityTest / missing introspection sub-selections still enforce restricted coordinates for #selection [3]'
+    schema: selection-complexity
+    locale: en
+    errorLimit: 10
+    badFaith: true
+    query: '{ __schema { a: types { inputFields } b: types { inputFields } } }'
+  - label: 'MergedQueryComplexityTest / missing introspection sub-selections still enforce restricted coordinates for #selection [4]'
+    schema: selection-complexity
+    locale: en
+    errorLimit: 10
+    badFaith: true
+    query: '{ __schema { a: types { interfaces } b: types { interfaces } } }'
+  - label: 'MergedQueryComplexityTest / missing introspection sub-selections still enforce restricted coordinates for #selection [5]'
+    schema: selection-complexity
+    locale: en
+    errorLimit: 10
+    badFaith: true
+    query: '{ __schema { a: types { possibleTypes } b: types { possibleTypes } } }'
+  - label: 'MergedQueryComplexityTest / missing introspection sub-selections still enforce restricted coordinates for #selection [6]'
+    schema: selection-complexity
+    locale: en
+    errorLimit: 10
+    badFaith: true
+    query: '{ a: __schema b: __schema }'
+    limits:
+      depth: 2147483647
+      occurrences: 2147483647
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 2147483647
+      introspection: true
+  - label: 'MergedQueryComplexityTest / missing introspection sub-selections still enforce restricted coordinates for #selection [7]'
+    schema: selection-complexity
+    locale: en
+    errorLimit: 10
+    badFaith: true
+    query: '{ __schema { a: types { fields } b: types { fields } } }'
+    limits:
+      depth: 2147483647
+      occurrences: 2147483647
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 2147483647
+      introspection: true
+  - label: 'MergedQueryComplexityTest / missing introspection sub-selections still enforce restricted coordinates for #selection [8]'
+    schema: selection-complexity
+    locale: en
+    errorLimit: 10
+    badFaith: true
+    query: '{ __schema { a: types { inputFields } b: types { inputFields } } }'
+    limits:
+      depth: 2147483647
+      occurrences: 2147483647
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 2147483647
+      introspection: true
+  - label: 'MergedQueryComplexityTest / missing introspection sub-selections still enforce restricted coordinates for #selection [9]'
+    schema: selection-complexity
+    locale: en
+    errorLimit: 10
+    badFaith: true
+    query: '{ __schema { a: types { interfaces } b: types { interfaces } } }'
+    limits:
+      depth: 2147483647
+      occurrences: 2147483647
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 2147483647
+      introspection: true
+  - label: 'MergedQueryComplexityTest / missing introspection sub-selections still enforce restricted coordinates for #selection [10]'
+    schema: selection-complexity
+    locale: en
+    errorLimit: 10
+    badFaith: true
+    query: '{ __schema { a: types { possibleTypes } b: types { possibleTypes } } }'
+    limits:
+      depth: 2147483647
+      occurrences: 2147483647
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 2147483647
+      introspection: true
+  - label: MergedQueryComplexityTest / distinct or merged introspection coordinates retain normal missing-selection errors [1]
+    schema: selection-complexity
+    locale: en
+    errorLimit: 10
+    query: '{ __schema __type(name: "Query") }'
+    limits:
+      depth: 20
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 500
+      introspection: true
+    errors:
+      - type: SubselectionRequired
+        path: __schema
+        locations:
+          - '1:3'
+        message: 'Validation error (SubselectionRequired@[__schema]) : Subselection required for type ''__Schema!'' of field ''__schema'''
+      - type: SubselectionRequired
+        path: __type
+        locations:
+          - '1:12'
+        message: 'Validation error (SubselectionRequired@[__type]) : Subselection required for type ''__Type'' of field ''__type'''
+  - label: MergedQueryComplexityTest / distinct or merged introspection coordinates retain normal missing-selection errors [2]
+    schema: selection-complexity
+    locale: en
+    errorLimit: 10
+    query: '{ __schema __schema }'
+    limits:
+      depth: 20
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 500
+      introspection: true
+    errors:
+      - type: SubselectionRequired
+        path: __schema
+        locations:
+          - '1:3'
+        message: 'Validation error (SubselectionRequired@[__schema]) : Subselection required for type ''__Schema!'' of field ''__schema'''
+      - type: SubselectionRequired
+        path: __schema
+        locations:
+          - '1:12'
+        message: 'Validation error (SubselectionRequired@[__schema]) : Subselection required for type ''__Schema!'' of field ''__schema'''
+  - label: MergedQueryComplexityTest / configuration applies through GraphQL execution [1]
+    schema: selection-complexity
+    locale: en
+    errorLimit: 10
+    query: |-
+      {
+        node {
+          name
+          name
+          name
+        }
+      }
+    limits:
+      depth: 100
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 2
+      introspection: true
+  - label: MergedQueryComplexityTest / configuration applies through GraphQL execution [2]
+    schema: selection-complexity
+    locale: en
+    errorLimit: 10
+    query: |-
+      {
+        node {
+          name
+          name
+          name
+        }
+      }
+    limits:
+      depth: 100
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 1
+      introspection: true
+    errors:
+      - type: MaxQueryMergedFieldCountExceeded
+        message: Query has 2 merged fields, exceeding the maximum allowed 1
+  - label: MergedQueryComplexityTest / general limits apply independently of enabled validation rules [1]
+    schema: selection-complexity
+    locale: en
+    errorLimit: 10
+    rules: []
+    query: '{ node { name child { name } } }'
+    limits:
+      depth: 100
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 3
+      introspection: true
+    errors:
+      - type: MaxQueryMergedFieldCountExceeded
+        message: Query has 4 merged fields, exceeding the maximum allowed 3
+  - label: MergedQueryComplexityTest / general limits apply independently of enabled validation rules [2]
+    schema: selection-complexity
+    locale: en
+    errorLimit: 10
+    rules:
+      - ARGUMENTS_OF_CORRECT_TYPE
+      - DEFER_DIRECTIVE_LABEL
+      - DEFER_DIRECTIVE_ON_ROOT_LEVEL
+      - DEFER_DIRECTIVE_ON_VALID_OPERATION
+      - EXECUTABLE_DEFINITIONS
+      - FIELDS_ON_CORRECT_TYPE
+      - FRAGMENTS_ON_COMPOSITE_TYPE
+      - KNOWN_ARGUMENT_NAMES
+      - KNOWN_DIRECTIVES
+      - KNOWN_FRAGMENT_NAMES
+      - KNOWN_OPERATION_TYPES
+      - KNOWN_TYPE_NAMES
+      - LONE_ANONYMOUS_OPERATION
+      - NO_FRAGMENT_CYCLES
+      - NO_UNDEFINED_VARIABLES
+      - NO_UNUSED_FRAGMENTS
+      - NO_UNUSED_VARIABLES
+      - POSSIBLE_FRAGMENT_SPREADS
+      - PROVIDED_NON_NULL_ARGUMENTS
+      - SCALAR_LEAVES
+      - SUBSCRIPTION_UNIQUE_ROOT_FIELD
+      - UNIQUE_ARGUMENT_NAMES
+      - UNIQUE_DIRECTIVE_NAMES_PER_LOCATION
+      - UNIQUE_FRAGMENT_NAMES
+      - UNIQUE_OBJECT_FIELD_NAME
+      - UNIQUE_OPERATION_NAMES
+      - UNIQUE_VARIABLE_NAMES
+      - VARIABLES_ARE_INPUT_TYPES
+      - VARIABLES_NOT_ALLOWED_IN_DIRECTIVES_ON_VARIABLE_DEFINITIONS
+      - VARIABLE_DEFAULT_VALUES_OF_CORRECT_TYPE
+      - VARIABLE_TYPES_MATCH
+    query: '{ node { name child { name } } }'
+    limits:
+      depth: 100
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 3
+      introspection: true
+    errors:
+      - type: MaxQueryMergedFieldCountExceeded
+        message: Query has 4 merged fields, exceeding the maximum allowed 3
+  - label: MergedQueryComplexityTest / disabling general limits preserves merging errors [1]
+    schema: selection-complexity
+    locale: en
+    errorLimit: 10
+    query: '{ node { same: name same: child { name } } }'
+    limits:
+      depth: 2147483647
+      occurrences: 2147483647
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 2147483647
+      introspection: false
+    errors:
+      - type: FieldsConflict
+        locations:
+          - '1:10'
+          - '1:21'
+        message: 'Validation error (FieldsConflict) : ''node/same'' : returns different types ''String'' and ''Node'''
+  - label: MergedQueryComplexityTest / conflict paths and ordering stay independent across nested siblings [1]
+    schema: merged-query-complexity
+    locale: en
+    errorLimit: 10
+    query: |2-
+
+                  {
+                      first: node { same: name same: nickname }
+                      second: node { inner: child { same: name same: age } }
+                      third: node { same: name same: nickname }
+                  }
+    errors:
+      - type: FieldsConflict
+        locations:
+          - '4:47'
+          - '4:58'
+        message: 'Validation error (FieldsConflict) : ''second/inner/same'' : returns different types ''String'' and ''Int'''
+      - type: FieldsConflict
+        locations:
+          - '3:31'
+          - '3:42'
+        message: 'Validation error (FieldsConflict) : ''first/same'' : ''name'' and ''nickname'' are different fields'
+      - type: FieldsConflict
+        locations:
+          - '5:31'
+          - '5:42'
+        message: 'Validation error (FieldsConflict) : ''third/same'' : ''name'' and ''nickname'' are different fields'
+  - label: MergedQueryComplexityTest / conflict paths and ordering stay independent across nested siblings [2]
+    schema: merged-query-complexity
+    locale: en
+    errorLimit: 10
+    query: |2-
+
+                  {
+                      first: node { same: name same: nickname }
+                      second: node { inner: child { same: name same: age } }
+                      third: node { same: name same: nickname }
+                  }
+    limits:
+      depth: 2147483647
+      occurrences: 2147483647
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 2147483647
+      introspection: false
+    errors:
+      - type: FieldsConflict
+        locations:
+          - '4:47'
+          - '4:58'
+        message: 'Validation error (FieldsConflict) : ''second/inner/same'' : returns different types ''String'' and ''Int'''
+      - type: FieldsConflict
+        locations:
+          - '3:31'
+          - '3:42'
+        message: 'Validation error (FieldsConflict) : ''first/same'' : ''name'' and ''nickname'' are different fields'
+      - type: FieldsConflict
+        locations:
+          - '5:31'
+          - '5:42'
+        message: 'Validation error (FieldsConflict) : ''third/same'' : ''name'' and ''nickname'' are different fields'
+  - label: MergedQueryComplexityTest / introspection protections remain enabled with general limits and validation rules disabled [1]
+    schema: selection-complexity
+    locale: en
+    errorLimit: 10
+    rules: []
+    query: '{ node { child { child { child { child { child { child { child { child { child { child { child { child { child { child { child { child { child
+      { child { child { child { child { child { name } } } } } } } } } } } } } } } } } } } } } } } }'
+    limits:
+      depth: 2147483647
+      occurrences: 2147483647
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 2147483647
+      introspection: true
+  - label: MergedQueryComplexityTest / introspection protections remain enabled with general limits and validation rules disabled [2]
+    schema: selection-complexity
+    locale: en
+    errorLimit: 10
+    rules: []
+    badFaith: true
+    query: '{ __schema { a: types { fields { name } } b: types { fields { name } } } }'
+    limits:
+      depth: 2147483647
+      occurrences: 2147483647
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 2147483647
+      introspection: true
+  - label: MergedQueryComplexityTest / shared document caches do not carry counts or depth between operations [1]
+    schema: selection-complexity
+    locale: en
+    operation: First
+    errorLimit: 10
+    query: query First { node { ...F } }query Second { node { ...F  } }fragment F on Node { name name }
+    limits:
+      depth: 2
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 2
+      introspection: true
+  - label: MergedQueryComplexityTest / shared document caches do not carry counts or depth between operations [2]
+    schema: selection-complexity
+    locale: en
+    operation: Second
+    errorLimit: 10
+    query: query Second { node { ...F  } }query First { node { ...F } }fragment F on Node { name name }
+    limits:
+      depth: 2
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 2
+      introspection: true
+  - label: MergedQueryComplexityTest / shared document caches do not carry counts or depth between operations [3]
+    schema: selection-complexity
+    locale: en
+    operation: First
+    errorLimit: 10
+    query: query First { node { ...F } }query Second { node { ...F child { ...F } } }fragment F on Node { name name }
+    limits:
+      depth: 3
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 3
+      introspection: true
+    errors:
+      - type: MaxQueryMergedFieldCountExceeded
+        message: Query has 4 merged fields, exceeding the maximum allowed 3
+  - label: MergedQueryComplexityTest / shared document caches do not carry counts or depth between operations [4]
+    schema: selection-complexity
+    locale: en
+    operation: Second
+    errorLimit: 10
+    query: query Second { node { ...F child { ...F } } }query First { node { ...F } }fragment F on Node { name name }
+    limits:
+      depth: 3
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 3
+      introspection: true
+    errors:
+      - type: MaxQueryMergedFieldCountExceeded
+        message: Query has 4 merged fields, exceeding the maximum allowed 3
+  - label: MergedQueryComplexityTest / shared document caches do not carry counts or depth between operations [5]
+    schema: selection-complexity
+    locale: en
+    operation: First
+    errorLimit: 10
+    query: query First { node { ...F } }query Second { node { ...F child { ...F } } }fragment F on Node { name name }
+    limits:
+      depth: 2
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 4
+      introspection: true
+    errors:
+      - type: MaxQueryDepthExceeded
+        message: Query depth 3 exceeds maximum allowed depth 2
+  - label: MergedQueryComplexityTest / shared document caches do not carry counts or depth between operations [6]
+    schema: selection-complexity
+    locale: en
+    operation: Second
+    errorLimit: 10
+    query: query Second { node { ...F child { ...F } } }query First { node { ...F } }fragment F on Node { name name }
+    limits:
+      depth: 2
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 4
+      introspection: true
+    errors:
+      - type: MaxQueryDepthExceeded
+        message: Query depth 3 exceeds maximum allowed depth 2
+  - label: MergedQueryComplexityTest / abstract selections use the same common-parent sets as merge validation [1]
+    schema: abstract-complexity
+    locale: en
+    errorLimit: 10
+    query: '{ node { name name } }'
+    limits:
+      depth: 100
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 2
+      introspection: true
+  - label: MergedQueryComplexityTest / abstract selections use the same common-parent sets as merge validation [2]
+    schema: abstract-complexity
+    locale: en
+    errorLimit: 10
+    query: '{ node { ...on I { name } ...on A { name } } }'
+    limits:
+      depth: 100
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 2
+      introspection: true
+  - label: MergedQueryComplexityTest / abstract selections use the same common-parent sets as merge validation [3]
+    schema: abstract-complexity
+    locale: en
+    errorLimit: 10
+    query: '{ node { ...on A { name } ...on B { name } } }'
+    limits:
+      depth: 100
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 3
+      introspection: true
+  - label: MergedQueryComplexityTest / abstract selections use the same common-parent sets as merge validation [4]
+    schema: abstract-complexity
+    locale: en
+    errorLimit: 10
+    query: '{ union { ...on A { name } ...on B { name } } }'
+    limits:
+      depth: 100
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 3
+      introspection: true
+  - label: MergedQueryComplexityTest / abstract selections use the same common-parent sets as merge validation [5]
+    schema: abstract-complexity
+    locale: en
+    errorLimit: 10
+    query: '{ node { ...on A { ...F } ...on B { ...F } } } fragment F on I { name }'
+    limits:
+      depth: 100
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 2
+      introspection: true
+  - label: MergedQueryComplexityTest / abstract selections use the same common-parent sets as merge validation [6]
+    schema: abstract-complexity
+    locale: en
+    errorLimit: 10
+    query: '{ node { child { name } ...on A { child { name extra } } } }'
+    limits:
+      depth: 100
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 4
+      introspection: true
+  - label: MergedQueryComplexityTest / abstract selections use the same common-parent sets as merge validation [7]
+    schema: abstract-complexity
+    locale: en
+    errorLimit: 10
+    query: '{ node { ...on A { ...on I { child { ...on I { name } ...on B { extra } } } } } }'
+    limits:
+      depth: 100
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 4
+      introspection: true
+  - label: MergedQueryComplexityTest / abstract selections use the same common-parent sets as merge validation [8]
+    schema: abstract-complexity
+    locale: en
+    errorLimit: 10
+    query: '{ node { name name } }'
+    limits:
+      depth: 100
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 1
+      introspection: true
+    errors:
+      - type: MaxQueryMergedFieldCountExceeded
+        message: Query has 2 merged fields, exceeding the maximum allowed 1
+  - label: MergedQueryComplexityTest / abstract selections use the same common-parent sets as merge validation [9]
+    schema: abstract-complexity
+    locale: en
+    errorLimit: 10
+    query: '{ node { ...on I { name } ...on A { name } } }'
+    limits:
+      depth: 100
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 1
+      introspection: true
+    errors:
+      - type: MaxQueryMergedFieldCountExceeded
+        message: Query has 2 merged fields, exceeding the maximum allowed 1
+  - label: MergedQueryComplexityTest / abstract selections use the same common-parent sets as merge validation [10]
+    schema: abstract-complexity
+    locale: en
+    errorLimit: 10
+    query: '{ node { ...on A { name } ...on B { name } } }'
+    limits:
+      depth: 100
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 2
+      introspection: true
+    errors:
+      - type: MaxQueryMergedFieldCountExceeded
+        message: Query has 3 merged fields, exceeding the maximum allowed 2
+  - label: MergedQueryComplexityTest / abstract selections use the same common-parent sets as merge validation [11]
+    schema: abstract-complexity
+    locale: en
+    errorLimit: 10
+    query: '{ union { ...on A { name } ...on B { name } } }'
+    limits:
+      depth: 100
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 2
+      introspection: true
+    errors:
+      - type: MaxQueryMergedFieldCountExceeded
+        message: Query has 3 merged fields, exceeding the maximum allowed 2
+  - label: MergedQueryComplexityTest / abstract selections use the same common-parent sets as merge validation [12]
+    schema: abstract-complexity
+    locale: en
+    errorLimit: 10
+    query: '{ node { ...on A { ...F } ...on B { ...F } } } fragment F on I { name }'
+    limits:
+      depth: 100
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 1
+      introspection: true
+    errors:
+      - type: MaxQueryMergedFieldCountExceeded
+        message: Query has 2 merged fields, exceeding the maximum allowed 1
+  - label: MergedQueryComplexityTest / abstract selections use the same common-parent sets as merge validation [13]
+    schema: abstract-complexity
+    locale: en
+    errorLimit: 10
+    query: '{ node { child { name } ...on A { child { name extra } } } }'
+    limits:
+      depth: 100
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 3
+      introspection: true
+    errors:
+      - type: MaxQueryMergedFieldCountExceeded
+        message: Query has 4 merged fields, exceeding the maximum allowed 3
+  - label: MergedQueryComplexityTest / abstract selections use the same common-parent sets as merge validation [14]
+    schema: abstract-complexity
+    locale: en
+    errorLimit: 10
+    query: '{ node { ...on A { ...on I { child { ...on I { name } ...on B { extra } } } } } }'
+    limits:
+      depth: 100
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 3
+      introspection: true
+    errors:
+      - type: MaxQueryMergedFieldCountExceeded
+        message: Query has 4 merged fields, exceeding the maximum allowed 3
+  - label: MergedQueryComplexityTest / duplicate fragment amplification merges without expanding the response tree [1]
+    schema: selection-complexity
+    locale: en
+    errorLimit: 10
+    query: {ref: shared-documents.yaml#complexity-limits-mergedquerycomplexitytest-duplicate-fragment-amplifi-194-query}
+    limits:
+      depth: 2
+      occurrences: 2147483647
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 2
+      introspection: true
+  - label: MergedQueryComplexityTest / duplicate fragment amplification merges without expanding the response tree [2]
+    schema: selection-complexity
+    locale: en
+    errorLimit: 10
+    query: {ref: shared-documents.yaml#complexity-limits-mergedquerycomplexitytest-duplicate-fragment-amplifi-194-query}
+    limits:
+      depth: 2
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 1
+      introspection: true
+    errors:
+      - type: MaxQueryMergedFieldCountExceeded
+        message: Query has 2 merged fields, exceeding the maximum allowed 1
+  - label: MergedQueryComplexityTest / aliased fragment amplification is bounded without integer overflow [1]
+    schema: selection-complexity
+    locale: en
+    errorLimit: 10
+    query: '{ node { ...F0 } }fragment F0 on Node { a: child { ...F1 } b: child { ...F1 } } fragment F1 on Node { a: child { ...F2 } b: child { ...F2 }
+      } fragment F2 on Node { a: child { ...F3 } b: child { ...F3 } } fragment F3 on Node { a: child { ...F4 } b: child { ...F4 } } fragment F4 on Node
+      { a: child { ...F5 } b: child { ...F5 } } fragment F5 on Node { a: child { ...F6 } b: child { ...F6 } } fragment F6 on Node { a: child { ...F7 } b:
+      child { ...F7 } } fragment F7 on Node { a: child { ...F8 } b: child { ...F8 } } fragment F8 on Node { a: child { ...F9 } b: child { ...F9 } } fragment
+      F9 on Node { a: child { ...F10 } b: child { ...F10 } } fragment F10 on Node { a: child { ...F11 } b: child { ...F11 } } fragment F11 on Node { a:
+      child { ...F12 } b: child { ...F12 } } fragment F12 on Node { a: child { ...F13 } b: child { ...F13 } } fragment F13 on Node { a: child { ...F14 }
+      b: child { ...F14 } } fragment F14 on Node { a: child { ...F15 } b: child { ...F15 } } fragment F15 on Node { a: child { ...F16 } b: child { ...F16
+      } } fragment F16 on Node { a: child { ...F17 } b: child { ...F17 } } fragment F17 on Node { a: child { ...F18 } b: child { ...F18 } }fragment F18
+      on Node { name }'
+    limits:
+      depth: 100
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 100000
+      introspection: true
+    errors:
+      - type: MaxQueryMergedFieldCountExceeded
+        message: Query has 196,606 merged fields, exceeding the maximum allowed 100,000
+  - label: MergedQueryComplexityTest / aliased fragment amplification is bounded without integer overflow [2]
+    schema: selection-complexity
+    locale: en
+    errorLimit: 10
+    query: {ref: shared-documents.yaml#complexity-limits-mergedquerycomplexitytest-aliased-fragment-amplifica-197-query}
+    limits:
+      depth: 100
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 2147483646
+      introspection: true
+    errors:
+      - type: MaxQueryMergedFieldCountExceeded
+        message: Query has 3,221,225,470 merged fields, exceeding the maximum allowed 2,147,483,646
+  - label: MergedQueryComplexityTest / aliased fragment amplification is bounded without integer overflow [3]
+    schema: selection-complexity
+    locale: en
+    errorLimit: 10
+    query: {ref: shared-documents.yaml#complexity-limits-mergedquerycomplexitytest-aliased-fragment-amplifica-197-query}
+    limits:
+      depth: 100
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 2147483647
+      introspection: true
+    errors:
+      - type: MaxQueryMergedFieldCountExceeded
+        message: Query has 3,221,225,470 merged fields, exceeding the maximum allowed 2,147,483,647
+  - label: MergedQueryComplexityTest / invalid names and arguments do not bypass the depth bound [1]
+    schema: selection-complexity
+    locale: en
+    errorLimit: 10
+    query: '{ node { same: name same: child { child { child { child { child { child { child { child { child { child { child { child { child { child { child
+      { child { child { child { child { child { child { child { child { child { child { child { child { child { child { child { child { child { child {
+      child { child { child { child { child { child { child { child { child { child { child { child { child { child { child { child { child { child { child
+      { child { child { child { child { child { child { child { child { child { child { child { child { child { child { child { child { child { child {
+      child { child { child { child { child { child { child { child { child { child { child { child { child { child { child { child { child { child { child
+      { child { child { child { child { child { child { child { child { child { child { child { child { child { child { child { child { child { name } }
+      } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } }
+      } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } }'
+    limits:
+      depth: 100
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 100000
+      introspection: true
+    errors:
+      - type: MaxQueryDepthExceeded
+        message: Query depth 101 exceeds maximum allowed depth 100
+  - label: MergedQueryComplexityTest / invalid selections on scalar fields still count their AST children [1]
+    schema: selection-complexity
+    locale: en
+    errorLimit: 10
+    query: '{ node { name { child { child { child { child { child { child { child { child { child { child { child { child { child { child { child { child
+      { child { child { child { child { child { child { child { child { child { child { child { child { child { child { child { child { child { child {
+      child { child { child { child { child { child { child { child { child { child { child { child { child { child { child { child { child { child { child
+      { child { child { child { child { child { child { child { child { child { child { child { child { child { child { child { child { child { child {
+      child { child { child { child { child { child { child { child { child { child { child { child { child { child { child { child { child { child { child
+      { child { child { child { child { child { child { child { child { child { child { child { child { child { child { child { name } } } } } } } } } }
+      } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } }
+      } } } } } } } } } } } } } } } } } } } } } } } } }'
+    limits:
+      depth: 100
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 100000
+      introspection: true
+    errors:
+      - type: MaxQueryDepthExceeded
+        message: Query depth 101 exceeds maximum allowed depth 100
+  - label: MergedQueryComplexityTest / cycles remain validation errors even when merge validation is disabled [1]
+    schema: selection-complexity
+    locale: en
+    errorLimit: 10
+    rules:
+      - ARGUMENTS_OF_CORRECT_TYPE
+      - DEFER_DIRECTIVE_LABEL
+      - DEFER_DIRECTIVE_ON_ROOT_LEVEL
+      - DEFER_DIRECTIVE_ON_VALID_OPERATION
+      - EXECUTABLE_DEFINITIONS
+      - FIELDS_ON_CORRECT_TYPE
+      - FRAGMENTS_ON_COMPOSITE_TYPE
+      - KNOWN_ARGUMENT_NAMES
+      - KNOWN_DIRECTIVES
+      - KNOWN_FRAGMENT_NAMES
+      - KNOWN_OPERATION_TYPES
+      - KNOWN_TYPE_NAMES
+      - LONE_ANONYMOUS_OPERATION
+      - NO_FRAGMENT_CYCLES
+      - NO_UNDEFINED_VARIABLES
+      - NO_UNUSED_FRAGMENTS
+      - NO_UNUSED_VARIABLES
+      - POSSIBLE_FRAGMENT_SPREADS
+      - PROVIDED_NON_NULL_ARGUMENTS
+      - SCALAR_LEAVES
+      - SUBSCRIPTION_UNIQUE_ROOT_FIELD
+      - UNIQUE_ARGUMENT_NAMES
+      - UNIQUE_DIRECTIVE_NAMES_PER_LOCATION
+      - UNIQUE_FRAGMENT_NAMES
+      - UNIQUE_OBJECT_FIELD_NAME
+      - UNIQUE_OPERATION_NAMES
+      - UNIQUE_VARIABLE_NAMES
+      - VARIABLES_ARE_INPUT_TYPES
+      - VARIABLES_NOT_ALLOWED_IN_DIRECTIVES_ON_VARIABLE_DEFINITIONS
+      - VARIABLE_DEFAULT_VALUES_OF_CORRECT_TYPE
+      - VARIABLE_TYPES_MATCH
+    query: |2-
+
+                  { node { ...F } }
+                  fragment F on Node { name child { ...G } }
+                  fragment G on Node { ...F }
+    errors:
+      - type: FragmentCycle
+        path: F
+        locations:
+          - '3:13'
+        message: 'Validation error (FragmentCycle@[F]) : Fragment cycles not allowed'
+      - type: FragmentCycle
+        path: G
+        locations:
+          - '4:13'
+        message: 'Validation error (FragmentCycle@[G]) : Fragment cycles not allowed'
+  - label: MergedQueryComplexityTest / an in-progress group stops cycles before checking the repeated position depth [1]
+    schema: selection-complexity
+    locale: en
+    errorLimit: 10
+    query: '{ node { ...F } } fragment F on Node { child { ...F } }'
+    limits:
+      depth: 2
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 100
+      introspection: true
+    errors:
+      - type: FragmentCycle
+        path: F
+        locations:
+          - '1:19'
+        message: 'Validation error (FragmentCycle@[F]) : Fragment cycles not allowed'
+  - label: QueryComplexityLimitsTest / nested object selections have mergedFieldCount 8 and depth 7 [1]
+    schema: query-complexity-limits-2
+    locale: en
+    errorLimit: 10
+    query: '{ foo { bar { foo { bar { foo { stop bar { stop }}}}}}}'
+    limits:
+      depth: 100
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 7
+      introspection: true
+    errors:
+      - type: MaxQueryMergedFieldCountExceeded
+        message: Query has 8 merged fields, exceeding the maximum allowed 7
+  - label: QueryComplexityLimitsTest / nested object selections have mergedFieldCount 8 and depth 7 [2]
+    schema: query-complexity-limits-2
+    locale: en
+    errorLimit: 10
+    query: '{ foo { bar { foo { bar { foo { stop bar { stop }}}}}}}'
+    limits:
+      depth: 7
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 8
+      introspection: true
+  - label: QueryComplexityLimitsTest / nested object selections have mergedFieldCount 8 and depth 7 [3]
+    schema: query-complexity-limits-2
+    locale: en
+    errorLimit: 10
+    query: '{ foo { bar { foo { bar { foo { stop bar { stop }}}}}}}'
+    limits:
+      depth: 6
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 10000
+      introspection: true
+    errors:
+      - type: MaxQueryDepthExceeded
+        message: Query depth 7 exceeds maximum allowed depth 6
+  - label: QueryComplexityLimitsTest / fragment selections contribute to mergedFieldCount at distinct response positions [1]
+    schema: query-complexity-limits-4
+    locale: en
+    errorLimit: 10
+    query: '{foo { ...fooData moreFoos { ...fooData }}} fragment fooData on Foo { subFoo }'
+    limits:
+      depth: 100
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 3
+      introspection: true
+    errors:
+      - type: MaxQueryMergedFieldCountExceeded
+        message: Query has 4 merged fields, exceeding the maximum allowed 3
+  - label: QueryComplexityLimitsTest / fragment selections contribute to mergedFieldCount at distinct response positions [2]
+    schema: query-complexity-limits-4
+    locale: en
+    errorLimit: 10
+    query: '{foo { ...fooData moreFoos { ...fooData }}} fragment fooData on Foo { subFoo }'
+    limits:
+      depth: 100
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 4
+      introspection: true
+  - label: QueryComplexityLimitsTest / aliases keep fragment selections separate in mergedFieldCount [1]
+    schema: query-complexity-limits-3
+    locale: en
+    errorLimit: 10
+    query: |2-
+
+                  { foo { ...F1 }}
+                  fragment F1 on Foo {
+                      a: foo { ...F2 }
+                      b: foo { ...F2 }
+                      c: foo { ...F2 }
+                  }
+                  fragment F2 on Foo {
+                      name
+                  }
+    limits:
+      depth: 100
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 6
+      introspection: true
+    errors:
+      - type: MaxQueryMergedFieldCountExceeded
+        message: Query has 7 merged fields, exceeding the maximum allowed 6
+  - label: QueryComplexityLimitsTest / aliases keep fragment selections separate in mergedFieldCount [2]
+    schema: query-complexity-limits-3
+    locale: en
+    errorLimit: 10
+    query: |2-
+
+                  { foo { ...F1 }}
+                  fragment F1 on Foo {
+                      a: foo { ...F2 }
+                      b: foo { ...F2 }
+                      c: foo { ...F2 }
+                  }
+                  fragment F2 on Foo {
+                      name
+                  }
+    limits:
+      depth: 100
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 7
+      introspection: true
+  - label: QueryComplexityLimitsTest / custom depth preserves enforcement of JVM-wide field budgets [1]
+    schema: fragment-expansion-complexity
+    locale: en
+    errorLimit: 10
+    query: '{ node { name name } }'
+    limits:
+      depth: 10
+      occurrences: 3
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 2
+      introspection: true
+  - label: QueryComplexityLimitsTest / custom depth preserves enforcement of JVM-wide field budgets [2]
+    schema: fragment-expansion-complexity
+    locale: en
+    errorLimit: 10
+    query: '{ node { name name name } }'
+    limits:
+      depth: 10
+      occurrences: 3
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 2
+      introspection: true
+    errors:
+      - type: MaxQueryFieldOccurrencesExceeded
+        message: Operation exceeds the maximum allowed 3 field occurrences after fragment expansion
+  - label: QueryComplexityLimitsTest / custom depth preserves enforcement of JVM-wide field budgets [3]
+    schema: fragment-expansion-complexity
+    locale: en
+    errorLimit: 10
+    query: '{ node { name child { name } } }'
+    limits:
+      depth: 10
+      occurrences: 3
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 2
+      introspection: true
+    errors:
+      - type: MaxQueryMergedFieldCountExceeded
+        message: Query has 3 merged fields, exceeding the maximum allowed 2
+  - label: QueryComplexityLimitsTest / simple queries pass with default limits [1]
+    schema: specification
+    locale: en
+    operation: deepQuery
+    errorLimit: 10
+    query: |2-
+
+                  query deepQuery {
+                      dog {
+                          name
+                          owner {
+                              name
+                          }
+                      }
+                  }
+  - label: QueryComplexityLimitsTest / NONE disables limits entirely [1]
+    schema: query-complexity-limits
+    locale: en
+    errorLimit: 10
+    query: '{ a { b { c { d }}}}'
+    limits:
+      depth: 2147483647
+      occurrences: 2147483647
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 2147483647
+      introspection: false
+  - label: QueryComplexityLimitsTest / mergedFieldCount limit is enforced [1]
+    schema: specification
+    locale: en
+    errorLimit: 10
+    query: |2-
+
+                  query {
+                      dog {
+                          name
+                          nickname
+                          barkVolume
+                      }
+                  }
+    limits:
+      depth: 100
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 3
+      introspection: true
+    errors:
+      - type: MaxQueryMergedFieldCountExceeded
+        message: Query has 4 merged fields, exceeding the maximum allowed 3
+  - label: QueryComplexityLimitsTest / depth limit is enforced [1]
+    schema: specification
+    locale: en
+    errorLimit: 10
+    query: |2-
+
+                  query {
+                      dog {
+                          owner {
+                              name
+                          }
+                      }
+                  }
+    limits:
+      depth: 2
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 10000
+      introspection: true
+    errors:
+      - type: MaxQueryDepthExceeded
+        message: Query depth 3 exceeds maximum allowed depth 2
+  - label: QueryComplexityLimitsTest / fragment selections contribute to mergedFieldCount under each alias [1]
+    schema: specification
+    locale: en
+    errorLimit: 10
+    query: |2-
+
+                  fragment F on Dog { name nickname }
+                  query {
+                      dog1: dog { ...F }
+                      dog2: dog { ...F }
+                      dog3: dog { ...F }
+                  }
+    limits:
+      depth: 100
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 8
+      introspection: true
+    errors:
+      - type: MaxQueryMergedFieldCountExceeded
+        message: Query has 9 merged fields, exceeding the maximum allowed 8
+  - label: QueryComplexityLimitsTest / fragment depth adds to current depth [1]
+    schema: specification
+    locale: en
+    errorLimit: 10
+    query: |2-
+
+                  fragment F on Dog { name }
+                  query {
+                      dog { ...F }
+                  }
+    limits:
+      depth: 1
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 10000
+      introspection: true
+    errors:
+      - type: MaxQueryDepthExceeded
+        message: Query depth 2 exceeds maximum allowed depth 1
+  - label: QueryComplexityLimitsTest / nested fragments are handled correctly [1]
+    schema: specification
+    locale: en
+    errorLimit: 10
+    query: |2-
+
+                  fragment A on Dog { name ...B }
+                  fragment B on Dog { nickname }
+                  query {
+                      dog { ...A }
+                  }
+    limits:
+      depth: 100
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 2
+      introspection: true
+    errors:
+      - type: MaxQueryMergedFieldCountExceeded
+        message: Query has 3 merged fields, exceeding the maximum allowed 2
+  - label: QueryComplexityLimitsTest / multiple operations each have separate limits [1]
+    schema: specification
+    locale: en
+    operation: First
+    errorLimit: 10
+    query: |2-
+
+                  query First {
+                      dog { name }
+                  }
+                  query Second {
+                      dog { name nickname barkVolume }
+                  }
+    limits:
+      depth: 100
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 3
+      introspection: true
+    errors:
+      - type: MaxQueryMergedFieldCountExceeded
+        message: Query has 4 merged fields, exceeding the maximum allowed 3
+  - label: QueryComplexityLimitsTest / inline fragment selections contribute to mergedFieldCount [1]
+    schema: specification
+    locale: en
+    errorLimit: 10
+    query: |2-
+
+                  query {
+                      dog {
+                          ... on Dog {
+                              name
+                              nickname
+                          }
+                      }
+                  }
+    limits:
+      depth: 100
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 2
+      introspection: true
+    errors:
+      - type: MaxQueryMergedFieldCountExceeded
+        message: Query has 3 merged fields, exceeding the maximum allowed 2
+  - label: QueryComplexityLimitsTest / passes when within limits [1]
+    schema: specification
+    locale: en
+    errorLimit: 10
+    query: |2-
+
+                  query {
+                      dog {
+                          name
+                          owner {
+                              name
+                          }
+                      }
+                  }
+    limits:
+      depth: 5
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 10
+      introspection: true
+  - label: QueryComplexityLimitsTest / cyclic fragments don't cause infinite loop in complexity calculation [1]
+    schema: specification
+    locale: en
+    errorLimit: 10
+    query: |2-
+
+                  fragment A on Dog { ...B }
+                  fragment B on Dog { ...A }
+                  query {
+                      dog { ...A }
+                  }
+    limits:
+      depth: 100
+      occurrences: 100000
+      introspectionDepth: 20
+      introspectionMerged: 500
+      merged: 100
+      introspection: true
+    errors:
+      - type: FragmentCycle
+        path: A
+        locations:
+          - '2:13'
+        message: 'Validation error (FragmentCycle@[A]) : Fragment cycles not allowed'
+      - type: FragmentCycle
+        path: B
+        locations:
+          - '3:13'
+        message: 'Validation error (FragmentCycle@[B]) : Fragment cycles not allowed'

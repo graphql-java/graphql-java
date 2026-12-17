@@ -1,0 +1,35 @@
+schema: |
+  input RequiredInput { a: String! }
+  input ListInput { items: [String!] }
+  type Child { f(arg: %1$s): %2$s good: String }
+  type Query { f(arg: %1$s): %2$s good: String absent: Child nodes: [Child] }
+  type Mutation { f(arg: %1$s): %2$s good: String }
+  type Subscription { f(arg: %1$s): %2$s }
+resolves-required-argument-values-before-calling-the-fetcher-query: ' { alias: f(arg: '
+resolves-required-argument-values-before-calling-the-fetcher-query-2: ) good }
+argument-failure-bubbles-through-a-non-null-result-query: ' { alias: f(arg: [$v]) }'
+light-and-property-fetchers-cannot-bypass-argument-coercion-query: 'query($v: String) { alias: f(arg: $v) }'
+argument-failure-respects-serial-mutation-execution-query: ' { before: good invalid: f(arg: [$v]) after: good }'
+coerces-subscription-arguments-before-calling-the-source-query: subscription
+resolves-default-and-supplied-arguments-before-fetching-query: 'query($v: String) { f(arg: $v) }'
+argument-failures-in-list-elements-use-indexed-response-paths-query: |
+  query($v: String = "default") { nodes { ...ChildFields } }
+  fragment ChildFields on Child { alias: f(arg: [$v]) good }
+deferred-argument-failures-are-reported-in-the-patch-query: |
+  query($v: String = "default") {
+    good
+    ... @defer { alias: f(arg: [$v]) }
+  }
+repeated-reads-of-an-argument-reuse-its-coerced-value-query: '{ f(arg: "value") }'
+argument-failure-completes-fetch-instrumentation-and-uses-the-exception-handler-query: ' { f(arg: [$v]) }'
+argument-failure-does-not-prevent-sibling-data-loader-dispatch-query: ' { f(arg: [$v]) good }'
+nullable-argument-paths-query: '{a: $v}'
+nullable-argument-paths-query-2: '{items: [$v]}'
+scalar-graph-ql-schema: 'scalar Custom type Query { f(arg: Custom): String }'
+selection-with-default-variable-query: query%s { %s }
+skipped-field-selection: 'f(arg: [$v]) @skip(if: true)'
+excluded-field-selection: 'f(arg: [$v]) @include(if: false)'
+absent-parent-selection: 'absent { f(arg: [$v]) }'
+nullable-argument-paths-argument-value: $v
+nullable-argument-paths-argument-value-2: '[$v]'
+nullable-argument-paths-argument-value-3: '[[$v]]'

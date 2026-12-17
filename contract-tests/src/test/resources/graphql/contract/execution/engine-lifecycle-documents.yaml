@@ -1,0 +1,16 @@
+hello: '{ hello }'
+hello-schema: 'type Query { hello: String }'
+engine-resumes-and-pauses-while-other-fetchers-remain-pending-schema: |
+  type Query { hello: String hello2: String foo: Foo someStaticValue: Bar }
+  type Foo { name: String }
+  type Bar { staticValue: String }
+engine-resumes-and-pauses-while-other-fetchers-remain-pending-query: '{ hello hello2 foo { name } someStaticValue { staticValue } }'
+engine-resumes-and-pauses-while-other-fetchers-remain-pending-query-2: '{ hello hello2 }'
+pending-object-fetches-can-be-cancelled-query: '{ first { value } second { value } }'
+cancellation-can-be-requested-at-specific-execution-stages-query: '{ first { value } }'
+retains-completed-fields-when-a-nested-sibling-is-cancelled-query: '{ parent { fast slow } }'
+retains-completed-fields-in-all-list-elements-when-one-is-cancelled-query: '{ items { fast slow } }'
+cancellation-builder-schema: 'type Query { first: Inner second: Inner } type Inner { value: String }'
+partial-lists-schema: |
+  type Query { parent: Details items: [Details] }
+  type Details { fast: String slow: String }

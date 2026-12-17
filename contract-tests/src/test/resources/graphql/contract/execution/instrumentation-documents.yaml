@@ -1,0 +1,21 @@
+tracing-schema: |
+  schema { query: QueryType }
+  type QueryType { hero: Character }
+  interface Character { id: String! name: String appearsIn: [Episode] }
+  type Droid implements Character { id: String! name: String appearsIn: [Episode] }
+  enum Episode { EMPIRE }
+hero: '{ hero { id appearsIn } }'
+query-schema: 'type Query { person(id: String!): Person } type Person { id: String name: String }'
+tracing-can-omit-introspection-resolvers-query: '{ __typename }'
+instrumentation-can-replace-the-document-and-its-variables-query: 'query Find($id: String!) { person(id: $id) { id } }'
+instrumentation-can-replace-the-document-and-its-variables-query-2: 'query Find($id: String!) { person(id: $id) { id name } }'
+instrumentation-receives-the-whole-execution-lifecycle-and-fetcher-metadata-query: '{ hero { id } }'
+instrumentation-observes-both-aliased-object-executions-query: '{ artoo: hero { id } r2d2: hero { name } }'
+deferred-fetch-instrumentation-ends-with-the-reactive-publisher-query: |
+  { hero { id ... @defer(label: "name") { name } } }
+execution-adapts-the-deprecated-field-fetch-callback-schema: 'type Query { echo: String }'
+execution-adapts-the-deprecated-field-fetch-callback-query: '{ echo }'
+field-callbacks-receive-definitions-before-their-step-info-is-materialized-schema: |
+  type Query { hero: Hero }
+  type Hero { name: String friends: [Hero] }
+field-callbacks-receive-definitions-before-their-step-info-is-materialized-query: '{ hero { name friends { name } } }'

@@ -1,0 +1,70 @@
+complex-schema: |
+  type Query {
+      field(arg1: ComplexInput, arg2: ComplexInput, stringArg: String, enumArg: RGB): String
+  }
+  input ComplexInput {
+      complexListField: [[ComplexInput!]]
+      objectField: InnerInput
+      listField: [Int!]
+      stringField: String
+      enumField: RGB
+  }
+  input InnerInput { innerListField: [Int!] innerStringField: String innerEnumField: RGB }
+  enum RGB { RED GREEN BLUE }
+complex-query: |
+  query ($arg1: ComplexInput) { field(arg1: $arg1, arg2: null, stringArg: "Hello", enumArg: BLUE) }
+recursive-input: 'input Input { name: String age: Int input: Input }'
+recursive-query: |
+  { field(arg: {name: "Tess", age: 42, input: {name: "Tom", age: 33, input: {name: "Ted", age: 42}}}) }
+replaces-an-element-in-the-middle-of-a-list-schema: 'type Query { field(arg: [Int]!): String }'
+replaces-an-element-in-the-middle-of-a-list-query: '{ field(arg: [1, 2, 3, 4]) }'
+replaces-values-in-nested-objects-using-all-field-argument-entry-points-schema: 'type Query { field(arg: Input!): String } '
+replaces-or-removes-field-arguments-and-rejects-removing-an-isolated-argument-schema: 'type Query { field(arg1: Input!, arg2: Input, removeArg: Input):
+  String } '
+replaces-or-removes-field-arguments-and-rejects-removing-an-isolated-argument-query: |
+  { field(arg1: {name: "Tess", age: 42}, arg2: {name: "Tom", age: 24}, removeArg: {name: "Gone-ski", age: 99}) }
+rewrites-applied-directive-arguments-and-rejects-removing-an-isolated-directive-argument-schema: |
+  directive @d(arg1: Input, arg2: Input, removeArg: Input) on FIELD_DEFINITION
+  type Query {
+      field: String @d(arg1: {name: "Tom Riddle", age: 42},
+          arg2: {name: "Ron Weasley", age: 42}, removeArg: {name: "Ron Weasley", age: 42})
+  }
+rewrites-applied-directive-arguments-and-rejects-removing-an-isolated-directive-argument-query: '{ field }'
+replaces-defined-object-fields-with-explicit-nulls-schema: |
+  type Query { field(arg: Input!): String }
+  input Input { listField: [String!] objectField: Input stringField: String leaveAloneField: String }
+replaces-defined-object-fields-with-explicit-nulls-query: |
+  { field(arg: {listField: ["a", "b", "c"], objectField: {listField: ["a"]}, stringField: "s", leaveAloneField: "ok"}) }
+replaces-nulls-and-visits-newly-created-descendants-schema: |
+  type Query { field(arg: Input): String }
+  input Input { listField: [String] objectField: Input stringField: String }
+replaces-nulls-and-visits-newly-created-descendants-query: '{ field(arg: {listField: null, objectField: null, stringField: null}) }'
+absence-sentinel-removes-arguments-object-fields-and-list-elements-schema: |
+  type Query { field(arg: Input!, arg2: String): String }
+  input Input { name: String age: Int extraInput: ExtraInput listInput: [Int] }
+  input ExtraInput { name: String gone: Boolean age: Int otherInput: ExtraInput }
+absence-sentinel-removes-arguments-object-fields-and-list-elements-query: |
+  { field(arg: {name: "Tess", age: 42,
+      extraInput: {name: "Tom", age: 33, gone: true, otherInput: {name: "Ted", age: 42}},
+      listInput: [1, 2, 3, 4, 5, 6, 7, 8]}, arg2: "Gone-ski") }
+exposes-wrapped-and-unwrapped-paths-to-recursive-input-fields-schema: |
+  type Query { field(arg: Input!): String }
+  input Input { name: String age: Int objectField: [[Input!]]! }
+exposes-wrapped-and-unwrapped-paths-to-recursive-input-fields-query: |
+  { field(arg: {name: "Tess", age: 42, objectField: [[
+      {name: "Tom", age: 33, objectField: [[{name: "Ted", age: 42, objectField: []}]]}
+  ]]}) }
+exposes-applied-directives-on-visited-input-fields-schema: |
+  directive @d(name: String!) on ARGUMENT_DEFINITION | INPUT_OBJECT | INPUT_FIELD_DEFINITION
+  type Query { field(arg: Input! @d(name: "argDirective")): String }
+  input Input {
+      name: String @d(name: "nameDirective")
+      age: Int @d(name: "ageDirective")
+      input: Input @d(name: "inputDirective")
+  }
+rewrites-only-input-fields-carrying-the-applied-directive-schema: |
+  directive @stripHtml on ARGUMENT_DEFINITION | INPUT_OBJECT | INPUT_FIELD_DEFINITION
+  type Query { field(arg: Input!): String }
+  input Input { name: String @stripHtml age: Int input: Input }
+rewrites-only-input-fields-carrying-the-applied-directive-query: |
+  { field(arg: {name: "<b>Tess</b>", age: 42, input: {name: "<u>Tom</u>", age: 33, input: {name: "<i>Ted</i>", age: 42}}}) }

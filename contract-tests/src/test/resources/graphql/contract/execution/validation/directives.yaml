@@ -1,0 +1,1387 @@
+cases:
+  - label: DeferDirectiveLabelTest / Allow unique label directive [1]
+    schema: specification
+    locale: en
+    operation: defer_query
+    incremental: true
+    rules:
+      - DEFER_DIRECTIVE_LABEL
+    query: |2-
+
+                  query defer_query {
+                    ... @defer(label: "name") {
+                      human {
+                        name
+                      }
+                    }
+                }
+  - label: DeferDirectiveLabelTest / Defer directive label argument must be unique [1]
+    disabledReason: &defer-validation-context >-
+      GraphQL.execute currently uses a locale-only validation context.
+      The @defer rules require the request's ENABLE_INCREMENTAL_SUPPORT flag.
+      Re-enable these cases when the flag reaches operation validation.
+    schema: specification
+    locale: en
+    operation: defer_query
+    incremental: true
+    rules:
+      - DEFER_DIRECTIVE_LABEL
+    query: |2-
+
+                  query defer_query {
+                      dog {
+                          ... @defer(label: "name") {
+                              name
+                          }
+                      }
+                      alien {
+                          ... @defer(label: "name") {
+                              name
+                         }
+                      }
+
+                  }
+    errors:
+      - type: DuplicateIncrementalLabel
+        path: alien
+        locations:
+          - '9:25'
+        message: 'Validation error (DuplicateIncrementalLabel@[alien]) : There can be only one argument named ''label'' for directive defer/Stream '
+  - label: DeferDirectiveLabelTest / duplicate deferred fragment spreads with the same label are rejected [1]
+    disabledReason: *defer-validation-context
+    schema: specification
+    locale: en
+    operation: q
+    incremental: true
+    rules:
+      - DEFER_DIRECTIVE_LABEL
+    query: |2-
+
+                  query q {
+                      dog {
+                          ...DogData @defer(label: "DogField$defer$DogData")
+                          ...DogData @defer(label: "DogField$defer$DogData")
+                      }
+                  }
+
+                  fragment DogData on Dog {
+                      name
+                      nickname
+                  }
+    errors:
+      - type: DuplicateIncrementalLabel
+        path: dog
+        locations:
+          - '5:32'
+        message: 'Validation error (DuplicateIncrementalLabel@[dog]) : There can be only one argument named ''label'' for directive defer/Stream '
+  - label: DeferDirectiveLabelTest / Multiple use of Defer directive is valid [1]
+    schema: specification
+    locale: en
+    operation: defer_query
+    incremental: true
+    rules:
+      - DEFER_DIRECTIVE_LABEL
+    query: |2-
+
+                  query defer_query {
+                      dog {
+                          ... @defer {
+                              name
+                          }
+                          ... @defer {
+                              name
+                          }
+                      }
+                  }
+  - label: DeferDirectiveLabelTest / Allow Multiple use of Defer directive with different labels [1]
+    schema: specification
+    locale: en
+    operation: defer_query
+    incremental: true
+    rules:
+      - DEFER_DIRECTIVE_LABEL
+    query: |2-
+
+                  query defer_query {
+                      dog {
+                          ... @defer(label: "name") {
+                              name
+                          }
+                          ... @defer(label: "nameAgain") {
+                              name
+                          }
+                      }
+                  }
+  - label: DeferDirectiveLabelTest / Label cannot be an argument directive [1]
+    disabledReason: *defer-validation-context
+    schema: specification
+    locale: en
+    operation: defer_query
+    incremental: true
+    rules:
+      - DEFER_DIRECTIVE_LABEL
+    query: |2-
+
+                  query defer_query($label: Int) {
+                      ... @defer(label:$label) {
+                          human {
+                            name
+                          }
+                      }
+                  }
+    errors:
+      - type: WrongType
+        locations:
+          - '3:21'
+        message: 'Validation error (WrongType) : Defer directive?s label argument must be a static string'
+  - label: DeferDirectiveLabelTest / Defer directive Label must be string [1]
+    disabledReason: *defer-validation-context
+    schema: specification
+    locale: en
+    operation: defer_query
+    incremental: true
+    rules:
+      - DEFER_DIRECTIVE_LABEL
+    query: |2-
+
+                query defer_query {
+                  dog {
+                      ... @defer(label: 1) {
+                          name
+                      }
+                  }
+               }
+    errors:
+      - type: WrongType
+        path: dog
+        locations:
+          - '4:21'
+        message: 'Validation error (WrongType@[dog]) : Defer directive?s label argument must be a static string'
+  - label: DeferDirectiveLabelTest / defer with null label should behave as if no label was provided [1]
+    schema: specification
+    locale: en
+    incremental: true
+    rules:
+      - DEFER_DIRECTIVE_LABEL
+    query: |2-
+
+                  query {
+                      dog {
+                          ... @defer(label: null) {
+                              name
+                          }
+                      }
+                      cat {
+                          ... @defer(label: null) {
+                              name
+                          }
+                      }
+                  }
+  - label: DeferDirectiveOnRootLevelTest / Not allow defer on subscription root level [1]
+    disabledReason: *defer-validation-context
+    schema: specification
+    locale: en
+    operation: pets
+    subscription: true
+    incremental: true
+    rules:
+      - DEFER_DIRECTIVE_ON_ROOT_LEVEL
+    query: |2-
+
+                  subscription pets {
+                      ... @defer {
+                          dog {
+                              name
+                          }
+                      }
+                  }
+    errors:
+      - type: MisplacedDirective
+        locations:
+          - '3:21'
+        message: 'Validation error (MisplacedDirective) : Defer directive cannot be used on root subscription type ''SubscriptionRoot'''
+  - label: DeferDirectiveOnRootLevelTest / Not allow defer mutation root level [1]
+    disabledReason: *defer-validation-context
+    schema: specification
+    locale: en
+    operation: dog
+    incremental: true
+    rules:
+      - DEFER_DIRECTIVE_ON_ROOT_LEVEL
+    query: |2-
+
+                  mutation dog {
+                      ... @defer {
+                          createDog(input: {id: "1"}) {
+                            name
+                          }
+                      }
+                  }
+    errors:
+      - type: MisplacedDirective
+        locations:
+          - '3:21'
+        message: 'Validation error (MisplacedDirective) : Defer directive cannot be used on root mutation type ''PetMutationType'''
+  - label: DeferDirectiveOnRootLevelTest / Defer directive is allowed on query root level [1]
+    schema: specification
+    locale: en
+    operation: defer_query
+    incremental: true
+    rules:
+      - DEFER_DIRECTIVE_ON_ROOT_LEVEL
+    query: |2-
+
+                query defer_query {
+                  ... @defer {
+                      dog {
+                          name
+                      }
+                  }
+               }
+  - label: DeferDirectiveOnRootLevelTest / Not allow defer mutation root level on inline fragments [1]
+    disabledReason: *defer-validation-context
+    schema: specification
+    locale: en
+    operation: doggo
+    incremental: true
+    rules:
+      - DEFER_DIRECTIVE_ON_ROOT_LEVEL
+    query: |2-
+
+                 mutation doggo {
+                    ... {
+                          ... @defer {
+                              createDog(input: {id: "1"}) {
+                                  name
+                              }
+                          }
+
+                      }
+                  }
+    errors:
+      - type: MisplacedDirective
+        locations:
+          - '4:25'
+        message: 'Validation error (MisplacedDirective) : Defer directive cannot be used on root mutation type ''PetMutationType'''
+  - label: DeferDirectiveOnRootLevelTest / Not allow defer on subscription root level even when is inside multiple inline fragment [1]
+    disabledReason: *defer-validation-context
+    schema: specification
+    locale: en
+    operation: pets
+    subscription: true
+    incremental: true
+    rules:
+      - DEFER_DIRECTIVE_ON_ROOT_LEVEL
+    query: |2-
+
+                  subscription pets {
+                      ...{
+                          ...{
+                              ... @defer {
+                                  dog {
+                                      name
+                                  }
+                              }
+                         }
+                     }
+                  }
+    errors:
+      - type: MisplacedDirective
+        locations:
+          - '5:29'
+        message: 'Validation error (MisplacedDirective) : Defer directive cannot be used on root subscription type ''SubscriptionRoot'''
+  - label: DeferDirectiveOnRootLevelTest / Not allow defer on mutation root level even when ih multiple inline fragments split in fragment [1]
+    disabledReason: *defer-validation-context
+    schema: specification
+    locale: en
+    operation: doggoMutation
+    incremental: true
+    rules:
+      - DEFER_DIRECTIVE_ON_ROOT_LEVEL
+    query: |2-
+
+                  fragment doggo on PetMutationType {
+                      ... {
+                           ... @defer {
+                              createDog(id: "1") {
+                                      id
+                                  }
+                              }
+                      }
+                  }
+
+                  mutation doggoMutation {
+                      ...{
+                          ...doggo
+                      }
+                 }
+    errors:
+      - type: MisplacedDirective
+        path: doggo
+        locations:
+          - '4:26'
+        message: 'Validation error (MisplacedDirective@[doggo]) : Defer directive cannot be used on root mutation type ''PetMutationType'''
+  - label: DeferDirectiveOnRootLevelTest / Allows defer on mutation when it is not on root level [1]
+    schema: specification
+    locale: en
+    operation: pets
+    incremental: true
+    rules:
+      - DEFER_DIRECTIVE_ON_ROOT_LEVEL
+    query: |2-
+
+                  mutation pets {
+                      createDog(input: {id: "1"}) {
+                         ... @defer {
+                              name
+                          }
+                      }
+                  }
+  - label: DeferDirectiveOnRootLevelTest / allow defer on fragment when is not on mutation root level [1]
+    schema: specification
+    locale: en
+    operation: doggo
+    incremental: true
+    rules:
+      - DEFER_DIRECTIVE_ON_ROOT_LEVEL
+    query: |2-
+
+                  mutation doggo {
+                      ...{
+                          createDog(id: "1") {
+                              ...doggo
+                          }
+                      }
+                 }
+
+                  fragment doggo on Dog {
+                      ... @defer {
+                          id
+                      }
+                  }
+  - label: DeferDirectiveOnRootLevelTest / allow defer on split fragment when is not on mutation root level [1]
+    schema: specification
+    locale: en
+    operation: doggo
+    incremental: true
+    rules:
+      - DEFER_DIRECTIVE_ON_ROOT_LEVEL
+    query: |2-
+
+                  mutation doggo {
+                    ...doggoCreate
+                 }
+
+                  fragment doggoCreate on PetMutationType {
+                        createDog(id: "1") {
+                              ...doggoFields
+                          }
+                  }
+
+                  fragment doggoFields on Dog {
+                      ... @defer {
+                          id
+                      }
+                  }
+  - label: DeferDirectiveOnRootLevelTest / Not allow defer subscription root level even when there are multiple subscriptions [1]
+    disabledReason: *defer-validation-context
+    schema: specification
+    locale: en
+    operation: pets
+    subscription: true
+    incremental: true
+    rules:
+      - DEFER_DIRECTIVE_ON_ROOT_LEVEL
+    query: |2-
+
+                  subscription pets {
+                      dog {
+                          name
+                      }
+                  }
+                  subscription dog {
+                      ... @defer {
+                          dog {
+                               name
+                          }
+                      }
+                  }
+
+                  subscription morePets {
+                      cat {
+                          name
+                      }
+                  }
+    errors:
+      - type: MisplacedDirective
+        locations:
+          - '8:21'
+        message: 'Validation error (MisplacedDirective) : Defer directive cannot be used on root subscription type ''SubscriptionRoot'''
+  - label: DeferDirectiveOnRootLevelTest / Not allow defer on mutation root level when there are multiple fragment levels regarless fragment order on query
+      [1]
+    disabledReason: *defer-validation-context
+    schema: specification
+    locale: en
+    operation: createDoggoRootOp
+    incremental: true
+    rules:
+      - DEFER_DIRECTIVE_ON_ROOT_LEVEL
+    query: |2-
+
+
+                  fragment createDoggoRoot on PetMutationType {
+                      ... {
+                          ...createDoggo
+                      }
+                  }
+
+                 mutation createDoggoRootOp {
+                    ...createDoggoRoot
+                  }
+
+                  fragment createDoggo on PetMutationType {
+                      ... {
+                          ... @defer {
+                              createDog(input: {id: "1"}) {
+                                  name
+                              }
+                          }
+                      }
+                  }
+    errors:
+      - type: MisplacedDirective
+        path: createDoggoRoot/createDoggo
+        locations:
+          - '15:25'
+        message: 'Validation error (MisplacedDirective@[createDoggoRoot/createDoggo]) : Defer directive cannot be used on root mutation type ''PetMutationType'''
+  - label: DeferDirectiveOnRootLevelTest / Not allow defer on mutation root level even when there are multiple fragments and operations [1]
+    disabledReason: *defer-validation-context
+    schema: specification
+    locale: en
+    operation: pets1
+    incremental: true
+    rules:
+      - DEFER_DIRECTIVE_ON_ROOT_LEVEL
+    query: |2-
+
+
+                  fragment createDoggoLevel1 on PetMutationType {
+                      ... {
+                          ... {
+                              ...createDoggoLevel2
+                          }
+                      }
+                  }
+
+                  fragment createDoggoLevel2 on PetMutationType {
+                      ...createDoggo
+                  }
+
+                  fragment createDoggo on PetMutationType {
+                      ... {
+                          ... @defer {
+                              createDog(input: {id: "1"}) {
+                                  name
+                              }
+                          }
+                      }
+                  }
+
+                  query pets1 {
+                      ... @defer {
+                          dog {
+                              name
+                          }
+                      }
+                  }
+
+                 mutation createDoggo {
+                    ...createDoggoLevel1
+                 }
+    errors:
+      - type: MisplacedDirective
+        path: createDoggoLevel1/createDoggoLevel2/createDoggo
+        locations:
+          - '17:25'
+        message: 'Validation error (MisplacedDirective@[createDoggoLevel1/createDoggoLevel2/createDoggo]) : Defer directive cannot be used on root mutation
+          type ''PetMutationType'''
+  - label: DeferDirectiveOnRootLevelTest / Not allow defer on subscription root level even when defer(if == false) [1]
+    disabledReason: *defer-validation-context
+    schema: specification
+    locale: en
+    operation: pets
+    subscription: true
+    incremental: true
+    rules:
+      - DEFER_DIRECTIVE_ON_ROOT_LEVEL
+    query: |2-
+
+                  subscription pets{
+                      ... @defer(if:false) {
+                          dog {
+
+                              name
+                          }
+                          nickname
+                      }
+                  }
+    errors:
+      - type: MisplacedDirective
+        locations:
+          - '3:21'
+        message: 'Validation error (MisplacedDirective) : Defer directive cannot be used on root subscription type ''SubscriptionRoot'''
+  - label: DeferDirectiveOnRootLevelTest / Not allow defer on subscription root level when defer(if == true) [1]
+    disabledReason: *defer-validation-context
+    schema: specification
+    locale: en
+    operation: pets
+    subscription: true
+    incremental: true
+    rules:
+      - DEFER_DIRECTIVE_ON_ROOT_LEVEL
+    query: |2-
+
+                  subscription pets{
+                      ... @defer(if:true) {
+                          dog {
+
+                              name
+                              }
+                          nickname
+                      }
+                  }
+    errors:
+      - type: MisplacedDirective
+        locations:
+          - '3:21'
+        message: 'Validation error (MisplacedDirective) : Defer directive cannot be used on root subscription type ''SubscriptionRoot'''
+  - label: DeferDirectiveOnRootLevelTest / Not allow defer on mutation root level even when if is variable that could have false as value [1]
+    disabledReason: *defer-validation-context
+    schema: specification
+    locale: en
+    operation: pets
+    incremental: true
+    rules:
+      - DEFER_DIRECTIVE_ON_ROOT_LEVEL
+    query: |2-
+
+                  mutation pets($ifVar:Boolean){
+                      ... @defer(if:$ifVar) {
+                          createDog(input: {id: "1"}) {
+                             name
+                          }
+                      }
+
+                  }
+    errors:
+      - type: MisplacedDirective
+        locations:
+          - '3:21'
+        message: 'Validation error (MisplacedDirective) : Defer directive cannot be used on root mutation type ''PetMutationType'''
+  - label: DeferDirectiveOnRootLevelTest / Not allow defer on mutation root level when defer(if == true) [1]
+    disabledReason: *defer-validation-context
+    schema: specification
+    locale: en
+    operation: pets
+    incremental: true
+    rules:
+      - DEFER_DIRECTIVE_ON_ROOT_LEVEL
+    query: |2-
+
+                  mutation pets{
+                      ... @defer(if:true) {
+                          createDog(input: {id: "1"}) {
+                             name
+                          }
+                      }
+                  }
+    errors:
+      - type: MisplacedDirective
+        locations:
+          - '3:21'
+        message: 'Validation error (MisplacedDirective) : Defer directive cannot be used on root mutation type ''PetMutationType'''
+  - label: DeferDirectiveOnValidOperationTest / Allow simple defer on query with fragment definition [1]
+    schema: specification
+    locale: en
+    incremental: true
+    rules:
+      - DEFER_DIRECTIVE_ON_VALID_OPERATION
+    query: |2-
+
+                  query {
+                      dog {
+                          ... DogFields @defer
+                      }
+                  }
+
+                  fragment DogFields on Dog {
+                      name
+                  }
+  - label: DeferDirectiveOnValidOperationTest / Allow simple defer on mutation with fragment definition [1]
+    schema: specification
+    locale: en
+    incremental: true
+    rules:
+      - DEFER_DIRECTIVE_ON_VALID_OPERATION
+    query: |2-
+
+                  mutation {
+                      createDog(input: {id: "Fido"}) {
+                          ... DogFields @defer
+                      }
+                  }
+
+                  fragment DogFields on Dog {
+                      name
+                  }
+  - label: DeferDirectiveOnValidOperationTest / Not allow defer on subscription operation [1]
+    disabledReason: *defer-validation-context
+    schema: specification
+    locale: en
+    operation: pets
+    subscription: true
+    incremental: true
+    rules:
+      - DEFER_DIRECTIVE_ON_VALID_OPERATION
+    query: |2-
+
+                  subscription pets {
+                      dog {
+                          ... @defer {
+                              name
+                          }
+                          nickname
+                      }
+                  }
+    errors:
+      - type: MisplacedDirective
+        path: dog
+        locations:
+          - '4:25'
+        message: 'Validation error (MisplacedDirective@[dog]) : Directive ''defer'' is not allowed to be used on operation subscription'
+  - label: DeferDirectiveOnValidOperationTest / Allow defer(if:false) on subscription operation [1]
+    schema: specification
+    locale: en
+    operation: pets
+    subscription: true
+    incremental: true
+    rules:
+      - DEFER_DIRECTIVE_ON_VALID_OPERATION
+    query: |2-
+
+                  subscription pets {
+                      dog {
+                          ... @defer(if:false) {
+                              name
+                          }
+                          nickname
+                      }
+                  }
+  - label: DeferDirectiveOnValidOperationTest / Not allow simple defer on subscription with fragment definition [1]
+    disabledReason: *defer-validation-context
+    schema: specification
+    locale: en
+    subscription: true
+    incremental: true
+    rules:
+      - DEFER_DIRECTIVE_ON_VALID_OPERATION
+    query: |2-
+
+                  subscription {
+                      dog {
+                          ... DogFields @defer
+                      }
+                  }
+
+                  fragment DogFields on Dog {
+                      name
+                  }
+    errors:
+      - type: MisplacedDirective
+        path: dog
+        locations:
+          - '4:35'
+        message: 'Validation error (MisplacedDirective@[dog]) : Directive ''defer'' is not allowed to be used on operation subscription'
+  - label: DeferDirectiveOnValidOperationTest / Not allow defer on fragment when operation is subscription [1]
+    disabledReason: *defer-validation-context
+    schema: specification
+    locale: en
+    operation: doggoMutation
+    subscription: true
+    incremental: true
+    rules:
+      - DEFER_DIRECTIVE_ON_VALID_OPERATION
+    query: |2-
+
+                  fragment doggo on PetMutationType {
+                      ... {
+                          dog {
+                              ... @defer {
+                                  id
+                              }
+                              nickname
+                          }
+
+                      }
+                  }
+
+                  subscription doggoMutation {
+                      ...{
+                          ...doggo
+                      }
+                 }
+    errors:
+      - type: MisplacedDirective
+        path: doggo/dog
+        locations:
+          - '5:29'
+        message: 'Validation error (MisplacedDirective@[doggo/dog]) : Directive ''defer'' is not allowed to be used on operation subscription'
+  - label: DeferDirectiveOnValidOperationTest / Allow defer(if:false) on fragment when operation is subscription [1]
+    schema: specification
+    locale: en
+    operation: doggoMutation
+    subscription: true
+    incremental: true
+    rules:
+      - DEFER_DIRECTIVE_ON_VALID_OPERATION
+    query: |2-
+
+                  fragment doggo on SubscriptionRoot {
+                      ... {
+                          dog {
+                              ... @defer(if:false) {
+                                  id
+                              }
+                              nickname
+                          }
+
+                      }
+                  }
+
+                  subscription doggoMutation {
+                      ...{
+                          ...doggo
+                      }
+                 }
+  - label: DeferDirectiveOnValidOperationTest / Not allow defer subscription even when there are multiple operations with multiple fragments [1]
+    disabledReason: *defer-validation-context
+    schema: specification
+    locale: en
+    operation: pets
+    incremental: true
+    rules:
+      - DEFER_DIRECTIVE_ON_VALID_OPERATION
+    query: |2-
+
+
+                fragment doggoSubscription on SubscriptionRoot {
+                      ... {
+                          dog {
+                              ...doggo
+                          }
+                      }
+                  }
+
+                  query pets {
+                      ... @defer {
+                          dog {
+                              name
+                          }
+                      }
+                  }
+
+                  subscription pets2 {
+                         ...doggoSubscription
+                  }
+
+                  query pets3 {
+                      dog {
+                          name
+                      }
+                  }
+
+                  fragment doggo on Dog{
+                      ... @defer {
+                          name
+                      }
+                  }
+    errors:
+      - type: MisplacedDirective
+        path: doggoSubscription/dog/doggo
+        locations:
+          - '30:21'
+        message: 'Validation error (MisplacedDirective@[doggoSubscription/dog/doggo]) : Directive ''defer'' is not allowed to be used on operation subscription'
+  - label: DeferDirectiveOnValidOperationTest / Not allow defer subscription even when there are multiple operations and multiple fragments [1]
+    disabledReason: *defer-validation-context
+    schema: specification
+    locale: en
+    operation: pets
+    incremental: true
+    rules:
+      - DEFER_DIRECTIVE_ON_VALID_OPERATION
+    query: |2-
+
+                  query pets {
+                      ... @defer {
+                          dog {
+                              name
+                          }
+                      }
+                  }
+
+                  subscription pets2 {
+                      dog {
+                          ... @defer {
+                              name
+                          }
+                      }
+                  }
+    errors:
+      - type: MisplacedDirective
+        path: dog
+        locations:
+          - '12:25'
+        message: 'Validation error (MisplacedDirective@[dog]) : Directive ''defer'' is not allowed to be used on operation subscription'
+  - label: DeferDirectiveOnValidOperationTest / Allows defer on mutation when it is not on root level [1]
+    schema: specification
+    locale: en
+    operation: pets
+    incremental: true
+    rules:
+      - DEFER_DIRECTIVE_ON_VALID_OPERATION
+    query: |2-
+
+                  mutation pets {
+                      dog {
+                          ... @defer {
+                              name
+                          }
+                      }
+                  }
+  - label: DeferDirectiveOnValidOperationTest / Allow defer on subscription when defer(if == false) [1]
+    schema: specification
+    locale: en
+    operation: pets
+    subscription: true
+    incremental: true
+    rules:
+      - DEFER_DIRECTIVE_ON_VALID_OPERATION
+    query: |2-
+
+                  subscription pets{
+                      dog {
+                          ... @defer(if:false) {
+                              name
+                          }
+                          nickname
+                      }
+                  }
+  - label: DeferDirectiveOnValidOperationTest / Not allow defer on subscription when defer(if == true) [1]
+    disabledReason: *defer-validation-context
+    schema: specification
+    locale: en
+    operation: pets
+    subscription: true
+    incremental: true
+    rules:
+      - DEFER_DIRECTIVE_ON_VALID_OPERATION
+    query: |2-
+
+                  subscription pets{
+                      dog {
+                          ... @defer(if:true) {
+                              name
+                              }
+                          nickname
+                      }
+                  }
+    errors:
+      - type: MisplacedDirective
+        path: dog
+        locations:
+          - '4:25'
+        message: 'Validation error (MisplacedDirective@[dog]) : Directive ''defer'' is not allowed to be used on operation subscription'
+  - label: DeferDirectiveOnValidOperationTest / Allow defer when if is variable that could have false as value [1]
+    schema: specification
+    locale: en
+    operation: pets
+    subscription: true
+    incremental: true
+    rules:
+      - DEFER_DIRECTIVE_ON_VALID_OPERATION
+    query: |2-
+
+                  subscription pets($ifVar:Boolean){
+                      dog {
+                          ... @defer(if:$ifVar) {
+                              name
+                          }
+                          nickname
+                      }
+                  }
+    variables:
+      - name: ifVar
+        type: Boolean
+  - label: KnownDirectivesTest / misplaced directive [1]
+    schema: star-wars
+    locale: en
+    operation: Foo
+    rules:
+      - KNOWN_DIRECTIVES
+    query: |2-
+
+                query Foo @include(if: true) {
+                      name
+                    }
+    errors:
+      - type: MisplacedDirective
+        locations:
+          - '2:21'
+        message: 'Validation error (MisplacedDirective) : Directive ''include'' not allowed here'
+  - label: KnownDirectivesTest / well placed directive [1]
+    schema: star-wars
+    locale: en
+    operation: Foo
+    rules:
+      - KNOWN_DIRECTIVES
+    query: |2-
+
+                query Foo  {
+                      name @include(if: true)
+                    }
+  - label: KnownDirectivesTest / correct placed directive on mutation [1]
+    schema: star-wars
+    locale: en
+    operation: Foo
+    rules:
+      - KNOWN_DIRECTIVES
+    query: |2-
+
+                mutation Foo  {
+                      name @include(if: true)
+                    }
+  - label: KnownDirectivesTest / misplaced directive on mutation [1]
+    schema: star-wars
+    locale: en
+    operation: Foo
+    rules:
+      - KNOWN_DIRECTIVES
+    query: |2-
+
+                mutation Foo @include(if: true) {
+                      name
+                    }
+    errors:
+      - type: MisplacedDirective
+        locations:
+          - '2:24'
+        message: 'Validation error (MisplacedDirective) : Directive ''include'' not allowed here'
+  - label: KnownDirectivesTest / bogus directive [1]
+    schema: star-wars
+    locale: en
+    operation: Foo
+    rules:
+      - KNOWN_DIRECTIVES
+    query: |2-
+
+                query Foo @helloWorld {
+                      name
+                    }
+    errors:
+      - type: UnknownDirective
+        locations:
+          - '2:21'
+        message: 'Validation error (UnknownDirective) : Unknown directive ''helloWorld'''
+  - label: KnownDirectivesTest / misplaced directive on fragment definition [1]
+    schema: star-wars
+    locale: en
+    operation: Foo
+    rules:
+      - KNOWN_DIRECTIVES
+    query: |2-
+
+                fragment getName on Foo @include(if: true) {
+                  name
+                }
+                query Foo {
+                      ...getName
+                    }
+    errors:
+      - type: MisplacedDirective
+        path: getName
+        locations:
+          - '2:35'
+        message: 'Validation error (MisplacedDirective@[getName]) : Directive ''include'' not allowed here'
+  - label: KnownDirectivesTest / directive on external fragment spread [1]
+    schema: star-wars
+    locale: en
+    operation: Foo
+    rules:
+      - KNOWN_DIRECTIVES
+    query: |2-
+
+                fragment getName on QueryType {
+                   ... @include(if: true) {
+                          name
+                   }
+                }
+                query Foo {
+                      ...getName
+                    }
+  - label: KnownDirectivesTest / directive on inline fragment spread [1]
+    schema: star-wars
+    locale: en
+    operation: Foo
+    rules:
+      - KNOWN_DIRECTIVES
+    query: |2-
+
+                query Foo {
+                       ... @include(if: true) {
+                          name
+                        }
+                    }
+  - label: KnownDirectivesTest / directive on inline fragment spread and type [1]
+    schema: star-wars
+    locale: en
+    operation: Foo
+    rules:
+      - KNOWN_DIRECTIVES
+    query: |2-
+
+                query Foo {
+                       ... on QueryType @include(if: true) {
+                          name
+                        }
+                    }
+  - label: KnownDirectivesTest / directive on fragment spread [1]
+    schema: star-wars
+    locale: en
+    operation: Foo
+    rules:
+      - KNOWN_DIRECTIVES
+    query: |2-
+
+                fragment getName on QueryType {
+                  name
+                }
+                query Foo {
+                      ...getName @include(if: true)
+                    }
+  - label: KnownDirectivesTest / invalid directive on SUBSCRIPTION [1]
+    schema: known-directives
+    locale: en
+    operation: sub
+    subscription: true
+    query: |2-
+
+                  subscription sub @queryDirective{
+                      field
+                  }
+    errors:
+      - type: MisplacedDirective
+        locations:
+          - '2:30'
+        message: 'Validation error (MisplacedDirective) : Directive ''queryDirective'' not allowed here'
+  - label: KnownDirectivesTest / unknown directive on SUBSCRIPTION [1]
+    schema: known-directives
+    locale: en
+    operation: sub
+    subscription: true
+    query: |2-
+
+                  subscription sub @unknownDirective{
+                      field
+                  }
+    errors:
+      - type: UnknownDirective
+        locations:
+          - '2:30'
+        message: 'Validation error (UnknownDirective) : Unknown directive ''unknownDirective'''
+  - label: KnownDirectivesTest / valid directive on SUBSCRIPTION [1]
+    schema: known-directives
+    locale: en
+    operation: sub
+    subscription: true
+    query: |2-
+
+                  subscription sub @subDirective{
+                      field
+                  }
+  - label: UniqueDirectiveNamesPerLocationTest / 5.7.3 Directives Are Unique Per Location - FragmentDefinition [1]
+    schema: specification
+    locale: en
+    operation: getName
+    errorLimit: 10
+    query: |2-
+
+      query getName {
+          dog {
+              name
+              ... FragDef
+              ... {
+                name
+              }
+          }
+      }
+
+      fragment FragDef on Dog @upper @lower @upper {
+          name
+      }
+    errors:
+      - type: DuplicateDirectiveName
+        path: FragDef
+        locations:
+          - '12:39'
+        message: 'Validation error (DuplicateDirectiveName@[FragDef]) : Non repeatable directives must be uniquely named within a location. The directive
+          ''upper'' used on a ''FragmentDefinition'' is not unique'
+  - label: UniqueDirectiveNamesPerLocationTest / 5.7.3 Directives Are Unique Per Location - OperationDefinition [1]
+    schema: specification
+    locale: en
+    operation: getName
+    errorLimit: 10
+    query: |2-
+
+      query getName @upper @lower @upper {
+          dog {
+              name
+              ... FragDef
+              ... {
+                name
+              }
+          }
+      }
+
+      fragment FragDef on Dog {
+          name
+      }
+    errors:
+      - type: DuplicateDirectiveName
+        locations:
+          - '2:29'
+        message: 'Validation error (DuplicateDirectiveName) : Non repeatable directives must be uniquely named within a location. The directive ''upper''
+          used on a ''OperationDefinition'' is not unique'
+  - label: UniqueDirectiveNamesPerLocationTest / 5.7.3 Directives Are Unique Per Location - Field [1]
+    schema: specification
+    locale: en
+    operation: getName
+    errorLimit: 10
+    query: |2-
+
+      query getName {
+          dog {
+              name @upper @lower @upper
+              ... FragDef
+              ... {
+                name
+              }
+          }
+      }
+
+      fragment FragDef on Dog {
+          name
+      }
+    errors:
+      - type: DuplicateDirectiveName
+        path: dog/name
+        locations:
+          - '4:28'
+        message: 'Validation error (DuplicateDirectiveName@[dog/name]) : Non repeatable directives must be uniquely named within a location. The directive
+          ''upper'' used on a ''Field'' is not unique'
+  - label: UniqueDirectiveNamesPerLocationTest / 5.7.3 Directives Are Unique Per Location - FragmentSpread [1]
+    schema: specification
+    locale: en
+    operation: getName
+    errorLimit: 10
+    query: |2-
+
+      query getName {
+          dog {
+              name
+              ... FragDef @upper @lower @upper
+              ... {
+                name
+              }
+          }
+      }
+
+      fragment FragDef on Dog {
+          name
+      }
+    errors:
+      - type: DuplicateDirectiveName
+        path: dog
+        locations:
+          - '5:35'
+        message: 'Validation error (DuplicateDirectiveName@[dog]) : Non repeatable directives must be uniquely named within a location. The directive ''upper''
+          used on a ''FragmentSpread'' is not unique'
+  - label: UniqueDirectiveNamesPerLocationTest / 5.7.3 Directives Are Unique Per Location - InlineFragment [1]
+    schema: specification
+    locale: en
+    operation: getName
+    errorLimit: 10
+    query: |2-
+
+      query getName {
+          dog {
+              name
+              ... FragDef
+              ... @upper @lower @upper {
+                name
+              }
+          }
+      }
+
+      fragment FragDef on Dog {
+          name
+      }
+    errors:
+      - type: DuplicateDirectiveName
+        path: dog
+        locations:
+          - '6:27'
+        message: 'Validation error (DuplicateDirectiveName@[dog]) : Non repeatable directives must be uniquely named within a location. The directive ''upper''
+          used on a ''InlineFragment'' is not unique'
+  - label: ValidateCustomDirectives / Schema with custom directive validates query with same directive [1]
+    schema: validate-custom-directives
+    locale: en
+    errorLimit: 10
+    query: |2-
+
+      query {
+        dog {
+          name @customDirective
+        }
+      }
+  - label: ValidateCustomDirectives / Schema with custom directive validates query parameters [1]
+    schema: validate-custom-directives
+    locale: en
+    errorLimit: 10
+    query: |2-
+
+      query {
+        dog {
+          name @customDirective(dummy: true)
+        }
+      }
+    errors:
+      - type: UnknownDirective
+        path: dog/name
+        locations:
+          - '4:27'
+        message: 'Validation error (UnknownDirective@[dog/name]) : Unknown directive argument ''dummy'''
+  - label: VariablesNotAllowedInConstantDirectivesTest / variable reference in directive argument on variable definition is rejected [1]
+    schema: variables-not-allowed-in-constant-directives
+    locale: en
+    errorLimit: 10
+    rules:
+      - VARIABLES_NOT_ALLOWED_IN_DIRECTIVES_ON_VARIABLE_DEFINITIONS
+    query: |2-
+
+                  query ($v: Int @dir(arg: $v)) { x }
+    errors:
+      - type: VariableNotAllowed
+        locations:
+          - '2:38'
+        message: 'Validation error (VariableNotAllowed) : Variable ''v'' is not allowed in directive arguments on variable definitions. Only constant values
+          are allowed here'
+  - label: VariablesNotAllowedInConstantDirectivesTest / constant value in directive argument on variable definition is accepted [1]
+    schema: variables-not-allowed-in-constant-directives
+    locale: en
+    errorLimit: 10
+    rules:
+      - VARIABLES_NOT_ALLOWED_IN_DIRECTIVES_ON_VARIABLE_DEFINITIONS
+    query: |2-
+
+                  query ($v: Int @dir(arg: 42)) { x }
+  - label: VariablesNotAllowedInConstantDirectivesTest / variable reference in field directive argument is accepted [1]
+    schema: variables-not-allowed-in-constant-directives
+    locale: en
+    errorLimit: 10
+    rules:
+      - VARIABLES_NOT_ALLOWED_IN_DIRECTIVES_ON_VARIABLE_DEFINITIONS
+    query: |2-
+
+                  query ($v: String) { x @strDir(arg: $v) }
+    variables:
+      - name: v
+        type: String
+  - label: VariablesNotAllowedInConstantDirectivesTest / variable reference in operation directive argument is accepted [1]
+    schema: variables-not-allowed-in-constant-directives
+    locale: en
+    errorLimit: 10
+    rules:
+      - VARIABLES_NOT_ALLOWED_IN_DIRECTIVES_ON_VARIABLE_DEFINITIONS
+    query: |2-
+
+                  query ($v: String) @strDir(arg: $v) { x }
+    variables:
+      - name: v
+        type: String
+  - label: VariablesNotAllowedInConstantDirectivesTest / no directive on variable definition is accepted [1]
+    schema: variables-not-allowed-in-constant-directives
+    locale: en
+    errorLimit: 10
+    rules:
+      - VARIABLES_NOT_ALLOWED_IN_DIRECTIVES_ON_VARIABLE_DEFINITIONS
+    query: |2-
+
+                  query ($v: Int) { field(arg: $v) }
+    variables:
+      - name: v
+        type: Int
+  - label: VariablesNotAllowedInConstantDirectivesTest / variable reference from another variable in directive is rejected [1]
+    schema: variables-not-allowed-in-constant-directives
+    locale: en
+    errorLimit: 10
+    rules:
+      - VARIABLES_NOT_ALLOWED_IN_DIRECTIVES_ON_VARIABLE_DEFINITIONS
+    query: |2-
+
+                  query ($v: Int, $w: Int @dir(arg: $v)) { x }
+    errors:
+      - type: VariableNotAllowed
+        locations:
+          - '2:47'
+        message: 'Validation error (VariableNotAllowed) : Variable ''v'' is not allowed in directive arguments on variable definitions. Only constant values
+          are allowed here'
+  - label: VariablesNotAllowedInConstantDirectivesTest / nested variable reference in directive argument on variable definition is rejected [1]
+    schema: variables-not-allowed-in-constant-directives
+    locale: en
+    errorLimit: 10
+    rules:
+      - VARIABLES_NOT_ALLOWED_IN_DIRECTIVES_ON_VARIABLE_DEFINITIONS
+    query: |2-
+
+                  query ($v: Int, $w: Int @inputDir(arg: {nested: {values: [1, $v]}})) { x }
+    errors:
+      - type: VariableNotAllowed
+        locations:
+          - 2:74
+        message: 'Validation error (VariableNotAllowed) : Variable ''v'' is not allowed in directive arguments on variable definitions. Only constant values
+          are allowed here'
+  - label: VariablesNotAllowedInConstantDirectivesTest / full validation rejects variable in directive on variable definition [1]
+    schema: variables-not-allowed-in-constant-directives
+    locale: en
+    errorLimit: 10
+    query: |2-
+
+                  query ($v: Int @dir(arg: $v)) { x }
+    errors:
+      - type: VariableNotAllowed
+        locations:
+          - '2:38'
+        message: 'Validation error (VariableNotAllowed) : Variable ''v'' is not allowed in directive arguments on variable definitions. Only constant values
+          are allowed here'
+  - label: VariablesNotAllowedInConstantDirectivesTest / full validation accepts constant in directive on variable definition [1]
+    schema: variables-not-allowed-in-constant-directives
+    locale: en
+    errorLimit: 10
+    query: |2-
+
+                  query ($v: Int @dir(arg: 42)) { x }
+    errors:
+      - type: UnusedVariable
+        locations:
+          - '2:20'
+        message: 'Validation error (UnusedVariable) : Unused variable ''v'''

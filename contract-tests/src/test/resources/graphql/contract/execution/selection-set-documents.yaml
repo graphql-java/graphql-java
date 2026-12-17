@@ -1,0 +1,81 @@
+relay-schema: |
+  type Query { things(first: Int): ThingConnection }
+  type ThingConnection { nodes: [Thing] edges: [ThingEdge] totalCount: Int }
+  type ThingEdge { cursor: String node: Thing }
+  type Thing {
+      key: String
+      summary: String
+      description: String
+      status: Status
+      stuff: Stuff
+      createdDate: String
+      lastUpdatedDate: String
+  }
+  type Status { name: String }
+  type Stuff { name: String }
+relay-query: |
+  {
+    things(first: 10) {
+      nodes {
+        ...thingInfo @skip(if: false)
+        ...dateInfo @skip(if: true)
+        ...fix
+      }
+      edges { cursor node { description status { ...status @skip(if: false) } } }
+      totalCount
+    }
+  }
+  fragment thingInfo on Thing { key summary status { ...status } }
+  fragment fix on Thing { stuff { name } }
+  fragment status on Status { name }
+  fragment dateInfo on Thing { createdDate lastUpdatedDate }
+pet-schema: |
+  type Query { petUnion: PetUnion pet(qualifier: String): Pet leads: [Lead] }
+  interface Pet { name(nameArg: String): String pet(qualifier: String): Pet lead: Lead }
+  type Dog implements Pet { name(nameArg: String): String pet(qualifier: String): Pet lead: Lead woof: String }
+  type Bird implements Pet { name(nameArg: String): String pet(qualifier: String): Pet lead: Lead }
+  type Cat implements Pet { name(nameArg: String): String pet(qualifier: String): Pet lead: Lead meow: String }
+  union PetUnion = Dog | Cat
+  type Lead { material: String }
+glob-patterns-match-single-and-nested-selection-paths-schema: |
+  type Query { human: Human }
+  type Human { name: String appearsIn: [String] friends: [Human] }
+glob-patterns-match-single-and-nested-selection-paths-query: |
+  {
+    human {
+      name appearsIn friends { name appearsIn friends { name appearsIn } }
+      ...FriendsAndFriends
+    }
+  }
+  fragment FriendsAndFriends on Human { friends { name friends { name } } }
+mutation-fetcher-sees-all-immediate-selections-in-request-order-schema: |
+  type Query { placeholder: String }
+  type Mutation { mutate: MutationResult }
+  type MutationResult { selectedFieldNames: [String] b: String c: String }
+mutation-fetcher-sees-all-immediate-selections-in-request-order-query: mutation M { mutate { selectedFieldNames b c } }
+covariant-fields-expose-selections-with-both-concrete-return-types-schema: |
+  interface Animal { parent: Animal name: String }
+  type Cat implements Animal { name: String parent: Cat }
+  type Dog implements Animal { name: String parent: Dog isGoodBoy: Boolean }
+  type Query { animal: Animal }
+covariant-fields-expose-selections-with-both-concrete-return-types-query: '{ animal { parent { name } } }'
+pet-selection-scenarios-query: |
+  { pet(qualifier: "onPet") { name(nameArg: "OnPet") lead { material }
+    ... on Cat { n1: name(nameArg: "OnCatN1") n2: name(nameArg: "OnCatN2") } } }
+pet-selection-scenarios-query-2: '{ pet { name ... on Dog { aliasedName: name } } }'
+pet-selection-scenarios-query-3: |
+  { petUnion {
+    ... on Cat { name meow pet(qualifier: "cat") { name ... on Cat { name meow } } }
+    ... on Dog { name woof pet(qualifier: "dog") { name ... on Dog { name woof lead { material } } } }
+  } }
+pet-selection-scenarios-query-4: '{ leads { material } }'
+pet-selection-scenarios-query-5: |
+  { pet { name(nameArg: "OnPet") ... on Cat { n1: name(nameArg: "OnCatN1")
+                                            n2: name(nameArg: "OnCatN2") } } }
+pet-selection-scenarios-query-6: '{ pet { name(nameArg: "OnPet") } }'
+pet-selection-scenarios-query-7: |
+  { pet { name ... on Dog { name } ...CatFrag } }
+  fragment CatFrag on Cat { name }
+pet-selection-scenarios-query-8: |
+  { pet { name ... on Dog { woof } ... on Cat { meow } lead { material } } }
+pet-selection-scenarios-query-9: '{ pet { lead { material } ... on Dog { lead { material } } } }'

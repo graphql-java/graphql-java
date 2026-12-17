@@ -1,0 +1,91 @@
+common-types: |
+  type Type { name: String }
+  type Type2 { name: String }
+  type Type3 { name: String }
+  interface Interface { name: String }
+  union Union = Foo | Bar
+  scalar Scalar
+implementations: |
+  interface Interface { name: String }
+  type Type1 implements Interface { name: String }
+  type Type2 implements Interface { name: String }
+  type Type3 implements Interface { name: String }
+  type Type4 implements NotThatInterface { name: String }
+  interface Type5 implements Interface { name: String }
+  interface Type6 implements NotThatInterface { name: String }
+extensions: |
+  interface Pet { id: ID }
+  interface WorkingPet { id: ID }
+  extend interface WorkingPet implements Pet
+  type Dog { id: ID }
+  extend type Dog implements Pet
+  type Cat { id: ID }
+  union Pets = Cat
+  extend union Pets = Dog
+animals: |
+  interface Animal { id: String! }
+  interface Mammal { id: String!, mother: Mammal!, offspring: [Mammal!]! }
+  interface Reptile { id: String! }
+  interface Canine implements Animal & Mammal { id: String!, mother: Canine!, offspring: [Canine!]! }
+  type Dog implements Animal & Mammal & Canine { id: String!, mother: Dog!, offspring: [Dog!]! }
+  type Duck implements Animal { id: String! }
+  union Platypus = Duck | Turtle
+  type Cat implements Animal & Mammal { id: String!, mother: Cat!, offspring: [Cat!]! }
+  type Turtle implements Animal & Reptile { id: String! }
+serializable-schema: |
+  "the schema"
+  schema { query: Q }
+  "the query type"
+  type Q {
+      field(arg: String! = "default"): FieldType @deprecated(reason: "no good")
+  }
+  interface FieldType { f: UnionType }
+  type FieldTypeImpl implements FieldType { f: UnionType }
+  union UnionType = Foo | Bar
+  type Foo { foo: String }
+  type Bar { bar: String }
+merging-keeps-an-existing-schema-definition-schema: 'schema { query: Query }'
+merging-keeps-an-existing-schema-definition-schema-2: 'type Post { id: Int! }'
+conflicting-registries-schema: 'schema { query: Query mutation: Mutation }'
+conflicting-registries-schema-2: 'schema { query: Query2 mutation: Mutation2 }'
+conflicting-registries-schema-3: 'type Post { id: Int! title: String votes: Int }'
+conflicting-registries-schema-4: 'type Post { id: Int! } scalar Url'
+conflicting-registries-schema-5: scalar UrlX scalar Url
+conflicting-registries-schema-6: 'directive @example on FIELD_DEFINITION | ARGUMENT_DEFINITION type Post { id: Int! }'
+conflicting-registries-schema-7: 'type Post2 { id: Int! } directive @example on FIELD_DEFINITION | ARGUMENT_DEFINITION'
+merges-definitions-and-keeps-both-extensions-schema: |
+  directive @example on FIELD_DEFINITION | ARGUMENT_DEFINITION
+  type Post { id: Int!, title: String, votes: Int }
+  extend type Post { placeOfPost: String }
+merges-definitions-and-keeps-both-extensions-schema-2: |
+  directive @anotherExample on FIELD_DEFINITION | ARGUMENT_DEFINITION
+  type Author { id: Int!, name: String, title: String, posts: [Post] }
+  extend type Post { timeOfPost: Int }
+immutable-registries-retain-all-extension-collections-schema: |
+  extend type FieldTypeImpl { extra: String }
+  extend input InputType { out: String }
+  extend scalar MyScalar @specifiedBy(url: "myUrl.example")
+  extend union UnionType @deprecated
+  extend interface FieldType @deprecated
+immutable-registry-indexes-direct-implementations-schema: |
+  interface IType { i: String }
+  interface DerivedIType implements IType { i: String, d: String }
+immutable-registry-indexes-direct-implementations-schema-2: ' type OT%s implements IType { i: String }'
+immutable-registry-indexes-direct-implementations-schema-3: ' type DT%s implements DerivedIType { i: String, d: String }'
+merges-new-definitions-at-the-end-of-source-parse-order-schema: scalar FooScalar directive @FooDirective on FIELD_DEFINITION
+merges-new-definitions-at-the-end-of-source-parse-order-schema-2: 'type Extra { s: String } interface ExtraInterface { s: String }'
+preserves-definition-order-separately-for-each-source-schema: |
+  type Query { f: IType } scalar FooScalar
+preserves-definition-order-separately-for-each-source-schema-2: |
+  interface IType { q: FooScalar } type QType { q: FooScalar }
+preserves-definition-order-separately-for-each-source-schema-3: directive @FooDirective on FIELD_DEFINITION
+schema-element-comparator-follows-the-sources-parse-order-schema: |
+  type Query { f: QType @FooDirective }
+  input BInput { b: String }
+  input AInput { a: String }
+  scalar FooScalar
+schema-element-comparator-follows-the-sources-parse-order-schema-2: |
+  type QType { c: String b: ID a: FooScalar }
+  type XType { x: String z: ID y: FooScalar }
+schema-element-comparator-follows-the-sources-parse-order-schema-3: 'type AType { y: FooScalar x: String z: ID } directive @FooDirective on FIELD_DEFINITION'
+immutable-schema-schema: 'scalar MyScalar input InputType { in: String }'

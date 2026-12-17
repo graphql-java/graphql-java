@@ -1,0 +1,13 @@
+case3468-schema: |
+  type Query {
+      f : ObjType
+      f2NeverVisited : String
+  }
+
+  type ObjType {
+      fQuit : ObjType2
+  }
+
+  type ObjType2 {
+      neverVisited : String
+  }

@@ -1,0 +1,219 @@
+connection-schema: |
+  type Query { items(after: String, before: String, first: Int, last: Int): Connection }
+  type Connection { edges: [Edge!]! pageInfo: PageInfo! }
+  type Edge { node: String cursor: String! }
+  type PageInfo { hasPreviousPage: Boolean! hasNextPage: Boolean! }
+shop-schema: |
+  type Query { shops: [Shop] expensiveShops: [Shop] }
+  type Shop { id: ID! name: String! departments: [Department] expensiveDepartments: [Department] }
+  type Department { id: ID! name: String! products: [Product] expensiveProducts: [Product] }
+  type Product { id: ID! name: String! }
+company-schema: |
+  type Query { companies: [Company!] }
+  type Mutation { addCompany: Company }
+  type Company { name: String! projects: [Project!] }
+  type Project { name: String! }
+operation-directive-schema: |
+  directive @foo on QUERY
+  directive @bar on QUERY
+  directive @baz repeatable on QUERY | MUTATION
+  directive @timeout(ms: Int = -1) on QUERY | SUBSCRIPTION
+  type Query { f: String }
+  type Mutation { f: String }
+  type Subscription { f: String }
+executes-named-query-with-variable-schema: 'type Query { greeting(name: String!): String! }'
+executes-named-query-with-variable-query: |
+  query Greet($name: String!) {
+      greeting(name: $name)
+  }
+operation-kind-selects-its-configured-execution-strategy-schema: |
+  type Query { value: String }
+  type Mutation { value: String }
+  type Subscription { value: String }
+operation-kind-selects-its-configured-execution-strategy-query: ' { value }'
+instrumentation-can-replace-the-query-execution-strategy-schema: 'type Query { value: String }'
+instrumentation-can-replace-the-query-execution-strategy-query: '{ value }'
+query-strategies-return-the-same-nested-and-aliased-values-schema: |
+  type Query { hero: Droid human(id: ID!): Human }
+  type Droid { id: ID name: String friends: [Human] }
+  type Human { name: String }
+query-strategies-return-the-same-nested-and-aliased-values-query: query HeroName { hero { name } }
+query-strategies-return-the-same-nested-and-aliased-values-query-2: query HeroFriends { hero { id name friends { name } } }
+query-strategies-return-the-same-nested-and-aliased-values-query-3: 'query Luke { human(id: "1000") { name } }'
+query-strategies-return-the-same-nested-and-aliased-values-query-4: |
+  query LukeAndLeia {
+      luke: human(id: "1000") { name }
+      leia: human(id: "1003") { name }
+  }
+mutation-completes-nested-objects-using-the-query-strategy-schema: |
+  type Query { status: String }
+  type Mutation { update: Child }
+  type Child { name: String }
+mutation-completes-nested-objects-using-the-query-strategy-query: mutation { update { name } }
+merges-repeated-fields-and-applies-conditions-at-each-selection-schema: 'type Query { dog: Dog! } type Dog { name: String! id: ID! }'
+merges-repeated-fields-and-applies-conditions-at-each-selection-query: |
+  query Selections($show: Boolean!) {
+    dog {
+      name
+      name
+      ...Name @include(if: $show)
+      ... on Dog @skip(if: $show) { id }
+    }
+  }
+  fragment Name on Dog { name alternate: name }
+runtime-type-determines-the-fields-selected-by-interface-and-union-fragments-schema: |
+  type Query { pet: Pet! search: [Animal!]! }
+  interface Pet { name: String! }
+  type Dog implements Pet { name: String! bark: Boolean! }
+  type Cat implements Pet { name: String! meow: Boolean! }
+  union Animal = Dog | Cat
+runtime-type-determines-the-fields-selected-by-interface-and-union-fragments-query: |
+  {
+    pet { __typename name ...DogDetails }
+    search { __typename ...DogDetails ... on Cat { meow } }
+  }
+  fragment DogDetails on Dog { bark }
+field-fetchers-see-ordered-resolved-directives-for-their-own-selection-schema: |
+  directive @tag(label: String! = "default") repeatable on FIELD
+  type Query { tags: [String!]! }
+field-fetchers-see-ordered-resolved-directives-for-their-own-selection-query: |
+  query GetTags($tag: String!) {
+    tagged: tags @tag(label: $tag) @tag
+    other: tags @tag(label: "other")
+    none: tags
+  }
+built-in-directives-control-field-inclusion-schema: 'type Query { always: String selection: String }'
+built-in-directives-control-field-inclusion-query: '{ always selection '
+built-in-directives-control-field-inclusion-query-2: ' }'
+custom-condition-receives-variables-schema-and-context-schema: |
+  directive @featureFlag(flagName: String!) repeatable on FIELD
+  type Query { always: String selection: String pet: Pet }
+  type Pet { name: String snack: String }
+execution-context-resolves-directives-for-every-operation-in-the-document-query: |
+  query q1 @foo { f }
+  query q2 @bar { f }
+  mutation m1 @baz @baz { f }
+  subscription s1 @timeout(ms: 100) { f }
+operation-context-resolves-provided-and-default-directive-arguments-query: 'query q1 '
+operation-context-resolves-provided-and-default-directive-arguments-query-2: ' @foo @bar { f }'
+normalized-and-executed-operation-retain-the-same-applied-directives-query: |
+  query q1 @timeout(ms: 100) @foo @bar @baz @baz { f }
+  mutation m1 @baz @baz { f }
+fetcher-sees-directive-on-an-operation-variable-definition-schema: |
+  directive @variableDirective(dirArg: String) on VARIABLE_DEFINITION
+  type Query { f(fieldArg: String): String }
+fetcher-sees-directive-on-an-operation-variable-definition-query: |
+  query Foo($arg: String @variableDirective(dirArg: "directive_arg_value")) {
+      f(fieldArg: $arg)
+  }
+data-fetching-environment-retains-request-and-field-metadata-schema: |
+  type Query { child: Child }
+  type Child { someField(arg1: String): String }
+data-fetching-environment-retains-request-and-field-metadata-query: '{ child { test: someField(arg1: "argVal") } }'
+execution-step-info-retains-argument-and-parent-metadata-through-object-lists-schema: |
+  type Query { hero(id: String): User }
+  type User { name: String friends(closeFriends: Boolean): [User] mates: [User] }
+execution-step-info-retains-argument-and-parent-metadata-through-object-lists-query: '{ hero(id: "1234") { name friends(closeFriends: true) { name mates
+  { name } } } }'
+execution-step-info-keeps-all-list-indices-and-resolved-abstract-types-schema: |
+  type Query { pets: [[Pet]] }
+  interface Pet { names: [String] }
+  type Dog implements Pet { names: [String] }
+  type Cat implements Pet { names: [String] }
+execution-step-info-keeps-all-list-indices-and-resolved-abstract-types-query: '{ pets { names } }'
+merged-object-selections-keep-both-child-selections-and-fetch-once-schema: |
+  type Query { me: Me }
+  type Me { firstname: String lastname: String }
+merged-object-selections-keep-both-child-selections-and-fetch-once-query: '{ me { firstname } me { lastname } }'
+merged-field-preserves-separate-directives-for-each-occurrence-schema: |
+  directive @one on FIELD
+  directive @two on FIELD
+  type Query { echo: String }
+merged-field-preserves-separate-directives-for-each-occurrence-query: '{ echo @one echo @two }'
+nested-fields-are-collected-in-selection-order-schema: 'type Query { foo: Child } type Child { bar1: String bar2: String }'
+nested-fields-are-collected-in-selection-order-query: '{ foo { bar1 bar2 } }'
+inline-fragment-on-an-interface-contributes-its-field-to-a-concrete-type-schema: |
+  type Query { bar1: Test }
+  interface Test { fieldOnInterface: String }
+  type TestImpl implements Test { fieldOnInterface: String }
+inline-fragment-on-an-interface-contributes-its-field-to-a-concrete-type-query: '{ bar1 { ... on Test { fieldOnInterface } } }'
+inline-fragment-and-direct-selection-fetch-the-merged-response-key-once-schema: 'type Query { echo: String }'
+inline-fragment-and-direct-selection-fetch-the-merged-response-key-once-query: '{ echo ... on Query { echo } }'
+nested-execution-accepts-materialized-and-promised-object-values-schema: |
+  type Query { foo: Foo }
+  type Foo { bar: Bar name: String }
+  type Bar { foo: Foo name: String }
+nested-execution-accepts-materialized-and-promised-object-values-query: '{ foo { bar { foo { name } } } }'
+query-starts-sibling-fetches-before-either-value-is-ready-query: '{ first second }'
+mutations-wait-for-the-previous-field-to-complete-query: mutation { first second }
+immediate-fetchers-produce-results-in-field-order-schema: 'type Query { first: String second: String third: String }'
+immediate-fetchers-produce-results-in-field-order-query: '{ first second third }'
+failing-instrumentation-during-field-combination-fails-the-execution-future-schema: 'type Query { first: String second: String }'
+local-context-flows-down-each-alias-independently-of-request-context-schema: |
+  type Query { outer(channel: String!): Outer! }
+  type Outer { inner: Inner! }
+  type Inner { trace: String! }
+local-context-flows-down-each-alias-independently-of-request-context-query: |
+  {
+    first: outer(channel: "one") { inner { trace } }
+    second: outer(channel: "two") { inner { trace } }
+  }
+input-cancelled-before-execution-never-calls-a-fetcher-schema: 'type Query { value: String! }'
+partial-results-on-cancellation-depend-on-request-settings-schema: 'type Query { fast: String slow: String }'
+partial-results-on-cancellation-depend-on-request-settings-query: '{ fast slow }'
+earlier-fetcher-failure-survives-later-cancellation-schema: 'type Query { failing: String pending: String }'
+earlier-fetcher-failure-survives-later-cancellation-query: '{ failing pending }'
+cancellation-preserves-completed-values-inside-pending-objects-schema: |
+  type Query { first: Value second: Value }
+  type Value { fast: String slow: String }
+cancellation-preserves-completed-values-inside-pending-objects-query: '{ first { fast slow } }'
+cancellation-preserves-completed-values-inside-pending-objects-query-2: '{ first { fast slow } second { fast slow } }'
+sibling-fields-batch-and-share-cached-keys-schema: 'type Query { users: [User!]! } type User { id: Int! name: String! }'
+sibling-fields-batch-and-share-cached-keys-query: '{ users { id name } }'
+chained-loads-dispatch-through-a-request-schema: 'type Query { name(id: Int!): String! }'
+chained-loads-dispatch-through-a-request-query: '{ a: name(id: 1) b: name(id: 2) }'
+data-loader-completes-company-operations-with-different-strategies-query: mutation { addCompany { name projects { name } } }
+data-loader-completes-company-operations-with-different-strategies-query-2: query { companies { name projects { name } } }
+data-loader-mismatch-completes-with-a-list-type-error-schema: 'type Todo { id: ID! } type Query { getTodos: [Todo] }'
+data-loader-mismatch-completes-with-a-list-type-error-query: '{ getTodos { id } }'
+data-loader-batches-exactly-once-per-tree-level-schema: 'type Query { root: Node } type Node { id: Int childNodes: [Node] }'
+data-loader-batches-exactly-once-per-tree-level-query: '{ root { id childNodes { id childNodes { id childNodes { id } } } } }'
+applies-the-cursor-and-reports-page-boundaries-query: |
+  query Page($after: String) {
+    items(first: 1, after: $after) {
+      edges { node cursor }
+      pageInfo { hasPreviousPage hasNextPage }
+    }
+  }
+cursor-at-or-after-the-last-offset-returns-an-empty-connection-query: 'query Page($after: String!) { items(after: $after) { edges { node } } }'
+connection-preserves-empty-and-nullable-nodes-query: '{ items { edges { node } } }'
+rejects-invalid-cursors-at-the-connection-field-query: 'query Page($cursor: String!) { alias: items(%s: $cursor) { edges { node } } }'
+custom-conditions-query: '{ always selection @featureFlag(flagName: "OFF") }'
+custom-conditions-query-2: '{ always selection @featureFlag(flagName: "ON") }'
+custom-conditions-query-3: 'query ($flag: String!) { always selection @featureFlag(flagName: $flag) }'
+custom-conditions-query-4: '{ always pet { name snack @featureFlag(flagName: "OFF") } }'
+scheduling-graph-ql-schema: |
+  type Query { first: String! second: String! }
+  type Mutation { first: String! second: String! }
+shop-operation-query: '{ shops { id name ... @defer(if: false) { departments { id name ... @defer(if: false) { products { id name } } } } } }'
+shop-operation-query-2: |
+  {
+      shops { ...ShopFields }
+      expensiveShops { ...ShopFields }
+  }
+  fragment ShopFields on Shop {
+      name
+      departments { ...DepartmentFields }
+      ... @defer(if: false) { expensiveDepartments { ...DepartmentFields } }
+  }
+  fragment DepartmentFields on Department {
+      name
+      products { name }
+      ... @defer(if: false) { expensiveProducts { name } }
+  }
+directive-argument-examples-directive: '@timeout(ms: 100)'
+directive-argument-examples-directive-2: '@timeout'
+built-in-conditions-directive: '@skip(if: true)'
+built-in-conditions-directive-2: '@skip(if: false)'
+built-in-conditions-directive-3: '@include(if: false)'
+built-in-conditions-directive-4: '@include(if: true)'

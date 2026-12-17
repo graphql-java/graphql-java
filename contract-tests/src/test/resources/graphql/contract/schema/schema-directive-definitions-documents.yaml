@@ -1,0 +1,112 @@
+case317-schema: |
+  directive @testDirective(aDate: Date) on OBJECT | SCALAR
+
+  directive @DummyDirective on SCALAR 
+
+  scalar Date @DummyDirective  
+
+  type Query {
+      aQuery: String   
+  }
+case318-schema: |
+  directive @testDirective(anEnum: Episode = JEDI) on OBJECT | ENUM
+
+  directive @DummyDirective on ENUM
+
+  enum Episode @DummyDirective{
+      JEDI
+      NEWHOPE
+  }
+
+  type Query {
+      aQuery: String   
+  }
+case319-schema: |
+  directive @testDirective(anEnum: Episode = JEDI) on OBJECT | ENUM_VALUE
+
+  directive @DummyDirective on ENUM_VALUE
+
+  enum Episode {
+      JEDI  @DummyDirective
+      NEWHOPE
+  }
+
+  type Query {
+      aQuery: String   
+  }
+case321-schema: 'type Query {}directive @IamRepeatable repeatable on FIELD_DEFINITION extend type Query {    test: String        @IamRepeatable        @IamRepeatable}'
+case323-schema: |
+  type Query {
+      blob : Blob
+  }
+
+  type Blob {
+      id: ID!
+      name: String
+  }
+
+  interface Thing {
+      name: String
+  }
+
+  input Interval {
+      now : Int
+      then : Int
+  }
+
+  # random input
+  input AwesomeInput {
+      interval: Interval!
+      amount: Int!
+  }
+
+  extend type Blob implements Thing
+case324-schema: |
+  type Query {
+      blob : Blob
+  }
+
+  type Blob {
+      id: ID!
+      name: String
+  }
+
+  interface Thing {
+      name: String
+  }
+
+  input Interval {
+      now : Int
+      then : Int
+  }
+
+  extend type Blob implements Thing
+
+  # random input
+  input AwesomeInput {
+      interval: Interval!
+      amount: Int!
+  }
+case3509-schema: |
+  directive @meta(value: String!) repeatable on DIRECTIVE_DEFINITION
+  directive @target @meta(value: "definition") on FIELD_DEFINITION
+  extend directive @target @meta(value: "first extension")
+  extend directive @target @meta(value: "second extension")
+
+  type Query {
+      field: String
+  }
+case3509-schema-2: 'directive @target @meta(value : "definition") @meta(value : "first extension") @meta(value : "second extension") on FIELD_DEFINITION'
+case3511-schema: |
+  directive @old @deprecated on FIELD_DEFINITION
+  type Query {
+      field: String
+  }
+case3512-schema: |
+  directive @meta repeatable on DIRECTIVE_DEFINITION
+  directive @target @meta on FIELD_DEFINITION
+  extend directive @target @meta
+  extend directive @target @meta
+  type Query {
+      field: String
+  }

@@ -1,0 +1,8 @@
+parsing-applied-directives-preserves-definition-and-extension-schema: |
+  directive @tag(value: String) repeatable on DIRECTIVE_DEFINITION
+  directive @target(arg: String) @tag(value: "definition") repeatable on FIELD_DEFINITION
+  extend directive @target @tag(value: "extension")
+parsing-applied-directives-preserves-definition-and-extension-schema-2: directive @target(arg:String) @tag(value:"definition") repeatable on FIELD_DEFINITION
+parsing-applied-directives-preserves-definition-and-extension-schema-3: extend directive @target @tag(value:"extension")
+pretty-printing-separates-applied-directives-from-arguments-schema: 'directive @target(arg: String) @tag repeatable on FIELD_DEFINITION'
+pretty-printing-separates-applied-directives-from-arguments-schema-2: extend directive @target @z @a

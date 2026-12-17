@@ -1,0 +1,338 @@
+cases:
+  - id: 3475
+    breakageCount: 0
+    oldSchema: {ref: /diff/schema_ABaseLine.graphqls}
+    newSchema: {ref: /diff/schema_ABaseLine.graphqls}
+  - id: 3476
+    breakageCount: 0
+    oldSchema: {ref: /diff/schema_ABaseLine.graphqls}
+    newSchema: {ref: /diff/schema_with_additional_field.graphqls}
+    fieldAdditions:
+      - typeName: Ainur
+        fieldName: surname
+  - id: 3477
+    breakageCount: 8
+    oldSchema: {ref: /diff/schema_ABaseLine.graphqls}
+    newSchema: {ref: /diff/schema_interface_fields_missing.graphqls}
+    events:
+      - kind: breakages
+        index: 0
+        category: MISSING
+        typeKind: Interface
+      - kind: breakages
+        index: 1
+        category: MISSING
+        typeKind: Interface
+  - id: 3478
+    breakageCount: 1
+    oldSchema: {ref: /diff/schema_ABaseLine.graphqls}
+    newSchema: {ref: /diff/schema_missing_union_members.graphqls}
+    events:
+      - kind: breakages
+        index: 0
+        category: MISSING
+        typeKind: Union
+  - id: 3479
+    breakageCount: 2
+    oldSchema: {ref: /diff/schema_ABaseLine.graphqls}
+    newSchema: {ref: /diff/schema_missing_object_fields.graphqls}
+    events:
+      - kind: breakages
+        index: 0
+        category: MISSING
+        typeKind: Object
+        fieldName: colour
+      - kind: breakages
+        index: 1
+        category: MISSING
+        typeKind: Object
+        fieldName: temperament
+  - id: 3480
+    breakageCount: 1
+    oldSchema: {ref: /diff/schema_ABaseLine.graphqls}
+    newSchema: {ref: /diff/schema_missing_operation.graphqls}
+    events:
+      - kind: breakages
+        index: 0
+        category: MISSING
+        typeKind: Operation
+        typeName: Mutation
+  - id: 3481
+    breakageCount: 1
+    oldSchema: {ref: /diff/schema_ABaseLine.graphqls}
+    newSchema: {ref: /diff/schema_missing_input_object_fields.graphqls}
+    events:
+      - kind: breakages
+        index: 0
+        category: MISSING
+        typeKind: InputObject
+        fieldName: queryTarget
+  - id: 3482
+    breakageCount: 1
+    oldSchema: {ref: /diff/schema_ABaseLine.graphqls}
+    newSchema: {ref: /diff/schema_changed_nested_input_object_fields.graphqls}
+    events:
+      - kind: breakages
+        index: 0
+        category: INVALID
+        typeName: NestedInput
+        typeKind: InputObject
+        fieldName: nestedInput
+  - id: 3483
+    breakageCount: 4
+    oldSchema: {ref: /diff/schema_ABaseLine.graphqls}
+    newSchema: {ref: /diff/schema_changed_input_object_fields.graphqls}
+    events:
+      - kind: breakages
+        index: 0
+        category: STRICTER
+        typeName: Query
+        typeKind: Object
+        fieldName: being
+      - kind: breakages
+        index: 1
+        category: STRICTER
+        typeName: Questor
+        typeKind: InputObject
+        fieldName: nestedInput
+      - kind: breakages
+        index: 2
+        category: INVALID
+        typeName: Questor
+        typeKind: InputObject
+        fieldName: queryTarget
+      - kind: breakages
+        index: 3
+        category: STRICTER
+        typeName: Questor
+        typeKind: InputObject
+        fieldName: newMandatoryField
+  - id: 3484
+    breakageCount: 1
+    oldSchema: {ref: /diff/schema_ABaseLine.graphqls}
+    newSchema: {ref: /diff/schema_changed_type_kind.graphqls}
+    events:
+      - kind: breakages
+        index: 0
+        category: INVALID
+        typeName: Character
+        typeKind: Union
+  - id: 3485
+    breakageCount: 2
+    oldSchema: {ref: /diff/schema_ABaseLine.graphqls}
+    newSchema: {ref: /diff/schema_missing_field_arguments.graphqls}
+    events:
+      - kind: breakages
+        index: 0
+        category: MISSING
+        typeKind: Object
+        typeName: Mutation
+        fieldName: being
+        component: questor
+      - kind: breakages
+        index: 1
+        category: MISSING
+        typeKind: Object
+        fieldName: sword
+  - id: 3486
+    breakageCount: 1
+    oldSchema: {ref: /diff/schema_ABaseLine.graphqls}
+    newSchema: {ref: /diff/schema_missing_enum_value.graphqls}
+    events:
+      - kind: breakages
+        index: 0
+        category: MISSING
+        typeKind: Enum
+        typeName: Temperament
+        component: Duplicitous
+  - id: 3487
+    breakageCount: 2
+    oldSchema: {ref: /diff/schema_ABaseLine.graphqls}
+    newSchema: {ref: /diff/schema_changed_field_arguments.graphqls}
+    events:
+      - kind: breakages
+        index: 0
+        category: INVALID
+        typeKind: Object
+        fieldName: sword
+      - kind: breakages
+        index: 1
+        category: INVALID
+        typeKind: Object
+        fieldName: sword
+  - id: 3488
+    breakageCount: 3
+    oldSchema: {ref: /diff/schema_ABaseLine.graphqls}
+    newSchema: {ref: /diff/schema_changed_object_fields.graphqls}
+    events:
+      - kind: breakages
+        index: 0
+        category: STRICTER
+        typeName: Istari
+        typeKind: Object
+        fieldName: temperament
+      - kind: breakages
+        index: 1
+        category: INVALID
+        typeName: Query
+        typeKind: Object
+        fieldName: beings
+      - kind: breakages
+        index: 2
+        category: INVALID
+        typeName: Query
+        typeKind: Object
+        fieldName: customScalar
+  - id: 3489
+    breakageCount: 0
+    dangerCount: 3
+    oldSchema: {ref: /diff/schema_ABaseLine.graphqls}
+    newSchema: {ref: /diff/schema_dangerous_changes.graphqls}
+    events:
+      - kind: dangers
+        index: 0
+        category: ADDITION
+        typeName: Temperament
+        typeKind: Enum
+        component: Nonplussed
+      - kind: dangers
+        index: 1
+        category: ADDITION
+        typeName: Character
+        typeKind: Union
+        component: BenignFigure
+      - kind: dangers
+        index: 2
+        category: DIFFERENT
+        typeName: Query
+        typeKind: Object
+        fieldName: being
+        component: type
+  - id: 3490
+    dangerCount: 0
+    breakageCount: 0
+    oldSchema: {ref: /diff/schema_deprecated_fields_new.graphqls}
+    newSchema: {ref: /diff/schema_deprecated_fields_new.graphqls}
+  - id: 3491
+    dangerCount: 14
+    breakageCount: 0
+    oldSchema: {ref: /diff/schema_ABaseLine.graphqls}
+    newSchema: {ref: /diff/schema_deprecated_fields_new.graphqls}
+    allEvents:
+      - kind: dangers
+        category: DEPRECATION_ADDED
+  - id: 3492
+    dangerCount: 0
+    breakageCount: 12
+    oldSchema: {ref: /diff/schema_deprecated_fields_new.graphqls}
+    newSchema: {ref: /diff/schema_deprecated_fields_removed.graphqls}
+    allEvents:
+      - kind: breakages
+        category: DEPRECATION_REMOVED
+  - id: 3493
+    dangerCount: 0
+    breakageCount: 1
+    oldSchema: |2-
+
+              type Query {
+                  foo: Foo
+              }
+              union Foo = A | B
+              type A {
+                  a: String
+                  toRemove: String
+              }
+              type B {
+                  b: String
+              }
+             
+    newSchema: |2-
+
+              type Query {
+                  foo: Foo
+              }
+              union Foo = A | B
+              type A {
+                  a: String
+              }
+              type B {
+                  b: String
+              }
+             
+    allEvents:
+      - kind: breakages
+        category: MISSING
+  - id: 3494
+    breakageCount: 1
+    oldSchema: |2-
+
+              type Query {
+                  hello: String
+              }
+             
+    newSchema: |2-
+
+              type Query {
+                  hello2: String
+              }
+             
+    allEvents:
+      - kind: breakages
+        category: MISSING
+  - id: 3495
+    breakageCount: 2
+    oldSchema: |2-
+
+              type Query implements Hello{
+                  hello: String
+                  world: World
+              }
+              type World implements Hello {
+                  hello: String
+              }
+              interface Hello {
+                  hello: String
+              }
+             
+    newSchema: |2-
+
+              type Query implements Hello2{
+                  hello: String
+                  world: World
+              }
+              type World implements Hello2 {
+                  hello: String
+              }
+              interface Hello2 {
+                  hello: String
+              }
+             
+  - id: 3499
+    breakageCount: 0
+    oldSchema: |2-
+
+              type Query {
+                  foo: Foo
+              }
+              type Foo {
+                  a: String
+              }
+              interface Bar {
+                  a: String
+              }
+             
+    newSchema: |2-
+
+              type Query {
+                  foo: Foo
+              }
+              type Foo implements Bar {
+                  a: String
+              }
+              interface Bar {
+                  a: String
+              }
+             
+    typeAdditions:
+      - typeName: Foo
+        kind: Object

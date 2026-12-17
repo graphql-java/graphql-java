@@ -1,0 +1,114 @@
+query-schema: 'type Query { field: String }'
+deprecation-schema: |
+  directive @someDirective(deprecatedArg: String @deprecated, notDeprecatedArg: String) on FIELD
+  type Query {
+    namedField(arg: InputType @deprecated, notDeprecatedArg: InputType): Color @deprecated
+    notDeprecated(arg: InputType, retiredArg: InputType @deprecated): Color
+  }
+  enum Color { RED @deprecated BLUE }
+  input InputType { inputField: String @deprecated notDeprecatedInputField: String }
+standard-introspection-expands-wrapped-types-to-the-scalar-schema: 'type Query { geo: GeoPolygon } type GeoPolygon { coordinates: [[[[[Float]]]]]! }'
+introspection-returns-the-schema-description-schema: '"This is my schema" schema { query: Foo } type Foo { foo: String }'
+introspection-returns-the-schema-description-query: '{ __schema { description } }'
+standard-introspection-reports-repeatable-directives-schema: 'directive @repeatableDirective(arg: String) repeatable on FIELD '
+custom-introspection-fetcher-can-filter-type-fields-schema: 'type Query { inA: Int inB: Int inC: Int outA: Int outB: Int outC: Int }'
+custom-introspection-fetcher-can-filter-type-fields-query: '{ __type(name: "Query") { fields { name } } }'
+introspection-prints-programmatic-input-object-defaults-query: '{ __type(name: "Query") { fields { args { defaultValue } } } }'
+introspection-renders-the-legacy-default-values-query: |
+  { __type(name: "Query") { fields { args { name defaultValue } } } }
+legacy-input-defaults-query: '{foo : 3.0, bar : HELLO}'
+generated-introspection-query-can-control-which-metadata-is-returned-schema: |
+  scalar UUID @specifiedBy(url: "https://tools.ietf.org/html/rfc4122")
+  directive @repeatableDirective(arg: String) repeatable on FIELD
+  "schema description"
+  schema { query: Query }
+  type Query {
+    "root field description"
+    current(arg: InputType): Color
+    tenDimensionalList: [[[[[[[[[[String]]]]]]]]]]
+  }
+  enum Color { RED @deprecated BLUE }
+  input InputType { inputField: String @deprecated }
+introspection-distinguishes-one-of-regular-input-and-output-types-schema: |
+  type Query { oneOfField(arg: Choice): String field(arg: Regular): String }
+  input Regular { value: String }
+  input Choice @oneOf { left: String right: String }
+disabled-root-introspection-stops-before-fetching-other-fields-schema: 'type Query { normalField: String }'
+disabled-root-introspection-stops-before-fetching-other-fields-query: query goodAndBad { normalField __schema { types { fields { name } } } }
+disabled-introspection-applies-to-query-types-reached-through-nested-fields-schema: 'type Query { viewer: Query field: String } type Mutation { doIt: Payload
+  } type Payload { query: Query }'
+disabled-introspection-applies-to-query-types-reached-through-nested-fields-query: '{ viewer { __schema { queryType { name } } } }'
+disabled-introspection-applies-to-query-types-reached-through-nested-fields-query-2: '{ viewer { __type(name: "Query") { name } } }'
+disabled-introspection-applies-to-query-types-reached-through-nested-fields-query-3: mutation { doIt { query { __schema { queryType { name } } } } }
+one-of-input-still-rejects-multiple-keys-after-introspection-round-trip-schema: |
+  input UserLookup @oneOf { byId: ID byEmail: String }
+  type Query { user(lookup: UserLookup!): String }
+one-of-input-still-rejects-multiple-keys-after-introspection-round-trip-query: '{ user(lookup: {byId: "1", byEmail: "a@b.c"}) }'
+standard-introspection-can-rebuild-the-query-schema-schema: 'type Query { hello: String }'
+introspection-round-trip-preserves-complex-argument-defaults-schema: |
+  type Query {
+    outputField(inputArg: InputType = {name: "nameViaArg", age: 666}, inputBoolean: Boolean = true,
+                inputInt: Int = 1, inputString: String = "viaArgString"): OutputType
+  }
+  type OutputType { text: String }
+  input InputType {
+    age: Int = -1
+    complex: ComplexType = {string: "string", boolean: true, int: 666}
+    name: String = "defaultName"
+    rocks: Boolean = true
+  }
+  input ComplexType { boolean: Boolean int: Int string: String }
+introspection-round-trip-preserves-complex-argument-defaults-query: '{name : "nameViaArg", age : 666}'
+introspection-round-trip-preserves-complex-argument-defaults-query-2: '{string : "string", boolean : true, int : 666}'
+introspection-reports-applied-directives-and-their-defaults-schema: |
+  directive @example(argName: String = "default") on OBJECT | FIELD_DEFINITION | INPUT_OBJECT | INPUT_FIELD_DEFINITION | SCHEMA
+  directive @secret(argName: String = "secret") on OBJECT
+  directive @noDefault(arg1: String, arg2: String) on OBJECT
+  schema @example(argName: "onSchema") { query: Query }
+  type Query @example(argName: "onQuery") @noDefault(arg1: "set") { hello: Hello @deprecated }
+  type Hello @example @noDefault { world: String @deprecated }
+  input InputType { inputField: String @example(argName: "onInputField") }
+introspection-reports-applied-directives-and-their-defaults-query: |
+  { __schema {
+      directives { name }
+      appliedDirectives { ...Applied }
+      types {
+        name appliedDirectives { ...Applied }
+        fields(includeDeprecated: true) { name appliedDirectives { ...Applied } }
+        inputFields { name appliedDirectives { ...Applied } }
+      }
+  } }
+  fragment Applied on _AppliedDirective { name args { name value } }
+introspection-filters-directive-definitions-and-applications-with-the-same-predicate-schema: |
+  directive @example(argName: String = "default") on OBJECT
+  directive @secret(argName: String = "secret") on OBJECT
+  type Query { hello: Hello }
+  type Hello @example @secret { world: String }
+introspection-filters-directive-definitions-and-applications-with-the-same-predicate-query: |
+  { __schema { directives { name } types { name appliedDirectives { name args { name value } } } } }
+introspection-reports-directives-attached-to-directive-definitions-schema: |
+  directive @meta(argName: String = "default") on DIRECTIVE_DEFINITION
+  directive @active on FIELD_DEFINITION
+  directive @old @deprecated on FIELD_DEFINITION
+  directive @target @meta(argName: "onDirective") on FIELD_DEFINITION
+  type Query { hello: String }
+introspection-reports-directives-attached-to-directive-definitions-query: |
+  { __schema {
+      defaultDirectives: directives { name }
+      allDirectives: directives(includeDeprecated: true) { name appliedDirectives { name args { name value } } }
+  } }
+introspection-uses-the-configured-applied-directive-type-prefix-query: '{ __schema { types { name } } }'
+introspection-advertises-each-directive-location-once-with-its-enum-name-query: '{ __type(name: "__DirectiveLocation") { enumValues { name } } }'
+introspection-round-trip-preserves-complex-custom-scalar-defaults-schema: |
+  scalar EmployeeRef
+  type Query { field(arg: EmployeeRef = {externalRef: "123", department: 5}): String }
+introspection-round-trip-preserves-complex-custom-scalar-defaults-query: '{externalRef : "123", department : 5}'
+introspection-round-trip-preserves-complex-custom-scalar-defaults-query-2: '{ref : "123", department : 5}'
+null-deprecation-selections-query: '{ __type(name: "__Type") { fields(includeDeprecated: null) { name } } }'
+null-deprecation-selections-query-2: '{ __type(name: "__Type") { enumValues(includeDeprecated: null) { name } } }'
+null-deprecation-selections-query-3: '{ __type(name: "__Type") { inputFields(includeDeprecated: null) { name } } }'
+null-deprecation-selections-query-4: '{ __type(name: "__Type") { fields(includeDeprecated: true) { args(includeDeprecated: null) { name } } } }'
+null-deprecation-selections-query-5: '{ __schema { directives { args(includeDeprecated: null) { name } } } }'
+programmatic-defaults-query: '{inputField : "value1"}'
+programmatic-defaults-query-2: '{inputField : "foo"}'
+standard-introspection-query: {ref: introspection-query-documents.yaml#reference-query}
