@@ -369,9 +369,8 @@ public class GraphQLEnumType implements GraphQLNamedInputType, GraphQLNamedOutpu
         }
 
         public Builder value(String name, Object value) {
-            assertNotNull(value, "value can't be null");
-            return value(newEnumValueDefinition().name(name)
-                    .value(value).build());
+            // a null backing value is allowed here, just as it is in the overloads that take a description
+            return value(name, value, null);
         }
 
 
