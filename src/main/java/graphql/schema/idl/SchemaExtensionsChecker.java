@@ -15,6 +15,8 @@ import graphql.schema.idl.errors.MissingTypeError;
 import graphql.schema.idl.errors.OperationRedefinitionError;
 import graphql.schema.idl.errors.OperationTypesMustBeObjects;
 import graphql.schema.idl.errors.QueryOperationMissingError;
+import graphql.schema.idl.errors.RootOperationTypesMustBeDifferentError;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -26,6 +28,8 @@ import java.util.function.Consumer;
 
 @Internal
 public class SchemaExtensionsChecker {
+
+    private static final List<String> ROOT_OPERATIONS = List.of("query", "mutation", "subscription");
 
     static Map<String, OperationTypeDefinition> gatherOperationDefs(TypeDefinitionRegistry typeRegistry) {
         List<GraphQLError> noErrors = new ArrayList<>();
@@ -74,6 +78,8 @@ public class SchemaExtensionsChecker {
         operationTypeDefinitions
                 .forEach(checkOperationTypesAreObjects(typeRegistry, errors));
 
+        checkRootOperationTypesAreDistinct(errors, typeRegistry, schemaDef, operationTypeMap);
+
         // ensure we have a "query" one
         Optional<OperationTypeDefinition> query = operationTypeDefinitions.stream().filter(op -> "query".equals(op.getName())).findFirst();
         if (query.isEmpty()) {
@@ -103,6 +109,54 @@ public class SchemaExtensionsChecker {
             directiveList.addAll(schemaExtensionDefinition.getDirectives());
         }
         return directiveList;
+    }
+
+    /**
+     * The query, mutation and subscription root types must all be different types.
+     * <p>
+     * The root types are the explicitly mapped ones plus the default named ones, as they are resolved
+     * in {@link SchemaGeneratorHelper#buildOperations}.
+     */
+    private static void checkRootOperationTypesAreDistinct(List<GraphQLError> errors,
+                                                           TypeDefinitionRegistry typeRegistry,
+                                                           @Nullable SchemaDefinition schemaDef,
+                                                           Map<String, OperationTypeDefinition> operationTypeMap) {
+        Map<String, String> firstOperationByTypeName = new LinkedHashMap<>();
+        for (String operation : ROOT_OPERATIONS) {
+            OperationTypeDefinition opDef = operationTypeMap.get(operation);
+            String typeName = rootTypeName(operation, opDef, schemaDef, typeRegistry);
+            if (typeName == null) {
+                continue;
+            }
+            String firstOperation = firstOperationByTypeName.putIfAbsent(typeName, operation);
+            if (firstOperation != null) {
+                // a default named root type has no definition of its own, so the explicit one is the offending entry
+                OperationTypeDefinition offendingEntry = opDef != null ? opDef : operationTypeMap.get(firstOperation);
+                errors.add(new RootOperationTypesMustBeDifferentError(firstOperation, operation, typeName, offendingEntry));
+            }
+        }
+    }
+
+    private static @Nullable String rootTypeName(String operation,
+                                                 @Nullable OperationTypeDefinition opDef,
+                                                 @Nullable SchemaDefinition schemaDef,
+                                                 TypeDefinitionRegistry typeRegistry) {
+        if (opDef != null) {
+            return opDef.getTypeName().getName();
+        }
+        // the mutation and subscription root types only default to their standard names when there is no schema definition
+        if (schemaDef != null && !"query".equals(operation)) {
+            return null;
+        }
+        String defaultTypeName = defaultRootTypeName(operation);
+        return typeRegistry.getTypeOrNull(defaultTypeName) != null ? defaultTypeName : null;
+    }
+
+    private static String defaultRootTypeName(String operation) {
+        if ("query".equals(operation)) {
+            return "Query";
+        }
+        return "mutation".equals(operation) ? "Mutation" : "Subscription";
     }
 
     private static Consumer<OperationTypeDefinition> checkOperationTypesExist(TypeDefinitionRegistry typeRegistry, List<GraphQLError> errors) {
