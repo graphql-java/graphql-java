@@ -173,30 +173,32 @@ class ArgumentsOfCorrectTypeTest extends Specification {
         def validationErrors = validate(query)
 
         then:
-        validationErrors.size() == 1
+        validationErrors.size() == 1 + nullableVariableCount
         validationErrors.get(0).getValidationErrorType() == ValidationErrorType.WrongType
         validationErrors.get(0).message == "Validation error (WrongType@[oneOfField]) : Exactly one key must be specified for OneOf type 'oneOfInputType'."
+        // VariableTypesMatch rejects each nullable variable used directly as a field value, whatever the key count
+        validationErrors.count { it.validationErrorType == ValidationErrorType.VariableTypeMismatch } == nullableVariableCount
 
         where:
-        why              | query                                             | _
+        why              | query                                             | nullableVariableCount
         'some variables' |
                 '''
             query q($v1 : String) {
               oneOfField(oneOfArg : { a : $v1, b : "y" })
             }
-        '''                                               | _
+        '''                                               | 1
         'all variables'  |
                 '''
             query q($v1 : String, $v2 : String) {
               oneOfField(oneOfArg : { a : $v1, b : $v2 })
             }
-        '''                                               | _
+        '''                                               | 2
         'all literals'   |
                 '''
             query q {
               oneOfField(oneOfArg : { a : "x", b : "y" })
             }
-        '''                                               | _
+        '''                                               | 0
     }
 
     def "invalid input object field type results in error"() {
