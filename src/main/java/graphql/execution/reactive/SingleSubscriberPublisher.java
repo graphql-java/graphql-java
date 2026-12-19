@@ -108,9 +108,8 @@ public class SingleSubscriberPublisher<T> implements Publisher<T> {
                 this.subscriber = subscriber;
                 subscriptionCallback.onSubscription();
                 subscriber.onSubscribe(new SimpleSubscription());
-                if (pendingThrowable != null) {
-                    handleError(pendingThrowable);
-                }
+                // Check for a pending error or completion even if the subscriber never requests data.
+                maybeReadInMutex();
             } else if (this.subscriber.equals(subscriber)) {
                 handleError(new IllegalStateException("Attempted to subscribe this Subscriber more than once for the same Publisher"));
             } else {
@@ -130,16 +129,18 @@ public class SingleSubscriberPublisher<T> implements Publisher<T> {
     }
 
     private void maybeReadInMutex() {
-        while (running && demand > 0) {
+        while (running && subscriber != null) {
+            // Queue producer termination behind requests and cancellations made from onSubscribe or onNext.
             if (pendingThrowable != null) {
-                handleError(pendingThrowable);
+                Throwable error = pendingThrowable;
+                mutex.execute(() -> handleError(error));
                 return;
             }
-            if (dataQ.isEmpty() && noMoreData) {
-                handleOnComplete();
+            if (noMoreData && dataQ.isEmpty()) {
+                mutex.execute(this::handleOnComplete);
                 return;
             }
-            if (!dataQ.isEmpty()) {
+            if (demand > 0 && !dataQ.isEmpty()) {
                 T data = dataQ.removeFirst();
                 subscriber.onNext(data);
                 demand--;
