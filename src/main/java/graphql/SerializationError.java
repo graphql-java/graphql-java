@@ -7,6 +7,7 @@ import graphql.schema.CoercingSerializeException;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
@@ -20,15 +21,40 @@ public class SerializationError implements GraphQLError {
     private final String message;
     private final List<Object> path;
     private final CoercingSerializeException exception;
+    private final @Nullable List<SourceLocation> locations;
 
+    /**
+     * Creates an error that has no source location unless the exception carries one.
+     *
+     * @param path      the path of the value in the result
+     * @param exception the exception that prevented the value from being serialized
+     */
     public SerializationError(ResultPath path, CoercingSerializeException exception) {
+        this(path, exception, null);
+    }
+
+    /**
+     * @param path           the path of the value in the result
+     * @param exception      the exception that prevented the value from being serialized
+     * @param sourceLocation the location of the field in the query, used when the exception does not carry locations of its own
+     */
+    public SerializationError(ResultPath path, CoercingSerializeException exception, @Nullable SourceLocation sourceLocation) {
         this.path = assertNotNull(path).toList();
         this.exception = assertNotNull(exception);
         this.message = mkMessage(path, exception);
+        this.locations = mkLocations(exception, sourceLocation);
     }
 
     private String mkMessage(ResultPath path, CoercingSerializeException exception) {
         return format("Can't serialize value (%s) : %s", path, exception.getMessage());
+    }
+
+    private @Nullable List<SourceLocation> mkLocations(CoercingSerializeException exception, @Nullable SourceLocation sourceLocation) {
+        List<SourceLocation> exceptionLocations = exception.getLocations();
+        if (exceptionLocations != null) {
+            return exceptionLocations;
+        }
+        return sourceLocation == null ? null : Collections.singletonList(sourceLocation);
     }
 
     public CoercingSerializeException getException() {
@@ -42,7 +68,7 @@ public class SerializationError implements GraphQLError {
 
     @Override
     public @Nullable List<SourceLocation> getLocations() {
-        return exception.getLocations();
+        return locations;
     }
 
     @Override
