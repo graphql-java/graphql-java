@@ -136,6 +136,7 @@ public class ObjectField extends AbstractNode<ObjectField> implements NamedNode<
             this.comments = ImmutableList.copyOf(existing.getComments());
             this.name = existing.getName();
             this.value = existing.getValue();
+            this.ignoredChars = existing.getIgnoredChars();
             this.additionalData = new LinkedHashMap<>(existing.getAdditionalData());
         }
 

@@ -130,6 +130,7 @@ public class EnumValue extends AbstractNode<EnumValue> implements Value<EnumValu
             this.sourceLocation = existing.getSourceLocation();
             this.comments = ImmutableList.copyOf(existing.getComments());
             this.name = existing.getName();
+            this.ignoredChars = existing.getIgnoredChars();
             this.additionalData = new LinkedHashMap<>(existing.getAdditionalData());
         }
 

@@ -119,6 +119,7 @@ public class DirectiveLocation extends AbstractNode<DirectiveLocation> implement
             this.sourceLocation = existing.getSourceLocation();
             this.comments = ImmutableList.copyOf(existing.getComments());
             this.name = existing.getName();
+            this.ignoredChars = existing.getIgnoredChars();
             this.additionalData = new LinkedHashMap<>(existing.getAdditionalData());
         }
 

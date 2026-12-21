@@ -124,6 +124,7 @@ public class ObjectValue extends AbstractNode<ObjectValue> implements Value<Obje
             this.sourceLocation = existing.getSourceLocation();
             this.comments = ImmutableList.copyOf(existing.getComments());
             this.objectFields = ImmutableList.copyOf(existing.getObjectFields());
+            this.ignoredChars = existing.getIgnoredChars();
             this.additionalData = new LinkedHashMap<>(existing.getAdditionalData());
         }
 

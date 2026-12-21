@@ -217,6 +217,7 @@ public class InputValueDefinition extends AbstractDescribedNode<InputValueDefini
             this.defaultValue = existing.getDefaultValue();
             this.description = existing.getDescription();
             this.directives = ImmutableList.copyOf(existing.getDirectives());
+            this.ignoredChars = existing.getIgnoredChars();
             this.additionalData = new LinkedHashMap<>(existing.getAdditionalData());
         }
 
