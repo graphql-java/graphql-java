@@ -50,6 +50,15 @@ public class SimpleListConnection<T> implements TrivialDataFetcher<Connection<T>
 
     @Override
     public Connection<T> get(DataFetchingEnvironment environment) {
+        Integer first = environment.getArgument("first");
+        Integer last = environment.getArgument("last");
+
+        if (first != null && first < 0) {
+            throw new InvalidPageSizeException(format("The page size must not be negative: 'first'=%s", first));
+        }
+        if (last != null && last < 0) {
+            throw new InvalidPageSizeException(format("The page size must not be negative: 'last'=%s", last));
+        }
 
         List<Edge<T>> edges = buildEdges();
 
@@ -74,19 +83,10 @@ public class SimpleListConnection<T> implements TrivialDataFetcher<Connection<T>
             return emptyConnection();
         }
 
-        Integer first = environment.getArgument("first");
-        Integer last = environment.getArgument("last");
-
         if (first != null) {
-            if (first < 0) {
-                throw new InvalidPageSizeException(format("The page size must not be negative: 'first'=%s", first));
-            }
             edges = edges.subList(0, first <= edges.size() ? first : edges.size());
         }
         if (last != null) {
-            if (last < 0) {
-                throw new InvalidPageSizeException(format("The page size must not be negative: 'last'=%s", last));
-            }
             edges = edges.subList(last > edges.size() ? 0 : edges.size() - last, edges.size());
         }
 

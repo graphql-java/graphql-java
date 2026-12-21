@@ -98,6 +98,28 @@ class SimpleListConnectionTest extends Specification {
         connection.getEdges().size() == 0
     }
 
+    def "negative #argument throws when no edges remain for #items"() {
+        given:
+        def arguments = [(argument): -1]
+        if (after != null) {
+            arguments.after = createCursor(after)
+        }
+        def env = newDataFetchingEnvironment().arguments(arguments).build()
+
+        when:
+        new SimpleListConnection(items).get(env)
+
+        then:
+        thrown(InvalidPageSizeException)
+
+        where:
+        argument | items | after
+        "first"  | []    | null
+        "last"   | []    | null
+        "first"  | ["a"] | 0
+        "last"   | ["a"] | 0
+    }
+
     def "after cursor offset at Integer.MAX_VALUE gives an empty connection"() {
         given:
         def listConnection = new SimpleListConnection(["a", "b"])
