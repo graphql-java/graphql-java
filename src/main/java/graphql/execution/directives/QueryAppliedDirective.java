@@ -120,6 +120,7 @@ public class QueryAppliedDirective {
         public Builder(QueryAppliedDirective existing) {
             this.name = existing.getName();
             this.description = existing.getDescription();
+            this.definition = existing.getDefinition();
             this.arguments.putAll(getByName(existing.getArguments(), QueryAppliedDirectiveArgument::getName));
         }
 

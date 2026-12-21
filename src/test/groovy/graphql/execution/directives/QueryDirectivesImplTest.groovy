@@ -12,6 +12,7 @@ import spock.lang.Specification
 
 import java.util.function.Supplier
 
+import static graphql.Scalars.GraphQLInt
 import static graphql.language.AstPrinter.printAst
 
 class QueryDirectivesImplTest extends Specification {
@@ -31,6 +32,25 @@ class QueryDirectivesImplTest extends Specification {
     '''
 
     def schema = TestUtil.schema(sdl)
+
+    def "transform preserves the applied directive definition"() {
+        given:
+        def ast = TestUtil.parseField("f @cached").directives[0]
+        def directive = QueryAppliedDirective.newDirective().name(ast.name).definition(ast).build()
+
+        expect:
+        directive.transform {}.definition.is(ast)
+    }
+
+    def "transform preserves the applied directive argument definition"() {
+        given:
+        def argAst = TestUtil.parseField("f @cached(forMillis: 10)").directives[0].getArgument("forMillis")
+        def argument = QueryAppliedDirectiveArgument.newArgument()
+                .name(argAst.name).type(GraphQLInt).definition(argAst).build()
+
+        expect:
+        argument.transform {}.definition.is(argAst)
+    }
 
     def "can get immediate directives"() {
         def f1 = TestUtil.parseField("f1 @cached @upper")
