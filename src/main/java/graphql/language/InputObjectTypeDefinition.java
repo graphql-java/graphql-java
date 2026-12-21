@@ -169,6 +169,7 @@ public class InputObjectTypeDefinition extends AbstractDescribedNode<InputObject
             this.description = existing.getDescription();
             this.directives = ImmutableList.copyOf(existing.getDirectives());
             this.inputValueDefinitions = ImmutableList.copyOf(existing.getInputValueDefinitions());
+            this.ignoredChars = existing.getIgnoredChars();
             this.additionalData = new LinkedHashMap<>(existing.getAdditionalData());
         }
 

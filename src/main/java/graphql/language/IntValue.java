@@ -128,6 +128,7 @@ public class IntValue extends AbstractNode<IntValue> implements ScalarValue<IntV
             this.sourceLocation = existing.getSourceLocation();
             this.comments = ImmutableList.copyOf(existing.getComments());
             this.value = existing.getValue();
+            this.ignoredChars = existing.getIgnoredChars();
             this.additionalData = new LinkedHashMap<>(existing.getAdditionalData());
         }
 
