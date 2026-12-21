@@ -99,6 +99,7 @@ public class UnionTypeExtensionDefinition extends UnionTypeDefinition implements
             this.directives = ImmutableList.copyOf(existing.getDirectives());
             this.memberTypes = ImmutableList.copyOf(existing.getMemberTypes());
             this.ignoredChars = existing.getIgnoredChars();
+            this.additionalData = new LinkedHashMap<>(existing.getAdditionalData());
         }
 
         public Builder sourceLocation(SourceLocation sourceLocation) {
