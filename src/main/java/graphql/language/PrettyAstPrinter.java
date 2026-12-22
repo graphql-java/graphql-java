@@ -234,7 +234,7 @@ public class PrettyAstPrinter extends AstPrinter {
                     nodeName,
                     node.getName(),
                     directives(node.getDirectives()),
-                    equals + join(node.getMemberTypes(), barSep)
+                    isEmpty(node.getMemberTypes()) ? "" : equals + join(node.getMemberTypes(), barSep)
             ));
         };
     }
