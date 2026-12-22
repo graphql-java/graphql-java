@@ -819,6 +819,18 @@ extend input Input @directive {
         output == "type Query\n"
     }
 
+    def "union without member types does not include an equals sign"() {
+        def document = parse(sdl)
+
+        expect:
+        printAst(document) == sdl + "\n"
+        AstPrinter.printAstCompact(document) == sdl
+        printAst(parse(printAst(document))) == sdl + "\n"
+
+        where:
+        sdl << ["union Foo", "union Foo @bar", "extend union Foo @bar"]
+    }
+
     def "empty selection set does not include braces"() {
         // technically below is not valid graphql and will never be parsed as is
         def field_with_empty_selection_set = Field.newField("foo")

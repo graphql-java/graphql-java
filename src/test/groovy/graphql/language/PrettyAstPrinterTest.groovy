@@ -553,6 +553,14 @@ scalar Demo
         result == expected
     }
 
+    def "can print union without member types"() {
+        expect:
+        print(sdl) == sdl + "\n"
+
+        where:
+        sdl << ["union Foo", "union Foo @bar", "extend union Foo @bar"]
+    }
+
     private static String print(String input) {
         return PrettyAstPrinter.print(input, PrettyAstPrinter.PrettyPrinterOptions.defaultOptions())
     }

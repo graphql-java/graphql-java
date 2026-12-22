@@ -578,9 +578,11 @@ public class AstPrinter {
                 out.append(' ');
                 directives(out, node.getDirectives());
             }
-            out.append(' ');
-            out.append(equals);
-            join(out, node.getMemberTypes(), barSep);
+            if (!isEmpty(node.getMemberTypes())) {
+                out.append(' ');
+                out.append(equals);
+                join(out, node.getMemberTypes(), barSep);
+            }
         };
     }
 
