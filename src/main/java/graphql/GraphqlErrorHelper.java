@@ -111,7 +111,7 @@ public class GraphqlErrorHelper {
             errorBuilder.extensions(extensions);
             Object classification = extensions.get("classification");
             if (classification != null) {
-                ErrorClassification errorClassification = ErrorClassification.errorClassification((String) classification);
+                ErrorClassification errorClassification = ErrorClassification.errorClassification(String.valueOf(classification));
                 errorBuilder.errorType(errorClassification);
             }
         }
