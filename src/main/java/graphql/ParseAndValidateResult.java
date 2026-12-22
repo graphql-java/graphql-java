@@ -10,6 +10,7 @@ import org.jspecify.annotations.NullUnmarked;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
@@ -23,13 +24,13 @@ import java.util.function.Consumer;
 public class ParseAndValidateResult {
 
     private final @Nullable Document document;
-    private final Map<String, Object> variables;
+    private final Map<String, @Nullable Object> variables;
     private final @Nullable InvalidSyntaxException syntaxException;
     private final List<ValidationError> validationErrors;
 
     private ParseAndValidateResult(Builder builder) {
         this.document = builder.document;
-        this.variables = builder.variables == null ? ImmutableKit.emptyMap() : builder.variables;
+        this.variables = builder.variables == null ? Collections.emptyMap() : builder.variables;
         this.syntaxException = builder.syntaxException;
         this.validationErrors = builder.validationErrors == null ? ImmutableKit.emptyList() : builder.validationErrors;
     }
@@ -51,7 +52,7 @@ public class ParseAndValidateResult {
     /**
      * @return the document variables or null if it's syntactically invalid.
      */
-    public Map<String, Object> getVariables() {
+    public Map<String, @Nullable Object> getVariables() {
         return variables;
     }
 
@@ -107,7 +108,7 @@ public class ParseAndValidateResult {
     @NullUnmarked
     public static class Builder {
         private Document document;
-        private Map<String, Object> variables = ImmutableKit.emptyMap();
+        private Map<String, @Nullable Object> variables = Collections.emptyMap();
         private InvalidSyntaxException syntaxException;
         private List<ValidationError> validationErrors = ImmutableKit.emptyList();
 

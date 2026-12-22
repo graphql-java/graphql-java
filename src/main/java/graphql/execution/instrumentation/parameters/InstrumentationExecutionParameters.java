@@ -3,12 +3,12 @@ package graphql.execution.instrumentation.parameters;
 import graphql.ExecutionInput;
 import graphql.GraphQLContext;
 import graphql.PublicApi;
-import graphql.collect.ImmutableKit;
 import graphql.execution.instrumentation.Instrumentation;
 import graphql.schema.GraphQLSchema;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
+import java.util.Collections;
 import java.util.Map;
 
 /**
@@ -22,7 +22,7 @@ public class InstrumentationExecutionParameters {
     private final @Nullable String operation;
     private final @Nullable Object context;
     private final GraphQLContext graphQLContext;
-    private final Map<String, Object> variables;
+    private final Map<String, @Nullable Object> variables;
     private final GraphQLSchema schema;
 
     public InstrumentationExecutionParameters(ExecutionInput executionInput, GraphQLSchema schema) {
@@ -31,7 +31,7 @@ public class InstrumentationExecutionParameters {
         this.operation = executionInput.getOperationName();
         this.context = executionInput.getContext();
         this.graphQLContext = executionInput.getGraphQLContext();
-        this.variables = executionInput.getVariables() != null ? executionInput.getVariables() : ImmutableKit.emptyMap();
+        this.variables = executionInput.getVariables() != null ? executionInput.getVariables() : Collections.emptyMap();
         this.schema = schema;
     }
 
@@ -66,7 +66,7 @@ public class InstrumentationExecutionParameters {
         return graphQLContext;
     }
 
-    public Map<String, Object> getVariables() {
+    public Map<String, @Nullable Object> getVariables() {
         return variables;
     }
 

@@ -24,7 +24,7 @@ import java.util.function.Supplier;
 public class TypeResolutionEnvironment {
 
     private final @Nullable Object object;
-    private final Supplier<ImmutableMapWithNullValues<String, Object>> arguments;
+    private final Supplier<ImmutableMapWithNullValues<String, @Nullable Object>> arguments;
     private final MergedField field;
     private final GraphQLType fieldType;
     private final GraphQLSchema schema;
@@ -62,7 +62,7 @@ public class TypeResolutionEnvironment {
     /**
      * @return the runtime arguments to this the graphql field
      */
-    public Map<String, Object> getArguments() {
+    public Map<String, @Nullable Object> getArguments() {
         return arguments.get();
     }
 

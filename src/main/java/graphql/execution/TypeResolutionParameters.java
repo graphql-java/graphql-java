@@ -25,7 +25,7 @@ public class TypeResolutionParameters {
     private final MergedField field;
     private final GraphQLType fieldType;
     private final @Nullable Object value;
-    private final Supplier<ImmutableMapWithNullValues<String, Object>> argumentValues;
+    private final Supplier<ImmutableMapWithNullValues<String, @Nullable Object>> argumentValues;
     private final GraphQLSchema schema;
     private final @Nullable Object context;
     private final @Nullable Object localContext;
@@ -56,7 +56,7 @@ public class TypeResolutionParameters {
         return value;
     }
 
-    public Map<String, Object> getArgumentValues() {
+    public Map<String, @Nullable Object> getArgumentValues() {
         return argumentValues.get();
     }
 
@@ -96,7 +96,7 @@ public class TypeResolutionParameters {
         private MergedField field;
         private GraphQLType fieldType;
         private Object value;
-        private Supplier<ImmutableMapWithNullValues<String, Object>> argumentValues;
+        private Supplier<ImmutableMapWithNullValues<String, @Nullable Object>> argumentValues;
         private GraphQLSchema schema;
         private Object context;
         private GraphQLContext graphQLContext;
@@ -118,7 +118,7 @@ public class TypeResolutionParameters {
             return this;
         }
 
-        public Builder argumentValues(Supplier<Map<String, Object>> argumentValues) {
+        public Builder argumentValues(Supplier<Map<String, @Nullable Object>> argumentValues) {
             this.argumentValues = () -> ImmutableMapWithNullValues.copyOf(argumentValues.get());
             return this;
         }

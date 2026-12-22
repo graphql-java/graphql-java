@@ -1,12 +1,13 @@
 package graphql.execution;
 
 import graphql.PublicApi;
-import graphql.collect.ImmutableKit;
 import graphql.collect.ImmutableMapWithNullValues;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Map;
+
+import static java.util.Collections.emptyMap;
 
 /**
  * Holds raw variables, which have not been coerced yet into {@link CoercedVariables}
@@ -14,14 +15,14 @@ import java.util.Map;
 @PublicApi
 @NullMarked
 public class RawVariables {
-    private static final RawVariables EMPTY = RawVariables.of(ImmutableKit.emptyMap());
-    private final ImmutableMapWithNullValues<String, Object> rawVariables;
+    private static final RawVariables EMPTY = RawVariables.of(emptyMap());
+    private final ImmutableMapWithNullValues<String, @Nullable Object> rawVariables;
 
-    public RawVariables(Map<String, Object> rawVariables) {
+    public RawVariables(Map<String, @Nullable Object> rawVariables) {
         this.rawVariables = ImmutableMapWithNullValues.copyOf(rawVariables);
     }
 
-    public Map<String, Object> toMap() {
+    public Map<String, @Nullable Object> toMap() {
         return rawVariables;
     }
 
@@ -37,7 +38,7 @@ public class RawVariables {
         return EMPTY;
     }
 
-    public static RawVariables of(Map<String, Object> rawVariables) {
+    public static RawVariables of(Map<String, @Nullable Object> rawVariables) {
         return new RawVariables(rawVariables);
     }
 
