@@ -156,6 +156,22 @@ class GraphqlErrorHelperTest extends Specification {
         }
     }
 
+    def "can round trip an error with a non-string classification"() {
+        given:
+        def specMap = new TestError().toSpecification()
+
+        expect:
+        GraphQLError.fromSpecification(specMap).toSpecification() == specMap
+    }
+
+    def "can round trip an execution result with a non-string error classification"() {
+        given:
+        def specMap = [data: [foo: "bar"], errors: [new TestError().toSpecification()]]
+
+        expect:
+        ExecutionResult.fromSpecification(specMap).toSpecification() == specMap
+    }
+
     @RepeatUntilFailure(maxAttempts = 1_000, ignoreRest = false)
     def "can deterministically serialize SourceLocation"() {
         when:
