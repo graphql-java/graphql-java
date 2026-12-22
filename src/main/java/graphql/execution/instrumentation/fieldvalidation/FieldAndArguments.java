@@ -48,7 +48,7 @@ public interface FieldAndArguments {
      *
      * @return a map of argument names to values
      */
-    Map<String, Object> getArgumentValuesByName();
+    Map<String, @Nullable Object> getArgumentValuesByName();
 
     /**
      * This will return the named field argument value and cast it to the desired type.

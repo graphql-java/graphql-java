@@ -144,7 +144,7 @@ public class ExecutionInput {
     /**
      * @return a map of raw variables that can be referenced via $syntax in the query.
      */
-    public Map<String, Object> getVariables() {
+    public Map<String, @Nullable Object> getVariables() {
         return rawVariables.toMap();
     }
 

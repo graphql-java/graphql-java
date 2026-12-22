@@ -5,6 +5,7 @@ import graphql.collect.ImmutableMapWithNullValues;
 import graphql.language.Document;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.NullUnmarked;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Map;
 import java.util.function.Consumer;
@@ -15,9 +16,9 @@ import static graphql.Assert.assertNotNull;
 @NullMarked
 public class DocumentAndVariables {
     private final Document document;
-    private final ImmutableMapWithNullValues<String, Object> variables;
+    private final ImmutableMapWithNullValues<String, @Nullable Object> variables;
 
-    private DocumentAndVariables(Document document, Map<String, Object> variables) {
+    private DocumentAndVariables(Document document, Map<String, @Nullable Object> variables) {
         this.document = assertNotNull(document);
         this.variables = ImmutableMapWithNullValues.copyOf(assertNotNull(variables));
     }
@@ -26,7 +27,7 @@ public class DocumentAndVariables {
         return document;
     }
 
-    public Map<String, Object> getVariables() {
+    public Map<String, @Nullable Object> getVariables() {
         return variables;
     }
 

@@ -1,13 +1,20 @@
 package nullability;
 
+import graphql.ExecutionInput;
+import graphql.ParseAndValidateResult;
+import graphql.TypeResolutionEnvironment;
 import graphql.execution.CoercedVariables;
 import graphql.execution.ExecutionIdProvider;
 import graphql.execution.ExecutionStepInfo;
+import graphql.execution.RawVariables;
 import graphql.execution.ValueUnboxer;
+import graphql.execution.instrumentation.DocumentAndVariables;
 import graphql.execution.instrumentation.ExecuteObjectInstrumentationContext;
 import graphql.execution.instrumentation.ExecutionStrategyInstrumentationContext;
 import graphql.execution.instrumentation.FieldFetchingInstrumentationContext;
 import graphql.execution.instrumentation.InstrumentationState;
+import graphql.execution.instrumentation.fieldvalidation.FieldAndArguments;
+import graphql.execution.instrumentation.parameters.InstrumentationExecutionParameters;
 import graphql.extensions.ExtensionsBuilder;
 import graphql.incremental.StreamPayload;
 import graphql.language.Node;
@@ -48,6 +55,8 @@ public class NullableApiUsage {
 
     public static void nullableSpiInputs(Map<String, @Nullable Object> variables) {
         CoercedVariables.of(variables);
+        RawVariables.of(variables);
+        new RawVariables(variables);
         ExecutionIdProvider.DEFAULT_EXECUTION_ID_PROVIDER.provide("{ field }", null, null);
         ValueUnboxer.DEFAULT.unbox(null);
         InstrumentationState state = InstrumentationState.ofState(new InstrumentationState() {});
@@ -80,6 +89,34 @@ public class NullableApiUsage {
 
     public static Map<String, @Nullable Object> nullableVariables(DelegatingDataFetchingEnvironment environment) {
         return environment.getVariables();
+    }
+
+    public static Map<String, @Nullable Object> nullableRawVariables(RawVariables rawVariables) {
+        return rawVariables.toMap();
+    }
+
+    public static Map<String, @Nullable Object> nullableExecutionInputVariables(ExecutionInput executionInput) {
+        return executionInput.getVariables();
+    }
+
+    public static Map<String, @Nullable Object> nullableInstrumentationVariables(InstrumentationExecutionParameters parameters) {
+        return parameters.getVariables();
+    }
+
+    public static Map<String, @Nullable Object> nullableDocumentAndVariables(DocumentAndVariables documentAndVariables) {
+        return documentAndVariables.getVariables();
+    }
+
+    public static Map<String, @Nullable Object> nullableParseAndValidateVariables(ParseAndValidateResult result) {
+        return result.getVariables();
+    }
+
+    public static Map<String, @Nullable Object> nullableTypeResolutionArguments(TypeResolutionEnvironment environment) {
+        return environment.getArguments();
+    }
+
+    public static Map<String, @Nullable Object> nullableFieldValidationArguments(FieldAndArguments fieldAndArguments) {
+        return fieldAndArguments.getArgumentValuesByName();
     }
 
     public static Map<Object, @Nullable Object> nullableExtensions(Map<Object, @Nullable Object> values) {

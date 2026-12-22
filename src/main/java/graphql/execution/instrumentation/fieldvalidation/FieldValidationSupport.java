@@ -14,6 +14,7 @@ import graphql.language.Field;
 import graphql.language.SourceLocation;
 import graphql.schema.GraphQLCompositeType;
 import graphql.schema.GraphQLFieldDefinition;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -116,7 +117,7 @@ class FieldValidationSupport {
         }
 
         @Override
-        public Map<String, Object> getArgumentValuesByName() {
+        public Map<String, @Nullable Object> getArgumentValuesByName() {
             return traversalEnv.getArguments();
         }
 
