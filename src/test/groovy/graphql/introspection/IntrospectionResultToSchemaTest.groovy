@@ -700,6 +700,59 @@ input InputType {
         null                  | '{"name":"Subscription"}'
     }
 
+    def "creates schemaDefinition if #typeName is an ordinary type and not a root type"() {
+        given:
+        def graphQL = TestUtil.graphQL("""
+            schema {
+                query: Query
+            }
+
+            type Query {
+                field: $typeName
+            }
+
+            type $typeName {
+                name: String
+            }
+        """).build()
+        def introspectionResult = graphQL.execute(ExecutionInput.newExecutionInput().query(INTROSPECTION_QUERY).build())
+
+        when:
+        def document = introspectionResultToSchema.createSchemaDefinition(introspectionResult)
+        def reloaded = TestUtil.schema(printAst(document))
+
+        then:
+        printAst(document).startsWith("""schema {
+  query: Query
+}
+""")
+        reloaded.getQueryType().name == "Query"
+        reloaded.getMutationType() == null
+        reloaded.getSubscriptionType() == null
+        reloaded.getType(typeName) != null
+
+        where:
+        typeName << ["Mutation", "Subscription"]
+    }
+
+    def "doesn't create schemaDefinition if the introspection result does not say whether #typeName is a root type"() {
+        given:
+        def input = """{
+          "__schema": {
+            "queryType": {"name": "Query"},
+            "types": [{"kind": "OBJECT", "name": "$typeName", "fields": []}]
+          }}"""
+
+        when:
+        def document = introspectionResultToSchema.createSchemaDefinition(slurp(input))
+
+        then:
+        printAst(document) == "type $typeName\n"
+
+        where:
+        typeName << ["Mutation", "Subscription"]
+    }
+
     def "create schema fail"() {
         given:
         def failResult = ExecutionResult.newExecutionResult().build()

@@ -240,7 +240,7 @@ public class SchemaPrinter {
          * This will force the printing of the graphql schema definition even if the query, mutation, and/or subscription
          * types use the default names.  Some graphql parsers require this information even if the schema uses the
          * default type names.  The schema definition will always be printed if any of the query, mutation, or subscription
-         * types do not use the default names.
+         * types do not use the default names, or if any other type uses one of them.
          *
          * @param flag whether to force include the schema definition
          *
@@ -847,20 +847,12 @@ public class SchemaPrinter {
             GraphQLObjectType subscriptionType = schema.getSubscriptionType();
 
             // when serializing a GraphQL schema using the type system language, a
-            // schema definition should be omitted only if it uses the default root type names.
-            boolean needsSchemaPrinted = options.isIncludeSchemaDefinition();
-
-            if (!needsSchemaPrinted) {
-                if (queryType != null && !queryType.getName().equals("Query")) {
-                    needsSchemaPrinted = true;
-                }
-                if (mutationType != null && !mutationType.getName().equals("Mutation")) {
-                    needsSchemaPrinted = true;
-                }
-                if (subscriptionType != null && !subscriptionType.getName().equals("Subscription")) {
-                    needsSchemaPrinted = true;
-                }
-            }
+            // schema definition should be omitted only if it uses the default root type names
+            // and no other type uses one of them.
+            boolean needsSchemaPrinted = options.isIncludeSchemaDefinition()
+                    || !isDefaultRootType(schema, queryType, "Query")
+                    || !isDefaultRootType(schema, mutationType, "Mutation")
+                    || !isDefaultRootType(schema, subscriptionType, "Subscription");
 
             if (needsSchemaPrinted) {
                 if (shouldPrintAsAst(schema.getDefinition())) {
@@ -884,6 +876,13 @@ public class SchemaPrinter {
                 }
             }
         };
+    }
+
+    private boolean isDefaultRootType(GraphQLSchema schema, @Nullable GraphQLObjectType rootType, String defaultName) {
+        if (rootType == null) {
+            return schema.getType(defaultName) == null;
+        }
+        return rootType.getName().equals(defaultName);
     }
 
     private List<GraphQLDirective> getSchemaDirectives(GraphQLSchema schema) {
