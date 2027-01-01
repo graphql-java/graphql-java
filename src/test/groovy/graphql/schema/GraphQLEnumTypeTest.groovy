@@ -1,6 +1,5 @@
 package graphql.schema
 
-import graphql.AssertException
 import graphql.GraphQLContext
 import graphql.language.EnumValue
 import graphql.language.StringValue
@@ -88,12 +87,23 @@ class GraphQLEnumTypeTest extends Specification {
                 Locale.default) == 42
     }
 
-    def "null values are not allowed"() {
+    def "null backing values are allowed by all the value overloads"() {
         when:
-        newEnum().name("AnotherTestEnum")
-                .value("NAME", null)
+        def enumType = newEnum().name("AnotherTestEnum")
+                .value("TWO", null)
+                .value("THREE", null, "three")
+                .value("FOUR", null, "four", "deprecated")
+                .build()
+
         then:
-        thrown(AssertException)
+        noExceptionThrown()
+        enumType.getValue("TWO").getValue() == null
+        enumType.getValue("TWO").getDescription() == null
+        enumType.getValue("THREE").getValue() == null
+        enumType.getValue("THREE").getDescription() == "three"
+        enumType.getValue("FOUR").getValue() == null
+        enumType.getValue("FOUR").getDescription() == "four"
+        enumType.getValue("FOUR").getDeprecationReason() == "deprecated"
     }
 
     def "duplicate value definition overwrites"() {
