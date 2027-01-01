@@ -572,6 +572,58 @@ class SchemaTypeCheckerTest extends Specification {
         result.get(0).getMessage().contains("The interface type 'IsNotAnInterface' is not present when resolving type 'BaseType'")
     }
 
+    def "test interface implements a type that is not an interface"() {
+
+        def spec = """
+
+            input IsNotAnInterface {
+                field : String
+            }
+
+            interface BaseType implements IsNotAnInterface {
+                fieldA : Int
+            }
+
+            type Query {
+                base : BaseType
+            }
+        """
+
+        def result = check(spec)
+
+        expect:
+
+        result.get(0).getMessage().contains("The interface type 'IsNotAnInterface' is not present when resolving type 'BaseType'")
+    }
+
+    def "test interface extension implements a type that is not an interface"() {
+
+        def spec = """
+
+            input IsNotAnInterface {
+                field : String
+            }
+
+            interface BaseType {
+                fieldA : Int
+            }
+
+            extend interface BaseType implements IsNotAnInterface {
+                fieldB : Int
+            }
+
+            type Query {
+                base : BaseType
+            }
+        """
+
+        def result = check(spec)
+
+        expect:
+
+        result.get(0).getMessage().contains("The interface type 'IsNotAnInterface' is not present when resolving type 'BaseType'")
+    }
+
     def "test object when redefining interface field"() {
 
         def spec = """                        

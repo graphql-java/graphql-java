@@ -13,6 +13,7 @@ import graphql.language.FieldDefinition;
 import graphql.language.InputObjectTypeDefinition;
 import graphql.language.InputValueDefinition;
 import graphql.language.InterfaceTypeDefinition;
+import graphql.language.InterfaceTypeExtensionDefinition;
 import graphql.language.Node;
 import graphql.language.ObjectTypeDefinition;
 import graphql.language.ObjectTypeExtensionDefinition;
@@ -110,9 +111,21 @@ public class SchemaTypeChecker {
         // interfaces
         List<InterfaceTypeDefinition> interfaceTypes = filterTo(typesMap, InterfaceTypeDefinition.class);
         interfaceTypes.forEach(interfaceType -> {
+            List<Type> implementsTypes = interfaceType.getImplements();
+            implementsTypes.forEach(checkInterfaceTypeExists(typeRegistry, errors, interfaceType));
+
             List<FieldDefinition> fields = interfaceType.getFieldDefinitions();
 
             checkFieldTypesPresent(typeRegistry, errors, interfaceType, fields);
+
+        });
+
+        // interface type extensions
+        List<InterfaceTypeExtensionDefinition> interfaceTypeExtensions = typeRegistry.interfaceTypeExtensions().values().stream().flatMap(Collection::stream).collect(toList());
+        interfaceTypeExtensions.forEach(typeExtension -> {
+
+            List<Type> implementsTypes = typeExtension.getImplements();
+            implementsTypes.forEach(checkInterfaceTypeExists(typeRegistry, errors, typeExtension));
 
         });
 
