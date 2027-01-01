@@ -110,10 +110,13 @@ public class FastSchemaGenerator {
                 .map(t -> (GraphQLNamedType) t)
                 .collect(Collectors.toCollection(LinkedHashSet::new));
 
-        // Get the actual type names from operationTypeDefinitions, defaulting to standard names
+        // Get the actual type names from operationTypeDefinitions, defaulting to standard names.  As in
+        // SchemaGeneratorHelper#buildOperations, the mutation and subscription root types only default to
+        // their standard names when there is no schema definition
+        boolean hasSchemaDefinition = typeRegistry.schemaDefinition().isPresent();
         String queryTypeName = getOperationTypeName(operationTypeDefinitions, "query", "Query");
-        String mutationTypeName = getOperationTypeName(operationTypeDefinitions, "mutation", "Mutation");
-        String subscriptionTypeName = getOperationTypeName(operationTypeDefinitions, "subscription", "Subscription");
+        String mutationTypeName = getOperationTypeName(operationTypeDefinitions, "mutation", hasSchemaDefinition ? null : "Mutation");
+        String subscriptionTypeName = getOperationTypeName(operationTypeDefinitions, "subscription", hasSchemaDefinition ? null : "Subscription");
 
         GraphQLObjectType queryType = findOperationType(allBuiltTypes, queryTypeName);
         GraphQLObjectType mutationType = findOperationType(allBuiltTypes, mutationTypeName);
@@ -157,9 +160,9 @@ public class FastSchemaGenerator {
         return fastBuilder.build();
     }
 
-    private String getOperationTypeName(Map<String, OperationTypeDefinition> operationTypeDefs,
-                                         String operationName,
-                                         String defaultTypeName) {
+    private @Nullable String getOperationTypeName(Map<String, OperationTypeDefinition> operationTypeDefs,
+                                                  String operationName,
+                                                  @Nullable String defaultTypeName) {
         OperationTypeDefinition opDef = operationTypeDefs.get(operationName);
         if (opDef != null) {
             return opDef.getTypeName().getName();
@@ -167,7 +170,10 @@ public class FastSchemaGenerator {
         return defaultTypeName;
     }
 
-    private @Nullable GraphQLObjectType findOperationType(Set<GraphQLNamedType> types, String typeName) {
+    private @Nullable GraphQLObjectType findOperationType(Set<GraphQLNamedType> types, @Nullable String typeName) {
+        if (typeName == null) {
+            return null;
+        }
         for (GraphQLNamedType type : types) {
             if (type instanceof GraphQLObjectType) {
                 GraphQLObjectType objectType = (GraphQLObjectType) type;
