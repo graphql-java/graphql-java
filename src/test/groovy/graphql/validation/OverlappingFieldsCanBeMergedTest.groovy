@@ -342,6 +342,84 @@ class OverlappingFieldsCanBeMergedTest extends Specification {
         errorCollector.getErrors().isEmpty()
     }
 
+    def 'identical fields with input object args in a different field order'() {
+        given:
+        def schema = schema('''
+        input Nested {
+            x: Int
+            y: Int
+        }
+        input Filter {
+            a: Int
+            b: Int
+            nested: Nested
+            list: [Nested]
+        }
+        type Query {
+            field(filter: Filter, other: Int): String
+        }
+        ''')
+        def query = """
+        {
+            field(other: 1, filter: {a: 1, b: 2, nested: {x: 1, y: 2}, list: [{x: 1, y: 2}, {x: 3, y: 4}]})
+            field(filter: {list: [{x: 1, y: 2}, {y: 4, x: 3}], nested: {y: 2, x: 1}, b: 2, a: 1}, other: 1)
+            ...f
+        }
+        fragment f on Query {
+            field(filter: {b: 2, a: 1, list: [{y: 2, x: 1}, {x: 3, y: 4}], nested: {y: 2, x: 1}}, other: 1)
+        }
+        """
+        when:
+        traverse(query, schema)
+
+        then:
+        errorCollector.getErrors().isEmpty()
+    }
+
+    def 'fields with different input object args are in conflict'() {
+        given:
+        def schema = schema('''
+        input Nested {
+            x: Int
+            y: Int
+        }
+        input Filter {
+            a: Int
+            b: Int
+            nested: Nested
+            list: [Nested]
+        }
+        type Query {
+            field(filter: Filter): String
+        }
+        ''')
+
+        when:
+        traverse("""
+        {
+            field(filter: $arg1)
+            field(filter: $arg2)
+        }
+        """, schema)
+
+        then:
+        errorCollector.getErrors().size() == 1
+        errorCollector.getErrors()[0].validationErrorType == ValidationErrorType.FieldsConflict
+
+        where:
+        arg1                    | arg2
+        '{a: 1, b: 2}'          | '{a: 1, b: 3}'
+        '{a: 1, b: 2}'          | '{b: 2, c: 1}'
+        '{a: 1, b: 2}'          | '{b: 2, a: 1, c: 3}'
+        '{a: 1}'                | '{a: 1, b: 2}'
+        '{a: 1, b: 2}'          | '{a: 1}'
+        '{a: {x: 1, y: 2}}'     | '{a: {x: 1, y: 3}}'
+        '{a: {x: 1, y: 2}}'     | '{a: {y: 2, x: 1, z: 3}}'
+        '{a: [{x: 1}, {y: 2}]}' | '{a: [{y: 2}, {x: 1}]}'
+        '{a: 1}'                | '{a: "1"}'
+        '{a: 1}'                | '{b: 1}'
+    }
+
     def 'identical fields with identical directives'() {
         given:
         def query = """
