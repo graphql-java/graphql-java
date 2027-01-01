@@ -53,6 +53,12 @@ class ValuesResolverTestLegacy extends Specification {
         valueToLiteralLegacy(123.0, GraphQLInt, graphQLContext, locale).isEqualTo(IntValue.newIntValue(bigInt(123)).build())
 
         valueToLiteralLegacy(1e4, GraphQLInt, graphQLContext, locale).isEqualTo(IntValue.newIntValue(bigInt(10000)).build())
+
+        valueToLiteralLegacy(-123, GraphQLInt, graphQLContext, locale).isEqualTo(IntValue.newIntValue(bigInt(-123)).build())
+
+        valueToLiteralLegacy(-1e4, GraphQLInt, graphQLContext, locale).isEqualTo(IntValue.newIntValue(bigInt(-10000)).build())
+
+        valueToLiteralLegacy(Integer.MIN_VALUE, GraphQLInt, graphQLContext, locale).isEqualTo(IntValue.newIntValue(bigInt(Integer.MIN_VALUE)).build())
     }
 
     def 'converts Float values to Int/Float ASTs'() {
@@ -60,6 +66,10 @@ class ValuesResolverTestLegacy extends Specification {
         valueToLiteralLegacy(123.0, GraphQLFloat, graphQLContext, locale).isEqualTo(FloatValue.newFloatValue(123.0).build())
 
         valueToLiteralLegacy(123.5, GraphQLFloat, graphQLContext, locale).isEqualTo(FloatValue.newFloatValue(123.5).build())
+
+        valueToLiteralLegacy(-123.5, GraphQLFloat, graphQLContext, locale).isEqualTo(FloatValue.newFloatValue(-123.5).build())
+
+        valueToLiteralLegacy(-123.0, GraphQLFloat, graphQLContext, locale).isEqualTo(FloatValue.newFloatValue(-123.0).build())
 
         valueToLiteralLegacy(1e4, GraphQLFloat, graphQLContext, locale).isEqualTo(FloatValue.newFloatValue(10000.0).build())
 
@@ -96,7 +106,35 @@ class ValuesResolverTestLegacy extends Specification {
         // Note: IntValues are used when possible.
         valueToLiteralLegacy(123, GraphQLID, graphQLContext, locale).isEqualTo(new IntValue(bigInt(123)))
 
+        valueToLiteralLegacy('123', GraphQLID, graphQLContext, locale).isEqualTo(new IntValue(bigInt(123)))
+
+        valueToLiteralLegacy('0', GraphQLID, graphQLContext, locale).isEqualTo(new IntValue(bigInt(0)))
+
+        valueToLiteralLegacy(-123, GraphQLID, graphQLContext, locale).isEqualTo(new IntValue(bigInt(-123)))
+
         valueToLiteralLegacy(null, GraphQLID, graphQLContext, locale) == null
+    }
+
+    def 'keeps ID values as String ASTs when an IntValue would change them'() {
+        expect:
+        // leading zeros would be lost in an IntValue
+        valueToLiteralLegacy('007', GraphQLID, graphQLContext, locale).isEqualTo(new StringValue('007'))
+
+        valueToLiteralLegacy('00', GraphQLID, graphQLContext, locale).isEqualTo(new StringValue('00'))
+
+        valueToLiteralLegacy('0123', GraphQLID, graphQLContext, locale).isEqualTo(new StringValue('0123'))
+
+        valueToLiteralLegacy('-007', GraphQLID, graphQLContext, locale).isEqualTo(new StringValue('-007'))
+
+        // the sign of a negative zero would be lost in an IntValue
+        valueToLiteralLegacy('-0', GraphQLID, graphQLContext, locale).isEqualTo(new StringValue('-0'))
+
+        // these were never IntValues
+        valueToLiteralLegacy('-00', GraphQLID, graphQLContext, locale).isEqualTo(new StringValue('-00'))
+
+        valueToLiteralLegacy('+123', GraphQLID, graphQLContext, locale).isEqualTo(new StringValue('+123'))
+
+        valueToLiteralLegacy('123.0', GraphQLID, graphQLContext, locale).isEqualTo(new StringValue('123.0'))
     }
 
 

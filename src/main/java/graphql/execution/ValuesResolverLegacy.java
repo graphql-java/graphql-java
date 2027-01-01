@@ -30,6 +30,7 @@ import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.regex.Pattern;
 
 import static graphql.Assert.assertTrue;
 import static graphql.language.ObjectField.newObjectField;
@@ -42,6 +43,13 @@ import static graphql.schema.GraphQLTypeUtil.isNonNull;
 
 @Internal
 class ValuesResolverLegacy {
+
+    /**
+     * The text of a GraphQL Int literal: a plain integer with no leading zeros and no negative zero.
+     * An {@link IntValue} holds a {@link BigInteger} and therefore cannot represent either of those.
+     */
+    private static final Pattern INT_LITERAL = Pattern.compile("^(0|-?[1-9][0-9]*)$");
+
     /**
      * Legacy logic to convert an arbitrary java object to an Ast Literal.
      * Only provided here to preserve backwards compatibility.
@@ -94,8 +102,8 @@ class ValuesResolverLegacy {
                 return EnumValue.newEnumValue().name(stringValue).build();
             }
 
-            // ID types can use Int literals.
-            if (type == Scalars.GraphQLID && stringValue.matches("^[0-9]+$")) {
+            // ID types can use Int literals, but only when the ID text survives the conversion unchanged.
+            if (type == Scalars.GraphQLID && isIntLiteral(stringValue)) {
                 return IntValue.newIntValue().value(new BigInteger(stringValue)).build();
             }
 
@@ -120,8 +128,12 @@ class ValuesResolverLegacy {
         return ObjectValue.newObjectValue().objectFields(fieldNodes).build();
     }
 
+    private static boolean isIntLiteral(String stringValue) {
+        return INT_LITERAL.matcher(stringValue).matches();
+    }
+
     private static Value<?> handleNumberLegacy(String stringValue) {
-        if (stringValue.matches("^[0-9]+$")) {
+        if (isIntLiteral(stringValue)) {
             return IntValue.newIntValue().value(new BigInteger(stringValue)).build();
         } else {
             return FloatValue.newFloatValue().value(new BigDecimal(stringValue)).build();
