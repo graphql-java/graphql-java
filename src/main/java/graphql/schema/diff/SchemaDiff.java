@@ -5,6 +5,7 @@ import graphql.Contract;
 import graphql.PublicSpi;
 import graphql.introspection.IntrospectionResultToSchema;
 import graphql.language.Argument;
+import graphql.language.ArrayValue;
 import graphql.language.Directive;
 import graphql.language.DirectivesContainer;
 import graphql.language.Document;
@@ -14,7 +15,9 @@ import graphql.language.FieldDefinition;
 import graphql.language.InputObjectTypeDefinition;
 import graphql.language.InputValueDefinition;
 import graphql.language.InterfaceTypeDefinition;
+import graphql.language.ObjectField;
 import graphql.language.ObjectTypeDefinition;
+import graphql.language.ObjectValue;
 import graphql.language.OperationTypeDefinition;
 import graphql.language.ScalarTypeDefinition;
 import graphql.language.SchemaDefinition;
@@ -29,6 +32,7 @@ import graphql.schema.idl.TypeInfo;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
+import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -766,7 +770,7 @@ public class SchemaDiff {
                         .reasonMsg("The new API has changed default value types on argument named '%s' on field '%s' of type '%s", oldArg.getName(), mkDotName(oldDef.getName(), oldField.getName()), oldDef.getName())
                         .build());
             }
-            if (!oldValue.isEqualTo(newValue)) {
+            if (!sameDefaultValue(oldValue, newValue)) {
                 changedDefaultValue = true;
             }
         }
@@ -788,6 +792,60 @@ public class SchemaDiff {
         }
 
         checkDirectives(ctx, oldDef, oldArg.getDirectives(), newArg.getDirectives());
+    }
+
+    /**
+     * Compares two default values including the child nodes of list and input object values, which
+     * {@link graphql.language.Node#isEqualTo} does not look at.  The order of the fields inside an
+     * input object value is not significant, while the order of the elements inside a list value is.
+     *
+     * @param oldValue the old default value
+     * @param newValue the new default value
+     *
+     * @return true if the two default values are the same
+     */
+    private static boolean sameDefaultValue(Value oldValue, Value newValue) {
+        if (!oldValue.isEqualTo(newValue)) {
+            return false;
+        }
+        if (oldValue instanceof ArrayValue && newValue instanceof ArrayValue) {
+            return sameListValues(((ArrayValue) oldValue).getValues(), ((ArrayValue) newValue).getValues());
+        }
+        if (oldValue instanceof ObjectValue && newValue instanceof ObjectValue) {
+            return sameObjectValues((ObjectValue) oldValue, (ObjectValue) newValue);
+        }
+        return true;
+    }
+
+    private static boolean sameListValues(List<Value> oldValues, List<Value> newValues) {
+        if (oldValues.size() != newValues.size()) {
+            return false;
+        }
+        for (int i = 0; i < oldValues.size(); i++) {
+            if (!sameDefaultValue(oldValues.get(i), newValues.get(i))) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean sameObjectValues(ObjectValue oldValue, ObjectValue newValue) {
+        List<ObjectField> oldFields = oldValue.getObjectFields();
+        List<ObjectField> newFields = newValue.getObjectFields();
+        if (oldFields.size() != newFields.size()) {
+            return false;
+        }
+        Map<String, Value> newValuesByFieldName = new HashMap<>();
+        for (ObjectField newField : newFields) {
+            newValuesByFieldName.put(newField.getName(), newField.getValue());
+        }
+        for (ObjectField oldField : oldFields) {
+            Value newFieldValue = newValuesByFieldName.get(oldField.getName());
+            if (newFieldValue == null || !sameDefaultValue(oldField.getValue(), newFieldValue)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private void checkDirectives(DiffCtx ctx, TypeDefinition oldDef, TypeDefinition newDef) {
