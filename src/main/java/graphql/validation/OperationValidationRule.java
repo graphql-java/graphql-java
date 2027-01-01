@@ -80,7 +80,7 @@ import org.jspecify.annotations.NullMarked;
  * <ul>
  *   <li>{@link #NO_UNDEFINED_VARIABLES} - all variable references are defined in operation</li>
  *   <li>{@link #NO_UNUSED_VARIABLES} - all defined variables are used somewhere</li>
- *   <li>{@link #VARIABLE_TYPES_MATCH} - variable types match usage location types</li>
+ *   <li>{@link #VARIABLE_TYPES_MATCH} - variable types match usage location types, and variables used directly as OneOf Input Object field values are non-null</li>
  *   <li>{@link #DEFER_DIRECTIVE_ON_ROOT_LEVEL} - defer not on mutation/subscription root</li>
  *   <li>{@link #DEFER_DIRECTIVE_ON_VALID_OPERATION} - defer not in subscriptions</li>
  * </ul>
@@ -180,7 +180,10 @@ public enum OperationValidationRule {
     /** All defined variables must be used somewhere in the operation. Requires fragment traversal. */
     NO_UNUSED_VARIABLES,
 
-    /** Variable types must be compatible with usage location types. Requires fragment traversal. */
+    /**
+     * Variable types must be compatible with usage location types, and a variable used directly as the value
+     * of a OneOf Input Object field must be non-null. Requires fragment traversal.
+     */
     VARIABLE_TYPES_MATCH,
 
     /** Defer directive must not be on mutation or subscription root level. Requires operation context. */

@@ -561,6 +561,15 @@ public class OperationValidator {
         return lastElement(defaultValueStack);
     }
 
+    /**
+     * The input type of the position enclosing the current one. An {@link ObjectField} pushes the type of its field,
+     * so the type of the object literal that contains it is the entry below.
+     */
+    private @Nullable GraphQLInputType getEnclosingInputType() {
+        int size = inputTypeStack.size();
+        return size < 2 ? null : inputTypeStack.get(size - 2);
+    }
+
     private @Nullable GraphQLDirective getDirectiveDefinition() {
         return directiveDefinition;
     }
@@ -946,7 +955,7 @@ public class OperationValidator {
                 validateNoUndefinedVariables(variableReference);
             }
             if (isRuleEnabled(OperationValidationRule.VARIABLE_TYPES_MATCH)) {
-                validateVariableTypesMatch(variableReference);
+                validateVariableTypesMatch(variableReference, ancestors);
             }
             if (isRuleEnabled(OperationValidationRule.NO_UNUSED_VARIABLES)) {
                 unusedVars_usedVariables.add(variableReference.getName());
@@ -1969,7 +1978,7 @@ public class OperationValidator {
     }
 
     // --- VariableTypesMatch ---
-    private void validateVariableTypesMatch(VariableReference variableReference) {
+    private void validateVariableTypesMatch(VariableReference variableReference, List<Node> ancestors) {
         if (variableDefinitionMap == null) {
             return;
         }
@@ -2002,6 +2011,43 @@ public class OperationValidator {
                     GraphQLTypeUtil.simplePrint(locationType));
             addError(VariableTypeMismatch, variableReference.getSourceLocation(), message);
         }
+        validateOneOfVariableIsNonNull(variableReference, variableDefinition, variableType, ancestors);
+    }
+
+    /**
+     * The value of a OneOf Input Object field must not be null, so a variable used directly as that value
+     * must be declared non-null. A default value on the variable does not make it non-null.
+     *
+     * <p>This is checked for every field of a OneOf object literal, whatever its number of keys and whichever
+     * other rules are enabled.
+     */
+    private void validateOneOfVariableIsNonNull(VariableReference variableReference, VariableDefinition variableDefinition, GraphQLType variableType, List<Node> ancestors) {
+        if (isNonNull(variableType)) {
+            return;
+        }
+        GraphQLInputObjectType oneOfType = getOneOfTypeOfDirectFieldValue(ancestors);
+        if (oneOfType == null) {
+            return;
+        }
+        String message = i18n(VariableTypeMismatch, "VariableTypesMatchRule.oneOfVariableMustBeNonNull",
+                variableDefinition.getName(),
+                oneOfType.getName());
+        addError(VariableTypeMismatch, variableReference.getSourceLocation(), message);
+    }
+
+    /**
+     * @return the OneOf Input Object type when the current node is the direct value of one of its fields, and null otherwise.
+     * A variable nested deeper, such as inside a list or an ordinary input object, is not a direct field value.
+     */
+    private @Nullable GraphQLInputObjectType getOneOfTypeOfDirectFieldValue(List<Node> ancestors) {
+        if (ancestors.isEmpty() || !(ancestors.get(ancestors.size() - 1) instanceof ObjectField)) {
+            return null;
+        }
+        GraphQLInputType enclosingType = getEnclosingInputType();
+        GraphQLUnmodifiedType objectType = enclosingType == null ? null : unwrapAll(enclosingType);
+        return objectType instanceof GraphQLInputObjectType && ((GraphQLInputObjectType) objectType).isOneOf()
+                ? (GraphQLInputObjectType) objectType
+                : null;
     }
 
     // --- LoneAnonymousOperation ---
