@@ -1395,6 +1395,7 @@ class DeferExecutionSupportIntegrationTest extends Specification {
                                         errors: [
                                                 [
                                                         message   : "Can't serialize value (/post/coercionError) : Expected a value that can be converted to type 'Int' but it was a 'String'",
+                                                        locations : [[line: 9, column: 25]],
                                                         path      : ["post", "coercionError"],
                                                         extensions: [
                                                                 classification: "DataFetchingException"
@@ -1454,6 +1455,7 @@ class DeferExecutionSupportIntegrationTest extends Specification {
                                         errors: [
                                                 [
                                                         message   : "Can't resolve value (/post/typeMismatchError) : type mismatch error, expected type LIST",
+                                                        locations : [[line: 9, column: 25]],
                                                         path      : ["post", "typeMismatchError"],
                                                         extensions: [
                                                                 classification: "DataFetchingException"

@@ -15,6 +15,7 @@ import graphql.schema.GraphQLUnionType;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -29,11 +30,28 @@ public class TypeMismatchError implements GraphQLError {
     private final String message;
     private final List<Object> path;
     private final GraphQLType expectedType;
+    private final @Nullable List<SourceLocation> locations;
 
+    /**
+     * Creates an error that has no source location.
+     *
+     * @param path         the path of the value in the result
+     * @param expectedType the type the value was expected to be
+     */
     public TypeMismatchError(ResultPath path, GraphQLType expectedType) {
+        this(path, expectedType, null);
+    }
+
+    /**
+     * @param path           the path of the value in the result
+     * @param expectedType   the type the value was expected to be
+     * @param sourceLocation the location of the field in the query
+     */
+    public TypeMismatchError(ResultPath path, GraphQLType expectedType, @Nullable SourceLocation sourceLocation) {
         this.path = assertNotNull(path).toList();
         this.expectedType = assertNotNull(expectedType);
         this.message = mkMessage(path, expectedType);
+        this.locations = sourceLocation == null ? null : Collections.singletonList(sourceLocation);
     }
 
     private String mkMessage(ResultPath path, GraphQLType expectedType) {
@@ -69,7 +87,7 @@ public class TypeMismatchError implements GraphQLError {
 
     @Override
     public @Nullable List<SourceLocation> getLocations() {
-        return null;
+        return locations;
     }
 
     @Override

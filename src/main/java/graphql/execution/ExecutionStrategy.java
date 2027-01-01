@@ -29,6 +29,7 @@ import graphql.execution.reactive.ReactiveSupport;
 import graphql.extensions.ExtensionsBuilder;
 import graphql.introspection.Introspection;
 import graphql.language.Field;
+import graphql.language.SourceLocation;
 import graphql.normalized.ExecutableNormalizedField;
 import graphql.normalized.ExecutableNormalizedOperation;
 import graphql.schema.CoercingSerializeException;
@@ -1080,11 +1081,16 @@ public abstract class ExecutionStrategy {
 
     @SuppressWarnings("SameReturnValue")
     private @Nullable Object handleCoercionProblem(ExecutionContext context, ExecutionStrategyParameters parameters, CoercingSerializeException e) {
-        SerializationError error = new SerializationError(parameters.getPath(), e);
+        SerializationError error = new SerializationError(parameters.getPath(), e, fieldSourceLocation(parameters));
 
         addErrorToRightContext(error, parameters, context);
 
         return null;
+    }
+
+    private static @Nullable SourceLocation fieldSourceLocation(ExecutionStrategyParameters parameters) {
+        MergedField field = parameters.getField();
+        return field == null ? null : field.getSingleField().getSourceLocation();
     }
 
     protected GraphQLObjectType resolveType(ExecutionContext executionContext, ExecutionStrategyParameters parameters, GraphQLType fieldType) {
@@ -1105,7 +1111,7 @@ public abstract class ExecutionStrategy {
     }
 
     private void handleTypeMismatchProblem(ExecutionContext context, ExecutionStrategyParameters parameters) {
-        TypeMismatchError error = new TypeMismatchError(parameters.getPath(), parameters.getExecutionStepInfo().getUnwrappedNonNullType());
+        TypeMismatchError error = new TypeMismatchError(parameters.getPath(), parameters.getExecutionStepInfo().getUnwrappedNonNullType(), fieldSourceLocation(parameters));
 
         addErrorToRightContext(error, parameters, context);
     }

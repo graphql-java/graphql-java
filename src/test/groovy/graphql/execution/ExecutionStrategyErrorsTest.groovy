@@ -11,7 +11,14 @@ import graphql.execution.instrumentation.InstrumentationContext
 import graphql.execution.instrumentation.InstrumentationState
 import graphql.execution.instrumentation.SimplePerformantInstrumentation
 import graphql.execution.instrumentation.parameters.InstrumentationFieldCompleteParameters
+import graphql.language.SourceLocation
+import graphql.schema.Coercing
+import graphql.schema.CoercingSerializeException
 import graphql.schema.DataFetcher
+import graphql.schema.GraphQLFieldDefinition
+import graphql.schema.GraphQLObjectType
+import graphql.schema.GraphQLScalarType
+import graphql.schema.GraphQLSchema
 import spock.lang.Specification
 
 /**
@@ -129,5 +136,106 @@ class ExecutionStrategyErrorsTest extends Specification {
         er.errors[5].path == ["notAnProperObject", "diceyListCall", 1]  // the entry itself was null in a non null list entry
 
         er.errors[6] instanceof AbortExecutionException
+    }
+
+    def "value completion errors carry the source location of the field"() {
+        given:
+        def sdl = '''
+            type Query {
+                notAList : [String]
+                notAFloat : Float
+                notAnEnum : Color
+                listOfFloats : [Float]
+                holder : Holder
+            }
+
+            type Holder {
+                badFloat : Float
+            }
+
+            enum Color { RED GREEN }
+        '''
+
+        DataFetcher dfNotAList = { env -> "noAList" }
+        DataFetcher dfNotAFloat = { env -> "noAFloat" }
+        DataFetcher dfNotAnEnum = { env -> "PURPLE" }
+        DataFetcher dfListOfFloats = { env -> [1.5d, "noAFloat"] }
+        DataFetcher dfHolder = { env -> [:] }
+
+        def schema = TestUtil.schema(sdl, [
+                Query : [notAList    : dfNotAList,
+                         notAFloat   : dfNotAFloat,
+                         notAnEnum   : dfNotAnEnum,
+                         listOfFloats: dfListOfFloats,
+                         holder      : dfHolder],
+                Holder: [badFloat    : dfNotAFloat],
+        ])
+        def graphQL = GraphQL.newGraphQL(schema).build()
+        def query = "query q {\n" +
+                "  notAList\n" +
+                "  notAFloat\n" +
+                "  notAnEnum\n" +
+                "  listOfFloats\n" +
+                "  holder {\n" +
+                "    badFloat\n" +
+                "  }\n" +
+                "}"
+
+        when:
+        def er = graphQL.execute(query)
+
+        then:
+        er.errors.size() == 5
+
+        er.errors[0] instanceof TypeMismatchError
+        er.errors[0].path == ["notAList"]
+        er.errors[0].locations == [new SourceLocation(2, 3)]
+
+        er.errors[1] instanceof SerializationError
+        er.errors[1].path == ["notAFloat"]
+        er.errors[1].locations == [new SourceLocation(3, 3)]
+
+        er.errors[2] instanceof SerializationError
+        er.errors[2].path == ["notAnEnum"]
+        er.errors[2].locations == [new SourceLocation(4, 3)]
+
+        // the location of a list element error is the location of the field that holds the list
+        er.errors[3] instanceof SerializationError
+        er.errors[3].path == ["listOfFloats", 1]
+        er.errors[3].locations == [new SourceLocation(5, 3)]
+
+        er.errors[4] instanceof SerializationError
+        er.errors[4].path == ["holder", "badFloat"]
+        er.errors[4].locations == [new SourceLocation(7, 5)]
+        er.errors[4].toSpecification().locations == [[line: 7, column: 5]]
+    }
+
+    def "serialization errors keep the locations of the exception"() {
+        given:
+        def exceptionLocation = new SourceLocation(99, 99)
+        GraphQLScalarType scalar = GraphQLScalarType.newScalar().name("Custom").coercing(new Coercing() {
+            @Override
+            Object serialize(Object input) {
+                throw CoercingSerializeException.newCoercingSerializeException()
+                        .message("cant serialize")
+                        .sourceLocation(exceptionLocation)
+                        .build()
+            }
+        }).build()
+        DataFetcher dfCustom = { env -> "some value" }
+        def schema = GraphQLSchema.newSchema().query(
+                GraphQLObjectType.newObject().name("Query").field(
+                        GraphQLFieldDefinition.newFieldDefinition().name("custom").type(scalar).dataFetcher(dfCustom)
+                ).build()
+        ).build()
+        def graphQL = GraphQL.newGraphQL(schema).build()
+
+        when:
+        def er = graphQL.execute("query q {\n  custom\n}")
+
+        then:
+        er.errors.size() == 1
+        er.errors[0] instanceof SerializationError
+        er.errors[0].locations == [exceptionLocation]
     }
 }
