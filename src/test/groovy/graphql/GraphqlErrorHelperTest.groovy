@@ -108,6 +108,18 @@ class GraphqlErrorHelperTest extends Specification {
         ]
     }
 
+    def "locations are only present when the error has valid locations"() {
+        expect:
+        GraphqlErrorHelper.toSpecification(error) == expectedSpec
+
+        where:
+        error                                                                                                                         | expectedSpec
+        ValidationError.newValidationError().description("no locations").build()                                                      | [message: "no locations", extensions: [classification: "ValidationError"]]
+        GraphqlErrorBuilder.newError().message("no locations").build()                                                                | [message: "no locations", extensions: [classification: "DataFetchingException"]]
+        GraphqlErrorBuilder.newError().message("dropped").location(null).location(new SourceLocation(0, 0)).build()                   | [message: "dropped", extensions: [classification: "DataFetchingException"]]
+        GraphqlErrorBuilder.newError().message("mixed").location(new SourceLocation(0, 3)).location(new SourceLocation(6, 9)).build() | [message: "mixed", locations: [[line: 6, column: 9]], extensions: [classification: "DataFetchingException"]]
+    }
+
     def "can parse out a map and make an error"() {
         when:
         def rawError = [message: "m"]

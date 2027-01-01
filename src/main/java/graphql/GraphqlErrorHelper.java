@@ -3,6 +3,7 @@ package graphql;
 import com.google.common.collect.Maps;
 import graphql.language.SourceLocation;
 import graphql.util.FpKit;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -23,9 +24,7 @@ public class GraphqlErrorHelper {
     public static Map<String, Object> toSpecification(GraphQLError error) {
         Map<String, Object> errorMap = Maps.newLinkedHashMapWithExpectedSize(4);
         errorMap.put("message", error.getMessage());
-        if (error.getLocations() != null) {
-            errorMap.put("locations", locations(error.getLocations()));
-        }
+        addLocations(errorMap, error.getLocations());
         if (error.getPath() != null) {
             errorMap.put("path", error.getPath());
         }
@@ -55,6 +54,23 @@ public class GraphqlErrorHelper {
 
     public static Object locations(List<SourceLocation> locations) {
         return mapAndDropNulls(locations, GraphqlErrorHelper::location);
+    }
+
+    /**
+     * The spec says that "locations" is only present when the error is associated with one or more
+     * valid locations in the document, so an error without any is left without the entry.
+     *
+     * @param errorMap        the specification map being built
+     * @param sourceLocations the locations of the error, which can be null
+     */
+    private static void addLocations(Map<String, Object> errorMap, @Nullable List<SourceLocation> sourceLocations) {
+        if (sourceLocations == null) {
+            return;
+        }
+        List<Object> locations = mapAndDropNulls(sourceLocations, GraphqlErrorHelper::location);
+        if (!locations.isEmpty()) {
+            errorMap.put("locations", locations);
+        }
     }
 
     /**

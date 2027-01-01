@@ -48,12 +48,10 @@ class DeferPayloadTest extends Specification {
                 errors    : [
                         [
                                 message   : "wow",
-                                locations : [],
                                 extensions: [classification: "DataFetchingException"],
                         ],
                         [
                                 message   : "yep",
-                                locations : [],
                                 extensions: [classification: "DataFetchingException"],
                         ],
                 ],
@@ -88,7 +86,6 @@ class DeferPayloadTest extends Specification {
                 errors    : [
                         [
                                 message   : "yep",
-                                locations : [],
                                 extensions: [classification: "DataFetchingException"],
                         ],
                 ],
