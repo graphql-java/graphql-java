@@ -2122,8 +2122,9 @@ public class OperationValidator {
             if (fields.size() > 1) {
                 String message = i18n(SubscriptionMultipleRootFields, "SubscriptionUniqueRootField.multipleRootFields", Objects.toString(operationDef.getName(), ""));
                 addError(SubscriptionMultipleRootFields, operationDef.getSourceLocation(), message);
-            } else {
-                MergedField mergedField = fields.getSubFieldsList().get(0);
+            }
+            // the spec requires every entry of the grouped field set to be checked, not only the single root field case
+            for (MergedField mergedField : fields.getSubFieldsList()) {
                 if (isIntrospectionField(mergedField)) {
                     String message = i18n(SubscriptionIntrospectionRootField, "SubscriptionIntrospectionRootField.introspectionRootField", Objects.toString(operationDef.getName(), ""), mergedField.getName());
                     addError(SubscriptionIntrospectionRootField, mergedField.getSingleField().getSourceLocation(), message);
