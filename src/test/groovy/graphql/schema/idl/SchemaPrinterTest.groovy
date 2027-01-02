@@ -353,6 +353,45 @@ type Subscription {
 """
     }
 
+    def "schema is printed if #typeName is an ordinary #kind and not a root type"() {
+        def sdl = """schema {
+  query: Query
+}
+
+$definition
+
+type Query {
+  field$usage
+}
+"""
+        def schema = TestUtil.schema(sdl)
+
+        when:
+        def result = new SchemaPrinter(noDirectivesOption).print(schema)
+
+        then:
+        result.startsWith("""schema {
+  query: Query
+}
+""")
+
+        when:
+        def reloaded = TestUtil.schema(result)
+
+        then:
+        reloaded.getQueryType().name == "Query"
+        reloaded.getMutationType() == null
+        reloaded.getSubscriptionType() == null
+        reloaded.getType(typeName) != null
+
+        where:
+        typeName       | kind     | definition                           | usage
+        "Mutation"     | "object" | "type Mutation { gene: String }"     | ": Mutation"
+        "Subscription" | "object" | "type Subscription { plan: String }" | ": Subscription"
+        "Mutation"     | "enum"   | "enum Mutation { INSERTION }"        | ": Mutation"
+        "Subscription" | "input"  | "input Subscription { plan: ID }"    | "(arg: Subscription): String"
+    }
+
     def "prints object description as comment"() {
         given:
         GraphQLFieldDefinition fieldDefinition = newFieldDefinition()

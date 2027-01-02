@@ -90,8 +90,11 @@ public class IntrospectionResultToSchema {
         schemaDefinition.description(toDescription(schema));
         schemaDefinition.operationTypeDefinition(OperationTypeDefinition.newOperationTypeDefinition().name("query").typeName(query).build());
 
+        List<Map<String, Object>> types = assertNotNull((List<Map<String, Object>>) schema.get("types"), "types expected");
+
+        // an ordinary type called Mutation or Subscription would become a root type without a schema definition
         Map<String, Object> mutationType = (Map<String, Object>) schema.get("mutationType");
-        boolean nonDefaultMutationName = false;
+        boolean nonDefaultMutationName = schema.containsKey("mutationType") && hasTypeNamed(types, "Mutation");
         if (mutationType != null) {
             TypeName mutation = TypeName.newTypeName().name(assertValidName((String) mutationType.get("name"))).build();
             nonDefaultMutationName = !"Mutation".equals(mutation.getName());
@@ -99,7 +102,7 @@ public class IntrospectionResultToSchema {
         }
 
         Map<String, Object> subscriptionType = (Map<String, Object>) schema.get("subscriptionType");
-        boolean nonDefaultSubscriptionName = false;
+        boolean nonDefaultSubscriptionName = schema.containsKey("subscriptionType") && hasTypeNamed(types, "Subscription");
         if (subscriptionType != null) {
             TypeName subscription = TypeName.newTypeName().name(assertValidName((String) subscriptionType.get("name"))).build();
             nonDefaultSubscriptionName = !"Subscription".equals(subscription.getName());
@@ -111,7 +114,6 @@ public class IntrospectionResultToSchema {
             document.definition(schemaDefinition.build());
         }
 
-        List<Map<String, Object>> types = assertNotNull((List<Map<String, Object>>) schema.get("types"), "types expected");
         for (Map<String, Object> type : types) {
             TypeDefinition typeDefinition = createTypeDefinition(type);
             if (typeDefinition == null) {
@@ -132,6 +134,10 @@ public class IntrospectionResultToSchema {
         }
 
         return document.build();
+    }
+
+    private boolean hasTypeNamed(List<Map<String, Object>> types, String name) {
+        return types.stream().anyMatch(type -> name.equals(type.get("name")));
     }
 
     private @Nullable DirectiveDefinition createDirective(Map<String, Object> input) {
